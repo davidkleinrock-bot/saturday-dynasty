@@ -32,7 +32,7 @@ const LG=v=>'FDCBA'[cl(v,1,5)-1];
 const th=p=>(50+p.st*22)*(p.tr?.7:1);
 const dbOk=(p,id)=>!p.db||sgT(id,p.db[0],p)>=p.db[1];
 /* ---- hours ---- */
-function hrsBase(){return [350,500,650,800,1000][pstarT(S.u)-1]*(1+.08*((S.up||{}).rec||0))}
+function hrsBase(){return (1+cxFx("phone"))*[350,500,650,800,1000][pstarT(S.u)-1]*(1+.08*((S.up||{}).rec||0))}
 /* Weekly budget: full in preseason, game prep eats most of it in-season, the postseason window is big again. */
 function hrsWk(ph,wk){ph=ph??S.ph;wk=wk??S.wk;if(ph==='off')return 0;return Math.round(hrsBase()*(ph!=='reg'?.8:wk===0?1:.45)/5)*5}
 const CON=[{n:'None',h:0,g:0},{n:'DM',h:10,g:7},{n:'Family',h:25,g:15},{n:'Send the house',h:50,g:28}];
@@ -104,9 +104,9 @@ const SYN={QB:['WR','TE','OL'],WR:['QB'],TE:['QB'],RB:['OL'],OL:['QB','RB'],DL:[
 /* Visits are open at home games and bye weeks (any week your team is not on the road). */
 const visitOpen=()=>{if(S.ph==='off')return false;const g=uGame();return !g||g.h===S.u};
 const visitsBooked=()=>S.pool.filter(p=>p.ov).length;
-function pitchGain(p,k,hard){const ix=p.mo.indexOf(k),g=sg(k,p),w=[1,.75,.55][ix]||0;
+function pitchGain0(p,k,hard){const ix=p.mo.indexOf(k),g=sg(k,p),w=[1,.75,.55][ix]||0;
   return hard?24*(ix>=0?w*(.45*g-.95):-.3)*rf(.6,1.4):12*(ix>=0?w*(.3+.2*g):.2)*rf(.8,1.2)}
-function visitGain(p,gm,vis){let base=14;if(gm&&gm.h===S.u&&gm.hs!=null){const won=winner(gm)===S.u,op=oth(gm,S.u),st=1+(gm.rv?.4:0)+((S.rk[op]||99)<=25?.35:0)+(gm.c?.15:0)+(S.ph!=='reg'?.5:0);base=won?18*st:8-10*(st-1)}
+function visitGain0(p,gm,vis){let base=14;if(gm&&gm.h===S.u&&gm.hs!=null){const won=winner(gm)===S.u,op=oth(gm,S.u),st=1+(gm.rv?.4:0)+((S.rk[op]||99)<=25?.35:0)+(gm.c?.15:0)+(S.ph!=='reg'?.5:0);base=won?18*st:8-10*(st-1)}
   let sy=1;for(const q of vis)if(q!==p){if(q.p===p.p)sy*=.85;else if((SYN[p.p]||[]).includes(q.p))sy*=1.15}
   return base*(base>0?sy:1)*(1+.1*(sg('gday',p)-3)+.05*(sg('fac',p)-3))*rMult(p)}
 /* ---- the week ---- */

@@ -55,4 +55,5 @@ for(const [seed,team] of [[404,3],[505,25]]){const T=load(FILE,seed);T.newDynast
   const mine=[pool[0].i,pool[1].i];let n=0;while(T.S.ph!=='off'&&n++<80){rcCheck(T,'v1board n'+n);simWeek(T)}
   ok(T.S.off.cls.length>=2,'v1 commits signed at NSD ('+T.S.off.cls.length+')');ok(mine.every(i=>T.S.pool.find(p=>p.i===i).cm===T.S.u),'v1 hard commits held');
   const js=JSON.stringify(T.S);ok(js.length<600000,'save size with recruiting '+js.length);console.log('save size',js.length)}
+require('./test-program')(ok,load,FILE);
 console.log(`${checks-fails}/${checks} checks passed`);process.exit(fails?1:0);
