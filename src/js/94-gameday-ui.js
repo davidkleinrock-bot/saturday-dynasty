@@ -94,7 +94,7 @@ const gdWxNote=g=>{const w=g.wx,n=w.now;return n===3?'Snow: slick ball, short ki
 /* ----- play-call screen ----- */
 function gdVision(g){const u=S.u,op=oth(g,u),uo=g.pos===u;
   const chip=(l,mine,th,sub)=>{const d=mine-th,c=d>=2?'adv':d<=-2?'dis':'ev',ar=d>=6?'▲▲':d>=2?'▲':d<=-6?'▼▼':d<=-2?'▼':'●';return `<div class="vc ${c}"><span class="vl">${l}<small>${sub}</small></span><div class="vn"><b>${mine}</b><i>${ar}</i><b class="th">${th}</b></div></div>`};
-  return `<div class="cvis" aria-label="Coach vision">${uo?chip('Run game',gdUnit(u,'ro'),gdUnit(op,'rd'),'vs their front')+chip('Passing',gdUnit(u,'po'),gdUnit(op,'pd'),'vs their coverage'):chip('Run defense',gdUnit(u,'rd'),gdUnit(op,'ro'),'vs their ground game')+chip('Pass defense',gdUnit(u,'pd'),gdUnit(op,'po'),'vs their passing')}</div>`}
+  return `<div class="cvis" aria-label="Coach vision">${uo?chip('Run game',gdUnit(u,'ro'),gdUnit(op,'rd'),'vs their front')+chip('Passing',gdUnit(u,'po'),gdUnit(op,'pd'),'vs coverage'):chip('Run defense',gdUnit(u,'rd'),gdUnit(op,'ro'),'vs their run')+chip('Pass defense',gdUnit(u,'pd'),gdUnit(op,'po'),'vs their pass')}</div>`}
 function gdInfoItems(g){const u=S.u,op=oth(g,u),uo=g.pos===u,it=[],bu=g.bx[u],bo=g.bx[op],ab=id=>esc(T(id).ab);
   if(g.fat>=.3)it.push(['heart','Heavy legs',`Tempo fatigue ${Math.round(g.fat*100)}%. Huddle up for a few snaps to get it back.`,g.fat>=.5]);
   if(uo&&g.dr&&g.dr.o===u&&g.dr.n>=2)it.push(['stat','This drive',`${g.dr.n} plays, ${g.dr.yd} yards, ${gdMMSS(g.dr.t)} off the clock.`]);
@@ -108,7 +108,7 @@ function gdInfoItems(g){const u=S.u,op=oth(g,u),uo=g.pos===u,it=[],bu=g.bx[u],bo
   if(Math.abs(g.mom||0)>=35)it.push(['flame','Momentum',`${ab(g.mom>0?g.h:g.a)} ${Math.abs(g.mom)>=65?'are rolling':'have the edge'}. ${(g.mom>0?g.h:g.a)===u?'Keep the foot down.':'A stop or a score swings it back.'}`]);
   return it}
 function gdInfoCard(g){const it=gdInfoItems(g),hot=it.find(x=>x[3]),n=g.bx[g.h].pl+g.bx[g.a].pl,i=((UI.info||0)+Math.floor(n/2))%it.length,x=hot&&!UI.infoT?hot:it[i];
-  return `<button class="inf ${x[3]?'hot':''}" data-a="gdinfo" aria-label="Next coaching note"><span class="ii">${gdIco(x[0],20)}</span><span class="it"><b>${x[1]}</b><span>${x[2]}</span></span><span class="idots">${it.map((y,j)=>`<i class="${y===x?'on':''}"></i>`).join('')}</span></button>`}
+  return `<button class="inf ${x[3]?'warn':''}" data-a="gdinfo" aria-label="Next coaching note"><span class="ii">${gdIco(x[0],20)}</span><span class="it"><b>${x[1]}</b><span>${x[2]}</span></span><span class="idots">${it.map((y,j)=>`<i class="${y===x?'on':''}"></i>`).join('')}</span></button>`}
 function gdTempoBar(g){const f=g.fat||0;return `<div class="tmp"><div class="tseg" role="group" aria-label="Tempo">${TEMPO.map(([n,h],i)=>`<button class="${(g.tempo||0)===i?'on':''}" data-a="tempo" data-v="${i}"><b>${n}</b><span>${h}</span></button>`).join('')}</div><div class="fat ${f>=.5?'hi':''}"><span>Legs</span><div><i style="width:${Math.round((1-f)*100)}%"></i></div></div></div>`}
 function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
   if(UI.gdG!==g){UI.gdG=g;UI.drN=g.drN||0;UI.drv=null;UI.half=0;UI.info=0;UI.infoT=0;UI.xpPop=null}
@@ -116,10 +116,10 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
   const tb=(id,hm)=>{const t=T(id);return `<div class="sbt ${hm?'hm':''} ${g.pos===id&&!g.over?'has':''}" style="background:${esc(t.c1)};color:${txtOn(t.c1)}">${badge(id,30)}<div><div class="ab">${esc(t.ab)}</div><div class="rk2">${(S.rk[id]||99)<=25?'#'+S.rk[id]:''}${g.pos===id&&!g.over?' <span class="fb" title="Has the ball"></span>':''}</div></div></div>`};
   const scr=id=>`<div class="scr ${UI.pop===id?'pop':''}">${g.s[id]}</div>`;
   const dn=['1st','2nd','3rd','4th'][g.down-1]||'4th',ds=g.ytg<=g.dist?'Goal':g.dist,F=UI.flash,half=UI.half&&!g.over;
-  const wxc=`<div class="gl">${gdIco(gdWxKey(g.wx,g.ko),15)}<span>${g.wx.t}°</span></div>`;
+  const wxc=`<div class="wxc">${gdIco(gdWxKey(g.wx,g.ko),15)}<span>${g.wx.t}°</span></div>`;
   const strip=g.over?`<div class="dd"><div class="dn"><span>Final</span></div><div class="sp">${esc(g.lab||'')}</div>${wxc}</div>`:half?`<div class="dd"><div class="dn"><span>Halftime</span></div><div class="sp">${esc(g.lab||'')}</div>${wxc}</div>`:`<div class="dd" style="--pc:${esc(vis(pt))}"><div class="dn"><span>${dn} &amp; ${ds}</span></div><div class="sp">${uo?'Your ball':esc(pt.ab)+' ball'} · ${esc(spot(g))}</div>${wxc}</div>`;
   const m=g.mom||0,mt=T(m>0?g.h:g.a),mw=Math.min(50,Math.abs(m)/2).toFixed(1),hot=Math.abs(m)>=60;
-  const momb=`<div class="momb ${hot?'hot':''}" aria-label="Momentum"><span class="mlab">Momentum</span><div class="mtr" style="color:${esc(vis(mt))}"><i style="${m>=0?'left:50%;transform-origin:left':'right:50%;transform-origin:right'};width:${mw}%;background:currentColor"></i><em></em></div><span class="mwho">${Math.abs(m)>=18?esc(mt.ab)+(hot?' rolling':''):'Even'}</span></div>`;
+  const momb=`<div class="momb ${hot?'roll':''}" aria-label="Momentum"><span class="mlab">Momentum</span><div class="mtr" style="color:${esc(vis(mt))}"><i style="${m>=0?'left:50%;transform-origin:left':'right:50%;transform-origin:right'};width:${mw}%;background:currentColor"></i><em></em></div><span class="mwho">${Math.abs(m)>=18?esc(mt.ab)+(hot?' rolling':''):'Even'}</span></div>`;
   const xs=F&&!F.big?`<div class="xs ${F.c}"><b>${F.t}</b>${UI.gain!=null&&UI.gain!==0&&F.t!=='Incomplete'&&F.t!=='Punt'?`<span>${UI.gain>0?'+':''}${UI.gain} yds</span>`:''}</div>`:'';
   const wipe=F&&F.big?`<div class="wipe ${F.c}" style="--w:${esc(T(F.id).c1)};--wt:${txtOn(T(F.id).c1)};--w2:${esc(T(F.id).c2)}"><div class="wi"><b>${F.t}</b><span>${esc(F.sub||'')}</span></div></div>`:'';
   const xpp=UI.xpPop?`<div class="xpp">${esc(UI.xpPop)}</div>`:'';UI.xpPop=null;
@@ -142,7 +142,7 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
     const sp=c4?card('oc','punt','Punt','Flip the field','#ffc940',1)+(fgd<=60?card('oc','fg','Field goal',fgd+' yards · '+Math.round(gdFgPct(g,u,fgd)*100)+'%','#ffc940',1):''):'';
     const calls=uo?sp+Object.entries(PL).map(([k,p])=>card('oc',k,p.n,p.h,OK[k])).join(''):Object.entries(DC).map(([k,p])=>card('dc',k,p.n,p.h,DK[k])).join('');
     body=`${tick}${UI.drv?gdDriveRow(UI.drv):''}${gdVision(g)}${gdInfoCard(g)}
-    <div class="pbh"><span class="lab">${uo?'Offense · call a play':'Defense · call a front'}</span><span class="lab" style="color:var(--mu)">${g.ot?'OT':'Q'+g.q} · ${dn} &amp; ${ds}</span></div>${uo?gdTempoBar(g):''}<div class="calls">${calls}</div>
+    <div class="pbh"><span class="lab">${uo?'Offense · call a play':'Defense · call a front'}</span><span class="lab" style="color:var(--mu)">${g.ot?'OT':'Q'+g.q} · ${dn} &amp; ${ds}</span></div>${uo?gdTempoBar(g):''}<div class="calls ${uo?'o3':''}">${calls}</div>
     <div class="tools"><button class="btn" data-a="auto">${ico('head',18)}Coach's pick</button><button class="btn" data-a="drive">${ico('ff',18)}Sim drive</button><button class="btn" data-a="fin">${ico('end',18)}Sim to end</button></div>
     ${gdDrives(g)}${gdDet('pbp','Play by play',`<div class="log">${g.log.slice(0,24).map(l=>`<div><em>${l.q} ${l.t}</em><span>${l.tx}</span></div>`).join('')}</div>`)}${gdOpts()}`}
   const intro=UI.intro&&!g.over?gdIntro(g,recs()):'';
