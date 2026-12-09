@@ -22,7 +22,7 @@ function resolveEvent(c){const ev=S.ev;if(!ev)return'';const P=()=>S.ros.find(x=
   if(ev.k==='frosh'){const p=P();if(c===0&&p){p.o=Math.min(p.pt,p.o+3);S.mod.off-=1;calcUR();r=`${esc(p.f+' '+p.l)} jumps to ${p.o}. A few growing pains this week.`}else r='Depth chart stays put.'}
   if(ev.k==='fatigue'){if(c===0){S.mod.def+=1;r='Fresh legs. Defense gets a small boost this week.'}else{S.mod.def-=1;for(const p of starters('DL'))p.o=Math.min(p.pt,p.o+1);calcUR();r='Tired this week, but your defensive line got a little better.'}}
   S.ev=null;return r}
-const UPG={fac:{n:'Facilities',h:'Raises your facilities grade for pitches and visits',max:5},str:{n:'Strength staff',h:'Players develop faster each offseason',max:4},rec:{n:'Recruiting staff',h:'+6 recruiting hours every week',max:4}};
+const UPG={fac:{n:'Facilities',h:'Raises your facilities grade for pitches and visits',max:5},str:{n:'Strength staff',h:'Players develop faster each offseason',max:4},rec:{n:'Recruiting staff',h:'+8% recruiting hours every week',max:4}};
 const upLvl=k=>k==='fac'?T(S.u).fac:S.up[k];
 const upCost=k=>k==='fac'?60*T(S.u).fac:50*(S.up[k]+1);
 
