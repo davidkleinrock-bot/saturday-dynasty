@@ -27,6 +27,7 @@ function render0(){const app=document.getElementById('app');if(!S){app.innerHTML
   app.innerHTML=`<header class="top">${badge(u,44)}<div class="hdm"><div class="nm">${tn(u)} <span>${esc(t.m)}</span></div><div class="hrow"><span class="hrec">${recStr(u,rc)}</span><span class="hrk">${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</span><span class="phc">${phaseChip()}</span></div></div><div class="yr">${S.yr}</div></header>
   <main id="main" class="${an?'enter':''} ${tab==='home'&&!off?'has-cta':''}">${body}</main>${tab==='home'&&!off?ctaBar():''}
   <nav>${[['home','Hub'],['season','Season'],['recruit','Recruit'],['team','Team'],['legacy','Legacy']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}" aria-label="${n}">${ico(k==='home'?'home':k,24)}<span>${n}</span>${navDot(k,tab)}</button>`).join('')}</nav>${sheet}`;
+  gdAfterRender(app); // weekly results show (94-gameday-ui.js)
   UI.anim=0;if(an)countUp()}
 function badgeRaw(d,sz){const fg=txtOn(d[3]);return `<svg class="badge" width="${sz}" height="${Math.round(sz*1.15)}" viewBox="0 0 60 69" aria-hidden="true"><path d="M30 2 56 10v24c0 17-11 27-26 33C15 61 4 51 4 34V10Z" fill="${d[3]}" stroke="${d[4]}" stroke-width="4"/><path d="M30 8 50 14v20c0 13-8 21-20 26" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3"/><text x="30" y="${d[2].length>3?41:42}" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="${d[2].length>3?17:21}" fill="${fg}">${esc(d[2])}</text></svg>`}
 function setupView(){const sel=UI.sel,cf=UI.scf||0,d=sel!=null?TD0[sel]:null;
@@ -50,7 +51,7 @@ function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
     const idn=S.idn&&S.idn.until>S.wk&&S.ph==='reg'?`<div class="idn lab">Identity: ${({run:'Ground and pound',pass:'Air it out',def:'Defense wins'})[S.idn.k]}</div>`:'';
     top=`<div class="gd"><div class="bgA" style="background:${esc(A.c1)}"></div><div class="bgH" style="background:${esc(H.c1)}"></div><div class="lights"></div>
     <div class="kick"><span class="lab">${S.ph==='reg'?'Week '+(S.wk+1)+' · '+(gm.h===u?'Home':'Road'):'Postseason'}</span>${tags}</div>
-    <div class="mu-v">${side(gm.a)}<div class="vs">@</div>${side(gm.h)}</div><div class="cmps">${cmp('off','Offense')}${cmp('def','Defense')}</div>${idn}</div>`}
+    <div class="mu-v">${side(gm.a)}<div class="vs">@</div>${side(gm.h)}</div><div class="cmps">${cmp('off','Offense')}${cmp('def','Defense')}</div>${gdHubStrip(gm)}${idn}</div>`}
   else{const g=roundGames();top=`<div class="gd"><div class="bgA" style="background:var(--tc)"></div><div class="lights"></div><div class="kick"><span class="lab">${esc(roundName())}</span></div><div class="empty" style="padding-bottom:6px"><h1 style="margin:6px 0 4px">${S.ph==='reg'?'Bye week':'Watch the rest'}</h1><p class="mu" style="margin:0">${S.ph==='reg'?'Rest up. Recruiting hours still reset.':'Your season is done. See who wins it all.'}</p></div>
     ${g.length?`<div style="padding:0 14px 14px">${g.map(x=>`<div class="li" style="border-color:rgba(255,255,255,.08);padding:8px 0;min-height:44px">${badge(x.a,24)}<div class="grow t" style="font-size:16px">${rkTag(x.a)}${tn(x.a)} <span class="mu">@</span> ${rkTag(x.h)}${tn(x.h)}</div>${badge(x.h,24)}</div>`).join('')}</div>`:''}</div>`}
   const ev=S.ev&&gm?`<div class="ev"><div class="lab">${ico('bolt',16)} Decision this week</div><h3>${S.ev.tx}</h3><div class="opts">${S.ev.o.map((o,i)=>`<button class="btn" data-a="ev" data-v="${i}">${esc(o)}</button>`).join('')}</div></div>`:'';
@@ -142,53 +143,8 @@ function fieldSVG(g){const u=S.u,op=oth(g,u),x=fieldX(g),dir=g.pos===u?1:-1,fd=c
   <g class="ball" id="ball" style="transform:translate(${ox}px,0)"><line x1="0" y1="0" x2="0" y2="${H}" stroke="#4ea3ff" stroke-width="5"/><ellipse cx="${-dir*3}" cy="${H/2+2}" rx="18" ry="10" fill="#000" fill-opacity=".3"/><ellipse cx="${-dir*3}" cy="${H/2-2}" rx="17" ry="10" fill="#8a5527" stroke="#3b220f" stroke-width="2"/><path d="M${-dir*3-7} ${H/2-2}h14M${-dir*3-3} ${H/2-5}v6M${-dir*3+1} ${H/2-5}v6M${-dir*3+5} ${H/2-5}v6" stroke="#fff" stroke-width="1.6"/></g>
   <rect width="1000" height="${H}" fill="url(#lit)" pointer-events="none"/></svg>`}
 function animBall(){const g=S.live;const x=fieldX(g);const b=document.getElementById('ball');if(b&&UI.prevX!=null&&UI.prevX!==x){requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transform=`translate(${x}px,0)`}))}UI.prevX=x}
-function playFlash(g,pre){const u=S.u,nw=[];for(const l of g.log){if(l===pre.top)break;nw.push(l)}const tx=nw.map(l=>l.tx).join(' '),mine=pre.pos===u,o=oth(g,u),du=g.s[u]-pre.s[u],dop=g.s[o]-pre.s[o],sc=du>dop?u:o,dfn=mine?o:u;let f=null;
-  const W=(t,id,c,sub)=>({t,big:1,id,c,sub});
-  if(/TOUCHDOWN/.test(tx))f=W('Touchdown',sc,sc===u?'good':'bad',T(sc).n+' '+T(sc).m);
-  else if(/INTERCEPTED|picked off/.test(tx))f=W('Intercepted',dfn,mine?'bad':'good',T(dfn).ab+' ball');
-  else if(/fumbles/.test(tx)&&g.pos!==pre.pos)f=W('Fumble',dfn,mine?'bad':'good',T(dfn).ab+' recover');
-  else if(/field goal is GOOD/.test(tx))f=W("It's good",sc,sc===u?'good':'bad','Field goal · 3 points');
-  else if(/Safety/.test(tx))f=W('Safety',sc,sc===u?'good':'bad','2 points');
-  else if(/Turnover on downs/.test(tx))f=W('Stopped',dfn,mine?'bad':'good','Turnover on downs');
-  else if(/field goal is no good/.test(tx))f={t:'No good',c:mine?'bad':'good'};
-  else if(/sacked/.test(tx))f={t:'Sack',c:mine?'bad':'good'};
-  else if(/breaks free|wide open|goes deep\.\.\. caught/.test(tx))f={t:'Big play',c:mine?'good':'bad',shake:1};
-  else if(/punt/i.test(tx)&&g.pos!==pre.pos)f={t:'Punt',c:''};
-  else if(/incomplete/i.test(tx))f={t:'Incomplete',c:mine?'bad':'good'};
-  else if(g.pos===pre.pos&&g.down===1&&!du&&!dop&&!g.over&&nw.length===1)f={t:'First down',c:mine?'good':'bad'};
-  UI.flash=f;UI.pop=du>0?u:dop>0?o:null;UI.gain=g.pos===pre.pos&&!du&&!dop&&!g.over?(pre.ytg-g.ytg)*(mine?1:-1):null;UI.tickN=Math.max(1,Math.min(nw.length,3))}
-function gameView(){const g=S.live,u=S.u,uo=g.pos===u,pt=T(g.pos);
-  const tb=(id,hm)=>{const t=T(id);return `<div class="sbt ${hm?'hm':''} ${g.pos===id&&!g.over?'has':''}" style="background:${esc(t.c1)};color:${txtOn(t.c1)}">${badge(id,30)}<div><div class="ab">${esc(t.ab)}</div><div class="rk2">${S.rk[id]<=25?'#'+S.rk[id]:''}${g.pos===id&&!g.over?' <span class="fb" title="Has the ball"></span>':''}</div></div></div>`};
-  const scr=id=>`<div class="scr ${UI.pop===id?'pop':''}">${g.s[id]}</div>`;
-  const dn=['1st','2nd','3rd','4th'][g.down-1]||'4th',ds=g.ytg<=g.dist?'Goal':g.dist,F=UI.flash;
-  const strip=g.over?`<div class="dd"><div class="dn"><span>Final</span></div><div class="sp">${esc(g.lab||'')}</div></div>`:`<div class="dd" style="--pc:${esc(vis(pt))}"><div class="dn"><span>${dn} &amp; ${ds}</span></div><div class="sp">${uo?'Your ball':esc(pt.ab)+' ball'} · ${esc(spot(g))}</div></div>`;
-  const xs=F&&!F.big?`<div class="xs ${F.c}"><b>${F.t}</b>${UI.gain!=null&&UI.gain!==0&&F.t!=='Incomplete'&&F.t!=='Punt'?`<span>${UI.gain>0?'+':''}${UI.gain} yds</span>`:''}</div>`:'';
-  const wipe=F&&F.big?`<div class="wipe ${F.c}" style="--w:${esc(T(F.id).c1)};--wt:${txtOn(T(F.id).c1)};--w2:${esc(T(F.id).c2)}"><div class="wi"><b>${F.t}</b><span>${esc(F.sub||'')}</span></div></div>`:'';
-  let body='';
-  if(g.over){const w=g.s[u]>g.s[oth(g,u)],A=T(g.a),H=T(g.h),bx=g.bx;const st=Object.entries(g.ps).map(([id,s])=>({p:S.ros.find(x=>x.i==id),s})).filter(x=>x.p);
-    const imp=s=>(s.py||0)/22+(s.pt||0)*5-(s.pi||0)*4+(s.ry||0)/9+(s.rt||0)*6+(s.cy||0)/9+(s.ct||0)*6+(s.sk||0)*5+(s.di||0)*7+(s.ff||0)*5;
-    const pog=st.sort((a,b)=>imp(b.s)-imp(a.s))[0];
-    const top=k=>st.filter(x=>x.s[k]).sort((a,b)=>b.s[k]-a.s[k])[0];const qb=top('py'),rb=top('ry'),wr=top('cy'),dfn=top('sk')||top('di');
-    const line=x=>x.s.pa?`${x.s.pc||0}/${x.s.pa}, ${x.s.py||0} yds, ${x.s.pt||0} TD${x.s.pi?', '+x.s.pi+' INT':''}`:x.s.ra&&(x.s.ry||0)>=(x.s.cy||0)?`${x.s.ra} car, ${x.s.ry||0} yds, ${x.s.rt||0} TD`:x.s.rc?`${x.s.rc} rec, ${x.s.cy||0} yds, ${x.s.ct||0} TD`:`${x.s.sk||0} sacks, ${x.s.di||0} INT`;
-    const row=(l,a,h,low)=>{const m=Math.max(a,h,1),la=low?a<h:a>h,lh=low?h<a:h>a;return `<div class="tsr"><b class="${la?'lead':''}">${a}</b><div class="bar rev"><i style="width:${(a/m*100).toFixed(0)}%;background:${vis(A)}"></i></div><span class="l">${l}</span><div class="bar"><i style="width:${(h/m*100).toFixed(0)}%;background:${vis(H)}"></i></div><b class="${lh?'lead':''}">${h}</b></div>`};
-    const pg=(x,l)=>x?`<div class="pog"><span class="ob" style="--o:${tier(x.p.o)}">${x.p.o}</span><div class="grow"><div class="t">${esc(x.p.f+' '+x.p.l)} <span class="mu" style="font-size:13px">${x.p.p}</span></div><div class="mu sm">${l}</div></div></div>`:'';
-    const fs=id=>`<div class="fs ${g.s[id]>g.s[oth(g,id)]?'win':''}">${badge(id,54)}<b>${g.s[id]}</b><span>${esc(T(id).ab)}</span></div>`;
-    body=`<div class="fin ${w?'W':'L'}"><div class="lab">${esc(g.lab||'')}</div><div class="fsc">${fs(g.a)}<div class="fmid"><div class="big">${w?'Win':'Loss'}</div><div class="lab">Final${g.ot?' · OT':''}</div></div>${fs(g.h)}</div></div>
-    ${pog?`<div class="card pogc"><div class="lab Gd">Player of the game</div><div class="pgh"><span class="ob big" style="--o:${tier(pog.p.o)}">${pog.p.o}</span><div class="grow"><div class="pnm">${esc(pog.p.f+' '+pog.p.l)}</div><div class="mu sm">${pog.p.p} · ${YR[Math.min(4,pog.p.y)]}</div></div></div><div class="pgl">${line(pog)}</div></div>`:''}
-    <div class="card"><div class="tsh lab"><span>${esc(A.ab)}</span><span>Team stats</span><span>${esc(H.ab)}</span></div>${row('Total yds',bx[g.a].py+bx[g.a].ry,bx[g.h].py+bx[g.h].ry)}${row('Pass yds',bx[g.a].py,bx[g.h].py)}${row('Rush yds',bx[g.a].ry,bx[g.h].ry)}${row('Turnovers',bx[g.a].to,bx[g.h].to,1)}</div>
-    ${qb||rb||wr||dfn?`<details class="pbp" data-k="lead" ${(UI.dk||{}).lead?'open':''}><summary>Your leaders</summary><div style="padding:0 14px 6px">${pg(qb,qb?line(qb):'')}${rb&&rb!==qb?pg(rb,`${rb.s.ra} car, ${rb.s.ry} yds, ${rb.s.rt||0} TD`):''}${wr?pg(wr,`${wr.s.rc} rec, ${wr.s.cy} yds, ${wr.s.ct||0} TD`):''}${dfn?pg(dfn,`${dfn.s.sk||0} sacks, ${dfn.s.di||0} INT`):''}</div></details>`:''}
-    <button class="btn pri go" style="margin-top:12px" data-a="done">Continue ${ico('chev',20)}</button>`}
-  else{const n=UI.tickN||1,lines=g.log.slice(0,n).reverse().map(l=>l.tx).join(' '),gn=UI.gain;
-    const tick=`<div class="tick">${gn!=null?`<div class="gain ${gn>0?'up':gn<0?'dn':''}">${gn>0?'+':''}${gn}</div>`:`<div class="gain">${ico('bolt',18)}</div>`}<p>${lines}</p></div>`;
-    const c4=g.down===4&&uo,fgd=g.ytg+17,sg2=uo?sugOff(g):sugDef(g),OK={ri:'#5be38f',ro:'#5be38f',ps:'#6cc6ff',pd:'#6cc6ff',pa:'#c58bff'},DK={rs:'#ff9f5a',bl:'#c3d0c9',bz:'#ff6b6b',cv:'#6cc6ff'},TY={ri:'Run',ro:'Run',ps:'Pass',pd:'Pass',pa:'Play action',punt:'Kick',fg:'Kick',rs:'Vs run',bl:'Balanced',bz:'Pressure',cv:'Coverage'};
-    const card=(a,k,nm,h,col,st)=>`<button class="call ${st?'st':''} ${k===sg2?'sg':''}" style="--k:${col}" data-a="${a}" data-v="${k}"><span class="ty">${TY[k]}</span>${k===sg2?'<span class="cl">Coach likes</span>':''}${pdiag(k)}<b>${nm}</b><span class="h">${h}</span></button>`;
-    const sp=c4?card('oc','punt','Punt','Flip the field','#ffc940',1)+(fgd<=60?card('oc','fg','Field goal',fgd+' yards','#ffc940',1):''):'';
-    const calls=uo?sp+Object.entries(PL).map(([k,p])=>card('oc',k,p.n,p.h,OK[k])).join(''):Object.entries(DC).map(([k,p])=>card('dc',k,p.n,p.h,DK[k])).join('');
-    body=`${tick}<div class="pbh"><span class="lab">${uo?'Offense · call a play':'Defense · call a front'}</span><span class="lab" style="color:var(--mu)">${g.ot?'OT':'Q'+g.q} · ${dn} &amp; ${ds}</span></div><div class="calls">${calls}</div>
-    <div class="tools"><button class="btn" data-a="auto">${ico('head',18)}Coach's pick</button><button class="btn" data-a="drive">${ico('ff',18)}Sim drive</button><button class="btn" data-a="fin">${ico('end',18)}Sim to end</button></div>
-    <details class="pbp" data-k="pbp" ${(UI.dk||{}).pbp?'open':''}><summary>Play by play</summary><div class="log">${g.log.slice(0,24).map(l=>`<div><em>${l.q} ${l.t}</em><span>${l.tx}</span></div>`).join('')}</div></details>`}
-  const intro=UI.intro&&!g.over?introView(g,recs()):'';
-  return `<div class="gm"><div class="bug"><div class="sb">${tb(g.a,false)}${scr(g.a)}<div class="clk">${g.over?'FINAL':g.ot?'OT':clock(g.t)}<small>${g.over?(g.ot?'OT':''):g.ot?'Overtime':'Q'+g.q}</small></div>${scr(g.h)}${tb(g.h,true)}</div>${strip}${xs}</div><div class="fldw ${F&&F.shake?'shake':''}">${fieldSVG(g)}${wipe}</div><div class="gbody">${body}</div>${intro}</div>`}
+function playFlash(g,pre){return gdFlash(g,pre)} // game day presentation lives in 94-gameday-ui.js
+function gameView(){return S.live?gdGameView():""}
 
 function phaseChip(){if(S.ph==='off')return 'Offseason';if(S.ph==='reg'){const left=S.sch.length-S.wk-1;return 'Week '+(S.wk+1)+' · '+(left<=0?'Final regular week':left+' to title week')}if(S.ph==='ccg')return 'Conference title week';return 'Playoff · '+(['Quarterfinals','Semifinals','Title game'][+S.ph[2]-1]||'Postseason')}
 function navDot(k,tab){if(k===tab)return '';if(k==='home'&&S.ev&&uGame())return '<i class="dot"></i>';if(k==='recruit'&&S.ph!=='off'&&S.hrs>=5&&S.pool.some(p=>p.b&&p.cm==null))return '<i class="dot"></i>';if(k==='legacy'&&Object.keys(UPG).some(x=>upLvl(x)<UPG[x].max&&S.pts>=upCost(x)))return '<i class="dot"></i>';return ''}
@@ -205,7 +161,5 @@ function playerSheet(id){const x=S.ros.find(p=>p.i===id);if(!x)return '';const C
   <button class="btn wide" data-a="pl" data-v="${x.i}">Close</button></div>`}
 function sugOff(g){const fgd=g.ytg+17,u=S.u,lead=g.s[u]-g.s[oth(g,u)],late=(g.q===2||g.q===4)&&g.t<=150&&lead<0;if(g.down===4){if(g.dist<=1&&g.ytg<=60&&g.ytg>3)return g.dist<=1?'ri':'ps';return fgd<=52?'fg':'punt'}if(late)return g.dist>=10?'pd':'ps';if(g.dist<=3)return 'ri';if(g.dist>=8)return 'ps';return g.down===1?'pa':'ro'}
 function sugDef(g){return g.dist<=3?'rs':g.dist>=8?'cv':g.down===3?'bz':'bl'}
-function introView(g,rc){const A=T(g.a),H=T(g.h),u=S.u,row=(l,a,h)=>{const m=Math.max(a,h);return `<div class="ibr"><b class="${a>=h?'lead':''}">${a}</b><div class="bar rev"><i style="width:${cl((a-40)/58*100,4,100).toFixed(0)}%;background:${vis(A)}"></i></div><span class="l">${l}</span><div class="bar"><i style="width:${cl((h-40)/58*100,4,100).toFixed(0)}%;background:${vis(H)}"></i></div><b class="${h>=a?'lead':''}">${h}</b></div>`};
-  const col=(id,c)=>`<div class="icol ${c}" style="background:linear-gradient(${c==='a'?'115deg':'245deg'},${esc(T(id).c1)},color-mix(in srgb,${esc(T(id).c1)} 45%,#000))">${badge(id,92)}<div class="in">${tn(id)}</div><div class="im">${esc(T(id).m)}</div><div class="ir">${S.rk[id]<=25?'#'+S.rk[id]+' · ':''}${recStr(id,rc)}</div></div>`;
-  return `<div class="intro" data-a="skip"><div class="ilab lab">${esc(g.lab||'')}</div><div class="icols">${col(g.a,'a')}<div class="ivs">VS</div>${col(g.h,'h')}</div><div class="ibars">${row('Offense',A.off,H.off)}${row('Defense',A.def,H.def)}${row('Overall',ovr(g.a),ovr(g.h))}</div><div class="iskip lab">Tap to kick off</div></div>`}
+function introView(g,rc){return gdIntro(g,rc)}
 
