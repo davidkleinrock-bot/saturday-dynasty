@@ -13,8 +13,15 @@ const shotsIx=process.argv.indexOf('--shots');const SHOTS=shotsIx>0?process.argv
   // fresh start
   {const p=await page(null,'fresh');await shot(p,'00-setup');await tap(p,'[data-a="pick"]');await tap(p,'[data-a="start"]');await p.waitForTimeout(300);await shot(p,'01-home');await overflow(p,'fresh home');
     for(const t of ['season','recruit','team','legacy','home']){await tap(p,`[data-a="tab"][data-v="${t}"]`);await overflow(p,'fresh '+t);await shot(p,'02-'+t)}
+    // recruiting: find, add to board, open a prospect sheet, set a plan
+    await tap(p,'[data-a="tab"][data-v="recruit"]');await tap(p,'[data-a="rt"][data-v="find"]');await overflow(p,'recruit find');await shot(p,'06-recruit-find');
+    for(let i=0;i<4;i++)await tap(p,'.radd');await tap(p,'[data-a="rt"][data-v="board"]');await overflow(p,'recruit board');await shot(p,'06-recruit-board');
+    if(await tap(p,'.rmain')){await p.waitForTimeout(300);await overflow(p,'recruit sheet');await shot(p,'06-recruit-sheet');await tap(p,'[data-a="rsc"]');await tap(p,'[data-a="ro"]');await tap(p,'[data-a="rcn"][data-v$=":2"]');await tap(p,'[data-a="rnl"][data-v$=":1"]');
+      await p.evaluate(()=>{const s=document.querySelector('.psheet');if(s)s.scrollTop=9999});await shot(p,'06-recruit-sheet2');await tap(p,'.psheet .btn[data-a="rq"]')}
+    await tap(p,'[data-a="rt"][data-v="class"]');await overflow(p,'recruit class');await shot(p,'06-recruit-class');await tap(p,'[data-a="tab"][data-v="home"]');
     if(await tap(p,'[data-a="play"]')){await tap(p,'[data-a="skip"]');await shot(p,'03-game');for(let i=0;i<12;i++){if(!(await tap(p,'[data-a="oc"]')))await tap(p,'[data-a="dc"]')}await overflow(p,'fresh game');await shot(p,'04-game-mid');await tap(p,'[data-a="fin"]');await tap(p,'[data-a="done"]')}
-    for(let i=0;i<14;i++){if(!(await tap(p,'[data-a="sim"]')))await tap(p,'[data-a="adv"]')}await shot(p,'05-late');await p.close()}
+    for(let i=0;i<14;i++){if(!(await tap(p,'[data-a="sim"]')))await tap(p,'[data-a="adv"]')}await shot(p,'05-late');
+    await tap(p,'[data-a="tab"][data-v="recruit"]');await tap(p,'[data-a="rt"][data-v="board"]');await overflow(p,'recruit late');await shot(p,'07-recruit-late');for(const k of ['class','portal']){if(await tap(p,`[data-a="rt"][data-v="${k}"]`)){await overflow(p,'recruit late '+k);await shot(p,'07-recruit-'+k)}}await p.close()}
   const FX=path.join(__dirname,'..','tests','fixtures');
   for(const f of fs.readdirSync(FX)){const p=await page(fs.readFileSync(path.join(FX,f),'utf8'),f);const txt=await p.evaluate(()=>document.body.innerText);if(/Pick your school|Choose your school/i.test(txt)&&!/fresh/.test(f))errs.push(f+': save did not load, setup screen shown');
     await shot(p,'fx-'+f.replace('.json',''));for(const t of ['season','recruit','team','legacy','home']){await tap(p,`[data-a="tab"][data-v="${t}"]`)}await overflow(p,f);await p.close()}

@@ -18,6 +18,7 @@ An original college football coaching game that ships as ONE self-contained `ind
 - `on('event',fn)` / `emit('event',...)`: hooks. Existing: `newSeason`, `userGameEnd(gm,g)`, `roundPlayed(games)`, `ranked`, `endSeason(off)`, `beforeNewYear`. Add new emits where you need them.
 - `ACT.name=v=>{...}`: new UI actions (buttons use `data-a="name" data-v="..."`), checked before built-in actions.
 - `addSlot('home.top',()=>html)` + `slot('home.top')` inside a view: inject UI without rewriting views.
+- Top-level names share one scope across all modules: prefix module-private helpers (e.g. `rcHash`, not `hsh`). The build fails on duplicates.
 - Put each feature in its own new module file (e.g. `src/js/32-portal.js`), and keep edits to shared files small and surgical.
 
 ## Hard rules
