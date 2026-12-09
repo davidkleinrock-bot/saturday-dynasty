@@ -5,10 +5,11 @@ function act(a,v){
   if(a==='start'){const gv=id=>((document.getElementById(id)||{}).value||'').trim();const c1=gv('sc1'),c2=gv('sc2');newDynasty(gv('cname')||'Coach',UI.sel,{n:gv('sn'),m:gv('sm'),ab:gv('sab'),c1:/^#[0-9a-f]{6}$/i.test(c1)?c1:'',c2:/^#[0-9a-f]{6}$/i.test(c2)?c2:''});UI.tab='home';UI.anim=1;save();render();return}
   if(!S)return;
   if(recruitAct(a,v))return; // recruiting actions live in 91-recruit-views.js
+  if(typeof rosterAct==='function'&&rosterAct(a,v))return;
   if(a==='seg'){UI.seg=v;UI.anim=1;render();return}
   if(a==='go'){UI.tab='season';UI.seg=v==='t25'?'t25':'conf';UI.rk=v;UI.anim=1;render();return}
   if(a==='rpos'){UI.rpos=v;UI.open=null;render();return}
-  if(a==='tab'){UI.tab=v;UI.open=null;UI.reset=0;UI.edit=null;UI.anim=1;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
+  if(a==='tab'){UI.tab=v;UI.open=null;UI.sid=null;UI.reset=0;UI.edit=null;UI.anim=1;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
   if(a==='play'){const gm=uGame();if(!gm)return;const g=newGame(gm.h,gm.a);g.lab=gLabel(gm);S.live=g;UI.prevX=null;UI.anim=1;UI.flash=null;UI.gain=null;UI.tickN=1;UI.intro=1;save();render();if(typeof setTimeout!=='undefined'&&typeof document!=='undefined'&&document.body)setTimeout(()=>{if(UI.intro){UI.intro=0;render()}},3200);return}
   if(a==='sim'){const gm=uGame();if(!gm)return;const g=newGame(gm.h,gm.a,true);simGame(g);finishUser(g);const r=S.lastRes;save();render();if(r)toast(`${r.won?'Won':'Lost'} ${r.us}-${r.them}`);return}
   if(a==='adv'){completeRound();save();render();return}
@@ -20,6 +21,8 @@ function act(a,v){
     if(['oc','dc','auto','drive'].includes(a))playFlash(g,pre);else{UI.flash=null;UI.gain=null;UI.tickN=1}
     save();render();return}
   if(a==='rk'){UI.rk=v;render();return}
+  if(a==='poll'){UI.pl=v;render();return}
+  if(a==='team'){UI.sid=v==='me'?null:+v;UI.tab='season';UI.seg='sched';UI.anim=1;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
   if(a==='pl'){UI.open=UI.open===+v?null:+v;render();return}
   const P=()=>S.pool.find(p=>p.i==v);
   if(a==='rt'){UI.rt=v;render();return}if(a==='rp'){UI.rp=v;render();return}if(a==='rs'){UI.rs=+v;render();return}
@@ -29,7 +32,7 @@ function act(a,v){
   if(a==='next'){S.off.step++;UI.anim=1;save();render();document.getElementById('main').scrollTop=0;return}
   if(a==='job'){takeJob(+v);nextYear();UI.tab='home';UI.anim=1;save();render();toast(`Welcome to ${T(S.u).n}`);return}
   if(a==='stay'){nextYear();UI.tab='home';UI.anim=1;save();render();return}
-  if(a==='saveTeam'){const t=T(UI.edit??S.u),g=id=>document.getElementById(id).value.trim();t.n=g('en')||t.n;t.m=g('em')||t.m;t.ab=(g('eab')||t.ab).toUpperCase().slice(0,4);const c1=g('ec1'),c2=g('ec2');if(/^#[0-9a-f]{6}$/i.test(c1))t.c1=c1;if(/^#[0-9a-f]{6}$/i.test(c2))t.c2=c2;save();render();toast('School saved');return}
+  if(a==='saveTeam'){const t=T(UI.edit??S.u),g=id=>document.getElementById(id).value.trim();t.n=g('en')||t.n;t.m='';t.ab=(g('eab')||t.ab).toUpperCase().slice(0,4);const c1=g('ec1'),c2=g('ec2');if(/^#[0-9a-f]{6}$/i.test(c1))t.c1=c1;if(/^#[0-9a-f]{6}$/i.test(c2))t.c2=c2;save();render();toast('School saved');return}
   if(a==='copy'){const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const ta=document.getElementById('code');try{navigator.clipboard.writeText(code).then(()=>toast('Save code copied'),()=>{ta.value=code;ta.select();toast('Select all and copy the code below')})}catch(e){ta.value=code;toast('Copy the code below')}return}
   if(a==='load'){try{const s=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('code').value.trim()))));if(okSave(s)&&s.T.length>=40){S=upgradeSave(s);UI.tab='home';save();render();toast('Save loaded')}else throw 0}catch(e){toast("That code didn't work")}return}
   if(a==='reset'){if(!UI.reset){UI.reset=1;render();return}S=null;UI.reset=0;UI.sel=null;try{localStorage.removeItem(KEY)}catch(e){}if(DB)DB.collection('data/users/'+UID).doc('dynasty').delete().catch(()=>{});render();return}

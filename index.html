@@ -631,6 +631,59 @@ button.li:active{background:var(--pn3)}
 .custom{transition:background .3s}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
 
+
+/* ---------- roster, depth, practice (Workstream D) ---------- */
+.hstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.hstrip>*{border-radius:10px;background:var(--pn);border:1px solid var(--ln);padding:8px 4px;text-align:center;min-height:52px}
+.hstrip b{display:block;font:800 22px/1 var(--d);font-variant-numeric:tabular-nums}
+.hstrip span{font:700 11px/1 var(--d);letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+.xc{display:inline-flex;align-items:center;height:18px;padding:0 6px;margin-left:3px;border-radius:5px;background:var(--pn3);border:1px solid var(--ln2);font:700 11px/1 var(--d);text-transform:uppercase;letter-spacing:.05em;color:var(--mu);vertical-align:1px;white-space:nowrap}
+.xc.t1{color:#bfe6ff;border-color:#3b6f8f}.xc.t2{color:#ffe8a8;border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:color-mix(in srgb,var(--gold) 14%,var(--pn3))}
+.xc.t3{color:#06100b;background:linear-gradient(90deg,#5be38f,#ffc940);border-color:transparent}
+.xc.inj{color:#fff;background:var(--loss);border-color:transparent}.xc.off{color:var(--ink)}
+.xc.hot{color:#ffd0a8;border-color:#a8572b}.xc.cold{color:#bcd7ff;border-color:#3d5a8a}.xc.rs{color:var(--mu)}
+.xc.big{height:26px;font-size:15px;padding:0 10px}
+.rrow .s{white-space:normal;line-height:1.5}
+.rob{position:relative;flex-direction:column;gap:1px}
+.rob small{font:700 10px/1 var(--d);opacity:.65}
+.rside{flex:none;width:58px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.rside .rk{font:800 13px/1 var(--d);text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.wbar{display:inline-block;width:52px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;vertical-align:middle}
+.wbar i{display:block;height:100%;border-radius:3px}
+.rep{margin-bottom:12px;padding:12px 14px}
+.rpl{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:baseline;font-size:14px;margin-top:4px}
+.dhd{display:flex;align-items:center;justify-content:space-between;min-height:40px;margin-bottom:4px}
+.drow{padding:6px 6px 6px 10px;gap:8px}
+.drow .dn{flex:none;width:18px;font:800 15px/1 var(--d);color:var(--mu2);text-align:center}
+.dnm{text-align:left;min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.dnm .s{white-space:normal}
+.upb{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:16px;color:var(--ink);background:var(--pn3);border:1px solid var(--ln2)}
+span.upb{background:none;border:0}
+.li.dim{opacity:.6}
+.seg.sm3 button{font-size:13px;min-height:44px;letter-spacing:.02em}
+.card.pgc{margin-top:10px}
+.pgh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.pgh h3{margin:0}
+.mseg{display:flex;gap:3px;padding:3px;border-radius:10px;background:var(--pn);border:1px solid var(--ln)}
+.mseg button{flex:1;min-width:40px;min-height:40px;border-radius:7px;font:800 12px/1 var(--d);text-transform:uppercase;letter-spacing:.03em;color:var(--mu)}
+.mseg.big button{font-size:14px;min-height:44px}
+.mseg button.on{background:var(--tc);color:var(--tct)}
+.mseg button.ovr:not(.on){box-shadow:inset 0 0 0 1px var(--tc2)}
+.pprev{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:13px;color:var(--mu)}.pprev b{color:var(--ink)}
+.pov{margin:10px 0 0;padding:0 10px}
+.prow{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--ln)}
+.prow .pnm{min-width:0;text-align:left;font-size:14px;min-height:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .pnm .wbar{width:28px;margin-left:4px}
+.prow .mseg{flex:none;width:186px}
+.why{margin:6px 0 8px;padding-left:18px;font-size:14px;color:var(--mu)}.why li+li{margin-top:3px}
+.ract{display:flex;gap:8px;flex-wrap:wrap}
+.btn[disabled]{opacity:.5}
+.hist>div{display:grid;grid-template-columns:3.2em 2.4em 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--ln);font-size:14px}
+.hist>div:first-child{border-top:0}
+.ups{display:flex;flex-direction:column;gap:8px}
+.upc{display:flex;align-items:center;gap:8px;padding:12px;border-radius:14px;background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 22%,var(--pn2)),var(--pn));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);animation:upIn .5s var(--ease) both}
+.upc .t{font:700 18px/1.1 var(--d);text-transform:uppercase}
+@keyframes upIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.psheet .pcs{margin-top:14px}.psheet .pcs .btn{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -643,18 +696,27 @@ const R=Math.random,ri=(a,b)=>Math.floor(a+R()*(b-a+1)),rf=(a,b)=>a+R()*(b-a),cl
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='saturday-dynasty-v1';
-const CONF=['Coastal League','Heartland League','Southern Pines','Frontier Conference'];
-const REG=['East','Midwest','South','West'];
-const TD0=[
-['Kingsbridge','Knights','KNG','#5b2a86','#e0c068',88],['Harbor City','Gulls','HBC','#1d4e89','#f2c14e',83],['Marlow State','Marauders','MAR','#a4161a','#f5f3f4',79],['Wexford','Wolves','WEX','#2b2d42','#8d99ae',76],['Pinecrest Tech','Engineers','PTC','#c75000','#222222',74],['Bayport','Pelicans','BAY','#0f7c8c','#f4a259',70],['Ashford','Foxes','ASH','#7a1f2b','#e9c46a',68],['Grayson State','Bison','GSU','#3b5b2a','#d9b26f',66],['Saltmarsh','Herons','SAL','#4a6fa5','#ffffff',61],['Cedar Ridge','Rams','CDR','#146b3a','#f1e4c3',58],
-['Prairie State','Stampede','PRS','#9b1d20','#f0e6d2',86],['Ironwood','Miners','IRW','#1c3144','#d4a017',82],['Fort Lyle','Cavalry','FTL','#1f3a93','#e74c3c',78],['Ridgeway','Rangers','RDG','#006d5b','#f2f2f2',75],['Maple Falls','Lumberjacks','MPF','#8c2f1b','#7fd1a5',72],['Blue River','Otters','BRV','#0b6e99','#ffd166',69],['Clearwater Tech','Comets','CWT','#3a0ca3','#4cc9f0',67],['Redfield','Raptors','RED','#b5121b','#f1f1f1',64],['Hollow Creek','Hornets','HOL','#222222','#ffc300',60],['Granite Bluff','Goats','GRB','#5c677d','#e5e5e5',57],
-['Magnolia State','Monarchs','MAG','#6a0d2f','#f5d0a9',87],['Palmetto Bay','Sharks','PAL','#005f73','#94d2bd',84],['Delta Valley','Gators','DEL','#1b5e20','#ff8f00',80],['Live Oak','Lions','LOK','#4b2e83','#d8c690',76],['Tidewater','Titans','TDW','#0a2342','#2ca58d',73],['Cypress Point','Cougars','CYP','#b23a48','#fcb9b2',70],['Bayou Tech','Bayhawks','BYT','#3d405b','#e07a5f',67],['Copper Springs','Coyotes','CPS','#b87333','#2e2e2e',64],['Crescent Bay','Crusaders','CRB','#12355b','#ff5a6e',61],['Sable Coast','Stingrays','SAB','#2f3e46','#a7d1b1',58],
-['Canyon State','Condors','CNY','#bf360c','#ffe0b2',85],['Summit Valley','Eagles','SUM','#0d47a1','#ffca28',83],['Sierra Tech','Sentinels','SIT','#37474f','#ff7043',78],['Timberline','Bears','TBL','#3e2723','#a5d6a7',75],['Mesa Grande','Mustangs','MES','#8e24aa','#fdd835',72],['Silver Peak','Scorpions','SLP','#455a64','#cfd8dc',69],['High Desert','Hawks','HDH','#e65100','#4e342e',66],['Westport','Sea Lions','WSP','#00695c','#fff59d',63],['Redrock','Rattlers','RRK','#a1260d','#f4e1c1',60],['Golden Plains','Pronghorns','GPL','#8a6a00','#ffe08a',56]];
+const CONF=['Seaboard Conference','Magnolia Conference','Heartland League','Prairie Conference','Mesa Conference','Redwood Conference'];
+const REG=['Atlantic','Southeast','Great Lakes','Plains','Mountain','Pacific']; // recruiting regions (team t.rg, prospect p.rg)
+const TD0=[ // 72 schools: [name, (no mascot), shield letters, main, trim, prestige, region]; 12 per conference in CONF order, rows 2k/2k+1 are rivals
+['Penn State','','PSU','#041e42','#ffffff',86,0],['Maryland','','MD','#e03a3e','#ffd520',66,0],['Virginia','','UVA','#232d4b','#f84c1e',64,0],['Virginia Tech','','VT','#630031','#cf4420',71,0],['North Carolina','','UNC','#7bafd4','#13294b',72,0],['North Carolina State','','NCST','#cc0000','#ffffff',70,0],
+['Pittsburgh','','PITT','#003594','#ffb81c',69,0],['West Virginia','','WVU','#002855','#eaaa00',69,0],['Syracuse','','SYR','#f76900','#000e54',65,0],['Boston College','','BC','#8a100b','#bc9b6a',63,0],['Louisville','','LOU','#ad0000','#000000',72,1],['Cincinnati','','CIN','#e00122','#000000',66,2],
+['Alabama','','ALA','#9e1b32','#ffffff',91,1],['Auburn','','AUB','#0c2340','#e87722',79,1],['Georgia','','UGA','#ba0c2f','#000000',91,1],['Florida','','FLA','#0021a5','#fa4616',82,1],['Florida State','','FSU','#782f40','#ceb888',80,1],['Miami','','MIA','#f47321','#005030',79,1],
+['Mississippi','','MISS','#ce1126','#14213d',77,1],['Mississippi State','','MSST','#660000','#ffffff',68,1],['Tennessee','','TENN','#ff8200','#ffffff',81,1],['Kentucky','','UK','#0033a0','#ffffff',68,1],['Louisiana State','','LSU','#461d7c','#fdd023',86,1],['Arkansas','','ARK','#9d2235','#ffffff',70,1],
+['Ohio State','','OSU','#bb0000','#666666',92,2],['Michigan','','MICH','#00274c','#ffcb05',88,2],['Michigan State','','MSU','#18453b','#ffffff',72,2],['Indiana','','IND','#990000','#eeedeb',70,2],['Wisconsin','','WIS','#c5050c','#ffffff',76,2],['Minnesota','','MINN','#7a0019','#ffcc33',69,2],
+['Iowa','','IOWA','#000000','#ffcd00',75,2],['Iowa State','','ISU','#c8102e','#f1be48',70,2],['Illinois','','ILL','#13294b','#e84a27',67,2],['Northern Illinois','','NIU','#ba0c2f','#000000',58,2],['Ohio','','OHIO','#00694e','#ffffff',58,2],['Toledo','','TOL','#15397f','#ffda00',60,2],
+['Texas','','TEX','#bf5700','#ffffff',89,3],['Texas Tech','','TTU','#cc0000','#000000',70,3],['Oklahoma','','OU','#841617','#fdf9d8',85,3],['Oklahoma State','','OKST','#ff7300','#000000',74,3],['Kansas','','KU','#0051ba','#e8000d',63,3],['Kansas State','','KSU','#512888','#d1d1d1',72,3],
+['Missouri','','MIZ','#f1b82d','#000000',74,3],['Nebraska','','NEB','#e41c38','#ffffff',74,3],['Houston','','HOU','#c8102e','#ffffff',64,3],['Tulsa','','TLSA','#002d72','#c5b783',57,3],['North Texas','','UNT','#00853e','#ffffff',57,3],['Texas State','','TXST','#501214','#8d734a',57,3],
+['Arizona','','ARIZ','#cc0033','#003366',70,4],['Arizona State','','ASU','#8c1d40','#ffc627',72,4],['Colorado','','COLO','#cfb87c','#000000',72,4],['Utah','','UTAH','#cc0000','#ffffff',78,4],['Colorado State','','CSU','#1e4d2b','#c8c372',60,4],['Wyoming','','WYO','#492f24','#ffc425',59,4],
+['New Mexico','','UNM','#ba0c2f','#a7a8aa',54,4],['New Mexico State','','NMSU','#861f41','#ffffff',52,4],['Boise State','','BSU','#0033a0','#d64309',72,4],['Idaho','','IDHO','#b5985a','#000000',52,4],['Utah State','','USU','#0f2439','#8a8d8f',60,4],['Nevada','','NEV','#003366','#807f84',56,4],
+['Oregon','','ORE','#154733','#fee123',88,5],['Oregon State','','ORST','#dc4405','#000000',66,5],['Washington','','WASH','#4b2e83','#b7a57a',82,5],['Washington State','','WSU','#981e32','#5e6a71',66,5],['California','','CAL','#003262','#fdb515',68,5],['Sacramento State','','SAC','#043927','#c4b581',52,5],
+['Fresno State','','FRES','#db0032','#002e6d',63,5],['San Jose State','','SJSU','#0055a2','#e5a823',58,5],['San Diego State','','SDSU','#a6192e','#000000',62,5],['Hawaii','','HAW','#024731','#ffffff',56,5],['Montana','','MONT','#70003c','#999999',56,4],['Montana State','','MTST','#003875','#b9975b',57,4]
+];
 const FN='Jalen Marcus DeShawn Tyler Caleb Isaiah Jaylen Malik Bryce Cole Tre Darius Ethan Logan Xavier Javon Hunter Cam Jordan Trey Mason Elijah Quincy Roman Andre Devin Zion Kade Brody Colton Micah Josiah Terrell Nico Rashad Grant Dante Cooper Landon Amari Keon Drew Silas Tavion Reid Omar Jace Beau Kamari Luke Zach Miles Theo Dakota Corey Emeka Kobe Riley Jett Ty'.split(' ');
 const LN='Brooks Hale Carter Jennings Moss Whitfield Sanders Pryor Okafor Delgado Reeves Lockett Banks Holloway Fairley Mercer Dawson Price Calloway Vance Tatum Odom Kincaid Bishop Garner Ruffin Marsh Cobb Abernathy Pruitt Stokes Langford Mack Pettaway Shelton Ingram Wofford Boykin Haskins Truitt Ellison Barlow Cantrell Fontenot Hargrove Neal Rhodes Sims Thibodeaux Upshaw Varner Walton Yates Zeller Adeyemi Burrell Castillo Dunbar Easley Fuller Gaines Hollis Irby Jamison Kemp Lyle Mayfield Nash Oakes Pickens Quarles Rollins Strickland Tolliver Underwood Whitaker'.split(' ');
-const BOWLS=['Magnolia Bowl','Desert Classic','Harbor Lights Bowl','Evergreen Bowl','Lone Pine Bowl','Gulf Coast Classic','Canyon Bowl','Lakeshore Bowl','Bluegrass Bowl','Pacific Mist Bowl'];
-const TROPHY=['Old Lantern','Iron Skillet','Brass Bell','Golden Spur','Timber Axe','Harbor Cup','Copper Kettle','Silver Spike','Prairie Plow','Lighthouse Trophy','Canyon Saddle','Magnolia Cup','Bayou Paddle','Frontier Rifle','Oak Leaf','Tide Bell','Granite Boot','River Oar','Summit Flag','Desert Lantern'];
-const RPAIR=[[0,3],[1,2],[4,7],[5,6],[8,9]];
+const BOWLS=['Evergreen Bowl','Desert Classic','Harbor Lights Bowl','Lone Pine Bowl','Gulf Coast Classic','Canyon Bowl','Lakeshore Bowl','Rolling Hills Bowl','Pacific Mist Bowl','Riverboat Bowl','Prairie Wind Bowl','Copper State Bowl','Sunrise Bowl','Saltwater Bowl','Red Clay Bowl','Blue Ridge Bowl','Cypress Bowl','Silver Spur Bowl','Northern Lights Bowl','Old Mission Bowl','Lighthouse Bowl','Granite Bowl','Sandhills Bowl','Starlight Bowl','Iron Range Bowl','High Timber Bowl'];
+const TROPHY=['Keystone Bell','Blue Ridge Lantern','Longleaf Pine Trophy','Coal Lamp','Erie Canal Cup','Ohio River Oar','Yellowhammer Cup','Okefenokee Trophy','Everglades Cup','Delta Lantern','Cumberland Jug','Ozark Paddle','Great Lakes Crown','Mackinac Bell','Timber Saw','Golden Corn Trophy','Corn Belt Lamp','Maumee Anchor','Caprock Spur','Red Dirt Bell','Flint Hills Plow','River Drum','Oil Derrick Trophy','Hill Country Saddle','Saguaro Cup','Summit Flag','Front Range Rifle','Rio Grande Lantern','Snake River Oar','Great Basin Spike','Cascade Timber','Puget Sound Bell','Gold Rush Pan','Orchard Lantern','Pacific Paddle','Treasure State Spur'];
+const RPAIR=[[0,1],[2,3],[4,5],[6,7],[8,9],[10,11]]; // rival slots inside a conference of 12
 const MOT={fac:'Facilities',aca:'Academics',win:'Contender',pt:'Playing time',pro:'Pro potential',home:'Close to home'};
 const DEV=['Bust','Solid','Gem'];
 const POS=['QB','RB','WR','TE','OL','DL','LB','CB','S','K','P'];
@@ -680,7 +742,7 @@ const on=(ev,f)=>(HOOKS[ev]||(HOOKS[ev]=[])).push(f);
 function emit(ev,...a){for(const f of HOOKS[ev]||[]){try{f(...a)}catch(e){if(typeof console!=='undefined')console.error('hook '+ev,e)}}}
 /* ---------- teams & players ---------- */
 const T=id=>S.T[id];
-const tn=id=>esc(T(id).n), tm=id=>esc(T(id).n+' '+T(id).m);
+const tn=id=>esc(T(id).n), tm=tn; // schools have no mascots: tm() kept as an alias of tn()
 const ovr=id=>Math.round((T(id).off+T(id).def)/2);
 const pstar=pr=>cl(Math.round((pr-46)/9),1,5);
 const grade=v=>v>=92?'A+':v>=86?'A':v>=81?'B+':v>=76?'B':v>=71?'C+':v>=66?'C':'D';
@@ -690,11 +752,53 @@ const txtOn=h=>{try{return lum(h)>.38?'#0b130f':'#ffffff'}catch(e){return '#fff'
 function badge(id,sz){const t=T(id),fg=txtOn(t.c1),ab=esc(t.ab);const fs=ab.length>3?17:21;return `<svg class="badge" width="${sz}" height="${Math.round(sz*1.15)}" viewBox="0 0 60 69" aria-hidden="true"><path d="M30 2 56 10v24c0 17-11 27-26 33C15 61 4 51 4 34V10Z" fill="${esc(t.c1)}" stroke="${esc(t.c2)}" stroke-width="4"/><path d="M30 8 50 14v20c0 13-8 21-20 26" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3"/><text x="30" y="${fs>18?42:41}" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="${fs}" fill="${fg}">${ab}</text></svg>`}
 function newPlayer(p,o,y){o=cl(Math.round(o),38,96);const x=R();return{i:++S.pid,f:pick(FN),l:pick(LN),p,y,o,pt:cl(o+ri(2,20),o,99),st:cl(Math.round((o-44)/8),1,5),dv:x<.15?0:x<.85?1:2,s:{},c:{}}}
 function genRoster(t){const r=[];for(const p of POS)for(let i=0;i<NEED[p];i++){const base=OW[p]?t.off:DW[p]?t.def:Math.max(60,t.off-4);const st=i<START[p];r.push(newPlayer(p,base+(st?rf(-5,5):rf(-17,-6)),ri(1,4)))}return r}
-function starters(p){return S.ros.filter(x=>x.p===p).sort((a,b)=>b.o-a.o).slice(0,START[p])}
+// depth() and posVal() live in 35-roster.js: effective ratings, injured / week-off players skipped
+function starters(p){return depth(p).slice(0,START[p])}
 const avgO=a=>a.length?a.reduce((s,x)=>s+x.o,0)/a.length:40;
-function calcUR(){let off=0,def=0;for(const p in OW)off+=OW[p]*avgO(starters(p));for(const p in DW)def+=DW[p]*avgO(starters(p));S.ur={off:Math.round(off),def:Math.round(def),k:avgO(starters('K')),p:avgO(starters('P'))};T(S.u).off=S.ur.off;T(S.u).def=S.ur.def}
+function calcUR(){let off=0,def=0;for(const p in OW)off+=OW[p]*posVal(p);for(const p in DW)def+=DW[p]*posVal(p);S.ur={off:Math.round(off),def:Math.round(def),k:posVal('K'),p:posVal('P')};T(S.u).off=S.ur.off;T(S.u).def=S.ur.def}
 const tK=id=>id===S.u?S.ur.k:72;
 
+
+/* ---------- league structure (v2): 72 schools, 6 conferences of 12 ----------
+   Each team carries t.sk (its row in TD0), t.cf (conference index into CONF), t.rg (recruiting region into REG).
+   Rival of school row k is row k^1; its trophy is TROPHY[k>>1]. */
+const CSZ=12;
+const confs=()=>[...new Set(S.T.map(t=>t.cf))].sort((a,b)=>a-b);
+const cfn=c=>CONF[c]||'Conference', cfs=c=>cfn(c).split(' ')[0];
+function schoolTeam(sk,id){const d=TD0[sk];return{id,sk,n:d[0],m:'',ab:d[2],c1:d[3],c2:d[4],cf:Math.floor(sk/CSZ),rg:d[6],pr:d[5],fac:cl(Math.round((d[5]-50)/9)+ri(-1,1),1,5),aca:ri(1,5),riv:null,tr:null,off:cl(Math.round(d[5]*.75+18)+ri(-3,3),50,95),def:cl(Math.round(d[5]*.75+18)+ri(-3,3),50,95)}}
+function setRivals(){const by={};for(const t of S.T)by[t.sk]=t;for(const t of S.T){const o=by[t.sk^1];if(o){t.riv=o.id;t.tr=TROPHY[t.sk>>1]}}}
+// Grows a 40-team v1 league to the full 72 (called from newSeason, between seasons only).
+function expandLeague(){const used=new Set(S.T.map(t=>t.sk));TD0.forEach((d,sk)=>{if(!used.has(sk))S.T.push(schoolTeam(sk,S.T.length))});
+  for(const t of S.T){const d=TD0[t.sk];t.cf=Math.floor(t.sk/CSZ);t.rg=d[6]}setRivals();upgradeSave(S);
+  news(`The league expands to ${S.T.length} schools in ${confs().length} conferences, with a 12-team playoff.`)}
+/* v1 default school names and mascots (original/index.v1.html TD0), used only to upgrade old saves */
+const V1N=[["Kingsbridge","Knights"],["Harbor City","Gulls"],["Marlow State","Marauders"],["Wexford","Wolves"],["Pinecrest Tech","Engineers"],["Bayport","Pelicans"],["Ashford","Foxes"],["Grayson State","Bison"],["Saltmarsh","Herons"],["Cedar Ridge","Rams"],["Prairie State","Stampede"],["Ironwood","Miners"],["Fort Lyle","Cavalry"],["Ridgeway","Rangers"],["Maple Falls","Lumberjacks"],["Blue River","Otters"],["Clearwater Tech","Comets"],["Redfield","Raptors"],["Hollow Creek","Hornets"],["Granite Bluff","Goats"],["Magnolia State","Monarchs"],["Palmetto Bay","Sharks"],["Delta Valley","Gators"],["Live Oak","Lions"],["Tidewater","Titans"],["Cypress Point","Cougars"],["Bayou Tech","Bayhawks"],["Copper Springs","Coyotes"],["Crescent Bay","Crusaders"],["Sable Coast","Stingrays"],["Canyon State","Condors"],["Summit Valley","Eagles"],["Sierra Tech","Sentinels"],["Timberline","Bears"],["Mesa Grande","Mustangs"],["Silver Peak","Scorpions"],["High Desert","Hawks"],["Westport","Sea Lions"],["Redrock","Rattlers"],["Golden Plains","Pronghorns"]];
+const V1CF=[0,2,1,5]; // v1 conference -> v2 conference (Coastal->Seaboard, Heartland->Heartland, Southern Pines->Magnolia, Frontier->Redwood)
+// v1 team i -> TD0 row: v1 rival pairs (best first) map onto the five strongest rival pairs of the matching v2 conference.
+function v1Map(){const out=[],VP=[[0,3],[1,2],[4,7],[5,6],[8,9]];
+  for(let c=0;c<4;c++){const base=V1CF[c]*CSZ,prs=[0,1,2,3,4,5].map(k=>[base+2*k,base+2*k+1].sort((a,b)=>TD0[b][5]-TD0[a][5])).sort((a,b)=>TD0[b[0]][5]-TD0[a[0]][5]);
+    VP.forEach(([x,y],k)=>{out[c*10+x]=prs[k][0];out[c*10+y]=prs[k][1]})}return out}
+onUpgrade(S=>{
+  S.bowls??=[];S.cp??={};S.pcp??={};S.cr??={};S.pcr??={};
+  if(!S.lg&&S.T.length===40&&S.T[0].sk==null){ // v1 league: rename to place-name schools, drop mascots, keep ids/ratings/history
+    const map=v1Map(),rep=new Map(),up=new Map(),add=(a,b)=>{if(a&&a!==b&&!rep.has(a))rep.set(a,b)};
+    S.T.forEach((t,i)=>{const sk=map[i],d=TD0[sk],v=V1N[i]||['',''],custom=t.n!==v[0],nn=custom?t.n:d[0];
+      for(const m of new Set([t.m,v[1]]))if(m){add(t.n+' '+m,nn);add(esc(t.n)+' '+esc(m),esc(nn));up.set(m.toUpperCase(),nn.toUpperCase())}
+      if(!custom){add(t.n,nn);t.n=d[0];t.ab=d[2];t.c1=d[3];t.c2=d[4]}
+      t.m='';t.sk=sk;t.cf=V1CF[t.cf]??t.cf;t.rg=d[6]});
+    for(const g of S.ccg||[])if(g.cf!=null)g.cf=V1CF[g.cf]??g.cf;
+    const keys=[...rep.keys()].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    const rx=keys.length?new RegExp(keys.join('|'),'g'):null,fix=s=>rx&&typeof s==='string'?s.replace(rx,m=>rep.get(m)):s;
+    S.news=(S.news||[]).map(fix);
+    for(const c of S.champs||[])if(S.T[c.id])c.n=S.T[c.id].n;
+    for(const h of S.hist||[])h.n=fix(h.n);
+    for(const id in S.rec||{})for(const k in S.rec[id]){const r=S.rec[id][k];if(r&&r.n)r.n=fix(r.n)}
+    if(S.live){S.live.lab=fix(S.live.lab);for(const l of S.live.log||[]){l.tx=fix(l.tx);for(const [m,n] of up)l.tx=l.tx.split('TOUCHDOWN '+m+'!').join('TOUCHDOWN '+n+'!')}}
+    if(S.lastRes)S.lastRes.lab=fix(S.lastRes.lab);
+  }
+  for(const t of S.T){t.m='';if(t.sk!=null)t.rg??=TD0[t.sk][6];t.rg??=t.cf}
+  S.lg=1;
+});
 /* ---------- school grades (shared API) ----------
    Every school carries letter grades that recruits and players care about. Grades are
    computed live from team state (0-100 numbers), so they move as the program wins or slides.
@@ -744,44 +848,76 @@ function gradeNum(id,k,ctx){const t=T(id),u=id===S.u,rk=(S.rk&&S.rk[id])||99,c=S
 function teamPrestige(id){const ks=['win','trad','pro','brand','atm','fac','conf'];const a=ks.reduce((s,k)=>s+gradeNum(id,k),0)/ks.length;return cl(Math.round((a-45)/9*2)/2,0.5,5)}
 /* ---------- dynasty setup & schedule ---------- */
 function newDynasty(coach,uid,cust){
-  S={v:1,at:0,yr:2027,pid:0,u:uid,T:TD0.map((d,i)=>({id:i,n:d[0],m:d[1],ab:d[2],c1:d[3],c2:d[4],cf:Math.floor(i/10),pr:d[5],fac:cl(Math.round((d[5]-50)/9)+ri(-1,1),1,5),aca:ri(1,5),riv:null,tr:null,off:cl(d[5]+ri(-3,3),50,95),def:cl(d[5]+ri(-3,3),50,95)})),
-    coach:{n:coach||'Coach',rep:35,w:0,l:0,nt:0,cc:0,bw:0,po:0,yrs:0,sec:60,ten:0,rw:0,rl:0,jobs:[uid]},pts:20,up:{str:0,rec:0},idn:null,ev:null,mod:{off:0,def:0},wkey:0,hist:[],champs:[],rec:{},news:[],ph:'reg',wk:0,hrs:50,pool:[],ros:[],sch:[],ccg:[],po:[[],[],[]],bowl:null,live:null,rk:{},prk:{}};
-  for(let c=0;c<4;c++)RPAIR.forEach(([x,y],k)=>{const A=S.T[c*10+x],B=S.T[c*10+y];A.riv=B.id;B.riv=A.id;A.tr=B.tr=TROPHY[c*5+k]});
-  if(cust){const t=T(uid);if(cust.n)t.n=cust.n;if(cust.m)t.m=cust.m;if(cust.ab)t.ab=cust.ab.toUpperCase().slice(0,4);if(cust.c1)t.c1=cust.c1;if(cust.c2)t.c2=cust.c2}
+  S={v:1,at:0,yr:2027,pid:0,u:uid,T:TD0.map((d,i)=>schoolTeam(i,i)),
+    coach:{n:coach||'Coach',rep:35,w:0,l:0,nt:0,cc:0,bw:0,po:0,yrs:0,sec:60,ten:0,rw:0,rl:0,jobs:[uid]},pts:20,up:{str:0,rec:0},idn:null,ev:null,mod:{off:0,def:0},wkey:0,hist:[],champs:[],rec:{},news:[],ph:'reg',wk:0,hrs:50,pool:[],ros:[],sch:[],ccg:[],po:[[],[],[],[]],bowls:[],bowl:null,live:null,rk:{},prk:{}};
+  setRivals();
+  if(cust){const t=T(uid);if(cust.n)t.n=cust.n;if(cust.ab)t.ab=cust.ab.toUpperCase().slice(0,4);if(cust.c1)t.c1=cust.c1;if(cust.c2)t.c2=cust.c2}
   S.ros=genRoster(T(uid));calcUR();upgradeSave(S);newSeason();
 }
 function rr(ids){const n=ids.length,a=ids.slice(),out=[];for(let r=0;r<n-1;r++){const rd=[];for(let i=0;i<n/2;i++)rd.push([a[i],a[n-1-i]]);out.push(rd);a.splice(1,0,a.pop())}return out}
 const mk=(x,y,c)=>R()<.5?{h:x,a:y,hs:null,as:null,c}:{h:y,a:x,hs:null,as:null,c};
+/* Calendar (v2): S.sch[0..13] = Week 0 .. Week 13.
+   Weeks 1-4 non-conference (each conference meets a different conference each week, so no repeats),
+   weeks 5-12 seven conference games plus one bye per conference, week 13 rivalry week (every school plays its rival).
+   Week 0 borrows a few week-1 games. 12 games per team: 8 conference (rival included) + 4 non-conference. */
 function genSched(){
-  const W=[];const cf=[0,1,2,3].map(c=>shuf(S.T.filter(t=>t.cf===c).map(t=>t.id)));
-  for(const pr of [[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]]){const wk=[];for(const [x,y] of pr){const B=shuf(cf[y]);cf[x].forEach((id,i)=>wk.push(mk(id,B[i],false)))}W.push(wk)}
-  const rounds=cf.map((ids,c)=>{const rs=shuf(rr(ids));const key=T(S.u).cf===c?S.u:c*10;const ix=rs.findIndex(rd=>rd.some(([x,y])=>(x===key&&y===T(key).riv)||(y===key&&x===T(key).riv)));if(ix>=0)rs.push(rs.splice(ix,1)[0]);return rs});
-  for(let r=0;r<9;r++){const wk=[];for(let c=0;c<4;c++)for(const [x,y] of rounds[c][r]){const g=mk(x,y,true);if(T(x).riv===y)g.rv=1;wk.push(g)}W.push(wk)}
+  const cs=confs(),W=Array.from({length:14},()=>[]),ids=c=>S.T.filter(t=>t.cf===c).map(t=>t.id);
+  shuf(rr(shuf(cs))).slice(0,4).forEach((rd,r)=>{for(const [x,y] of rd){const B=shuf(ids(y));shuf(ids(x)).forEach((id,i)=>W[r+1].push(mk(id,B[i],false)))}});
+  const byes=shuf([5,6,7,8,9,10,11,12]);
+  cs.forEach((c,ci)=>{const L=ids(c),seen=new Set(),a=new Array(L.length);let k=0;
+    for(const id of L){if(seen.has(id))continue;const rv=T(id).riv;seen.add(id);const i=k++;a[i]=id;if(rv!=null&&L.includes(rv)&&!seen.has(rv)){seen.add(rv);a[L.length-1-i]=rv}}
+    const rest=L.filter(id=>!a.includes(id));for(let i=0;i<a.length;i++)if(a[i]==null)a[i]=rest.shift();   // schools without an in-conference rival
+    const rds=rr(a),last=rds[0],mid=shuf(rds.slice(1)).slice(0,7),bw=byes[ci%byes.length];let r=0;
+    for(let w=5;w<=12;w++){if(w===bw)continue;const rd=mid[r++];if(rd)for(const [x,y] of rd)W[w].push(mk(x,y,true))}
+    for(const [x,y] of last){const g=mk(x,y,true);if(T(x).riv===y)g.rv=1;W[13].push(g)}});
+  W[13].sort((a,b)=>(b.rv||0)-(a.rv||0));
+  // Week 0: a few early kickoffs pulled forward from week 1 (those schools get week 1 off)
+  const w1=shuf(W[1]).sort((a,b)=>(T(b.h).pr+T(b.a).pr)-(T(a.h).pr+T(a.a).pr)),w0=new Set([w1[0],w1[3],w1[7],w1[12]].filter(Boolean));
+  W[0]=[...w0];W[1]=W[1].filter(g=>!w0.has(g));
   return W;
 }
+const isPost=()=>!!S&&typeof S.ph==='string'&&S.ph[0]==='p';   // any postseason round (v2 p1-p4, or a v1 save's po1-po3)
+const wkNo=i=>S.sch.length>12?i:i+1;                          // v2 calendars start at Week 0; v1 ones at Week 1
+const wkLab=i=>'Week '+wkNo(i);
 function newSeason(){
+  if(S.T.length<TD0.length)expandLeague();
   for(const p of S.ros){for(const k in p.s)p.c[k]=(p.c[k]||0)+p.s[k];p.s={};p.c.gp=(p.c.gp||0)+(p.gp||0);p.gp=0}
-  S.sch=genSched();S.ccg=[];S.po=[[],[],[]];S.bowl=null;S.ph='reg';S.wk=0;S.hrs=hrsWk();S.live=null;S.off=null;S.rk={};S.idn=null;S.mod={off:0,def:0};
-  genPool();rankAll();S.prk={...S.rk};
+  S.sch=genSched();S.ccg=[];S.po=[[],[],[],[]];S.bowls=[];S.bowl=null;S.seed=null;S.cch=[];S.ph='reg';S.wk=0;S.hrs=hrsWk();S.live=null;S.off=null;S.rk={};S.cp={};S.cr={};S.pcr={};S.idn=null;S.mod={off:0,def:0};
+  genPool();rankAll();S.prk={...S.rk};S.pcp={...S.cp};
   newEvent();
   emit('newSeason');
   news(`${S.yr} season kicks off. ${tm(S.u)} open the year ranked ${S.rk[S.u]<=25?'#'+S.rk[S.u]:'outside the top 25'}.`);
 }
 function news(s){S.news.unshift(s);S.news=S.news.slice(0,30)}
-function allGames(){return [...S.sch.flat(),...S.ccg,...S.po.flat(),...(S.bowl?[S.bowl]:[])]}
+function allGames(){return [...S.sch.flat(),...S.ccg,...S.po.flat(),...(S.bowls||[]),...(S.bowl?[S.bowl]:[])]}
 function recs(){const m={};for(const t of S.T)m[t.id]={w:0,l:0,cw:0,cl:0,pf:0,pa:0,op:[]};for(const g of allGames()){if(g.hs==null)continue;const h=m[g.h],a=m[g.a],hw=g.hs>g.as;h.pf+=g.hs;h.pa+=g.as;a.pf+=g.as;a.pa+=g.hs;h.op.push(g.a);a.op.push(g.h);if(hw){h.w++;a.l++;if(g.c){h.cw++;a.cl++}}else{a.w++;h.l++;if(g.c){a.cw++;h.cl++}}}return m}
-function rankAll(){const rc=recs(),sc={};for(const t of S.T){const r=rc[t.id],gp=r.w+r.l;let sos=.5;if(gp){sos=0;for(const o of r.op){const q=rc[o];sos+=(q.w+q.l)?q.w/(q.w+q.l):.5}sos/=r.op.length}sc[t.id]=gp?r.w*9-r.l*11+(r.pf-r.pa)/gp*.3+(t.off+t.def)/2*.55+sos*14:(t.off+t.def)/2*.6+t.pr*.25}
-  S.prk={...S.rk};const ord=S.T.map(t=>t.id).sort((a,b)=>sc[b]-sc[a]);S.rk={};ord.forEach((id,i)=>S.rk[id]=i+1)}
+/* Polls: S.rk = Media poll (the ranking the rest of the game uses), S.cp = Coaches poll,
+   S.cr = Playoff Committee ranking (published after week 9, frozen once the postseason starts).
+   S.prk / S.pcp / S.pcr hold the previous order for movement arrows. */
+const pnz=(id,k)=>((id*2654435761+k*40503+S.yr*97)%1000)/1000-.5;
+function rankAll(){const rc=recs(),sc={},cs={},cm={},pub=S.ph!=='reg'||wkNo(S.wk)>=9,ch=new Set((S.ccg||[]).filter(g=>g.hs!=null).map(winner));
+  for(const t of S.T){const r=rc[t.id],gp=r.w+r.l,rt=(t.off+t.def)/2;let sos=.5;if(gp){sos=0;for(const o of r.op){const q=rc[o];sos+=(q.w+q.l)?q.w/(q.w+q.l):.5}sos/=r.op.length}
+    const base=gp?r.w*9-r.l*11+(r.pf-r.pa)/gp*.3+rt*.55+sos*14:rt*.6+t.pr*.25;
+    sc[t.id]=base+pnz(t.id,S.wkey)*2;cs[t.id]=base+t.pr*.06+pnz(t.id,S.wkey+7)*3;
+    cm[t.id]=gp?r.w*10-r.l*12+sos*28+(r.pf-r.pa)/gp*.22+rt*.3+(ch.has(t.id)?5:0):0}
+  const ord=m=>{const o={};S.T.map(t=>t.id).sort((a,b)=>m[b]-m[a]).forEach((id,i)=>o[id]=i+1);return o};
+  S.prk={...S.rk};S.rk=ord(sc);S.pcp={...(S.cp||{})};S.cp=ord(cs);
+  if(pub&&!isPost()){S.pcr={...(S.cr||{})};S.cr=ord(cm)}}
+const crPub=()=>!!(S.cr&&Object.keys(S.cr).length);
+const selRank=()=>crPub()?S.cr:S.rk;   // the ranking that picks the playoff field and bowls
 function standings(c){const rc=recs();return S.T.filter(t=>t.cf===c).map(t=>t.id).sort((a,b)=>rc[b].cw-rc[a].cw||rc[a].cl-rc[b].cl||rc[b].w-rc[a].w||S.rk[a]-S.rk[b])}
 const recStr=(id,rc)=>{rc=rc||recs();return rc[id].w+'-'+rc[id].l};
 const rkTag=id=>S.rk[id]<=25?'#'+S.rk[id]+' ':'';
 const winner=g=>g.hs>g.as?g.h:g.a, loser=g=>g.hs>g.as?g.a:g.h;
-function roundGames(){switch(S.ph){case'reg':return S.sch[S.wk]||[];case'ccg':return S.ccg;case'po1':return S.po[0].concat(S.bowl?[S.bowl]:[]);case'po2':return S.po[1];case'po3':return S.po[2]}return[]}
+const PRN=['Playoff first round','Playoff quarterfinal','Playoff semifinal','National championship'];
+function roundGames(){switch(S.ph){case'reg':return S.sch[S.wk]||[];case'ccg':return S.ccg;case'p1':return S.po[0].concat(S.bowls||[]);case'p2':return S.po[1];case'p3':return S.po[2];case'p4':return S.po[3];
+  case'po1':return S.po[0].concat(S.bowl?[S.bowl]:[]);case'po2':return S.po[1];case'po3':return S.po[2]}return[]}
 const hasU=g=>g.h===S.u||g.a===S.u;
 function uGame(){return roundGames().find(g=>hasU(g)&&g.hs==null)}
-function gLabel(g){if(S.ph==='reg')return `Week ${S.wk+1} · ${g.rv?'Rivalry game for the '+T(g.h).tr:g.c?'Conference game':'Non-conference'}`;if(S.ph==='ccg')return CONF[g.cf]+' championship';if(g.n)return g.n;return ['Playoff quarterfinal','Playoff semifinal','National championship'][+S.ph[2]-1]}
-const roundName=()=>S.ph==='reg'?'Week '+(S.wk+1):S.ph==='ccg'?'Conference championships':['Playoff quarterfinals','Playoff semifinals','National championship'][+S.ph[2]-1];
-
+const uBowl=()=>(S.bowls||[]).find(hasU)||S.bowl||null;   // the user's bowl game this season, if any
+function gLabel(g){if(S.ph==='reg')return `${wkLab(S.wk)} · ${g.rv?'Rivalry game for the '+T(g.h).tr:g.c?'Conference game':'Non-conference'}`;if(S.ph==='ccg')return cfn(g.cf)+' championship';if(g.n)return g.n;
+  if(S.ph[1]==='o')return ['Playoff quarterfinal','Playoff semifinal','National championship'][+S.ph[2]-1];return PRN[+S.ph[1]-1]||'Postseason'}
+const roundName=()=>S.ph==='reg'?wkLab(S.wk):S.ph==='ccg'?'Conference championships':S.ph==='off'?'Offseason':S.ph[1]==='o'?['Playoff quarterfinals','Playoff semifinals','National championship'][+S.ph[2]-1]:['Playoff first round & bowls','Playoff quarterfinals','Playoff semifinals','National championship'][+S.ph[1]-1];
 /* ---------- game engine ---------- */
 function newGame(h,a,quiet){const g={h,a,s:{[h]:0,[a]:0},q:1,t:900,ot:0,otn:0,pos:h,ytg:75,down:1,dist:10,log:[],over:false,quiet:!!quiet,nm:{},ps:{},bx:{[h]:{py:0,ry:0,to:0},[a]:{py:0,ry:0,to:0}}};const rcv=R()<.5?h:a;g.k2=rcv===h?a:h;setPos(g,rcv,75);if(!quiet)lg(g,`${T(rcv).ab} will receive the opening kickoff.`);return g}
 const oth=(g,id)=>id===g.h?g.a:g.h;
@@ -794,7 +930,7 @@ function tick(g,sec){if(g.ot||g.over)return;g.t-=sec;if(g.t>0)return;
   else if(g.q===4){if(g.s[g.h]===g.s[g.a]){g.ot=1;g.otn=0;g.t=0;setPos(g,R()<.5?g.h:g.a,25);lg(g,`Tied at the end of regulation. Overtime! ${T(g.pos).ab} ball at the 25.`)}else{g.over=true;g.t=0}}
   else{g.q++;g.t=900}}
 function roster(g,id){if(id!==S.u){if(!g.nm[id]){const n=()=>({n:pick(FN)+' '+pick(LN)});g.nm[id]={QB:n(),RB:[n(),n()],WR:[n(),n(),n()],TE:n(),D:[n(),n(),n(),n()]}}return g.nm[id]}
-  const one=p=>{const s=starters(p)[0];return s?{n:s.f+' '+s.l,id:s.i}:{n:'Walk-on'}};const many=(p,k)=>{const a=S.ros.filter(x=>x.p===p).sort((x,y)=>y.o-x.o).slice(0,k).map(s=>({n:s.f+' '+s.l,id:s.i}));while(a.length<k)a.push({n:'Walk-on'});return a};
+  const one=p=>{const s=starters(p)[0];return s?{n:s.f+' '+s.l,id:s.i}:{n:'Walk-on'}};const many=(p,k)=>{const a=depth(p).slice(0,k).map(s=>({n:s.f+' '+s.l,id:s.i}));while(a.length<k)a.push({n:'Walk-on'});return a};
   return{QB:one('QB'),RB:many('RB',2),WR:many('WR',3),TE:one('TE'),D:[...many('CB',2),...many('S',1),...many('LB',1)],PR:[...many('DL',2),...many('LB',2)]}}
 function cr(g,who,k,v){if(who&&who.id){const o=g.ps[who.id]||(g.ps[who.id]={});o[k]=(o[k]||0)+v}}
 function wrRecv(g,id,oc){const r=roster(g,id),w=oc==='pd'?[40,30,18,8,4]:oc==='pa'?[30,24,16,18,12]:[28,22,15,18,17],pool=[r.WR[0],r.WR[1],r.WR[2],r.TE,r.RB[0]];let x=R()*100;for(let i=0;i<5;i++){x-=w[i];if(x<=0)return pool[i]}return pool[0]}
@@ -824,7 +960,7 @@ function play(g,oc,dc){
         cr(g,qb,'pa',1);cr(g,qb,'pc',1);cr(g,qb,'py',y);cr(g,rc,'rc',1);cr(g,rc,'cy',y);g.bx[o].py+=y;if(y>=g.ytg){cr(g,qb,'pt',1);cr(g,rc,'ct',1)}
         tx=oc==='pd'?`${qb.n} goes deep... caught by ${rc.n} for ${y}!`:y>=20?`${qb.n} finds ${rc.n} wide open for ${y}!`:`${qb.n} hits ${rc.n} for ${y}.`}
       else{y=0;inc=true;sec=6;cr(g,qb,'pa',1);tx=`${qb.n}'s pass ${oc==='pd'?'deep ':''}for ${rc.n} falls incomplete.`}}
-    if(!to){if(y>=g.ytg){g.s[o]+=6;const ok=R()<.97;if(ok)g.s[o]++;tx+=` TOUCHDOWN ${esc(T(o).m).toUpperCase()}!${ok?'':' The extra point is no good.'}`;give(g,d,75)}
+    if(!to){if(y>=g.ytg){g.s[o]+=6;const ok=R()<.97;if(ok)g.s[o]++;tx+=` TOUCHDOWN ${esc(T(o).n).toUpperCase()}!${ok?'':' The extra point is no good.'}`;give(g,d,75)}
       else if(g.ytg-y>=100){g.s[d]+=2;tx+=' Safety!';give(g,d,65)}
       else{g.ytg-=y;if(y>=g.dist&&!inc){g.down=1;g.dist=Math.min(10,g.ytg);if(y>0)tx+=' First down.'}else{g.down++;if(!inc)g.dist-=y;if(g.down>4){tx+=' Turnover on downs.';give(g,d,100-g.ytg)}}}}}
   lg(g,tx);g.lastTx=tx;tick(g,sec);
@@ -841,11 +977,147 @@ function simGame(g){let n=0;while(!g.over&&n++<500)play(g,autoOff(g),autoDef(g))
 function simDrive(g){const p=g.pos,q=g.q;let n=0;while(!g.over&&g.pos===p&&n++<40){play(g,autoOff(g),autoDef(g));if(q===2&&g.q===3)break}}
 function quickGame(gm){const g=simGame(newGame(gm.h,gm.a,true));gm.hs=g.s[gm.h];gm.as=g.s[gm.a];gm.ot=g.ot?1:0}
 
+/* ---------- roster, practice & development (Workstream D) ----------
+   Player fields (filled by ensureP through onUpgrade and the season hooks; never assume them elsewhere):
+     dt   development trait 0 Normal, 1 Impact, 2 Star, 3 Elite (v1 dv 0 Bust/1 Solid/2 Gem is kept readable)
+     wr   wear 0-100; wf season floor wear cannot recover below; inj weeks out; ijn injury name; injk round it happened
+     hc   form this week (-1 cold, 0, 1 hot); xp in-season XP bank; sxp season XP; sg OVR grown in season; ga round of last gain
+     gp   games actually played this season (mergeStats); gs games started
+     pp   practice override ('full'|'lim'|'none'|'off'); rsx protect redshirt; rsd redshirt used; rsy year redshirted
+     db   dealbreaker grade key (12-grades.js); nil NIL deal year; promN promised starter for that season; brk broken promise
+     hist [{yr,y,o,a,gp,gs,ln}] season history; pmv year of last position change
+   Program state: S.prac {g:{group:plan},done:round key,rep:last practice report}, S.dc {pos:[ids]} manual depth,
+   S.sub 0 Keep fresh / 1 Normal / 2 Grind it out.
+   Public API: effOvr(p), depth(pos), starters(pos) (10-teams), posVal(pos), playedIds(g), riskOf(p), prepWeek(),
+   planOf(p), TRAITS, PLAN, SUBS, PGRP. Events used: userGameDone, roundDone, newSeason, preEndSeason, endSeason. */
+const TRAITS=['Normal','Impact','Star','Elite'];
+const PGRP={QB:['QB'],RB:['RB'],REC:['WR','TE'],OL:['OL'],DL:['DL'],LB:['LB'],DB:['CB','S'],SP:['K','P']};
+const PGN={QB:'Quarterbacks',RB:'Running backs',REC:'Receivers',OL:'Offensive line',DL:'Defensive line',LB:'Linebackers',DB:'Secondary',SP:'Specialists'};
+const grpOf=p=>{for(const g in PGRP)if(PGRP[g].includes(p))return g;return 'SP'};
+const PLAN={full:{n:'Full',sn:'Full',rec:.45,xp:2.2,inj:.004,hot:.25,cold:.03},lim:{n:'Limited',sn:'Ltd',rec:.6,xp:1.2,inj:.0015,hot:.1,cold:.06},none:{n:'No practice',sn:'Rest',rec:.75,xp:.3,inj:0,hot:0,cold:.22},off:{n:'Week off',sn:'Off',rec:.95,xp:0,inj:0,hot:0,cold:0}};
+const PLANK=['full','lim','none','off'];
+const SUBS=[{n:'Keep fresh',h:'Backups rotate in early. Less wear and fewer injuries, a little less on the field.',sw:.8,ij:.85,out:40,bk:.12,rot:1},
+  {n:'Normal',h:'Starters play most snaps. Badly worn starters sit.',sw:1,ij:1,out:60,bk:.05,rot:0},
+  {n:'Grind it out',h:'Starters play every snap. Best lineup today, more wear and injuries.',sw:1.2,ij:1.25,out:101,bk:0,rot:-1}];
+const WG={QB:13,RB:24,WR:16,TE:16,OL:14,DL:18,LB:17,CB:16,S:14,K:3,P:3};
+const ROT={QB:0,RB:1,WR:2,TE:1,OL:1,DL:2,LB:1,CB:1,S:1,K:0,P:0};
+const INJN=['Ankle sprain','Hamstring','Knee sprain','Shoulder','Concussion','Broken hand','Groin','Foot','High ankle sprain','Ribs'];
+const DBK=['pt','win','pro','brand','fac','atm','cpres','stab','trad','aca'];
+const TRM=[1,1.2,1.4,1.65],OFFM=[.75,1,1.25,1.55];
+const hsh=n=>{n=(n*2654435761)>>>0;n=(n^(n>>>15))>>>0;return (n%10000)/10000};
+const subS=()=>SUBS[S&&S.sub!=null?S.sub:1]||SUBS[1];
+function dvToDt(p){const d=p.dv??1,h=hsh(p.i||1);if(d===0)return 0;if(d===2)return (p.pt||0)>=92||h<.25?3:2;return h<((p.pt||70)>=86?.55:.32)?1:0}
+function ensureP(p){p.dt??=dvToDt(p);p.dv??=p.dt>=2?2:1;p.wr??=0;p.wf??=0;p.inj??=0;p.hc??=0;p.xp??=0;p.sxp??=0;p.sg??=0;p.gs??=0;p.rsd??=0;p.hist??=[];p.db??=DBK[Math.floor(hsh((p.i||1)*7+3)*DBK.length)];return p}
+function ensureAll(){if(!S)return;S.prac??={g:{},done:-1,rep:null};S.prac.g??={};S.dc??={};S.sub??=1;for(const p of S.ros||[])ensureP(p)}
+onUpgrade(ensureAll);
+function growthMult(){let m=1;if(typeof coachBonus==='function'){try{const b=+coachBonus('growth')||0;m*=1+(b>1?b/100:b)}catch(e){}}return m}
+
+/* ----- effective rating & depth ----- */
+const planOf=p=>p.inj>0?'off':(p.pp&&PLAN[p.pp]?p.pp:(S.prac&&S.prac.g&&S.prac.g[grpOf(p.p)])||'lim');
+const wearPen=p=>Math.max(0,((p.wr||0)-25)*.11);
+function effOvr(p){return Math.round(cl(p.o+(p.hc||0)*3-wearPen(p),30,99))}
+const rsProt=p=>p.rsx&&!p.rsd&&(p.gp||0)<4;
+// 0 ready, 1 worn (auto-sub style), 2 protected redshirt, 3 week off (last resort), 9 injured
+function dTier(p,sb){if(p.inj>0)return 9;if(planOf(p)==='off')return 3;if(rsProt(p))return 2;return (p.wr||0)>=sb.out?1:0}
+function depth(pos,withOut){const sb=subS(),man=(S.dc||{})[pos]||[],rk=new Map();man.forEach((id,i)=>rk.set(id,i));
+  const L=S.ros.filter(x=>x.p===pos).map(x=>({x,t:dTier(x,sb),k:rk.has(x.i)?-1000+rk.get(x.i):-effOvr(x)}));
+  L.sort((a,b)=>a.t-b.t||a.k-b.k||b.x.o-a.x.o);return L.filter(e=>withOut||e.t<9).map(e=>e.x)}
+const avgE=a=>a.length?a.reduce((s,x)=>s+effOvr(x),0)/a.length:40;
+function posVal(pos){const d=depth(pos),n=START[pos],a=avgE(d.slice(0,n)),bk=d.slice(n,n+(ROT[pos]||0)),w=subS().bk;return bk.length&&w?a*(1-w)+avgE(bk)*w:a}
+function rotN(pos){return ROT[pos]?Math.max(0,ROT[pos]+subS().rot):0}
+// everyone who saw the field: anyone with a stat, the starters, and the rotation backups
+function playedIds(g){const s=new Set();for(const id in (g&&g.ps)||{})s.add(+id);for(const p of POS){const d=depth(p);for(const x of d.slice(0,START[p]+rotN(p)))if(!x.inj)s.add(x.i)}return s}
+
+/* ----- weekly practice, wear, injuries, growth ----- */
+function pxp(p,x,rep){p.xp=(p.xp||0)+x;p.sxp=(p.sxp||0)+x;const need=18+Math.max(0,p.o-60)*.6;if(p.xp>=need){p.xp-=need;if(p.o<p.pt){p.o++;p.sg=(p.sg||0)+1;p.ga=S.wkey;if(rep)rep.up.push(p.i)}}}
+function injure(p,src,rep){if(p.inj>0||p.p==='K'||p.p==='P')return;const wasSt=starters(p.p).includes(p),x=R(),w=x<.5?1:x<.8?ri(2,3):x<.95?ri(4,6):ri(7,10);p.inj=w;p.ijn=pick(INJN);p.injk=src==='game'?S.wkey:-1;p.hc=0;
+  if(rep)rep.inj.push(p.i);if(wasSt||p.o>=72)news(`${p.p} ${esc(p.f+' '+p.l)} is out ${w} week${w>1?'s':''} (${p.ijn.toLowerCase()}) after ${src==='game'?'the game':'practice'}.`)}
+function newRep(){return {wk:S.wkey,lab:typeof roundName==='function'?roundName():'',hot:[],cold:[],inj:[],up:[]}}
+// Resolves this round's practice once (at kickoff, or at round end on a bye): recovery, form, XP, practice injuries.
+function prepWeek(){ensureAll();if(S.prac.done===S.wkey||S.ph==='off')return false;S.prac.done=S.wkey;const rep=S.prac.rep=newRep(),gm=growthMult();
+  for(const p of S.ros){ensureP(p);const P=PLAN[planOf(p)];p.wr=Math.round(p.wf+Math.max(0,p.wr-p.wf)*(1-P.rec));p.hc=0;if(p.inj>0)continue;
+    if(P.inj&&R()<P.inj*(1+p.wr/60)){injure(p,'prac',rep);continue}
+    const x=R();if(x<P.hot){p.hc=1;rep.hot.push(p.i)}else if(x>1-P.cold){p.hc=-1;rep.cold.push(p.i)}
+    if(P.xp)pxp(p,P.xp*gm*TRM[p.dt],rep)}
+  calcUR();return true}
+function gameWear(g){const pl=playedIds(g),sb=subS(),st=new Set(POS.flatMap(p=>starters(p).map(x=>x.i))),rep=S.prac.rep||(S.prac.rep=newRep()),gm=growthMult();
+  for(const p of S.ros){ensureP(p);if(!pl.has(p.i))continue;const s=st.has(p.i),ps=(g&&g.ps&&g.ps[p.i])||{},w0=p.wr;if(s)p.gs++;
+    const add=(WG[p.p]||12)*(s?sb.sw:.45)+(ps.ra||0)*.3+(ps.rc||0)*.25;p.wr=Math.round(cl(p.wr+add,0,100));p.wf=Math.min(30,p.wf+add*.1);
+    const big=(ps.py||0)>=250||(ps.ry||0)>=100||(ps.cy||0)>=90||(ps.sk||0)>=1||(ps.di||0)>=1||(ps.pt||0)+(ps.rt||0)+(ps.ct||0)>=2;
+    pxp(p,(1+(s?.5:0)+(big?1:0))*gm*TRM[p.dt],rep);
+    const base=p.p==='RB'?.02:p.p==='QB'?.009:.012;if(R()<base*(1+w0/45)*sb.ij*(s?1:.4))injure(p,'game',rep)}}
+on('userGameDone',(gm,g)=>{prepWeek();gameWear(g);calcUR()});
+on('roundDone',()=>{prepWeek();for(const p of S.ros){if(p.inj>0&&p.injk!==S.wkey){p.inj--;if(!p.inj)p.ijn=null}}calcUR()});
+on('newSeason',()=>{ensureAll();for(const p of S.ros){p.wr=0;p.wf=0;p.inj=0;p.ijn=null;p.hc=0;p.xp=0;p.sxp=0;p.sg=0;p.gs=0;p.ga=null;p.rsx=0}S.prac.done=-1;S.prac.rep=null;calcUR()});
+
+/* ----- happiness & transfer risk ----- */
+function teamGP(){const r=recs()[S.u];return r?r.w+r.l:0}
+function expRole(p){const L=S.ros.filter(x=>x.p===p.p).sort((a,b)=>b.o-a.o),r=L.indexOf(p),n=START[p.p]||1;let e=r<n?2:r<n+Math.max(1,ROT[p.p]||0)?1:0;
+  if((p.st||1)>=4)e=Math.max(e,1);if(p.y===1&&(p.st||1)<4)e=Math.max(0,e-1);return e}
+function actRole(p,tg){if(tg<2){const d=depth(p.p);const i=d.indexOf(p);return i<0?0:i<START[p.p]?2:i<START[p.p]+rotN(p.p)?1:0}const s=(p.gs||0)/tg,g=(p.gp||0)/tg;return s>=.5?2:g>=.5||s>=.25?1:0}
+const dbNeed=p=>Math.round(cl(48+(p.o-60)*.9+((p.st||2)-3)*4,40,92));
+// risk of leaving, 0-80 (percent-ish) with plain-language reasons
+function riskOf(p,tg){if(p.y>=4)return {v:0,why:['Senior. Playing out his final year.']};tg??=teamGP();const e=expRole(p),a=actRole(p,tg),why=[];let v=3;
+  if(e>a){v+=(e-a)*16;why.push(`Expects ${['a depth role','rotation snaps','to start'][e]}, ${['barely playing','in the rotation','starting'][a]}`)}else why.push(a===2?'Happy with his playing time':'Fine with his role');
+  if(a===0&&p.y>=2&&tg>=2){v+=6;why.push('An upperclassman who wants snaps before his time runs out')}
+  if(p.db){const g=GRADES.find(x=>x.k===p.db),have=gradeNum(S.u,p.db,p),need=dbNeed(p);if(have<need){v+=Math.min(16,5+(need-have)*.35);why.push(`Dealbreaker: ${g?g.n:p.db} is ${gradeLetter(have)}, he wants ${gradeLetter(need)}`)}else why.push(`${g?g.n:p.db} (${gradeLetter(have)}) meets his bar`)}
+  if(p.brk){v+=25;why.push('You broke a promise to him')}
+  if(p.nil===S.yr){v-=18;why.push('Signed an NIL deal')}
+  if(p.promN===S.yr+1){v-=14;why.push('Promised a starting job next year')}
+  if(p.y===1)v*=.6;if(a===2)v*=.7;return {v:Math.round(cl(v,1,80)),why}}
+const riskLab=v=>v>=25?['High','L']:v>=12?['Med','Gd']:['Low','W'];
+const retainOpen=()=>S.ph!=='off'&&(S.ph!=='reg'||S.wk>=((S.sch||[]).length||12)-3);
+const nilCost=p=>cl(Math.round((p.o-50)/6),1,8);
+const promLeft=()=>3-S.ros.filter(p=>p.promN===S.yr+1).length;
+
+/* ----- season end: redshirts, outgoing portal, progression ----- */
+on('preEndSeason',()=>{ensureAll();const tg=teamGP();S._rs=0;S._tro=[];
+  for(const p of S.ros){if(p.promN===S.yr&&(p.gs||0)<tg*.5)p.brk=1}
+  for(const p of S.ros){if(p.y>=4||p.y<1)continue;if(R()*100<riskOf(p,tg).v*.7){p.tro=1;S._tro.push({n:p.f+' '+p.l,p:p.p,o:p.o,why:'Entered the transfer portal'})}}
+  S.ros=S.ros.filter(p=>!p.tro);
+  for(const p of S.ros){if(!p.rsd&&(p.gp||0)<=4){p.rsd=1;p.rsy=S.yr;p.y--;S._rs++}}
+  if(S._tro.length)news(`${S._tro.length} ${tn(S.u)} player${S._tro.length>1?'s':''} entered the transfer portal.`)});
+function progressRoster(){const prog=[],tr={ups:[],gains:[],rs:S._rs||0},gm=growthMult()*(1+.1*((S.up||{}).str||0));
+  for(const p of S.ros){ensureP(p);const b=p.o,d0=p.dt,s0=b-(p.sg||0);const gain=Math.round((Math.max(0,p.pt-p.o)*.27*rf(.4,1.3)+rf(-1,2.5))*OFFM[p.dt]*gm);p.o=cl(p.o+gain,38,p.pt);
+    const strong=((p.gs||0)>=6&&((p.sxp||0)>=40||(p.sg||0)>=2))||(p.sg||0)>=3;
+    if(p.dt<3&&strong&&R()<[.3,.2,.12][p.dt]){p.dt++;if(p.dt>=2)p.dv=2;else if(p.dv===0)p.dv=1}
+    p.hist.push({yr:S.yr,y:Math.max(1,p.y),o:s0,a:p.o,gp:p.gp||0,gs:p.gs||0,ln:typeof sline==='function'?sline(p):''});if(p.hist.length>6)p.hist.shift();
+    p.y++;const n=p.f+' '+p.l;if(p.o-b>0)prog.push({n,p:p.p,b,a:p.o});
+    if(p.o>s0||p.dt>d0)tr.gains.push({i:p.i,n,p:p.p,b:s0,a:p.o,sg:p.sg||0,og:p.o-b,dt:p.dt,up:p.dt>d0?1:0});if(p.dt>d0)tr.ups.push({n,p:p.p,f:d0,t:p.dt,o:p.o})}
+  tr.gains.sort((a,b)=>b.up-a.up||(b.a-b.b)-(a.a-a.b));tr.gains=tr.gains.slice(0,30);S._tr=tr;return prog}
+on('endSeason',o=>{ensureAll();if(S._tro){o.deps.push(...S._tro);o.tro=S._tro.length}if(S._tr)o.tr={...S._tr,ovrB:o.ovrB};delete S._tro;delete S._tr;delete S._rs;
+  for(const p of S.ros){p.tro=0;p.brk=0;p.nil=null;p.wr=0;p.wf=0;p.inj=0;p.ijn=null;p.hc=0;p.pp=null;p.rsx=0}S.dc={};calcUR();o.ovrA=ovr(S.u);if(o.tr)o.tr.ovrA=o.ovrA});
+
+/* ----- position changes (offseason, after signing day) ----- */
+const PMV={QB:['WR','RB'],RB:['WR','LB'],WR:['CB','RB','TE'],TE:['OL','WR','DL'],OL:['DL','TE'],DL:['OL','LB'],LB:['DL','S','TE'],CB:['WR','S'],S:['CB','LB'],K:['P'],P:['K']};
+function posMoves(){const out=[];for(const p of S.ros){if(p.pmv===S.yr)continue;const mine=S.ros.filter(x=>x.p===p.p);if(mine.length<=NEED[p.p]&&S.ros.length>=64)continue;if(mine.filter(x=>x.o>p.o).length<START[p.p])continue;
+    let best=null;for(const to of PMV[p.p]||[]){const no=Math.max(38,p.o-3),rk=S.ros.filter(x=>x.p===to&&x.o>no).length;if(rk<START[to]&&(!best||rk<best.rk))best={i:p.i,to,no,rk}}if(best)out.push(best)}
+  return out.sort((a,b)=>a.rk-b.rk||b.no-a.no).slice(0,8)}
+function movePos(id,to){const p=S.ros.find(x=>x.i===id);if(!p||!PMV[p.p]||!PMV[p.p].includes(to)||p.pmv===S.yr)return false;const short=S.ros.filter(x=>x.p===p.p).length<=NEED[p.p];if(short&&S.ros.length>=64)return false;
+  const fr=p.p;p.p=to;p.o=Math.max(38,p.o-3);p.pt=Math.max(p.o,p.pt-2);p.pmv=S.yr;p.pfr=fr;p.pp=null;for(const k in S.dc)S.dc[k]=S.dc[k].filter(i=>i!==id);if(short){const w=ensureP(newPlayer(fr,ri(44,50)+T(S.u).pr*.12,1));w.st=1;S.ros.push(w);news(`A walk-on ${fr} joins ${tn(S.u)} after ${esc(p.f+" "+p.l)} moves to ${to}.`)}calcUR();return true}
+
+/* ----- actions (called first from act()) ----- */
+function rosterAct(a,v){ensureAll();const P=()=>S.ros.find(x=>x.i===+v);const done=m=>{calcUR();save();render();if(m)toast(m);return true};
+  if((a==='play'||a==='sim')&&!S.live&&uGame()){prepWeek();return false}
+  if(a==='rseg'){UI.rseg=v;UI.open=null;UI.anim=1;render();return true}
+  if(a==='rgrp'){UI.rgrp=v;UI.rseg='ros';render();return true}
+  if(a==='dpos'){UI.dpos=v;render();return true}
+  if(a==='dup'){const p=P();if(!p)return true;const L=depth(p.p).map(x=>x.i),i=L.indexOf(p.i);if(i>0){[L[i-1],L[i]]=[L[i],L[i-1]]}S.dc[p.p]=L;return done()}
+  if(a==='dauto'){delete S.dc[v];return done('Depth chart set to auto')}
+  if(a==='pgp'){const [g,k]=v.split(':');if(PGRP[g]&&PLAN[k]){S.prac.g[g]=k;for(const p of S.ros)if(grpOf(p.p)===g&&p.pp===k)p.pp=null}return done()}
+  if(a==='ppl'){const [id,k]=v.split(':'),p=S.ros.find(x=>x.i===+id);if(p&&PLAN[k]){p.pp=(S.prac.g[grpOf(p.p)]||'lim')===k?null:k}return done()}
+  if(a==='sub'){S.sub=cl(+v,0,2);return done(SUBS[S.sub].n)}
+  if(a==='rsx'){const p=P();if(p&&!p.rsd){p.rsx=p.rsx?0:1;return done(p.rsx?'He will only play if you run out of bodies':'Redshirt protection off')}return true}
+  if(a==='nil'){const p=P();if(!p||!retainOpen()||p.nil===S.yr)return true;if(typeof spendBudget!=='function'){toast('No NIL budget available');return true}
+    let ok=false;try{ok=spendBudget('nil',nilCost(p))}catch(e){}if(!ok){toast('Not enough budget for that deal');return true}p.nil=S.yr;return done(`${p.f} ${p.l} signs an NIL deal`)}
+  if(a==='prom'){const p=P();if(!p||!retainOpen()||p.promN===S.yr+1)return true;if(promLeft()<=0){toast('You can only make three promises a year');return true}p.promN=S.yr+1;return done(`You promised ${p.f} ${p.l} a starting job`)}
+  if(a==='pmv'){const [id,to]=v.split(':');return movePos(+id,to)?done('Position changed'):true}
+  return false}
 /* ---------- weeks & postseason ---------- */
-function mergeStats(g){for(const id in g.ps){const p=S.ros.find(x=>x.i==id);if(!p)continue;for(const k in g.ps[id])p.s[k]=(p.s[k]||0)+g.ps[id][k]}for(const p of S.ros)p.gp=(p.gp||0)+1}
+function mergeStats(g){for(const id in g.ps){const p=S.ros.find(x=>x.i==id);if(!p)continue;for(const k in g.ps[id])p.s[k]=(p.s[k]||0)+g.ps[id][k]}const pl=playedIds(g);for(const p of S.ros)if(pl.has(p.i))p.gp=(p.gp||0)+1}
 function finishUser(g){const gm=uGame();if(!gm){S.live=null;return}gm.hs=g.s[gm.h];gm.as=g.s[gm.a];gm.ot=g.ot?1:0;mergeStats(g);
   const won=winner(gm)===S.u,op=oth(gm,S.u),us=g.s[S.u],them=g.s[op];const lab=gLabel(gm);
-  let pts=won?10+(S.rk[op]<=25?6:0)+(gm.rv?8:0)+(S.ph==='po3'?40:S.ph[0]==='p'&&!gm.n?20:gm.n?15:S.ph==='ccg'?25:0):2;S.pts+=pts;
+  let pts=won?10+(S.rk[op]<=25?6:0)+(gm.rv?8:0)+(S.ph==='po3'||S.ph==='p4'?40:gm.b||(S.ph==='po1'&&gm.n)?15:isPost()?20:S.ph==='ccg'?25:0):2;S.pts+=pts;
   if(gm.rv){if(won)S.coach.rw++;else S.coach.rl++;news(`${won?tn(S.u)+' keep':tn(op)+' take'} the ${esc(T(S.u).tr)}.`)}
   const vis=S.pool.filter(p=>p.vs);for(const p of vis){p.vs=0;const g2=(won?rf(30,45):rf(8,15))*rMult(p)*(gm.rv?1.25:1);p.ui+=g2}
   if(vis.length)news(`${vis.length} recruit${vis.length>1?'s':''} on campus saw a ${won?'win. Big boost to interest':'loss. Interest barely moved'}.`);
@@ -856,23 +1128,58 @@ function completeRound(){
   for(const gm of roundGames())if(gm.hs==null)quickGame(gm);
   for(const gm of roundGames()){const w=winner(gm),l=loser(gm);if(!hasU(gm)&&S.rk[l]<=10&&S.rk[w]>S.rk[l]+6)news(`Upset: ${rkTag(w)}${tn(w)} beat #${S.rk[l]} ${tn(l)} ${Math.max(gm.hs,gm.as)}-${Math.min(gm.hs,gm.as)}.`)}
   emit('roundDone',S.ph,S.wk);
-  if(S.ph!=='po3')recruitWeek();
+  if(S.ph!=='po3'&&S.ph!=='p4')recruitWeek();
   for(const p of S.pool)p.vs=0;
   S.mod={off:0,def:0};S.wkey++;S.ev=null;
   rankAll();
-  if(S.ph==='reg'){S.wk++;if(S.wk<12)newEvent();if(S.wk>=12){S.ph='ccg';S.ccg=[0,1,2,3].map(c=>{const st=standings(c);return{h:st[0],a:st[1],hs:null,as:null,c:false,cf:c}});if(S.ccg.some(hasU))news(`${tn(S.u)} are headed to the ${CONF[T(S.u).cf]} championship game.`)}}
-  else if(S.ph==='ccg'){const ch=S.ccg.map(winner);S.cch=ch;ch.forEach((id,c)=>news(`${tm(id)} win the ${CONF[c]} title.`));
-    const rest=S.T.map(t=>t.id).filter(id=>!ch.includes(id)).sort((a,b)=>S.rk[a]-S.rk[b]).slice(0,4);const eight=[...ch,...rest].sort((a,b)=>S.rk[a]-S.rk[b]);S.seed=eight;
-    S.po[0]=[[0,7],[3,4],[1,6],[2,5]].map(([x,y])=>({h:eight[x],a:eight[y],hs:null,as:null,c:false}));
-    S.bowl=null;const rc=recs();if(!eight.includes(S.u)){news(eight.includes(S.u)?'':`Playoff field set. ${tn(S.u)} miss the eight-team field.`);
-      if(rc[S.u].w>=6){const cand=S.T.map(t=>t.id).filter(id=>id!==S.u&&!eight.includes(id)&&rc[id].w>=6).sort((a,b)=>Math.abs(S.rk[a]-S.rk[S.u])-Math.abs(S.rk[b]-S.rk[S.u]));
-        if(cand.length){const op=cand[0],n=BOWLS[(S.yr+S.u)%BOWLS.length];S.bowl=S.rk[op]<S.rk[S.u]?{h:op,a:S.u,hs:null,as:null,c:false,n}:{h:S.u,a:op,hs:null,as:null,c:false,n};news(`${tn(S.u)} accept a bid to the ${n} against ${tn(op)}.`)}}}
-    else news(`${tn(S.u)} are in the playoff as the #${eight.indexOf(S.u)+1} seed!`);
-    S.ph='po1'}
+  if(S.ph==='reg'){const pub0=wkNo(S.wk)===9;S.wk++;if(S.wk<S.sch.length)newEvent();
+    if(pub0&&crPub())news(`The Playoff Committee releases its first ranking. ${tn(selTop())} sit at #1${S.cr[S.u]<=25?`, ${tn(S.u)} at #${S.cr[S.u]}`:''}.`);
+    if(S.wk>=S.sch.length){S.ph='ccg';S.ccg=confs().map(c=>{const st=standings(c);return{h:st[0],a:st[1],hs:null,as:null,c:false,cf:c}});if(S.ccg.some(hasU))news(`${tn(S.u)} are headed to the ${esc(cfn(T(S.u).cf))} championship game.`)}}
+  else if(S.ph==='ccg'){S.cch=S.ccg.map(winner);S.ccg.forEach(g=>news(`${tm(winner(g))} win the ${esc(cfn(g.cf))} title.`));setPostseason()}
+  else if(S.ph==='p1'){const w=S.po[0].map(winner),sd=S.seed;S.po[1]=[0,1,2,3].map(i=>pg(sd[i],w[3-i],2));S.ph='p2';postNews()}
+  else if(S.ph==='p2'){const w=S.po[1].map(winner);S.po[2]=[[0,3],[1,2]].map(([x,y])=>pg(w[x],w[y],3));S.ph='p3';postNews()}
+  else if(S.ph==='p3'){const w=S.po[2].map(winner);S.po[3]=[pg(w[0],w[1],4)];S.ph='p4';postNews()}
+  else if(S.ph==='p4'){endSeason()}
+  // v1 saves that were already inside the old 8-team playoff finish it in the old format
   else if(S.ph==='po1'){const w=S.po[0].map(winner);S.po[1]=[[0,1],[2,3]].map(([x,y])=>({h:w[x],a:w[y],hs:null,as:null,c:false}));S.ph='po2'}
   else if(S.ph==='po2'){const w=S.po[1].map(winner);S.po[2]=[{h:w[0],a:w[1],hs:null,as:null,c:false}];S.ph='po3'}
   else if(S.ph==='po3'){endSeason()}
 }
+/* ---------- 12-team playoff and bowls ----------
+   Field: the five highest-ranked conference champions + seven at-large, by the Committee ranking.
+   Seeds 1-4 (byes) are the four highest-ranked champions; seeds 5-12 follow the ranking.
+   First round 5v12, 6v11, 7v10, 8v9 at the higher seed; quarterfinals 1-4 host; then semis and title game.
+   Every other 6+ win school is paired into a named bowl (CPU games too). */
+const seedOf=id=>(S.seed||[]).indexOf(id)+1;
+const uAlive=()=>isPost()&&seedOf(S.u)>0&&!S.po.some(r=>r.some(g=>g.hs!=null&&loser(g)===S.u));   // user still alive in the playoff
+const selTop=()=>{const r=selRank();return S.T.map(t=>t.id).sort((a,b)=>r[a]-r[b])[0]};
+function pg(x,y,rd){const sx=seedOf(x),sy=seedOf(y),hi=!sy||(sx&&sx<sy)?x:y;return{h:hi,a:hi===x?y:x,hs:null,as:null,c:false,po:rd}}
+function pickField(rk){const ids=S.T.map(t=>t.id).sort((a,b)=>rk[a]-rk[b]),chs=[...new Set(S.cch||[])].sort((a,b)=>rk[a]-rk[b]);
+  const auto=chs.slice(0,Math.min(5,chs.length)),f=new Set(auto);for(const id of ids){if(f.size>=12)break;f.add(id)}
+  const byes=auto.slice(0,4),rest=[...f].filter(id=>!byes.includes(id)).sort((a,b)=>rk[a]-rk[b]);return [...byes,...rest]}
+function pickBowls(rk,field,wins){const fs=new Set(field),el=S.T.map(t=>t.id).filter(id=>!fs.has(id)&&wins(id)>=6).sort((a,b)=>rk[a]-rk[b]);
+  const n=Math.min(BOWLS.length,Math.floor(el.length/2));let pool=el.slice(0,n*2);
+  if(n&&el.includes(S.u)&&!pool.includes(S.u))pool[pool.length-1]=S.u;   // the user always gets a bid when eligible
+  const met=new Set(allGames().map(g=>g.h<g.a?g.h+'_'+g.a:g.a+'_'+g.h)),out=[];
+  while(pool.length>1){const a=pool.shift();let j=pool.findIndex((b,k)=>k<5&&T(b).cf!==T(a).cf&&!met.has(a<b?a+'_'+b:b+'_'+a));if(j<0)j=0;const b=pool.splice(j,1)[0];out.push([a,b])}
+  return out}
+function setPostseason(){const rk=selRank(),rc=recs();
+  const field=pickField(rk);S.seed=field;
+  S.po=[[],[],[],[]];S.po[0]=[[4,11],[5,10],[6,9],[7,8]].map(([x,y])=>pg(field[x],field[y],1));
+  S.bowls=pickBowls(rk,field,id=>rc[id].w).map(([a,b],k)=>({h:a,a:b,hs:null,as:null,c:false,b:1,n:BOWLS[k]}));S.bowl=null;
+  news(`The 12-team playoff field is set. ${tn(field[0])} are the top seed.`);
+  const sd=seedOf(S.u),ub=uBowl();
+  if(sd)news(sd<=4?`${tn(S.u)} are the #${sd} seed and earn a first-round bye!`:`${tn(S.u)} are in the playoff as the #${sd} seed${sd<=8?' and host a first-round game':''}!`);
+  else if(ub)news(`${tn(S.u)} accept a bid to the ${esc(ub.n)} against ${tn(oth(ub,S.u))}.`);
+  else news(`${tn(S.u)} miss the playoff${rc[S.u].w>=6?' and are left out of the bowl picture':' and stay home for the holidays'}.`);
+  S.ph='p1'}
+function postNews(){if(roundGames().some(hasU))news(`${tn(S.u)} ${S.ph==='p2'&&seedOf(S.u)<=4?'open their playoff run in':'advance to'} the ${roundName().replace('Playoff ','').toLowerCase()}.`)}
+/* Projections for the Bowls screen before the field is set: projected conference champs = current leaders,
+   projected wins = current wins + remaining games at the current win rate. */
+function postProj(){const rc=recs(),rk=selRank(),left={};for(const g of S.sch.slice(S.ph==='reg'?S.wk:S.sch.length).flat())if(g.hs==null){left[g.h]=(left[g.h]||0)+1;left[g.a]=(left[g.a]||0)+1}
+  const cch=S.ph==='ccg'?S.ccg.map(g=>S.rk[g.h]<S.rk[g.a]?g.h:g.a):confs().map(c=>standings(c)[0]),keep=S.cch;S.cch=cch;const field=pickField(rk);S.cch=keep;
+  const pw=id=>{const r=rc[id],gp=r.w+r.l,p=gp?r.w/gp:.5;return r.w+(left[id]||0)*p};
+  return{field,cch,bowls:pickBowls(rk,field,pw).map(([a,b],k)=>({h:a,a:b,n:BOWLS[k]}))}}
 
 /* ---------- recruiting (v2) ----------
    Prospect shape (S.pool[]). v1 fields are kept; everything else is added by the upgrade below.
@@ -919,7 +1226,7 @@ const dbOK=p=>!p.db||gN(S.u,p.db.k,p)>=p.db.m;
 const fitMul=g=>cl((g-40)/30,.35,2);
 // Blue-chips are slow to warm to a program well below their level.
 const starGap=p=>cl(1-.35*Math.max(0,p.st-teamPrestige(S.u)-.5),.3,1);
-function rMult(p){return(.75+S.coach.rep/200)*p.fit*starGap(p)*fitMul(fitOf(S.u,p))*(dbOK(p)?1:.35)*(1+(p.nil||0)*.08)}
+function rMult(p){return(.85+S.coach.rep/200)*p.fit*starGap(p)*fitMul(fitOf(S.u,p))*(dbOK(p)?1:.35)*(1+(p.nil||0)*.08)}
 // A recruit sees less playing time when you already hold commits at his position.
 (gradeMods.pt||(gradeMods.pt=[])).push((id,c)=>{if(id!==S.u||!c||!c.ci||!S.pool)return 0;let n=0;for(const q of S.pool)if(q.cm===S.u&&!q.en&&q.p===c.p&&q.i!==c.i&&q.o>=c.o-3)n++;return -10*n});
 // v1 helpers kept for other files: 1-5 school grade for a topic, and its letter.
@@ -971,7 +1278,7 @@ function rRange(p){if(p.sc>=3||p.en)return[p.o,p.o];const j=(p.i*7)%3-1;if(p.sc=
 // Class rankings. The pool only holds the prospects worth a recruiting battle; CPU schools round out an 18-man
 // class with depth signings at their usual level, so a full class is compared with a full class.
 function classRanks(){const cs={},n={};for(const p of S.pool)if(p.cm!=null){cs[p.cm]=(cs[p.cm]||0)+p.st**1.4*(p.tp?.6:1);n[p.cm]=(n[p.cm]||0)+1}
-  return S.T.map(t=>{const k=n[t.id]||0,fill=t.id===S.u?0:Math.max(0,18-k);return{id:t.id,s:(cs[t.id]||0)+fill*cl(1.2+(t.pr-35)/62*1.9,1,3.2)**1.4,n:k+fill,k}}).sort((a,b)=>b.s-a.s||T(b.id).pr-T(a.id).pr)}
+  return S.T.map(t=>{const k=n[t.id]||0,me=t.id===S.u,fill=Math.max(0,18-k);return{id:t.id,s:(cs[t.id]||0)+fill*(me?1:cl(1.2+(t.pr-35)/62*1.9,1,3.2)**1.4),n:me?k:k+fill,k}}).sort((a,b)=>b.s-a.s||T(b.id).pr-T(a.id).pr)}
 const classRank=()=>classRanks().findIndex(x=>x.id===S.u)+1;
 const pnm=p=>`${p.st}★ ${p.p} ${esc(p.f+' '+p.l)}`;
 function rsum(k,p,tx){S.rw.pend.push({k,i:p?p.i:0,tx})}
@@ -1042,7 +1349,7 @@ function recruitWeek(){const W=S.rw,u=S.u,off=S.ph==='off';if(off&&!isOffRec())r
       if(p.sl){const hit=p.mo.includes(p.sl.k),gf=.4+(gN(u,p.sl.k,p)-40)/50;g+=(p.sl.t==='hard'?(hit?14:-4):(hit?7:2))*gf*m}
       if(p.sw&&R()*100<swayOdds(p)){const ix=weakMo(p),old=p.mo[ix];p.mo[ix]=p.sw.k;p.sw=0;rsum('s',p,`Sway worked: ${pnm(p)} now cares about ${GN[p.mo[ix]].toLowerCase()} instead of ${GN[old].toLowerCase()}.`)}
       p.ui=Math.max(0,p.ui+g);p.lg=Math.round(g/t*100)}else p.lg=0;
-    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
+    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*(1+.15*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
     stageStep(p,cnt);
     if(p.b){const r1=myRank(p),d=p.ui-rival(p).v-g0;p.mv=r0&&r1&&r1!==r0?(r1<r0?1:-1):d>.03*t?1:d<-.03*t?-1:0}
     p.hw=0}
@@ -1054,7 +1361,7 @@ function startWeek(off){let h=off?hrsWk(true):hrsBase();const act=S.pool.filter(
   let need=0;for(const p of act)need+=planCost(p);if(need>h){act.sort((a,b)=>a.ui/th(a)-b.ui/th(b));for(const p of act){if(need<=h)break;need-=planCost(p);dropPlan(p)}}S.hrs=Math.max(0,h-need)}
 function earlySigning(){const W=S.rw,u=S.u;let n=0,all=0;for(const p of S.pool)if(p.sn&&!p.sd&&p.cm!=null){p.sd=1;all++;if(p.cm===u)n++}W.esd=1;W.esdN=n;
   rsum('e',null,`Early signing day: ${n} of your commits signed. ${all} signed across the country.`);news(`Early signing day: ${n?n+' recruit'+(n>1?'s':'')+' signed with '+tn(u):tn(u)+' signed nobody early'}.`)}
-function addSignee(p){const np=newPlayer(p.p,p.o,p.tp?p.y:1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;np.dt=p.dt;np.rid=p.i;if(p.tp)np.tr=1;
+function addSignee(p){const np=newPlayer(p.p,p.o,p.tp?p.y:1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;np.dt=p.dt;np.rid=p.i;if(p.tp)np.tr=1;if(typeof ensureP==='function')ensureP(np);
   let ix=S.ros.findIndex(x=>x.wo&&x.p===p.p);if(ix<0&&S.ros.length>=ROSTER_MAX)ix=S.ros.findIndex(x=>x.wo&&S.ros.filter(y=>y.p===x.p).length>NEED[x.p]);if(ix>=0)S.ros.splice(ix,1);S.ros.push(np);p.en=1}
 // National signing day: everyone left makes his choice, your late signees and transfers join the roster,
 // and prospects nobody signed walk on.
@@ -1141,16 +1448,17 @@ const upCost=k=>k==='fac'?60*T(S.u).fac:50*(S.up[k]+1);
 
 /* ---------- offseason ---------- */
 function endSeason(){
-  const rc=recs(),u=S.u,r=rc[u],champ=winner(S.po[2][0]),c=S.coach;S.cch=S.cch||[];
+  emit('preEndSeason');
+  const rc=recs(),u=S.u,r=rc[u],fin=S.po.filter(r=>r.length).pop(),champ=winner(fin[0]),ub=uBowl(),c=S.coach;S.cch=S.cch||[];
   const cc=S.cch.includes(u),inPO=(S.seed||[]).includes(u);let post='No bowl';
-  if(champ===u)post='National champions';else if(inPO){const ix=S.po.findIndex(rd=>rd.some(g=>hasU(g)&&loser(g)===u));post='Lost in the '+['quarterfinal','semifinal','title game'][ix]}else if(S.bowl)post=(winner(S.bowl)===u?'Won the ':'Lost the ')+S.bowl.n;
-  S.champs.unshift({y:S.yr,id:champ,n:T(champ).n+' '+T(champ).m});
+  if(champ===u)post='National champions';else if(inPO){const ix=S.po.findIndex(rd=>rd.some(g=>hasU(g)&&loser(g)===u));post=ix<0?'Playoff':'Lost in the '+(S.po.length>3?['first round','quarterfinal','semifinal','title game']:['quarterfinal','semifinal','title game'])[ix]}else if(ub)post=(winner(ub)===u?'Won the ':'Lost the ')+ub.n;
+  S.champs.unshift({y:S.yr,id:champ,n:T(champ).n});
   S.hist.unshift({y:S.yr,id:u,n:T(u).n,w:r.w,l:r.l,rk:S.rk[u],cc,post});
   news(`${tm(champ)} win the ${S.yr} national championship.`);
   const prB=T(u).pr,exp=cl(6+(T(u).pr-62)/6,2.5,11.5),dw=r.w-exp;
-  c.w+=r.w;c.l+=r.l;c.yrs++;c.ten++;if(cc)c.cc++;if(inPO)c.po++;if(champ===u)c.nt++;if(S.bowl&&winner(S.bowl)===u)c.bw++;
+  c.w+=r.w;c.l+=r.l;c.yrs++;c.ten++;if(cc)c.cc++;if(inPO)c.po++;if(champ===u)c.nt++;if(ub&&winner(ub)===u)c.bw++;
   const repB=c.rep;c.rep=cl(Math.round(c.rep+dw*2.2+(cc?4:0)+(inPO?5:0)+(champ===u?12:0)),0,100);c.sec=cl(Math.round(c.sec+dw*9+(cc?10:0)+(champ===u?25:0)),0,100);
-  for(const t of S.T){const q=rc[t.id],wp=q.w/Math.max(1,q.w+q.l);t.pr=cl(Math.round(t.pr+(wp-.5)*11+(S.cch.includes(t.id)?3:0)+((S.seed||[]).includes(t.id)?3:0)+(t.id===champ?6:0)+(66-t.pr)*.12),35,97)}
+  for(const t of S.T){const q=rc[t.id],wp=q.w/Math.max(1,q.w+q.l);t.pr=cl(Math.round(t.pr+(wp-.5)*11+(S.cch.includes(t.id)?3:0)+((S.seed||[]).includes(t.id)?3:0)+(t.id===champ?6:0)+((S.bowls||[]).some(g=>winner(g)===t.id)?1:0)+(66-t.pr)*.12),35,97)}
   // records
   const R0=S.rec[u]||(S.rec[u]={});const chk=(k,v,n)=>{if(v>0&&(!R0[k]||v>R0[k].v)){R0[k]={v,n,y:S.yr};return true}return false};const nr=[];
   for(const p of S.ros){const n=p.f+' '+p.l;if(chk('py',p.s.py||0,n))nr.push('passing yards');if(chk('pt',p.s.pt||0,n))nr.push('passing TDs');if(chk('ry',p.s.ry||0,n))nr.push('rushing yards');if(chk('cy',p.s.cy||0,n))nr.push('receiving yards');if(chk('sk',p.s.sk||0,n))nr.push('sacks')}
@@ -1160,9 +1468,9 @@ function endSeason(){
   // signing day
   signingDay();const cls=commits().map(p=>({n:p.f+' '+p.l,p:p.p,st:p.st,o:p.o}));const ovrB=ovr(u);
   // progression
-  const prog=[];for(const p of S.ros){const b=p.o,gain=Math.round((Math.max(0,p.pt-p.o)*.27*rf(.4,1.3)+rf(-1,2.5))*[.5,1,1.5][p.dv??1]*(1+.1*S.up.str));p.o=cl(p.o+gain,38,p.pt);p.y++;if(p.o-b>0)prog.push({n:p.f+' '+p.l,p:p.p,b,a:p.o})}
+  const prog=progressRoster();
   prog.sort((a,b)=>(b.a-b.b)-(a.a-a.b));
-  for(const p of commits()){const np=newPlayer(p.p,p.o,1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;S.ros.push(np)}
+  for(const p of commits()){const np=newPlayer(p.p,p.o,1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;np.dt=p.dt;S.ros.push(np)}
   let walk=0;for(const p of POS){let n=S.ros.filter(x=>x.p===p).length;while(n<NEED[p]){const w=newPlayer(p,ri(44,50)+T(u).pr*.12,1);w.st=1;S.ros.push(w);n++;walk++}}
   if(S.ros.length>64){S.ros.sort((a,b)=>b.o-a.o);const keep=[];const cnt={};for(const p of S.ros){cnt[p.p]=(cnt[p.p]||0)+1;if(keep.length<64||cnt[p.p]<=NEED[p.p])keep.push(p)}S.ros=keep}
   // class ranks and CPU teams
@@ -1215,7 +1523,7 @@ function pdiag(k){const X=(x,y)=>`M${x-3.5} ${y-3.5}L${x+3.5} ${y+3.5}M${x+3.5} 
   if(D[k])b+=ol+`<path d="${D[k].map(p=>X(p[0],p[1])).join('')}" stroke="var(--k)" stroke-width="2.4" stroke-linecap="round"/>`+(k==='bz'?'<path d="M48 18L54 30M72 18L66 30M34 18L42 30M86 18L78 30" stroke="var(--k)" stroke-width="1.6" stroke-dasharray="2 3"/>':'')+(k==='cv'?'<path d="M4 10H116" stroke="var(--k)" stroke-opacity=".4" stroke-width="1.5"/>':'');
   return `<svg viewBox="0 0 120 44" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${b}</svg>`}
 function normTab(){if(UI.tab==='sched'){UI.tab='season';UI.seg='sched'}if(UI.tab==='polls'){UI.tab='season';UI.seg='t25'}if(UI.tab==='roster')UI.tab='team';if(!['home','season','recruit','team','legacy'].includes(UI.tab))UI.tab='home';return UI.tab}
-const phShort=()=>S.ph==='off'?'Offseason':S.ph==='reg'?'Week '+(S.wk+1):S.ph==='ccg'?'Title week':['Quarterfinals','Semifinals','Title game'][+S.ph[2]-1];
+const phShort=()=>S.ph==='off'?'Offseason':S.ph==='reg'?wkLab(S.wk):S.ph==='ccg'?'Title week':S.ph[1]==='o'?['Quarterfinals','Semifinals','Title game'][+S.ph[2]-1]:['Bowls & first round','Quarterfinals','Semifinals','Title game'][+S.ph[1]-1];
 function keepScroll(sel,fn){const o=document.querySelector?document.querySelector(sel):null,y=o?o.scrollTop:0,anim=UI.anim;fn();const n=document.querySelector?document.querySelector(sel):null;if(n&&!anim&&y)n.scrollTop=y}
 function render(){keepScroll('#main,.gbody,.setup',render0)}
 function render0(){const app=document.getElementById('app');if(!S){app.innerHTML=setupView();UI.anim=0;return}setVars();
@@ -1223,23 +1531,23 @@ function render0(){const app=document.getElementById('app');if(!S){app.innerHTML
   const rc=recs(),u=S.u,tab=normTab(),views={home:homeView,season:seasonView,recruit:recruitView,team:rosterView,legacy:legacyView},an=UI.anim;
   const off=S.ph==='off'&&tab==='home',body=off?offView():views[tab](rc),t=T(u);
   const sheet=tab==='team'&&UI.open!=null?playerSheet(UI.open):'';
-  app.innerHTML=`<header class="top">${badge(u,44)}<div class="hdm"><div class="nm">${tn(u)} <span>${esc(t.m)}</span></div><div class="hrow"><span class="hrec">${recStr(u,rc)}</span><span class="hrk">${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</span><span class="phc">${phaseChip()}</span></div></div><div class="yr">${S.yr}</div></header>
+  app.innerHTML=`<header class="top">${badge(u,44)}<div class="hdm"><div class="nm">${tn(u)}</div><div class="hrow"><span class="hrec">${recStr(u,rc)}</span><span class="hrk">${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</span><span class="phc">${phaseChip()}</span></div></div><div class="yr">${S.yr}</div></header>
   <main id="main" class="${an?'enter':''} ${tab==='home'&&!off?'has-cta':''}">${body}</main>${tab==='home'&&!off?ctaBar():''}
   <nav>${[['home','Hub'],['season','Season'],['recruit','Recruit'],['team','Team'],['legacy','Legacy']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}" aria-label="${n}">${ico(k==='home'?'home':k,24)}<span>${n}</span>${navDot(k,tab)}</button>`).join('')}</nav>${sheet}`;
   UI.anim=0;if(an)countUp()}
 function badgeRaw(d,sz){const fg=txtOn(d[3]);return `<svg class="badge" width="${sz}" height="${Math.round(sz*1.15)}" viewBox="0 0 60 69" aria-hidden="true"><path d="M30 2 56 10v24c0 17-11 27-26 33C15 61 4 51 4 34V10Z" fill="${d[3]}" stroke="${d[4]}" stroke-width="4"/><path d="M30 8 50 14v20c0 13-8 21-20 26" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3"/><text x="30" y="${d[2].length>3?41:42}" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="${d[2].length>3?17:21}" fill="${fg}">${esc(d[2])}</text></svg>`}
 function setupView(){const sel=UI.sel,cf=UI.scf||0,d=sel!=null?TD0[sel]:null;
-  let ov='';if(d){const c=Math.floor(sel/10),k=sel%10,pr=RPAIR.findIndex(p=>p.includes(k)),rv=pr>=0?TD0[c*10+RPAIR[pr][RPAIR[pr][0]===k?1:0]]:null,place=TD0.slice(c*10,c*10+10).filter(x=>x[5]>d[5]).length+1,
-    exp=place<=2?'Title contender':place<=5?'Bowl team':place<=8?'Rebuild':'Long climb';
-    ov=`<div class="ovw"><div class="ovb">${badgeRaw(d,88)}</div><div class="grow"><div class="lab">${esc(CONF[c])}</div><div class="ovn">${esc(d[0])}</div><div class="ovm">${esc(d[1])}</div><span class="stars">${stars(pstar(d[5]))}</span></div></div>
+  let ov='';if(d){const c=Math.floor(sel/CSZ),k=sel%CSZ,pr=RPAIR.findIndex(p=>p.includes(k)),rv=pr>=0?TD0[c*CSZ+RPAIR[pr][RPAIR[pr][0]===k?1:0]]:null,place=TD0.slice(c*CSZ,c*CSZ+CSZ).filter(x=>x[5]>d[5]).length+1,
+    exp=place<=2?'Title contender':place<=6?'Bowl team':place<=9?'Rebuild':'Long climb';
+    ov=`<div class="ovw"><div class="ovb">${badgeRaw(d,88)}</div><div class="grow"><div class="lab">${esc(CONF[c])}</div><div class="ovn">${esc(d[0])}</div><div class="ovm">${esc(REG[d[6]]||'')}</div><span class="stars">${stars(pstar(d[5]))}</span></div></div>
     <div class="trio"><div><b>${d[5]}</b><span>Rating</span></div><div><b>${ordn(place)}</b><span>In league</span></div><div><b class="sm2">${exp}</b><span>Outlook</span></div></div>
-    ${rv?`<div class="rvl">${ico('legacy',16)}<span>Rival: <b>${esc(rv[0])}</b> · ${esc(TROPHY[c*5+pr])}</span></div>`:''}`}
+    ${rv?`<div class="rvl">${ico('legacy',16)}<span>Rival: <b>${esc(rv[0])}</b> · ${esc(TROPHY[sel>>1])}</span></div>`:''}`}
   return `<div class="setup" style="${d?`--tc:${d[3]};--tc2:${lum(d[4])>.12?d[4]:'#ffffff'};--tct:${txtOn(d[3])}`:''}"><div class="splash"><div class="logo">Saturday<span>Dynasty</span></div><p>Build a program. Win on Saturdays. Keep going as long as you want.</p></div>
   <div class="pad"><div class="stp"><span>1</span>Choose your program</div><div class="chips">${CONF.map((c,i)=>`<button class="chip ${cf===i?'on':''}" data-a="scf" data-v="${i}">${c.split(' ')[0]}</button>`).join('')}</div>
-  <div class="grid2">${TD0.map((d,i)=>({d,i})).filter(x=>Math.floor(x.i/10)===cf).sort((a,b)=>b.d[5]-a.d[5]).map(({d,i})=>`<button class="sch ${sel===i?'on':''}" style="--c:${d[3]};--c2:${d[4]}" data-a="pick" data-v="${i}">${badgeRaw(d,50)}<div class="t">${esc(d[0])}</div><div class="s">${esc(d[1])}</div><div class="sr"><span class="stars">${stars(pstar(d[5]))}</span><b>${d[5]}</b></div></button>`).join('')}</div>
+  <div class="grid2">${TD0.map((d,i)=>({d,i})).filter(x=>Math.floor(x.i/CSZ)===cf).sort((a,b)=>b.d[5]-a.d[5]).map(({d,i})=>`<button class="sch ${sel===i?'on':''}" style="--c:${d[3]};--c2:${d[4]}" data-a="pick" data-v="${i}">${badgeRaw(d,50)}<div class="t">${esc(d[0])}</div><div class="sr"><span class="stars">${stars(pstar(d[5]))}</span><b>${d[5]}</b></div></button>`).join('')}</div>
   ${d?`<div class="custom" id="custom" style="--c:${d[3]}">${ov}<div class="stp" style="margin-top:18px"><span>2</span>Make it yours</div>
   <label class="field"><span>Coach name</span><input id="cname" maxlength="24" placeholder="Coach Kleinrock" autocomplete="off"></label>
-  <div class="row2"><label class="field"><span>School</span><input id="sn" maxlength="22" value="${esc(d[0])}"></label><label class="field"><span>Mascot</span><input id="sm" maxlength="18" value="${esc(d[1])}"></label></div>
+  <label class="field"><span>School</span><input id="sn" maxlength="22" value="${esc(d[0])}"></label>
   <div class="row3"><label class="field"><span>Short</span><input id="sab" maxlength="4" value="${esc(d[2])}"></label><label class="field"><span>Main</span><input id="sc1" type="color" value="${d[3]}"></label><label class="field"><span>Trim</span><input id="sc2" type="color" value="${d[4]}"></label></div></div>`:''}</div>
   <div class="sheet"><button class="btn pri go" data-a="start" ${d?'':'disabled'}>${d?ico('play',22)+' Start dynasty':'Pick a school'}</button></div></div>`}
 function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
@@ -1248,37 +1556,53 @@ function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
     const tags=[gm.rv?`<span class="tag y">${esc(H.tr)}</span>`:'',S.ph!=='reg'?`<span class="tag y">${esc(gLabel(gm))}</span>`:gm.c?'<span class="tag">Conference</span>':'<span class="tag">Non-conference</span>'].join('');
     const idn=S.idn&&S.idn.until>S.wk&&S.ph==='reg'?`<div class="idn lab">Identity: ${({run:'Ground and pound',pass:'Air it out',def:'Defense wins'})[S.idn.k]}</div>`:'';
     top=`<div class="gd"><div class="bgA" style="background:${esc(A.c1)}"></div><div class="bgH" style="background:${esc(H.c1)}"></div><div class="lights"></div>
-    <div class="kick"><span class="lab">${S.ph==='reg'?'Week '+(S.wk+1)+' · '+(gm.h===u?'Home':'Road'):'Postseason'}</span>${tags}</div>
+    <div class="kick"><span class="lab">${S.ph==='reg'?wkLab(S.wk)+' · '+(gm.h===u?'Home':'Road'):S.ph==='ccg'?'Title week':isPost()&&seedOf(u)?'Playoff · #'+seedOf(u)+' seed':'Postseason'}</span>${tags}</div>
     <div class="mu-v">${side(gm.a)}<div class="vs">@</div>${side(gm.h)}</div><div class="cmps">${cmp('off','Offense')}${cmp('def','Defense')}</div>${idn}</div>`}
-  else{const g=roundGames();top=`<div class="gd"><div class="bgA" style="background:var(--tc)"></div><div class="lights"></div><div class="kick"><span class="lab">${esc(roundName())}</span></div><div class="empty" style="padding-bottom:6px"><h1 style="margin:6px 0 4px">${S.ph==='reg'?'Bye week':'Watch the rest'}</h1><p class="mu" style="margin:0">${S.ph==='reg'?'Rest up. Recruiting hours still reset.':'Your season is done. See who wins it all.'}</p></div>
-    ${g.length?`<div style="padding:0 14px 14px">${g.map(x=>`<div class="li" style="border-color:rgba(255,255,255,.08);padding:8px 0;min-height:44px">${badge(x.a,24)}<div class="grow t" style="font-size:16px">${rkTag(x.a)}${tn(x.a)} <span class="mu">@</span> ${rkTag(x.h)}${tn(x.h)}</div>${badge(x.h,24)}</div>`).join('')}</div>`:''}</div>`}
+  else{const g=roundGames();top=`<div class="gd"><div class="bgA" style="background:var(--tc)"></div><div class="lights"></div><div class="kick"><span class="lab">${esc(roundName())}</span></div><div class="empty" style="padding-bottom:6px"><h1 style="margin:6px 0 4px">${S.ph==='reg'?'Bye week':uAlive()?'First-round bye':'Watch the rest'}</h1><p class="mu" style="margin:0">${S.ph==='reg'?'Rest up. Recruiting hours still reset.':uAlive()?'Top-four seeds rest while the first round plays out.':'Your season is done. See who wins it all.'}</p></div>
+    ${g.length?`<div style="padding:0 14px 14px">${g.slice(0,12).map(x=>`<div class="li" style="border-color:rgba(255,255,255,.08);padding:8px 0;min-height:44px">${badge(x.a,24)}<div class="grow t" style="font-size:16px">${rkTag(x.a)}${tn(x.a)} <span class="mu">@</span> ${rkTag(x.h)}${tn(x.h)}</div>${badge(x.h,24)}</div>`).join('')}</div>`:''}</div>`}
   const ev=S.ev&&gm?`<div class="ev"><div class="lab">${ico('bolt',16)} Decision this week</div><h3>${S.ev.tx}</h3><div class="opts">${S.ev.o.map((o,i)=>`<button class="btn" data-a="ev" data-v="${i}">${esc(o)}</button>`).join('')}</div></div>`:'';
   const cm=commits().length,cp=standings(t.cf).indexOf(u)+1,ch=(S.prk[u]||99)-S.rk[u],L=S.lastRes;
   const dl=ch>0&&S.prk[u]?`<i class="dl up">▲${ch}</i>`:ch<0?`<i class="dl dn">▼${-ch}</i>`:'';
   const recap=L?`<button class="card recap" data-a="go" data-v="t25"><div class="rhd"><span class="res ${L.won?'W':'L'}">${L.won?'W':'L'} ${L.us}-${L.them}</span><div class="grow"><div class="rt">vs ${tn(L.op)}${L.ot?' · OT':''}</div><div class="mu sm">${esc(L.lab)}${L.pts?' · +'+L.pts+' program pts':''}</div></div></div>
-    <div class="rst"><div><b>${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</b>${dl}<span>Top 25</span></div><div><b>${ordn(cp)}</b><span>${esc(CONF[t.cf].split(' ')[0])}</span></div><div><b>${recStr(u,rc)}</b><span>Record</span></div></div></button>`:'';
+    <div class="rst"><div><b>${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</b>${dl}<span>Top 25</span></div><div><b>${ordn(cp)}</b><span>${esc(cfs(t.cf))}</span></div><div><b>${recStr(u,rc)}</b><span>Record</span></div></div></button>`:'';
   const tile=(a,v,ic,val,l,sub)=>`<button class="tile" data-a="${a}" data-v="${v}"><span class="ti">${ico(ic,18)}</span><span class="arr">${ico('chev',16)}</span><span class="tv">${val}</span><span class="tl">${l}</span>${sub?`<span class="mu sm">${sub}</span>`:''}</button>`;
   const t1=tile('tab','recruit','recruit',S.ph==='off'?cu(cm):cu(S.hrs)+'<small>h</small>',S.ph==='off'?'Signed':'Recruiting hours',`${cm} commit${cm===1?'':'s'}`),t2=tile('tab','legacy','coin',cu(S.pts),'Program points','Spend on upgrades');
-  const tiles=`<div class="tiles">${t1}${t2}${L?'':tile('go','c'+t.cf,'list',ordn(cp),CONF[t.cf].split(' ')[0],`${rc[u].cw}-${rc[u].cl} in conference`)+tile('go','t25','rank',S.rk[u]<=25?'#'+S.rk[u]:'NR','Top 25','Preseason')}</div>`;
+  const tiles=`<div class="tiles">${t1}${t2}${L?'':tile('go','c'+t.cf,'list',ordn(cp),esc(cfs(t.cf)),`${rc[u].cw}-${rc[u].cl} in conference`)+tile('go','t25','rank',S.rk[u]<=25?'#'+S.rk[u]:'NR','Top 25','Preseason')}</div>`;
   return `${top}${ev}${recruitHubCard()}${recap}${tiles}<div class="card feedc"><div class="lab" style="margin-bottom:8px">Around the league</div><ul class="feed">${S.news.slice(0,5).map(n=>`<li>${n}</li>`).join('')}</ul></div>`}
-function seasonView(rc){const seg=UI.seg||'sched';const segs=`<div class="seg">${[['sched','Schedule'],['t25','Top 25'],['conf','Standings']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="seg" data-v="${k}">${n}</button>`).join('')}</div>`;
-  if(seg==='sched')return segs+schedView(rc);if(seg==='t25')UI.rk='t25';else if(UI.rk==='t25')UI.rk='c'+T(S.u).cf;return segs+pollView(rc)}
-function schedView(rc){const u=S.u,nx=uGame();const row=(g,lab,n)=>{const op=oth(g,u),done=g.hs!=null,w=done&&winner(g)===u,us=g.h===u?g.hs:g.as,th=g.h===u?g.as:g.hs;return `<div class="li ${g===nx?'me':''}"><div class="wk"><span class="lab">${lab}</span><b>${n}</b></div>${badge(op,34)}<div class="grow"><div class="t">${g.h===u?'vs':'@'} ${rkTag(op)}${tn(op)}</div><div class="s">${recStr(op,rc)}${g.rv?' · Rivalry':g.c?' · Conference':''}</div></div>${done?`<span class="res ${w?'W':'L'}">${w?'W':'L'} ${us}-${th}${g.ot?' OT':''}</span>`:g===nx?'<span class="tag t">Next</span>':''}</div>`};
-  const reg=S.sch.map((wk,i)=>{const g=wk.find(hasU);return g?row(g,'Wk',i+1):`<div class="li"><div class="wk"><span class="lab">Wk</span><b>${i+1}</b></div><div class="grow mu" style="font:700 16px var(--d);text-transform:uppercase;letter-spacing:.06em">Bye</div></div>`}).join('');
-  const post=[...S.ccg.filter(hasU).map(g=>row(g,'Conf','CG')),...(S.bowl?[row(S.bowl,'Bowl','B')]:[]),...S.po.flatMap((rd,i)=>rd.filter(hasU).map(g=>row(g,'CFP',['QF','SF','F'][i])))].join('');
-  const sc=v=>v==null?'':v;
-  return `<div class="card stats3" style="margin:0 0 12px"><div><b>${recStr(u,rc)}</b><span>Overall</span></div><div><b>${rc[u].cw}-${rc[u].cl}</b><span>Conference</span></div><div><b>${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</b><span>Ranking</span></div></div><div class="list">${reg}</div>${post?`<h2>Postseason</h2><div class="list">${post}</div>`:''}
-  ${S.po[0].length?`<h2>Playoff bracket</h2><div class="list">${S.po.flatMap((rd,i)=>rd.map(g=>{const d=g.hs!=null,aw=d&&g.as>g.hs;return `<div class="li ${hasU(g)?'me':''}" style="gap:8px"><span class="lab" style="width:28px">${['QF','SF','F'][i]}</span>${badge(g.a,26)}<span class="t" style="flex:1;${d&&!aw?'opacity:.5':''}">${esc(T(g.a).ab)}</span><span class="num" style="font-size:19px;${d&&!aw?'opacity:.5':''}">${sc(g.as)}</span><span class="mu">@</span><span class="num" style="font-size:19px;${d&&aw?'opacity:.5':''}">${sc(g.hs)}</span><span class="t" style="flex:1;text-align:right;${d&&aw?'opacity:.5':''}">${esc(T(g.h).ab)}</span>${badge(g.h,26)}</div>`})).join('')}</div>`:''}`}
-function pollView(rc){if(UI.rk==='t25'){const ids=S.T.map(t=>t.id).sort((a,b)=>S.rk[a]-S.rk[b]).slice(0,25);return `<div class="thd"><span>#</span><span class="grow">Team</span><span>Record</span><span style="width:34px;text-align:right">Move</span></div><div class="list rv">${ids.map(id=>{const ch=(S.prk[id]||99)-S.rk[id];return `<div class="li ${id===S.u?'me':''} ${S.rk[id]<=4?'top4':''}"><span class="rk">${S.rk[id]}</span>${badge(id,32)}<div class="grow"><div class="t">${tn(id)}</div><div class="s">${esc(T(id).m)} · ${ovr(id)} ovr</div></div><span class="num" style="font-size:19px">${recStr(id,rc)}</span><span class="mv ${ch>0&&S.prk[id]?'W':ch<0?'L':'mu'}">${ch>0&&S.prk[id]?'▲'+ch:ch<0?'▼'+(-ch):'–'}</span></div>`}).join('')}</div>${S.rk[S.u]>25?`<p class="mu sm" style="margin-top:10px;text-align:center">${tn(S.u)} are #${S.rk[S.u]} of 40.</p>`:''}`}
-  const c=+UI.rk.slice(1);return `<div class="chips">${CONF.map((x,i)=>`<button class="chip ${c===i?'on':''}" data-a="rk" data-v="c${i}">${x.split(' ')[0]}</button>`).join('')}</div><div class="thd"><span>#</span><span class="grow">Team</span><span style="width:44px;text-align:center">Conf</span><span style="width:46px;text-align:right">Diff</span></div><div class="list rv">${standings(c).map((id,i)=>{const pd=rc[id].pf-rc[id].pa;return `<div class="li ${id===S.u?'me':''} ${i===1?'cut':''}"><span class="rk">${i+1}</span>${badge(id,32)}<div class="grow"><div class="t">${rkTag(id)}${tn(id)}</div><div class="s">${recStr(id,rc)} overall</div></div><span class="num" style="font-size:20px;width:44px;text-align:center">${rc[id].cw}-${rc[id].cl}</span><span class="pd ${pd>0?'W':pd<0?'L':'mu'}">${pd>0?'+':''}${pd}</span></div>`}).join('')}</div><p class="mu sm" style="margin-top:10px;text-align:center">Top two meet in the title game. Four champions plus four at-large teams make the playoff.</p>`}
+/* Season tab (Workstream A): Schedule (any school) · Top 25 (Media / Coaches / Committee) · Standings · Bowls */
+function seasonView(rc){const seg=UI.seg||'sched';const segs=`<div class="seg">${[['sched','Schedule'],['t25','Top 25'],['conf','Standings'],['bowls','Bowls']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="seg" data-v="${k}">${n}</button>`).join('')}</div>`;
+  if(seg==='sched')return segs+schedView(rc);if(seg==='bowls')return segs+bowlsView(rc);if(seg==='t25')UI.rk='t25';else if(UI.rk==='t25')UI.rk='c'+T(S.u).cf;return segs+pollView(rc)}
+const sid=()=>UI.sid!=null&&S.T[UI.sid]?UI.sid:S.u;
+function schedView(rc){const u=sid(),me=u===S.u,nx=me?uGame():null,t=T(u);const row=(g,lab,n)=>{const op=oth(g,u),done=g.hs!=null,w=done&&winner(g)===u,us=g.h===u?g.hs:g.as,th=g.h===u?g.as:g.hs;return `<button class="li ${g===nx?'me':''}" data-a="team" data-v="${op}"><div class="wk"><span class="lab">${lab}</span><b>${n}</b></div>${badge(op,34)}<div class="grow"><div class="t">${g.h===u?'vs':'@'} ${rkTag(op)}${tn(op)}</div><div class="s">${recStr(op,rc)}${g.rv?' · '+esc(T(g.h).tr):g.c?' · Conference':g.n?' · '+esc(g.n):''}</div></div>${done?`<span class="res ${w?'W':'L'}">${w?'W':'L'} ${us}-${th}${g.ot?' OT':''}</span>`:g===nx?'<span class="tag t">Next</span>':''}</button>`};
+  const has=g=>g.h===u||g.a===u,v2=S.sch.length>12;
+  const reg=S.sch.map((wk,i)=>{const g=wk.find(has);return g?row(g,'Wk',wkNo(i)):v2&&i===0?'':`<div class="li"><div class="wk"><span class="lab">Wk</span><b>${wkNo(i)}</b></div><div class="grow mu" style="font:700 16px var(--d);text-transform:uppercase;letter-spacing:.06em">Bye</div></div>`}).join('');
+  const PL=S.po.length>3?['R1','QF','SF','F']:['QF','SF','F'],bw=[...(S.bowls||[]),...(S.bowl?[S.bowl]:[])].find(has);
+  const post=[...S.ccg.filter(has).map(g=>row(g,'Conf','CG')),...(bw?[row(bw,'Bowl','B')]:[]),...S.po.flatMap((rd,i)=>rd.filter(has).map(g=>row(g,'CFP',PL[i])))].join('');
+  const hd=me?'':`<div class="card" style="display:flex;align-items:center;gap:12px;margin:0 0 10px">${badge(u,48)}<div class="grow" style="min-width:0"><div class="lab">${esc(cfn(t.cf))}</div><h3 style="margin:2px 0 0">${tn(u)}</h3></div><button class="chip" data-a="team" data-v="me">My schedule</button></div>`;
+  return `${hd}<div class="card stats3" style="margin:0 0 12px"><div><b>${recStr(u,rc)}</b><span>Overall</span></div><div><b>${rc[u].cw}-${rc[u].cl}</b><span>Conference</span></div><div><b>${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</b><span>Media poll</span></div></div><div class="list">${reg}</div>${post?`<h2>Postseason</h2><div class="list">${post}</div>`:''}
+  <p class="mu sm" style="margin-top:10px;text-align:center">Tap any opponent to see their schedule.</p>`}
+const POLLS=[['m','Media'],['c','Coaches'],['x','Committee']];
+function pollMaps(k){if(k==='x'&&crPub())return[S.cr,S.pcr||{}];if(k==='c'&&S.cp&&Object.keys(S.cp).length)return[S.cp,S.pcp||{}];return[S.rk,S.prk||{}]}
+function pollView(rc){if(UI.rk==='t25'){const k=UI.pl==='x'&&!crPub()?'m':(UI.pl||'m'),[rk,pr]=pollMaps(k),ids=S.T.map(t=>t.id).sort((a,b)=>rk[a]-rk[b]).slice(0,25),first=k==='x'&&!Object.keys(pr).length;
+    const chips=`<div class="chips">${POLLS.filter(([p])=>p!=='x'||crPub()).map(([p,n])=>`<button class="chip ${k===p?'on':''}" data-a="poll" data-v="${p}">${n}</button>`).join('')}</div>`;
+    const note=k==='x'?`<p class="mu sm" style="margin:0 0 10px">The committee ranking picks the 12-team playoff: the five highest-ranked conference champions plus seven at-large.${isPost()||S.ph==='off'?' Final ranking.':''}</p>`:!crPub()&&S.ph==='reg'?`<p class="mu sm" style="margin:0 0 10px">The Playoff Committee ranking is released after week 9.</p>`:'';
+    return `${chips}${note}<div class="thd"><span>#</span><span class="grow">Team</span><span>Record</span><span style="width:34px;text-align:right">Move</span></div><div class="list rv">${ids.map(id=>{const ch=(pr[id]||99)-rk[id],mv=!first&&pr[id];return `<button class="li ${id===S.u?'me':''} ${rk[id]<=4?'top4':''}" data-a="team" data-v="${id}"><span class="rk">${rk[id]}</span>${badge(id,32)}<div class="grow"><div class="t">${tn(id)}</div><div class="s">${esc(cfs(T(id).cf))} · ${ovr(id)} ovr</div></div><span class="num" style="font-size:19px">${recStr(id,rc)}</span><span class="mv ${ch>0&&mv?'W':ch<0&&mv?'L':'mu'}">${ch>0&&mv?'▲'+ch:ch<0&&mv?'▼'+(-ch):'–'}</span></button>`}).join('')}</div>${rk[S.u]>25?`<p class="mu sm" style="margin-top:10px;text-align:center">${tn(S.u)} are #${rk[S.u]} of ${S.T.length}.</p>`:''}`}
+  const cs=confs(),c=cs.includes(+UI.rk.slice(1))?+UI.rk.slice(1):T(S.u).cf;
+  return `<div class="chips">${cs.map(i=>`<button class="chip ${c===i?'on':''}" data-a="rk" data-v="c${i}">${esc(cfs(i))}</button>`).join('')}</div><div class="thd"><span>#</span><span class="grow">Team</span><span style="width:44px;text-align:center">Conf</span><span style="width:46px;text-align:right">Diff</span></div><div class="list rv">${standings(c).map((id,i)=>{const pd=rc[id].pf-rc[id].pa;return `<button class="li ${id===S.u?'me':''} ${i===1?'cut':''}" data-a="team" data-v="${id}"><span class="rk">${i+1}</span>${badge(id,32)}<div class="grow"><div class="t">${rkTag(id)}${tn(id)}</div><div class="s">${recStr(id,rc)} overall</div></div><span class="num" style="font-size:20px;width:44px;text-align:center">${rc[id].cw}-${rc[id].cl}</span><span class="pd ${pd>0?'W':pd<0?'L':'mu'}">${pd>0?'+':''}${pd}</span></button>`}).join('')}</div><p class="mu sm" style="margin-top:10px;text-align:center">${esc(cfn(c))}. Top two meet in the title game. The five highest-ranked champions plus seven at-large teams make the 12-team playoff. Tap a school for its schedule.</p>`}
+/* Bowls: the playoff bracket and every bowl once the field is set; projections before that. */
+function bowlsView(rc){const sc=v=>v==null?'':v,real=isPost()||S.ph==='off';
+  const gl=(g,lab)=>{const d=g.hs!=null,aw=d&&g.as>g.hs,sd=id=>{const n=seedOf(id);return n?`<small class="mu">${n}</small> `:''};return `<div class="li ${hasU(g)?'me':''}" style="gap:8px">${lab?`<span class="lab" style="width:28px">${lab}</span>`:''}${badge(g.a,26)}<span class="t" style="flex:1;${d&&!aw?'opacity:.5':''}">${sd(g.a)}${esc(T(g.a).ab)}</span><span class="num" style="font-size:19px;${d&&!aw?'opacity:.5':''}">${sc(g.as)}</span><span class="mu">${g.n?'vs':'@'}</span><span class="num" style="font-size:19px;${d&&aw?'opacity:.5':''}">${sc(g.hs)}</span><span class="t" style="flex:1;text-align:right;${d&&aw?'opacity:.5':''}">${sd(g.h)}${esc(T(g.h).ab)}</span>${badge(g.h,26)}</div>`};
+  if(real&&S.seed&&S.seed.length){const v2=S.po.length>3,PL=v2?['R1','QF','SF','F']:['QF','SF','F'],bw=S.bowls&&S.bowls.length?S.bowls:S.bowl?[S.bowl]:[];
+    const seeds=`<div class="list">${S.seed.map((id,i)=>`<button class="li ${id===S.u?'me':''}" data-a="team" data-v="${id}" style="min-height:48px"><span class="rk">${i+1}</span>${badge(id,28)}<div class="grow"><div class="t">${tn(id)}</div><div class="s">${recStr(id,rc)}${(S.cch||[]).includes(id)?' · '+esc(cfs(T(id).cf))+' champion':''}</div></div>${v2&&i<4?'<span class="tag y">Bye</span>':''}</button>`).join('')}</div>`;
+    return `<h2 style="margin-top:0">Playoff bracket</h2><div class="list">${S.po.flatMap((rd,i)=>rd.map(g=>gl(g,PL[i]))).join('')}</div>
+    <h2>Playoff seeds</h2>${seeds}
+    <h2>Bowl games</h2>${bw.length?`<div class="list">${bw.map(g=>`<div style="border-top:1px solid var(--ln)"><div class="lab" style="padding:8px 12px 0">${esc(g.n||'Bowl')}</div>${gl(g,'')}</div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">No bowl games this year.</p></div>'}`}
+  const P=postProj(),seedL=P.field.map((id,i)=>`<button class="li ${id===S.u?'me':''}" data-a="team" data-v="${id}" style="min-height:48px"><span class="rk">${i+1}</span>${badge(id,28)}<div class="grow"><div class="t">${tn(id)}</div><div class="s">${recStr(id,rc)}${P.cch.includes(id)?' · '+esc(cfs(T(id).cf))+' leader':''}</div></div>${i<4?'<span class="tag y">Bye</span>':''}</button>`).join('');
+  const ub=P.bowls.find(hasU),us=P.field.indexOf(S.u)+1;
+  return `<div class="card" style="margin:0 0 12px"><div class="lab">Your projection</div><h3 style="margin:4px 0 0">${us?`Playoff · #${us} seed`:ub?esc(ub.n)+' vs '+tn(oth(ub,S.u)):'Outside the bowl picture'}</h3><p class="mu sm" style="margin:4px 0 0">Based on the ${crPub()?'Committee ranking':'Media poll'} and current conference leaders. Teams need six wins to go bowling.</p></div>
+  <h2>Projected playoff</h2><div class="list">${seedL}</div>
+  <h2>Projected bowls</h2>${P.bowls.length?`<div class="list">${P.bowls.map(g=>`<div class="li ${hasU(g)?'me':''}" style="gap:8px;min-height:48px">${badge(g.a,26)}<div class="grow" style="min-width:0"><div class="lab">${esc(g.n)}</div><div class="t" style="font-size:16px">${tn(g.a)} <span class="mu">vs</span> ${tn(g.h)}</div></div>${badge(g.h,26)}</div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Too early to project bowls.</p></div>'}`}
 function sline(p){const s=p.s;if(p.p==='QB'&&s.pa)return `${s.pc||0}/${s.pa}, ${(s.py||0).toLocaleString()} yds, ${s.pt||0} TD, ${s.pi||0} INT`;if(p.p==='RB'&&s.ra)return `${s.ra} car, ${(s.ry||0).toLocaleString()} yds, ${s.rt||0} TD`;if((p.p==='WR'||p.p==='TE')&&s.rc)return `${s.rc} rec, ${(s.cy||0).toLocaleString()} yds, ${s.ct||0} TD`;if(s.sk||s.di)return `${s.sk||0} sacks, ${s.di||0} INT`;return ''}
-function rosterView(){const r=S.ur,f=UI.rpos||'ST';const st=new Set(POS.flatMap(p=>starters(p).map(x=>x.i)));
-  const list=f==='ST'?POS.flatMap(p=>starters(p)):S.ros.filter(x=>x.p===f).sort((a,b)=>b.o-a.o);
-  return `<div class="card"><div class="gauges">${gauge(r.off,'Offense')}${gauge(r.def,'Defense')}${gauge(ovr(S.u),'Overall')}</div><div class="grades">${[['QB',['QB']],['RB',['RB']],['WR/TE',['WR','TE']],['OL',['OL']],['DL',['DL']],['LB',['LB']],['DB',['CB','S']],['K/P',['K','P']]].map(([n,ps])=>{const v=avgO(ps.flatMap(starters)),g=grade(v+8);return `<div><b class="${g[0]==='A'?'Gd':g[0]==='B'?'W':g[0]==='D'?'L':''}">${g}</b><span>${n}</span></div>`}).join('')}</div></div>
-  <div class="chips" style="margin-top:14px">${['ST',...POS].map(p=>`<button class="chip ${f===p?'on':''}" data-a="rpos" data-v="${p}">${p==='ST'?'Starters':p}</button>`).join('')}</div>
-  <div class="thd"><span style="width:44px">Ovr</span><span class="grow">Player</span><span>Pot</span></div>
-  <div class="list">${list.map(x=>{const sl=sline(x);return `<button class="li pr" data-a="pl" data-v="${x.i}"><span class="ob" style="--o:${tier(x.o)}">${x.o}</span><div class="grow"><div class="t">${esc(x.f+' '+x.l)}</div><div class="s"><b class="pp">${x.p}</b> ${YR[Math.min(4,x.y)]}${sl?' · '+sl:''}</div></div>${x.dv===2?'<span class="tag g">Gem</span>':x.dv===0?'<span class="tag b">Bust</span>':''}${f!=='ST'&&st.has(x.i)?'<span class="tag t">Starter</span>':''}<span class="pg">${grade(x.pt)}</span></button>`}).join('')}</div>
-  <p class="mu sm" style="margin-top:10px;text-align:center">${S.ros.length} players. Tap a player for his card.</p>`}
 function legacyView(rc){const c=S.coach,t=T(UI.edit??S.u),recKeys={py:'Passing yards',pt:'Passing TDs',ry:'Rushing yards',cy:'Receiving yards',sk:'Sacks',w:'Wins'},R0=S.rec[S.u]||{},ini=esc(String(c.n||'C').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()),dk=UI.dk||{};
   return `<div class="card"><div class="coach"><div class="av">${ini}</div><div style="flex:1"><div class="lab">Head coach</div><h3 style="font-size:26px;margin:4px 0 2px">${esc(c.n)}</h3><div class="mu sm">${c.yrs} season${c.yrs===1?'':'s'} · ${c.po} playoff trip${c.po===1?'':'s'} · ${c.bw} bowl win${c.bw===1?'':'s'}</div></div></div>
   <div class="stats3"><div><b>${c.w}-${c.l}</b><span>Career</span></div><div><b class="Gd">${c.nt}</b><span>Natl titles</span></div><div><b>${c.cc}</b><span>Conf titles</span></div></div>
@@ -1288,21 +1612,27 @@ function legacyView(rc){const c=S.coach,t=T(UI.edit??S.u),recKeys={py:'Passing y
   <h2>Season by season</h2>${S.hist.length?`<div class="list">${S.hist.map(h=>`<div class="li"><div class="wk"><b style="font-size:17px">${h.y}</b></div><div class="grow"><div class="t">${esc(h.n)} · ${h.w}-${h.l}</div><div class="s">${esc(h.post)}${h.cc?' · Conf champs':''}</div></div><span class="tag ${h.post==='National champions'?'y':''}">${h.rk<=25?'#'+h.rk:'NR'}</span></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Your first season is under way.</p></div>'}
   <h2>Record book</h2>${Object.keys(R0).length?`<div class="list">${Object.entries(recKeys).filter(([k])=>R0[k]).map(([k,n])=>`<div class="li"><div class="grow"><div class="t">${n}</div><div class="s">${esc(R0[k].n)}, ${R0[k].y}</div></div><span class="num">${R0[k].v.toLocaleString()}</span></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Records are set at the end of each season.</p></div>'}
   <h2>Champions</h2>${S.champs.length?`<div class="list">${S.champs.slice(0,20).map(x=>`<div class="li ${x.id===S.u?'me':''}"><span class="rk" style="width:44px">${x.y}</span>${badge(x.id,28)}<div class="grow t">${esc(x.n)}</div></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Crowned after the first playoff.</p></div>'}
-  <details class="set" data-k="edit" ${dk.edit||UI.edit!=null?'open':''}><summary>Edit a school</summary><div><label class="field"><span>School to edit</span><select id="eid">${S.T.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(x.n+' '+x.m)}${x.id===S.u?' (yours)':''}</option>`).join('')}</select></label><div class="row2"><label class="field"><span>School</span><input id="en" maxlength="22" value="${esc(t.n)}"></label><label class="field"><span>Mascot</span><input id="em" maxlength="18" value="${esc(t.m)}"></label></div>
+  <details class="set" data-k="edit" ${dk.edit||UI.edit!=null?'open':''}><summary>Edit a school</summary><div><label class="field"><span>School to edit</span><select id="eid">${S.T.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(x.n)}${x.id===S.u?' (yours)':''}</option>`).join('')}</select></label><label class="field"><span>School</span><input id="en" maxlength="22" value="${esc(t.n)}"></label>
   <div class="row3"><label class="field"><span>Short</span><input id="eab" maxlength="4" value="${esc(t.ab)}"></label><label class="field"><span>Main</span><input id="ec1" type="color" value="${esc(t.c1)}"></label><label class="field"><span>Trim</span><input id="ec2" type="color" value="${esc(t.c2)}"></label></div><button class="btn pri wide" data-a="saveTeam">Save school</button></div></details>
   <details class="set" data-k="save" ${dk.save?'open':''}><summary>Save file</summary><div><p class="mu sm">Your dynasty saves to your account after every game. A save code is a spare copy you can keep anywhere.</p><button class="btn sm" data-a="copy">Copy save code</button><label class="field" style="margin-top:12px"><span>Paste a save code</span><textarea id="code" spellcheck="false"></textarea></label><button class="btn sm" data-a="load">Load save code</button>
   <div style="border-top:1px solid var(--ln);margin-top:16px;padding-top:14px"><div class="lab" style="margin-bottom:8px">Start over</div><button class="btn sm" data-a="reset" style="${UI.reset?'background:#a4161a;color:#fff;border-color:#a4161a':''}">${UI.reset?'Tap again to erase':'Erase this dynasty'}</button></div></div></details>`}
-function offView(){const o=S.off,u=S.u,steps=['Season recap','Departures','Signing day','Progression','Coaching carousel'];const nx=l=>`<button class="btn pri go" style="margin-top:14px" data-a="next">${l} ${ico('chev',20)}</button>`;let b='';
-  if(o.step===0)b=`<div class="champ">${badge(o.champ,96)}<div class="lab Gd" style="margin-top:12px">${S.yr} national champions</div><h1>${tm(o.champ)}</h1></div>
+/* Offseason walk-through. Each step is registered with offStep({k,n,at,v:(o,nx)=>html,when?:o=>bool}); steps run in
+   order of `at` (recap 10, departures 20, signing day 30, training results 40, position changes 50, carousel 100).
+   nx(label?) renders the Next button (label defaults to the next step's name). S.off.step indexes the active list. */
+const OFFSTEPS=[];
+function offStep(d){const i=OFFSTEPS.findIndex(s=>s.k===d.k);if(i>=0)OFFSTEPS.splice(i,1);OFFSTEPS.push(d);OFFSTEPS.sort((a,b)=>a.at-b.at)}
+const offSteps=()=>OFFSTEPS.filter(s=>!s.when||s.when(S.off));
+function offView(){const o=S.off,L=offSteps();o.step=cl(o.step|0,0,L.length-1);const cur=L[o.step],nxt=L[o.step+1];
+  const nx=l=>`<button class="btn pri go" style="margin-top:14px" data-a="next">${l||(nxt?esc(nxt.n):'Continue')} ${ico('chev',20)}</button>`;
+  return `<div class="steps">${L.map((s,i)=>`<i class="${i===o.step?'on':i<o.step?'dn':''}"></i>`).join('')}</div><div class="lab" style="margin:8px 0 12px">Offseason · ${esc(cur.n)}</div>${cur.v(o,nx)}`}
+offStep({k:'recap',n:'Season recap',at:10,v:(o,nx)=>`<div class="champ">${badge(o.champ,96)}<div class="lab Gd" style="margin-top:12px">${S.yr} national champions</div><h1>${tm(o.champ)}</h1></div>
     <div class="card" style="margin-top:10px"><div class="lab">Your season</div><div style="display:flex;align-items:baseline;gap:10px;margin:6px 0 4px"><span class="num" style="font-size:44px">${o.w}-${o.l}</span>${o.rk<=25?`<span class="tag t">#${o.rk}</span>`:''}${o.cc?'<span class="tag y">Conf champs</span>':''}</div><p style="margin:0 0 10px;font-weight:600">${esc(o.post)}</p>
-    <div class="mrow"><span>Prestige</span><div class="meter"><i style="width:${o.prA}%"></i></div><b>${o.prA}</b></div><div class="mu sm" style="margin-top:2px">was ${o.prB}</div><div class="mrow"><span>Reputation</span><div class="meter"><i style="width:${o.repA}%"></i></div><b>${o.repA}</b></div><div class="mu sm" style="margin-top:2px">was ${o.repB}</div>${o.nr.length?`<div class="wants">${o.nr.map(x=>`<span class="tag y">Record: ${esc(x)}</span>`).join('')}</div>`:''}</div>${nx('Departures')}`;
-  if(o.step===1)b=`<h1>${o.deps.length} leaving</h1><div class="list">${o.deps.sort((a,b)=>b.o-a.o).map(d=>`<div class="li"><span class="ob" style="background:${tier(d.o)}">${d.o}</span><div class="grow"><div class="t">${esc(d.n)}</div><div class="s">${d.p} · ${d.why}</div></div></div>`).join('')||'<div class="li">Nobody</div>'}</div>${nx('Signing day')}`;
-  if(o.step===2)b=signingStep(o,nx('Progression'));
-  if(o.step===3)b=`<div class="card"><div class="gauges">${gauge(o.ovrB,'Before')}${gauge(o.ovrA,'Now')}${gauge(S.ur.off,'Offense')}</div></div><h2>Biggest jumps</h2><div class="list">${o.prog.map(p=>`<div class="li"><span class="ob" style="background:${tier(p.a)}">${p.a}</span><div class="grow"><div class="t">${esc(p.n)}</div><div class="s">${p.p} · was ${p.b}</div></div><span class="res W">+${p.a-p.b}</span></div>`).join('')||'<div class="li">No one improved much</div>'}</div>${nx('Coaching carousel')}`;
-  if(o.step===4)b=`<div class="card"><div class="lab">${o.fired?'Fired':'Job security'}</div><h1 style="margin:6px 0 4px" class="${o.fired?'L':''}">${o.fired?"You've been let go":S.coach.sec+' / 100'}</h1><p class="mu" style="margin:0">${o.fired?'Pick a new school to keep your career going.':S.coach.sec<30?'The boosters are restless.':'The administration likes the direction.'}</p></div>
-    ${o.offers.length?`<h2>${o.fired?'Schools interested':'Job offers'}</h2>${o.offers.map(id=>{const x=T(id);return `<div class="card" style="display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,color-mix(in srgb,${esc(x.c1)} 40%,var(--pn2)),var(--pn))">${badge(id,50)}<div style="flex:1"><h3>${tn(id)}</h3><div class="mu sm">${esc(x.m)} · <span class="stars">${'★'.repeat(pstar(x.pr))}</span> · ${ovr(id)} ovr</div></div><button class="btn sm pri" data-a="job" data-v="${id}">Take job</button></div>`}).join('')}`:'<p class="mu" style="text-align:center;margin-top:12px">No other schools called this year.</p>'}
-    ${o.fired?'':`<button class="btn pri go" style="margin-top:14px" data-a="stay">Stay for ${S.yr+1} ${ico('chev',20)}</button>`}`;
-  return `<div class="steps">${steps.map((s,i)=>`<i class="${i===o.step?'on':i<o.step?'dn':''}"></i>`).join('')}</div><div class="lab" style="margin:8px 0 12px">Offseason · ${steps[o.step]}</div>${b}`}
+    <div class="mrow"><span>Prestige</span><div class="meter"><i style="width:${o.prA}%"></i></div><b>${o.prA}</b></div><div class="mu sm" style="margin-top:2px">was ${o.prB}</div><div class="mrow"><span>Reputation</span><div class="meter"><i style="width:${o.repA}%"></i></div><b>${o.repA}</b></div><div class="mu sm" style="margin-top:2px">was ${o.repB}</div>${o.nr.length?`<div class="wants">${o.nr.map(x=>`<span class="tag y">Record: ${esc(x)}</span>`).join('')}</div>`:''}</div>${nx()}`});
+offStep({k:'deps',n:'Departures',at:20,v:(o,nx)=>`<h1>${o.deps.length} leaving</h1><div class="list">${o.deps.sort((a,b)=>b.o-a.o).map(d=>`<div class="li"><span class="ob" style="background:${tier(d.o)}">${d.o}</span><div class="grow"><div class="t">${esc(d.n)}</div><div class="s">${d.p} · ${d.why}</div></div></div>`).join('')||'<div class="li">Nobody</div>'}</div>${nx()}`});
+offStep({k:'sign',n:'Signing day',at:30,v:(o,nx)=>`<div class="card stats3" style="margin:0 0 12px"><div><b>${o.cls.length}</b><span>Signees</span></div><div><b class="Gd">#${o.clsRank}</b><span>Class rank</span></div><div><b>${o.walk}</b><span>Walk-ons</span></div></div><div class="list">${o.cls.sort((a,b)=>b.st-a.st||b.o-a.o).map(p=>`<div class="li"><span class="ob" style="background:${tier(p.o)}">${p.o}</span><div class="grow"><div class="t">${esc(p.n)}</div><div class="s">${p.p} · <span class="stars">${stars(p.st)}</span></div></div></div>`).join('')||'<div class="li">No signees this year</div>'}</div>${nx()}`});
+offStep({k:'carousel',n:'Coaching carousel',at:100,v:(o,nx)=>`<div class="card"><div class="lab">${o.fired?'Fired':'Job security'}</div><h1 style="margin:6px 0 4px" class="${o.fired?'L':''}">${o.fired?"You've been let go":S.coach.sec+' / 100'}</h1><p class="mu" style="margin:0">${o.fired?'Pick a new school to keep your career going.':S.coach.sec<30?'The boosters are restless.':'The administration likes the direction.'}</p></div>
+    ${o.offers.length?`<h2>${o.fired?'Schools interested':'Job offers'}</h2>${o.offers.map(id=>{const x=T(id);return `<div class="card" style="display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,color-mix(in srgb,${esc(x.c1)} 40%,var(--pn2)),var(--pn))">${badge(id,50)}<div style="flex:1"><h3>${tn(id)}</h3><div class="mu sm">${esc(cfs(x.cf))} · <span class="stars">${'★'.repeat(pstar(x.pr))}</span> · ${ovr(id)} ovr</div></div><button class="btn sm pri" data-a="job" data-v="${id}">Take job</button></div>`}).join('')}`:'<p class="mu" style="text-align:center;margin-top:12px">No other schools called this year.</p>'}
+    ${o.fired?'':`<button class="btn pri go" style="margin-top:14px" data-a="stay">Stay for ${S.yr+1} ${ico('chev',20)}</button>`}`});
 function fieldX(g){const u=S.u,yfl=g.pos===u?100-g.ytg:g.ytg;return 80+8.4*yfl}
 function fieldSVG(g){const u=S.u,op=oth(g,u),x=fieldX(g),dir=g.pos===u?1:-1,fd=cl(x+dir*8.4*g.dist,80,920),H=210;let L='';
   for(let i=1;i<20;i++){const xx=80+i*42;L+=`<line x1="${xx}" y1="0" x2="${xx}" y2="${H}" stroke="#fff" stroke-opacity="${i%2?.22:.75}" stroke-width="${i%2?1.5:3}"/>`;if(i%2===0){const n=i<=10?i*5:100-i*5;L+=`<text x="${xx}" y="42" fill="#fff" fill-opacity=".8" font-size="28" font-weight="800" text-anchor="middle" font-family="Saira Condensed,sans-serif">${n}</text><text x="${xx}" y="${H-22}" fill="#fff" fill-opacity=".8" font-size="28" font-weight="800" text-anchor="middle" font-family="Saira Condensed,sans-serif" transform="rotate(180 ${xx} ${H-31})">${n}</text>`}}
@@ -1318,7 +1648,7 @@ function fieldSVG(g){const u=S.u,op=oth(g,u),x=fieldX(g),dir=g.pos===u?1:-1,fd=c
 function animBall(){const g=S.live;const x=fieldX(g);const b=document.getElementById('ball');if(b&&UI.prevX!=null&&UI.prevX!==x){requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transform=`translate(${x}px,0)`}))}UI.prevX=x}
 function playFlash(g,pre){const u=S.u,nw=[];for(const l of g.log){if(l===pre.top)break;nw.push(l)}const tx=nw.map(l=>l.tx).join(' '),mine=pre.pos===u,o=oth(g,u),du=g.s[u]-pre.s[u],dop=g.s[o]-pre.s[o],sc=du>dop?u:o,dfn=mine?o:u;let f=null;
   const W=(t,id,c,sub)=>({t,big:1,id,c,sub});
-  if(/TOUCHDOWN/.test(tx))f=W('Touchdown',sc,sc===u?'good':'bad',T(sc).n+' '+T(sc).m);
+  if(/TOUCHDOWN/.test(tx))f=W('Touchdown',sc,sc===u?'good':'bad',T(sc).n);
   else if(/INTERCEPTED|picked off/.test(tx))f=W('Intercepted',dfn,mine?'bad':'good',T(dfn).ab+' ball');
   else if(/fumbles/.test(tx)&&g.pos!==pre.pos)f=W('Fumble',dfn,mine?'bad':'good',T(dfn).ab+' recover');
   else if(/field goal is GOOD/.test(tx))f=W("It's good",sc,sc===u?'good':'bad','Field goal · 3 points');
@@ -1364,23 +1694,17 @@ function gameView(){const g=S.live,u=S.u,uo=g.pos===u,pt=T(g.pos);
   const intro=UI.intro&&!g.over?introView(g,recs()):'';
   return `<div class="gm"><div class="bug"><div class="sb">${tb(g.a,false)}${scr(g.a)}<div class="clk">${g.over?'FINAL':g.ot?'OT':clock(g.t)}<small>${g.over?(g.ot?'OT':''):g.ot?'Overtime':'Q'+g.q}</small></div>${scr(g.h)}${tb(g.h,true)}</div>${strip}${xs}</div><div class="fldw ${F&&F.shake?'shake':''}">${fieldSVG(g)}${wipe}</div><div class="gbody">${body}</div>${intro}</div>`}
 
-function phaseChip(){if(S.ph==='off')return 'Offseason';if(S.ph==='reg'){const left=S.sch.length-S.wk-1;return 'Week '+(S.wk+1)+' · '+(left<=0?'Final regular week':left+' to title week')}if(S.ph==='ccg')return 'Conference title week';return 'Playoff · '+(['Quarterfinals','Semifinals','Title game'][+S.ph[2]-1]||'Postseason')}
+function phaseChip(){if(S.ph==='off')return 'Offseason';if(S.ph==='reg'){const left=S.sch.length-S.wk-1;return wkLab(S.wk)+' · '+(left<=0?'Final regular week':left+' to title week')}if(S.ph==='ccg')return 'Conference title week';return S.ph==='p1'?'Bowls & playoff first round':'Playoff · '+phShort()}
 function navDot(k,tab){if(k===tab)return '';if(k==='home'&&S.ev&&uGame())return '<i class="dot"></i>';if(k==='recruit'&&S.ph!=='off'&&S.hrs>=5&&S.pool.some(p=>p.b&&p.cm==null))return '<i class="dot"></i>';if(k==='legacy'&&Object.keys(UPG).some(x=>upLvl(x)<UPG[x].max&&S.pts>=upCost(x)))return '<i class="dot"></i>';return ''}
-function ctaBar(){const u=S.u,gm=uGame();if(gm){const op=oth(gm,u);return `<div class="cta"><div class="nx">${badge(op,30)}<div class="grow"><div class="lab">${S.ph==='reg'?'Week '+(S.wk+1):esc(gLabel(gm))}${gm.rv?' · Rivalry':''}</div><b>${gm.h===u?'vs':'@'} ${rkTag(op)}${tn(op)}</b></div></div><button class="btn gh" data-a="sim">Sim</button><button class="btn pri" data-a="play">${ico('play',20)}Play</button></div>`}
-  return `<div class="cta"><div class="nx"><div class="grow"><div class="lab">${esc(roundName())}</div><b>${S.ph==='reg'?'Bye week':'Your season is done'}</b></div></div><button class="btn pri" data-a="adv">${ico('ff',20)}Sim ${S.ph==='reg'?'week':'round'}</button></div>`}
+function ctaBar(){const u=S.u,gm=uGame();if(gm){const op=oth(gm,u);return `<div class="cta"><div class="nx">${badge(op,30)}<div class="grow"><div class="lab">${S.ph==='reg'?wkLab(S.wk):esc(gLabel(gm))}${gm.rv?' · Rivalry':''}</div><b>${gm.h===u?'vs':'@'} ${rkTag(op)}${tn(op)}</b></div></div><button class="btn gh" data-a="sim">Sim</button><button class="btn pri" data-a="play">${ico('play',20)}Play</button></div>`}
+  return `<div class="cta"><div class="nx"><div class="grow"><div class="lab">${esc(roundName())}</div><b>${S.ph==='reg'?'Bye week':uAlive()?'First-round bye':'Your season is done'}</b></div></div><button class="btn pri" data-a="adv">${ico('ff',20)}Sim ${S.ph==='reg'?'week':'round'}</button></div>`}
 function countUp(){if(typeof document==='undefined'||!document.querySelectorAll||typeof requestAnimationFrame==='undefined')return;try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
   document.querySelectorAll('[data-cu]').forEach(el=>{const to=+el.dataset.cu;if(!(to>0)||to>99999)return;const t0=performance.now(),D=600;const f=n=>{const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e).toLocaleString();if(k<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f)})}
 const cu=n=>`<span data-cu="${n}">${typeof n==='number'?n.toLocaleString():n}</span>`;
-function playerSheet(id){const x=S.ros.find(p=>p.i===id);if(!x)return '';const CK={pa:'att',pc:'comp',py:'pass yds',pt:'pass TD',pi:'INT thrown',ra:'carries',ry:'rush yds',rt:'rush TD',rc:'catches',cy:'rec yds',ct:'rec TD',sk:'sacks',di:'INT',ff:'forced fumbles'};
-  const dep=S.ros.filter(p=>p.p===x.p).sort((a,b)=>b.o-a.o).findIndex(p=>p.i===x.i)+1,st=starters(x.p).some(p=>p.i===x.i),sl=sline(x),car=Object.entries(x.c).filter(([k])=>k!=='gp'),t=T(S.u);
-  return `<div class="shade" data-a="pl" data-v="${x.i}"></div><div class="psheet" role="dialog" aria-label="Player card"><div class="grab"></div><div class="pch" style="--o:${tier(x.o)}"><div class="pob"><b>${x.o}</b><span>OVR</span></div><div class="grow"><div class="lab">${x.p} · ${YR[Math.min(4,x.y)]} · ${esc(t.ab)}</div><div class="pnm">${esc(x.f)}<br>${esc(x.l)}</div><div class="ptg">${st?'<span class="tag t">Starter</span>':`<span class="tag">Depth #${dep}</span>`}${x.dv===2?'<span class="tag g">Gem</span>':x.dv===0?'<span class="tag b">Bust</span>':'<span class="tag">Solid</span>'}</div></div></div>
-  <div class="trio"><div><b>${grade(x.pt)}</b><span>Potential</span></div><div><b>${x.pt}</b><span>Ceiling</span></div><div><b class="stars" style="font-size:16px">${stars(x.st||1)}</b><span>Recruited</span></div></div>
-  <div class="pcs"><div class="lab">This season</div><p>${sl||'No stats yet this season.'}</p><div class="lab">Career</div><p>${car.length?car.map(([k,v])=>`${v.toLocaleString()} ${CK[k]||k}`).join(', '):'First season with the team.'}</p></div>
-  <button class="btn wide" data-a="pl" data-v="${x.i}">Close</button></div>`}
 function sugOff(g){const fgd=g.ytg+17,u=S.u,lead=g.s[u]-g.s[oth(g,u)],late=(g.q===2||g.q===4)&&g.t<=150&&lead<0;if(g.down===4){if(g.dist<=1&&g.ytg<=60&&g.ytg>3)return g.dist<=1?'ri':'ps';return fgd<=52?'fg':'punt'}if(late)return g.dist>=10?'pd':'ps';if(g.dist<=3)return 'ri';if(g.dist>=8)return 'ps';return g.down===1?'pa':'ro'}
 function sugDef(g){return g.dist<=3?'rs':g.dist>=8?'cv':g.down===3?'bz':'bl'}
 function introView(g,rc){const A=T(g.a),H=T(g.h),u=S.u,row=(l,a,h)=>{const m=Math.max(a,h);return `<div class="ibr"><b class="${a>=h?'lead':''}">${a}</b><div class="bar rev"><i style="width:${cl((a-40)/58*100,4,100).toFixed(0)}%;background:${vis(A)}"></i></div><span class="l">${l}</span><div class="bar"><i style="width:${cl((h-40)/58*100,4,100).toFixed(0)}%;background:${vis(H)}"></i></div><b class="${h>=a?'lead':''}">${h}</b></div>`};
-  const col=(id,c)=>`<div class="icol ${c}" style="background:linear-gradient(${c==='a'?'115deg':'245deg'},${esc(T(id).c1)},color-mix(in srgb,${esc(T(id).c1)} 45%,#000))">${badge(id,92)}<div class="in">${tn(id)}</div><div class="im">${esc(T(id).m)}</div><div class="ir">${S.rk[id]<=25?'#'+S.rk[id]+' · ':''}${recStr(id,rc)}</div></div>`;
+  const col=(id,c)=>`<div class="icol ${c}" style="background:linear-gradient(${c==='a'?'115deg':'245deg'},${esc(T(id).c1)},color-mix(in srgb,${esc(T(id).c1)} 45%,#000))">${badge(id,92)}<div class="in">${tn(id)}</div><div class="im">${esc(cfn(T(id).cf))}</div><div class="ir">${S.rk[id]<=25?'#'+S.rk[id]+' · ':''}${recStr(id,rc)}</div></div>`;
   return `<div class="intro" data-a="skip"><div class="ilab lab">${esc(g.lab||'')}</div><div class="icols">${col(g.a,'a')}<div class="ivs">VS</div>${col(g.h,'h')}</div><div class="ibars">${row('Offense',A.off,H.off)}${row('Defense',A.def,H.def)}${row('Overall',ovr(g.a),ovr(g.h))}</div>${visitStakesLine()}<div class="iskip lab">Tap to kick off</div></div>`}
 
 /* ---------- recruiting views & actions ---------- */
@@ -1480,6 +1804,7 @@ function signingStep(o,nxBtn){const W=S.rw,os=W.os,u=S.u;
   <div class="card stats3" style="margin:10px 0"><div><b>${cm.length}</b><span>Signees</span></div><div><b class="Gd">#${os.rank}</b><span>Class rank</span></div><div><b>${os.walk||0}</b><span>Walk-ons</span></div></div>
   ${hid>1?`<button class="btn wide" style="margin-bottom:10px" data-a="rrevall">Reveal all ${hid}</button>`:''}<div class="sgl">${cm.map(signeeCard).join('')||'<div class="card empty"><p class="mu" style="margin:0">Nobody signed. Walk-ons fill the roster.</p></div>'}</div>
   <h2>Top classes</h2>${rankTable(classRanks(),5)}${nxBtn}`}
+if(typeof offStep==='function')offStep({k:'sign',n:'Signing day',at:30,v:(o,nx)=>signingStep(o,nx())});
 function rrender(){const q=typeof document!=='undefined'&&document.querySelector?document.querySelector('.rsheet'):null,y=q?q.scrollTop:0;render();if(y){const n=document.querySelector('.rsheet');if(n)n.scrollTop=y}}
 function recruitAct(a,v){
   if(a==='tab'){UI.rpid=null;return false}
@@ -1512,6 +1837,85 @@ function recruitAct(a,v){
   }
   return false}
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.rf;if(k&&S){UI[k]=e.target.value;render()}});
+/* ---------- team tab: roster, depth chart, practice, player card; offseason training & position steps (Workstream D) ---------- */
+const yrl=p=>(p.rsd?'RS ':'')+YR[cl(p.y|0,1,4)];
+const xc=(t,c)=>`<span class="xc ${c||''}">${t}</span>`;
+const trChip=p=>p.dt>0?xc(TRAITS[p.dt],'t'+p.dt):'';
+const rsCand=p=>!p.rsd&&S.ph!=='off'&&(p.gp||0)<=4&&(!(p.gs>0)||p.rsx);
+function stChips(p,o){o=o||{};const a=[];if(p.inj>0)a.push(xc('Out '+p.inj+'w','inj'));else if(planOf(p)==='off')a.push(xc('Week off','off'));
+  if(p.hc>0)a.push(xc('Hot','hot'));if(p.hc<0)a.push(xc('Cold','cold'));if(!o.nt)a.push(trChip(p));
+  if(rsCand(p))a.push(xc(p.rsx?'RS hold':'RS '+(p.gp||0)+'/4','rs'));return a.join('')}
+const wbar=w=>`<span class="wbar" title="Wear ${w}"><i style="width:${cl(w,0,100)}%;background:${w>=60?'var(--loss)':w>=35?'var(--gold)':'var(--win)'}"></i></span>`;
+function obx(p){const e=effOvr(p);return `<span class="ob rob" style="--o:${tier(e)}">${e}${e!==p.o?`<small>${p.o}</small>`:''}</span>`}
+const arrow=p=>p.sg>0?`<i class="dl up">▲${p.sg}</i>`:'';
+function rosterView(){ensureAll();const seg=UI.rseg||'ros',r=S.ur,inj=S.ros.filter(p=>p.inj>0).length,tg=teamGP();
+  const act=S.ros.filter(p=>!p.inj),aw=Math.round(act.reduce((s,p)=>s+(p.wr||0),0)/Math.max(1,act.length)),risky=S.ros.filter(p=>riskOf(p,tg).v>=25).length;
+  const head=`<div class="card"><div class="gauges">${gauge(r.off,'Offense')}${gauge(r.def,'Defense')}${gauge(ovr(S.u),'Overall')}</div>
+    <div class="hstrip"><button data-a="rgrp" data-v="INJ"><b class="${inj?'L':''}">${inj}</b><span>Injured</span></button><div><b class="${aw>=40?'Gd':''}">${aw}</b><span>Avg wear</span></div><button data-a="rgrp" data-v="RISK"><b class="${risky?'Gd':''}">${risky}</b><span>High risk</span></button></div></div>`;
+  const segs=`<div class="seg" style="margin-top:14px">${[['ros','Roster'],['dep','Depth'],['prac','Practice']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="rseg" data-v="${k}">${n}</button>`).join('')}</div>`;
+  return head+segs+(seg==='dep'?depthView():seg==='prac'?pracView():rosList(tg))}
+const RGRPS=[['STR','Starters'],['QB','QB'],['RB','RB'],['REC','WR/TE'],['OL','OL'],['DL','DL'],['LB','LB'],['DB','DB'],['SP','K/P'],['RISK','At risk'],['INJ','Injured'],['RS','Redshirt']];
+function rosList(tg){const f=UI.rgrp||'STR',pos=PGRP[f]||POS;let L;
+  if(f==='STR')L=POS.flatMap(p=>starters(p));else if(f==='RISK')L=S.ros.filter(p=>p.y<4).sort((a,b)=>riskOf(b,tg).v-riskOf(a,tg).v).slice(0,15);
+  else if(f==='INJ')L=S.ros.filter(p=>p.inj>0).sort((a,b)=>b.inj-a.inj);else if(f==='RS')L=S.ros.filter(p=>rsCand(p)||p.rsd).sort((a,b)=>(a.rsd-b.rsd)||b.pt-a.pt);
+  else L=pos.flatMap(p=>depth(p,1));const st=new Set(POS.flatMap(p=>starters(p).map(x=>x.i)));const ro=retainOpen();
+  const rows=L.map(x=>{const rk=riskOf(x,tg),[rl,rc]=riskLab(rk.v);return `<button class="li pr rrow" data-a="pl" data-v="${x.i}">${obx(x)}<div class="grow"><div class="t">${esc(x.f+' '+x.l)}${arrow(x)}</div><div class="s"><b class="pp">${x.p}</b> ${yrl(x)}${st.has(x.i)&&f!=='STR'?' · Starter':''} ${stChips(x)}</div></div><div class="rside">${wbar(x.wr||0)}<span class="rk ${x.y>=4?'':rc}">${x.y>=4?'Sr':rl}</span></div></button>`}).join('');
+  const note=f==='RISK'?`<p class="mu sm" style="margin:0 0 10px">${ro?'Tap a player to talk to him. NIL deals and playing-time promises lower his risk of leaving.':'Retention talks open late in the season. Starters and happy players rarely leave.'}</p>`:f==='RS'?'<p class="mu sm" style="margin:0 0 10px">Players who appear in four games or fewer keep a year of eligibility (once per career). Tap one to protect his redshirt.</p>':'';
+  const rep=S.prac&&S.prac.rep&&S.ph!=='off'?repCard(S.prac.rep):'';
+  return `${rep}<div class="chips">${RGRPS.map(([k,n])=>`<button class="chip ${f===k?'on':''}" data-a="rgrp" data-v="${k}">${n}</button>`).join('')}</div>${note}
+  <div class="thd"><span style="width:44px">Ovr</span><span class="grow">Player</span><span>Wear · Risk</span></div><div class="list">${rows||'<div class="li mu">Nobody here</div>'}</div>
+  <p class="mu sm" style="margin-top:10px;text-align:center">${S.ros.length} players. Small number is base OVR before wear and form.</p>`}
+function repCard(r){const nm=ids=>ids.map(i=>S.ros.find(p=>p.i===i)).filter(Boolean);const st=new Set(POS.flatMap(p=>starters(p).map(x=>x.i)).concat(S.ros.filter(p=>p.inj).map(p=>p.i)));
+  const line=(lab,ids,c)=>{const a=nm(ids).filter(p=>c||st.has(p.i)||p.o>=70);return a.length?`<div class="rpl"><span class="lab ${c||''}">${lab}</span> ${a.slice(0,4).map(p=>esc(p.p+' '+p.l)).join(', ')}${a.length>4?' +'+(a.length-4):''}</div>`:''};
+  const body=line('Injured',r.inj,'L')+line('Hot',r.hot,'')+line('Cold',r.cold,'')+(r.up.length?`<div class="rpl"><span class="lab W">Grew</span> ${r.up.length} player${r.up.length>1?'s':''} gained a point</div>`:'');
+  return body?`<div class="card rep"><div class="lab" style="margin-bottom:6px">${esc(r.lab||'This week')} practice report</div>${body}</div>`:''}
+function depthView(){const pos=UI.dpos||'QB',L=depth(pos,1),n=START[pos],man=!!(S.dc[pos]&&S.dc[pos].length);
+  const ok=L.filter(p=>dTier(p,subS())<3),out=L.filter(p=>dTier(p,subS())>=3);
+  const row=(p,i)=>`<div class="li drow"><span class="dn">${i+1}</span>${obx(p)}<button class="grow dnm" data-a="pl" data-v="${p.i}"><div class="t">${esc(p.f+' '+p.l)}${arrow(p)}</div><div class="s">${yrl(p)} · wear ${p.wr||0} ${stChips(p)}</div></button>${i>0?`<button class="upb" data-a="dup" data-v="${p.i}" aria-label="Move up">▲</button>`:'<span class="upb"></span>'}</div>`;
+  return `<div class="chips">${POS.map(p=>`<button class="chip ${pos===p?'on':''}" data-a="dpos" data-v="${p}">${p}</button>`).join('')}</div>
+  <div class="dhd"><span class="lab">${man?'Your order':'Auto: best effective rating'}</span>${man?`<button class="btn sm gh" data-a="dauto" data-v="${pos}">Reset to auto</button>`:''}</div>
+  <div class="lab" style="margin:4px 0 6px">Starters (${n})</div><div class="list">${ok.slice(0,n).map(row).join('')||'<div class="li mu">No one available</div>'}</div>
+  ${ok.length>n?`<div class="lab" style="margin:14px 0 6px">Backups</div><div class="list">${ok.slice(n).map((p,i)=>row(p,i+n)).join('')}</div>`:''}
+  ${out.length?`<div class="lab" style="margin:14px 0 6px">Unavailable</div><div class="list">${out.map(p=>`<button class="li pr dim" data-a="pl" data-v="${p.i}">${obx(p)}<div class="grow"><div class="t">${esc(p.f+' '+p.l)}</div><div class="s">${p.inj>0?esc(p.ijn||'Injured')+' · out '+p.inj+' wk':'Week off'}</div></div></button>`).join('')}</div>`:''}
+  <p class="mu sm" style="margin-top:10px">Tap ▲ to move a player up; that locks your order at ${pos}. Injured and week-off players drop out and the next man up starts.${subS().out<101?` Worn players (wear ${subS().out}+) slide behind fresh backups (${esc(subS().n)}).`:''}</p>`}
+function pctRisk(p,k){const P=PLAN[k],w=p?(p.wf||0)+Math.max(0,(p.wr||0)-(p.wf||0))*(1-P.rec):0;const pr=P.inj*(1+w/60),gm=k==='off'?0:(p&&p.p==='RB'?.02:.012)*(1+w/45)*subS().ij;return {r:(pr+gm)*100,w:Math.round(w)}}
+function pracView(){const sb=S.sub??1;
+  const subc=`<div class="card"><div class="lab">Game-day rotation</div><div class="seg sm3" style="margin:8px 0 6px">${SUBS.map((s,i)=>`<button class="${sb===i?'on':''}" data-a="sub" data-v="${i}">${s.n}</button>`).join('')}</div><p class="mu sm" style="margin:0">${esc(SUBS[sb].h)}</p></div>`;
+  const grp=g=>{const ps=S.ros.filter(p=>PGRP[g].includes(p.p)),k=S.prac.g[g]||'lim',P=PLAN[k],fit=ps.filter(p=>!p.inj),aw=Math.round(fit.reduce((s,p)=>s+(p.wr||0),0)/Math.max(1,fit.length));
+    const avg={wr:aw,wf:fit.reduce((s,p)=>s+(p.wf||0),0)/Math.max(1,fit.length),p:PGRP[g][0]},rk=pctRisk(avg,k),ov=ps.filter(p=>p.pp&&!p.inj).length,inj=ps.filter(p=>p.inj).length;
+    const lvl=rk.r>=3?['High','L']:rk.r>=1.5?['Med','Gd']:['Low','W'];
+    const pl=ps.sort((a,b)=>a.p.localeCompare(b.p)||b.o-a.o).map(p=>{const pk=planOf(p);return `<div class="prow"><button class="grow pnm" data-a="pl" data-v="${p.i}"><b>${esc(p.l)}</b> <span class="mu">${p.p} ${effOvr(p)}</span>${wbar(p.wr||0)}${p.inj?xc('Out '+p.inj+'w','inj'):''}</button>${p.inj?'<span class="mu sm">Injured: week off</span>':`<div class="mseg">${PLANK.map(x=>`<button class="${pk===x?'on':''} ${p.pp===x?'ovr':''}" data-a="ppl" data-v="${p.i}:${x}">${PLAN[x].sn}</button>`).join('')}</div>`}</div>`}).join('');
+    return `<div class="card pgc"><div class="pgh"><div class="grow"><h3>${PGN[g]}</h3><div class="mu sm">${ps.length} players${inj?` · <span class="L">${inj} injured</span>`:''}${ov?` · ${ov} custom`:''}</div></div>${wbar(aw)}</div>
+    <div class="mseg big">${PLANK.map(x=>`<button class="${k===x?'on':''}" data-a="pgp" data-v="${g}:${x}">${PLAN[x].n}</button>`).join('')}</div>
+    <div class="pprev"><span>Injury risk <b class="${lvl[1]}">${lvl[0]} ${rk.r.toFixed(1)}%</b></span><span>Wear ${aw} → <b>${rk.w}</b></span><span>XP <b>${k==='off'?'none':'+'+P.xp}</b></span></div>
+    ${k==='full'?'<p class="mu sm" style="margin:6px 0 0">Most XP and a good chance to start hot.</p>':k==='none'?'<p class="mu sm" style="margin:6px 0 0">Recovers wear, but players may start cold.</p>':k==='off'?'<p class="mu sm" style="margin:6px 0 0">Full rest. These players sit out this week’s game.</p>':''}
+    <details class="how pov" data-k="pg${g}" ${(UI.dk||{})['pg'+g]?'open':''}><summary>Players</summary>${pl}</details></div>`};
+  return `${subc}<p class="mu sm" style="margin:12px 2px 8px">This week’s plan runs when you kick off. Injured players rest automatically.</p>${Object.keys(PGRP).map(grp).join('')}`}
+function playerSheet(id){const x=S.ros.find(p=>p.i===id);if(!x)return '';ensureP(x);const CK={pa:'att',pc:'comp',py:'pass yds',pt:'pass TD',pi:'INT thrown',ra:'carries',ry:'rush yds',rt:'rush TD',rc:'catches',cy:'rec yds',ct:'rec TD',sk:'sacks',di:'INT',ff:'forced fumbles'};
+  const L=depth(x.p,1),dep=L.indexOf(x)+1,st=starters(x.p).includes(x),sl=sline(x),car=Object.entries(x.c||{}).filter(([k])=>k!=='gp'),t=T(S.u),e=effOvr(x),tg=teamGP(),rk=riskOf(x,tg),[rl,rc]=riskLab(rk.v),ro=retainOpen(),pk=planOf(x);
+  const cond=`<div class="pcs"><div class="lab">Condition</div>
+    <div class="mrow"><span>Wear</span><div class="meter ${x.wr>=60?'r':x.wr>=35?'y':''}"><i style="width:${x.wr||0}%"></i></div><b>${x.wr||0}</b></div>
+    <p class="sm" style="margin-top:8px">${x.inj>0?`<span class="L">${esc(x.ijn||'Injured')}: out ${x.inj} more week${x.inj>1?'s':''}.</span> `:''}${x.hc>0?'Hot this week (+3). ':x.hc<0?'Cold this week (−3). ':''}Wear floor this season ${Math.round(x.wf||0)}. Games ${x.gp||0}, starts ${x.gs||0}.${x.sg?` <span class="W">+${x.sg} OVR grown this season.</span>`:''}</p>
+    ${x.inj>0?'':`<div class="lab" style="margin-top:12px">Practice</div><div class="mseg big" style="margin-top:6px">${PLANK.map(k=>`<button class="${pk===k?'on':''}" data-a="ppl" data-v="${x.i}:${k}">${PLAN[k].n}</button>`).join('')}</div>`}
+    ${rsCand(x)?`<div class="lab" style="margin-top:12px">Redshirt</div><p class="sm" style="margin:6px 0">${x.gp||0} of 4 games used. ${x.rsx?'Protected: he only plays if you run out of bodies.':'Play him in more than four games and the redshirt is gone.'}</p><button class="btn sm" data-a="rsx" data-v="${x.i}">${x.rsx?'Stop protecting':'Protect redshirt'}</button>`:''}</div>`;
+  const hap=x.y>=4?'':`<div class="pcs"><div class="lab">Risk of leaving · <span class="${rc}">${rl} (${rk.v}%)</span></div><ul class="why">${rk.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+    ${ro?`<div class="ract">${typeof spendBudget==='function'?`<button class="btn sm" data-a="nil" data-v="${x.i}" ${x.nil===S.yr?'disabled':''}>${x.nil===S.yr?'NIL signed':'NIL deal · '+nilCost(x)+' budget'}</button>`:''}<button class="btn sm" data-a="prom" data-v="${x.i}" ${x.promN===S.yr+1?'disabled':''}>${x.promN===S.yr+1?'Promised':'Promise to start'}</button></div><p class="mu sm" style="margin:6px 0 0">A promise lowers his risk now. Break it next season and he is likely gone. ${promLeft()} left this year.</p>`:'<p class="mu sm" style="margin:6px 0 0">Retention talks open in the last weeks of the season.</p>'}</div>`;
+  const hist=x.hist.length?`<div class="pcs"><div class="lab">History</div><div class="hist">${x.hist.slice().reverse().map(h=>`<div><b>${h.yr}</b><span>${YR[cl(h.y,1,4)]}</span><span>${h.o}→<b class="${h.a>h.o?'W':''}">${h.a}</b></span><span>${h.gp} GP · ${h.gs} GS</span></div>`).join('')}</div></div>`:'';
+  return `<div class="shade" data-a="pl" data-v="${x.i}"></div><div class="psheet" role="dialog" aria-label="Player card"><div class="grab"></div><div class="pch" style="--o:${tier(e)}"><div class="pob"><b>${e}</b><span>${e!==x.o?'BASE '+x.o:'OVR'}</span></div><div class="grow"><div class="lab">${x.p} · ${yrl(x)} · ${esc(t.ab)}</div><div class="pnm">${esc(x.f)}<br>${esc(x.l)}</div><div class="ptg">${st?'<span class="tag t">Starter</span>':`<span class="tag">${dep?'Depth #'+dep:'Out'}</span>`}<span class="tag ${['','','y','g'][x.dt]}">${TRAITS[x.dt]}</span>${stChips(x,{nt:1})}</div></div></div>
+  <div class="trio"><div><b>${grade(x.pt)}</b><span>Potential</span></div><div><b>${x.pt}</b><span>Ceiling</span></div><div><b class="stars" style="font-size:16px">${stars(x.st||1)}</b><span>Recruited</span></div></div>
+  ${cond}${hap}
+  <div class="pcs"><div class="lab">This season</div><p>${sl||'No stats yet this season.'}</p><div class="lab">Career</div><p>${car.length?car.map(([k,v])=>`${v.toLocaleString()} ${CK[k]||k}`).join(', '):'First season with the team.'}</p></div>${hist}
+  <button class="btn wide" data-a="pl" data-v="${x.i}">Close</button></div>`}
+
+/* ----- offseason steps ----- */
+offStep({k:'train',n:'Training results',at:40,v:(o,nx)=>{const tr=o.tr;if(!tr)return `<div class="card"><div class="gauges">${gauge(o.ovrB,'Before')}${gauge(o.ovrA,'Now')}${gauge(S.ur.off,'Offense')}</div></div><h2>Biggest jumps</h2><div class="list">${(o.prog||[]).map(p=>`<div class="li"><span class="ob" style="background:${tier(p.a)}">${p.a}</span><div class="grow"><div class="t">${esc(p.n)}</div><div class="s">${p.p} · was ${p.b}</div></div><span class="res W">+${p.a-p.b}</span></div>`).join('')||'<div class="li">No one improved much</div>'}</div>${nx()}`;
+  const ups=tr.ups.length?`<h2>Trait upgrades</h2><div class="ups">${tr.ups.map((u,i)=>`<div class="upc" style="animation-delay:${.15+i*.12}s"><div class="grow"><div class="t">${esc(u.n)}</div><div class="mu sm">${u.p} · ${u.o} OVR</div></div><span class="xc t${u.f}">${TRAITS[u.f]}</span><span class="mu">→</span><span class="xc big t${u.t}">${TRAITS[u.t]}</span></div>`).join('')}</div>`:'';
+  return `<div class="card"><div class="gauges">${gauge(tr.ovrB??o.ovrB,'Before')}${gauge(tr.ovrA??o.ovrA,'Now')}${gauge(S.ur.off,'Offense')}</div>${tr.rs?`<p class="mu sm" style="margin:10px 0 0;text-align:center">${tr.rs} player${tr.rs>1?'s':''} redshirted and keep${tr.rs>1?'':'s'} a year of eligibility.</p>`:''}</div>${ups}
+  <h2>Training gains</h2><div class="list">${tr.gains.map(g=>`<div class="li"><span class="ob" style="--o:${tier(g.a)}">${g.a}</span><div class="grow"><div class="t">${esc(g.n)}${g.up?' '+xc(TRAITS[g.dt],'t'+g.dt):''}</div><div class="s">${g.p} · was ${g.b}${g.sg?` · +${g.sg} season`:''}${g.og?` · +${g.og} camp`:''}</div></div><span class="res W">+${g.a-g.b}</span></div>`).join('')||'<div class="li">No one improved much</div>'}</div>${nx()}`}});
+offStep({k:'posmv',n:'Position changes',at:50,v:(o,nx)=>{const mv=posMoves(),done=S.ros.filter(p=>p.pmv===S.yr);
+  return `<h1>Position changes</h1><p class="mu" style="margin:0 0 12px">Move a player stuck on the bench to a spot where he would start. He loses 3 OVR while he learns the new spot.</p>
+  ${done.length?`<div class="list" style="margin-bottom:12px">${done.map(p=>`<div class="li">${obx(p)}<div class="grow"><div class="t">${esc(p.f+' '+p.l)}</div><div class="s">${p.pfr} → <b class="pp">${p.p}</b></div></div><span class="tag g">Moved</span></div>`).join('')}</div>`:''}
+  <div class="list">${mv.map(m=>{const p=S.ros.find(x=>x.i===m.i);return `<div class="li">${obx(p)}<div class="grow"><div class="t">${esc(p.f+' '+p.l)}</div><div class="s">${p.p} → ${m.to} · would be #${m.rk+1} at ${m.to} (${m.no})</div></div><button class="btn sm" data-a="pmv" data-v="${p.i}:${m.to}">Move</button></div>`}).join('')||'<div class="li mu">No sensible moves this year</div>'}</div>${nx()}`}});
 /* ---------- actions ---------- */
 function act(a,v){
   if(a==='pick'){UI.sel=+v;const nm=document.getElementById('cname');const keep=nm?nm.value:'';render();const n2=document.getElementById('cname');if(n2)n2.value=keep;const cu=document.getElementById('custom');if(cu&&cu.scrollIntoView)cu.scrollIntoView({behavior:'smooth',block:'nearest'});return}
@@ -1519,10 +1923,11 @@ function act(a,v){
   if(a==='start'){const gv=id=>((document.getElementById(id)||{}).value||'').trim();const c1=gv('sc1'),c2=gv('sc2');newDynasty(gv('cname')||'Coach',UI.sel,{n:gv('sn'),m:gv('sm'),ab:gv('sab'),c1:/^#[0-9a-f]{6}$/i.test(c1)?c1:'',c2:/^#[0-9a-f]{6}$/i.test(c2)?c2:''});UI.tab='home';UI.anim=1;save();render();return}
   if(!S)return;
   if(recruitAct(a,v))return; // recruiting actions live in 91-recruit-views.js
+  if(typeof rosterAct==='function'&&rosterAct(a,v))return;
   if(a==='seg'){UI.seg=v;UI.anim=1;render();return}
   if(a==='go'){UI.tab='season';UI.seg=v==='t25'?'t25':'conf';UI.rk=v;UI.anim=1;render();return}
   if(a==='rpos'){UI.rpos=v;UI.open=null;render();return}
-  if(a==='tab'){UI.tab=v;UI.open=null;UI.reset=0;UI.edit=null;UI.anim=1;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
+  if(a==='tab'){UI.tab=v;UI.open=null;UI.sid=null;UI.reset=0;UI.edit=null;UI.anim=1;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
   if(a==='play'){const gm=uGame();if(!gm)return;const g=newGame(gm.h,gm.a);g.lab=gLabel(gm);S.live=g;UI.prevX=null;UI.anim=1;UI.flash=null;UI.gain=null;UI.tickN=1;UI.intro=1;save();render();if(typeof setTimeout!=='undefined'&&typeof document!=='undefined'&&document.body)setTimeout(()=>{if(UI.intro){UI.intro=0;render()}},3200);return}
   if(a==='sim'){const gm=uGame();if(!gm)return;const g=newGame(gm.h,gm.a,true);simGame(g);finishUser(g);const r=S.lastRes;save();render();if(r)toast(`${r.won?'Won':'Lost'} ${r.us}-${r.them}`);return}
   if(a==='adv'){completeRound();save();render();return}
@@ -1534,6 +1939,8 @@ function act(a,v){
     if(['oc','dc','auto','drive'].includes(a))playFlash(g,pre);else{UI.flash=null;UI.gain=null;UI.tickN=1}
     save();render();return}
   if(a==='rk'){UI.rk=v;render();return}
+  if(a==='poll'){UI.pl=v;render();return}
+  if(a==='team'){UI.sid=v==='me'?null:+v;UI.tab='season';UI.seg='sched';UI.anim=1;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
   if(a==='pl'){UI.open=UI.open===+v?null:+v;render();return}
   const P=()=>S.pool.find(p=>p.i==v);
   if(a==='rt'){UI.rt=v;render();return}if(a==='rp'){UI.rp=v;render();return}if(a==='rs'){UI.rs=+v;render();return}
@@ -1543,7 +1950,7 @@ function act(a,v){
   if(a==='next'){S.off.step++;UI.anim=1;save();render();document.getElementById('main').scrollTop=0;return}
   if(a==='job'){takeJob(+v);nextYear();UI.tab='home';UI.anim=1;save();render();toast(`Welcome to ${T(S.u).n}`);return}
   if(a==='stay'){nextYear();UI.tab='home';UI.anim=1;save();render();return}
-  if(a==='saveTeam'){const t=T(UI.edit??S.u),g=id=>document.getElementById(id).value.trim();t.n=g('en')||t.n;t.m=g('em')||t.m;t.ab=(g('eab')||t.ab).toUpperCase().slice(0,4);const c1=g('ec1'),c2=g('ec2');if(/^#[0-9a-f]{6}$/i.test(c1))t.c1=c1;if(/^#[0-9a-f]{6}$/i.test(c2))t.c2=c2;save();render();toast('School saved');return}
+  if(a==='saveTeam'){const t=T(UI.edit??S.u),g=id=>document.getElementById(id).value.trim();t.n=g('en')||t.n;t.m='';t.ab=(g('eab')||t.ab).toUpperCase().slice(0,4);const c1=g('ec1'),c2=g('ec2');if(/^#[0-9a-f]{6}$/i.test(c1))t.c1=c1;if(/^#[0-9a-f]{6}$/i.test(c2))t.c2=c2;save();render();toast('School saved');return}
   if(a==='copy'){const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const ta=document.getElementById('code');try{navigator.clipboard.writeText(code).then(()=>toast('Save code copied'),()=>{ta.value=code;ta.select();toast('Select all and copy the code below')})}catch(e){ta.value=code;toast('Copy the code below')}return}
   if(a==='load'){try{const s=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('code').value.trim()))));if(okSave(s)&&s.T.length>=40){S=upgradeSave(s);UI.tab='home';save();render();toast('Save loaded')}else throw 0}catch(e){toast("That code didn't work")}return}
   if(a==='reset'){if(!UI.reset){UI.reset=1;render();return}S=null;UI.reset=0;UI.sel=null;try{localStorage.removeItem(KEY)}catch(e){}if(DB)DB.collection('data/users/'+UID).doc('dynasty').delete().catch(()=>{});render();return}
@@ -1557,7 +1964,7 @@ if(typeof document!=='undefined'){
   const start=d=>{S=(d&&okSave(d.S))?upgradeSave(d.S):loadLocal();if(S&&S.live)UI.prevX=null;render();cloudInit()};
   try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
   if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
-}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),views:()=>[homeView,schedView,pollView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash}}
+}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,views:()=>[homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash}}
 }
 </script>
 </body>

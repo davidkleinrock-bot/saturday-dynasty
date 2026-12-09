@@ -43,7 +43,7 @@ const dbOK=p=>!p.db||gN(S.u,p.db.k,p)>=p.db.m;
 const fitMul=g=>cl((g-40)/30,.35,2);
 // Blue-chips are slow to warm to a program well below their level.
 const starGap=p=>cl(1-.35*Math.max(0,p.st-teamPrestige(S.u)-.5),.3,1);
-function rMult(p){return(.75+S.coach.rep/200)*p.fit*starGap(p)*fitMul(fitOf(S.u,p))*(dbOK(p)?1:.35)*(1+(p.nil||0)*.08)}
+function rMult(p){return(.85+S.coach.rep/200)*p.fit*starGap(p)*fitMul(fitOf(S.u,p))*(dbOK(p)?1:.35)*(1+(p.nil||0)*.08)}
 // A recruit sees less playing time when you already hold commits at his position.
 (gradeMods.pt||(gradeMods.pt=[])).push((id,c)=>{if(id!==S.u||!c||!c.ci||!S.pool)return 0;let n=0;for(const q of S.pool)if(q.cm===S.u&&!q.en&&q.p===c.p&&q.i!==c.i&&q.o>=c.o-3)n++;return -10*n});
 // v1 helpers kept for other files: 1-5 school grade for a topic, and its letter.
@@ -95,7 +95,7 @@ function rRange(p){if(p.sc>=3||p.en)return[p.o,p.o];const j=(p.i*7)%3-1;if(p.sc=
 // Class rankings. The pool only holds the prospects worth a recruiting battle; CPU schools round out an 18-man
 // class with depth signings at their usual level, so a full class is compared with a full class.
 function classRanks(){const cs={},n={};for(const p of S.pool)if(p.cm!=null){cs[p.cm]=(cs[p.cm]||0)+p.st**1.4*(p.tp?.6:1);n[p.cm]=(n[p.cm]||0)+1}
-  return S.T.map(t=>{const k=n[t.id]||0,fill=t.id===S.u?0:Math.max(0,18-k);return{id:t.id,s:(cs[t.id]||0)+fill*cl(1.2+(t.pr-35)/62*1.9,1,3.2)**1.4,n:k+fill,k}}).sort((a,b)=>b.s-a.s||T(b.id).pr-T(a.id).pr)}
+  return S.T.map(t=>{const k=n[t.id]||0,me=t.id===S.u,fill=Math.max(0,18-k);return{id:t.id,s:(cs[t.id]||0)+fill*(me?1:cl(1.2+(t.pr-35)/62*1.9,1,3.2)**1.4),n:me?k:k+fill,k}}).sort((a,b)=>b.s-a.s||T(b.id).pr-T(a.id).pr)}
 const classRank=()=>classRanks().findIndex(x=>x.id===S.u)+1;
 const pnm=p=>`${p.st}★ ${p.p} ${esc(p.f+' '+p.l)}`;
 function rsum(k,p,tx){S.rw.pend.push({k,i:p?p.i:0,tx})}
@@ -166,7 +166,7 @@ function recruitWeek(){const W=S.rw,u=S.u,off=S.ph==='off';if(off&&!isOffRec())r
       if(p.sl){const hit=p.mo.includes(p.sl.k),gf=.4+(gN(u,p.sl.k,p)-40)/50;g+=(p.sl.t==='hard'?(hit?14:-4):(hit?7:2))*gf*m}
       if(p.sw&&R()*100<swayOdds(p)){const ix=weakMo(p),old=p.mo[ix];p.mo[ix]=p.sw.k;p.sw=0;rsum('s',p,`Sway worked: ${pnm(p)} now cares about ${GN[p.mo[ix]].toLowerCase()} instead of ${GN[old].toLowerCase()}.`)}
       p.ui=Math.max(0,p.ui+g);p.lg=Math.round(g/t*100)}else p.lg=0;
-    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
+    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*(1+.15*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
     stageStep(p,cnt);
     if(p.b){const r1=myRank(p),d=p.ui-rival(p).v-g0;p.mv=r0&&r1&&r1!==r0?(r1<r0?1:-1):d>.03*t?1:d<-.03*t?-1:0}
     p.hw=0}
@@ -178,7 +178,7 @@ function startWeek(off){let h=off?hrsWk(true):hrsBase();const act=S.pool.filter(
   let need=0;for(const p of act)need+=planCost(p);if(need>h){act.sort((a,b)=>a.ui/th(a)-b.ui/th(b));for(const p of act){if(need<=h)break;need-=planCost(p);dropPlan(p)}}S.hrs=Math.max(0,h-need)}
 function earlySigning(){const W=S.rw,u=S.u;let n=0,all=0;for(const p of S.pool)if(p.sn&&!p.sd&&p.cm!=null){p.sd=1;all++;if(p.cm===u)n++}W.esd=1;W.esdN=n;
   rsum('e',null,`Early signing day: ${n} of your commits signed. ${all} signed across the country.`);news(`Early signing day: ${n?n+' recruit'+(n>1?'s':'')+' signed with '+tn(u):tn(u)+' signed nobody early'}.`)}
-function addSignee(p){const np=newPlayer(p.p,p.o,p.tp?p.y:1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;np.dt=p.dt;np.rid=p.i;if(p.tp)np.tr=1;
+function addSignee(p){const np=newPlayer(p.p,p.o,p.tp?p.y:1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;np.dt=p.dt;np.rid=p.i;if(p.tp)np.tr=1;if(typeof ensureP==='function')ensureP(np);
   let ix=S.ros.findIndex(x=>x.wo&&x.p===p.p);if(ix<0&&S.ros.length>=ROSTER_MAX)ix=S.ros.findIndex(x=>x.wo&&S.ros.filter(y=>y.p===x.p).length>NEED[x.p]);if(ix>=0)S.ros.splice(ix,1);S.ros.push(np);p.en=1}
 // National signing day: everyone left makes his choice, your late signees and transfers join the roster,
 // and prospects nobody signed walk on.

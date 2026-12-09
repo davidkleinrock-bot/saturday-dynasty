@@ -7,7 +7,7 @@ const chk=w=>{const S=T.S;ok(S.hrs>=0&&Number.isFinite(S.hrs),'hours negative/Na
   for(const p of S.pool){if(!Number.isFinite(p.ui)||p.ui<0){ok(0,'bad ui '+w);break}
     if(p.b&&(p.ac?COST[p.ac]:0)+(p.sl?(p.sl.t==='hard'?6:3):0)+(p.sw?5:0)+(p.hw||0)>12){ok(0,'per-prospect cap broken '+w);break}}
   ok(S.pool.filter(p=>p.b).length<=35,'board over 35 '+w);ok(S.pool.filter(p=>p.vw&&p.vw===S.rw.w).length<=4,'more than 4 visits '+w)};
-const offNext=()=>{if(T.S.off.step<4)T.act('next');else T.act('stay')};
+const offNext=()=>{if(T.S.off.step<T.offSteps().length-1)T.act('next');else T.act('stay')};
 T.newDynasty('Test Coach',14);
 // hand-played first week through the UI actions
 {const S=T.S,h0=S.hrs;ok(h0>0,'no hours at start');const p=S.pool.find(x=>x.st===3);
@@ -30,7 +30,7 @@ for(let y=0;y<n;y++){const yr=T.S.yr;let guard=0,sawESD=false;
           '| cpu classes',cpu,'best',S.T[cr[0].id].n,'| unsigned',S.pool.filter(p=>p.cm==null).length+'/'+S.pool.length,'| roster',S.ros.length)}
       continue}
     T.autoRecruit();chk('auto');
-    if(guard===3)T.views()[4]();
+    if(guard===3)T.views().find(v=>v.name==='recruitView')();
     const g=T.uGame(),t0=Date.now();if(g)T.act('sim');else T.completeRound();maxMs=Math.max(maxMs,Date.now()-t0);chk('week');
     for(const p of T.S.pool){stages.add(p.sg);if(p.v&&p.b)visits++}
     if(T.S.rw.esd&&!sawESD&&T.S.ph!=='off'){sawESD=true;early=T.S.rw.esdN}

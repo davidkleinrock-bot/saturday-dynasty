@@ -95,6 +95,7 @@ function signingStep(o,nxBtn){const W=S.rw,os=W.os,u=S.u;
   <div class="card stats3" style="margin:10px 0"><div><b>${cm.length}</b><span>Signees</span></div><div><b class="Gd">#${os.rank}</b><span>Class rank</span></div><div><b>${os.walk||0}</b><span>Walk-ons</span></div></div>
   ${hid>1?`<button class="btn wide" style="margin-bottom:10px" data-a="rrevall">Reveal all ${hid}</button>`:''}<div class="sgl">${cm.map(signeeCard).join('')||'<div class="card empty"><p class="mu" style="margin:0">Nobody signed. Walk-ons fill the roster.</p></div>'}</div>
   <h2>Top classes</h2>${rankTable(classRanks(),5)}${nxBtn}`}
+if(typeof offStep==='function')offStep({k:'sign',n:'Signing day',at:30,v:(o,nx)=>signingStep(o,nx())});
 function rrender(){const q=typeof document!=='undefined'&&document.querySelector?document.querySelector('.rsheet'):null,y=q?q.scrollTop:0;render();if(y){const n=document.querySelector('.rsheet');if(n)n.scrollTop=y}}
 function recruitAct(a,v){
   if(a==='tab'){UI.rpid=null;return false}
