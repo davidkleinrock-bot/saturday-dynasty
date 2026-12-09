@@ -443,9 +443,9 @@ button.li:active{background:var(--pn3)}
 .nd span{font:800 12px/1 var(--d);color:var(--gold);margin-top:4px}
 .nd.on{background:var(--gold);color:#1a1200}.nd.on span,.nd.on span::after{color:#1a1200}
 /* recruiting v2 */
-.rhd .rh1{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.rhd .big{font:800 38px/1 var(--d);font-variant-numeric:tabular-nums}
-.rhd .big span{font-size:18px;color:var(--mu)}
+.rqh .rh1{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.rqh .big{font:800 38px/1 var(--d);font-variant-numeric:tabular-nums}
+.rqh .big span{font-size:18px;color:var(--mu)}
 .hbar{display:flex;height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px}
 .hbar i{display:block;height:100%;transition:width .4s var(--ease)}
 .hbar .pl,.hleg .pl{background:var(--tc2)}.hbar .sp,.hleg .sp{background:var(--gold)}
@@ -453,11 +453,12 @@ button.li:active{background:var(--pn3)}
 .hleg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:rgba(255,255,255,.2)}
 .rosb{display:flex;align-items:center;gap:12px;margin-top:10px;border-color:color-mix(in srgb,var(--gold) 45%,var(--ln))}
 .rosb b{display:block;font:800 22px/1.1 var(--d);text-transform:uppercase;margin-top:4px}
-.rhd+.seg,.rosb+.seg{margin-top:10px}
+.rqh+.seg,.rosb+.seg{margin-top:10px}
 .rsum{margin-bottom:10px;padding:12px}
 .rsum ul,.rhub ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
 .rsum li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;font-size:14px;line-height:1.25;min-height:24px;align-items:start}
 .rsum li b{font:800 15px/1.2 var(--d);text-align:center}
+.rsum .btn{margin-top:10px}
 .rhub{display:block;width:100%;text-align:left;margin-top:10px;color:var(--ink)}
 .rhub.hot{border-color:color-mix(in srgb,var(--gold) 50%,var(--ln));background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 14%,var(--pn2)),var(--pn))}
 .rhub .lab{display:flex;align-items:center;gap:6px}
@@ -466,6 +467,7 @@ button.li:active{background:var(--pn3)}
 .ivis{text-align:center;color:var(--gold);margin-top:10px}
 .rneeds{display:flex;align-items:center;gap:6px;overflow-x:auto;margin:0 -14px 8px;padding:0 14px 2px;scrollbar-width:none}
 .rneeds::-webkit-scrollbar{display:none}
+.rneeds .lab{flex:none}
 .ndc{flex:none;min-height:40px;padding:0 10px;border-radius:10px;background:color-mix(in srgb,var(--gold) 12%,var(--pn2));border:1px solid color-mix(in srgb,var(--gold) 40%,var(--ln));font:800 14px/1 var(--d);color:var(--gold);display:inline-flex;align-items:center;gap:5px}
 .ndc b{color:var(--ink);font-size:15px}
 .ndc.on{background:var(--gold);color:#1a1200}.ndc.on b{color:#1a1200}
@@ -475,11 +477,11 @@ button.li:active{background:var(--pn3)}
 .rvb{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 8px;font:700 12px/1.2 var(--d);text-transform:uppercase;letter-spacing:.08em;color:var(--mu2);text-align:center}
 .rvb.ok{color:var(--gold)}
 .rlist{display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:var(--r);overflow:hidden;background:var(--pn)}
-.rrow{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:10px;align-items:center;padding:9px 10px;min-height:66px;border-top:1px solid var(--ln);cursor:pointer}
-.rrow:first-child{border-top:0}
-.rrow:active{background:var(--pn2)}
-.rrow.mine{background:linear-gradient(90deg,color-mix(in srgb,var(--win) 14%,var(--pn)),var(--pn));box-shadow:inset 3px 0 0 var(--win)}
-.rrow.gone{opacity:.55}
+.prw{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:10px;align-items:center;padding:9px 10px;min-height:66px;border-top:1px solid var(--ln);cursor:pointer}
+.prw:first-child{border-top:0}
+.prw:active{background:var(--pn2)}
+.prw.mine{background:linear-gradient(90deg,color-mix(in srgb,var(--win) 14%,var(--pn)),var(--pn));box-shadow:inset 3px 0 0 var(--win)}
+.prw.gone{opacity:.55}
 .rpos{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:46px;border-radius:10px;background:var(--pn3);border:1px solid var(--ln2)}
 .rpos b{font:800 18px/1 var(--d)}
 .rpos i{font-style:normal;font-size:8px;letter-spacing:0;color:var(--gold);line-height:1}
@@ -488,17 +490,17 @@ button.li:active{background:var(--pn3)}
 .rnm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rnm u{text-decoration:none;color:var(--gold);font-size:14px}
 .rnm .dl{margin:0;vertical-align:0;font-size:12px}
-.rrow .rtrack{display:block;height:7px}
-.rrow .rtrack .th{top:-3px;bottom:-3px;box-shadow:0 0 0 2px var(--pn)}
-.rrow.mine .rtrack .me{background:var(--win)}
+.prw .rtrack{display:block;height:7px}
+.prw .rtrack .th{top:-3px;bottom:-3px;box-shadow:0 0 0 2px var(--pn)}
+.prw.mine .rtrack .me{background:var(--win)}
 .rsub{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden}
 .rvs{margin-left:auto;font:700 13px/1 var(--d);letter-spacing:.03em;text-transform:uppercase;flex:none}
-.stc{flex:none;display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:5px;font:800 11px/1 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.06em;background:var(--pn3);border:1px solid var(--ln2);color:var(--mu);white-space:nowrap}
-.stc.s1{color:#9fd8ff;border-color:#2f5d7a;background:#12283a}
-.stc.s2{color:#ffe8a8;border-color:color-mix(in srgb,var(--gold) 50%,transparent);background:color-mix(in srgb,var(--gold) 16%,var(--pn3))}
-.stc.s3{color:#c9ffdd;border-color:color-mix(in srgb,var(--win) 55%,transparent);background:color-mix(in srgb,var(--win) 14%,var(--pn3))}
-.stc.s4{color:#06210f;border-color:transparent;background:var(--win)}
-.stc.sx{color:#ffd1cb;border-color:color-mix(in srgb,var(--loss) 40%,transparent);background:color-mix(in srgb,var(--loss) 14%,var(--pn3))}
+.rstg{flex:none;display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:5px;font:800 11px/1 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.06em;background:var(--pn3);border:1px solid var(--ln2);color:var(--mu);white-space:nowrap}
+.rstg.s1{color:#9fd8ff;border-color:#2f5d7a;background:#12283a}
+.rstg.s2{color:#ffe8a8;border-color:color-mix(in srgb,var(--gold) 50%,transparent);background:color-mix(in srgb,var(--gold) 16%,var(--pn3))}
+.rstg.s3{color:#c9ffdd;border-color:color-mix(in srgb,var(--win) 55%,transparent);background:color-mix(in srgb,var(--win) 14%,var(--pn3))}
+.rstg.s4{color:#06210f;border-color:transparent;background:var(--win)}
+.rstg.sx{color:#ffd1cb;border-color:color-mix(in srgb,var(--loss) 40%,transparent);background:color-mix(in srgb,var(--loss) 14%,var(--pn3))}
 .mk{flex:none;font:800 10px/1 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.06em;padding:3px 4px;border-radius:4px;background:rgba(255,255,255,.08);color:var(--ink)}
 .mk.y{background:var(--gold);color:#1a1200}.mk.n{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:2px 4px}
 .rhr{display:flex;flex-direction:column;align-items:center;justify-content:center;height:46px;border-radius:10px;border:1px dashed var(--ln2);color:var(--mu2)}
@@ -514,15 +516,15 @@ button.li:active{background:var(--pn3)}
 .fav.on{color:var(--gold);border-color:var(--gold)}
 .rmeter{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--pn);border:1px solid var(--ln);font:700 14px/1 var(--d);text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}
 .rmeter b{color:var(--ink);font-size:16px}.rmeter b.W{color:var(--win)}.rmeter b.L{color:var(--loss)}
-.lab.sec{margin:16px 0 8px}
+.lab.rsec{margin:16px 0 8px}
 .hint{margin:6px 0 8px;line-height:1.3}
 .schs{display:grid;gap:6px}
-.sch{display:grid;grid-template-columns:14px 22px minmax(0,1.2fr) minmax(0,1fr) 38px;gap:8px;align-items:center;min-height:28px}
-.sch .n{font:800 14px/1 var(--d);color:var(--mu2)}
-.sch b{font:700 16px/1 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sch em{font:800 15px/1 var(--d);font-style:normal;text-align:right}
-.sch .meter i{background:var(--mu2)}.sch.me .meter i{background:linear-gradient(90deg,var(--tc),var(--tc2))}
-.sch.me b{color:var(--tc2)}
+.rsch{display:grid;grid-template-columns:14px 22px minmax(0,1.2fr) minmax(0,1fr) 38px;gap:8px;align-items:center;min-height:28px}
+.rsch .n{font:800 14px/1 var(--d);color:var(--mu2)}
+.rsch b{font:700 16px/1 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsch em{font:800 15px/1 var(--d);font-style:normal;text-align:right}
+.rsch .meter i{background:var(--mu2)}.rsch.me .meter i{background:linear-gradient(90deg,var(--tc),var(--tc2))}
+.rsch.me b{color:var(--tc2)}
 .mots{display:grid;gap:6px}
 .mot{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;background:var(--pn);border:1px solid var(--ln)}
 .mot b{font:800 18px/1 var(--d);text-align:center}
@@ -1450,13 +1452,14 @@ function rsum(k,p,tx){S.rw.pend.push({k,i:p?p.i:0,tx})}
 
 /* ----- actions (each returns '' on success or the reason it cannot be done) ----- */
 const canWork=p=>!!p.b&&!p.lo&&!p.sn&&recOpen();
-function spendErr(p,h){if(S.hrs<h)return 'Not enough hours left this week.';if(hrsOn(p)+h>RCAP)return `Max ${RCAP}h on one prospect each week.`;return ''}
+// One-off actions (scout, offer, visit) only need free hours; the per-prospect cap is on his weekly plan.
+function spendErr(p,h){return S.hrs<h?'Not enough hours left this week.':''}
 function boardAdd(p){if(p.b)return '';if(p.lo)return 'He has cut his list without you.';if(p.sn)return 'He is locked in.';if(p.tp&&portalIn()>=portalCap())return portalCap()?'You have reached the transfer portal cap.':'The transfer portal is off in this league.';if(boardN()>=BOARD_MAX)return `Your board is full (${BOARD_MAX}). Remove someone first.`;p.b=1;p.mv=0;return ''}
 function boardDrop(p){cancelVisit(p);S.hrs+=planCost(p);dropPlan(p);p.b=0;p.fav=0}
 function doScout(p){if(!canWork(p))return 'Add him to your board first.';if(p.sc>=3)return 'Already fully scouted.';const e=spendErr(p,RCOST.scout);if(e)return e;S.hrs-=RCOST.scout;p.hw=(p.hw||0)+RCOST.scout;p.sc++;return ''}
 function doOffer(p){if(!canWork(p))return 'Add him to your board first.';if(p.of)return 'Already offered.';if(offersOut()>=maxOffers())return 'No scholarship offers left to hand out.';const e=spendErr(p,RCOST.offer);if(e)return e;S.hrs-=RCOST.offer;p.hw=(p.hw||0)+RCOST.offer;p.of=1;p.ui+=6*rMult(p);return ''}
 function setPlan(p,next){if(!canWork(p))return 'He is not on your board.';const was={ac:p.ac,sl:p.sl,sw:p.sw},old=planCost(p);Object.assign(p,next);const d=planCost(p)-old;
-  if(d>0&&(S.hrs<d||hrsOn(p)>RCAP)){Object.assign(p,was);return S.hrs<d?'Not enough hours left this week.':`Max ${RCAP}h on one prospect each week.`}S.hrs-=d;return ''}
+  if(d>0&&(S.hrs<d||planCost(p)>RCAP)){Object.assign(p,was);return S.hrs<d?'Not enough hours left this week.':`His weekly plan is capped at ${RCAP}h.`}S.hrs-=d;return ''}
 const setContact=(p,k)=>setPlan(p,{ac:p.ac===k?0:k});
 function setSell(p,t,k){if(p.sl&&p.sl.t===t&&p.sl.k===k)return setPlan(p,{sl:0});if(t==='hard'&&p.sg<1)return 'Hard sell opens up once he names a top 5.';return setPlan(p,{sl:{t,k}})}
 function setSway(p,k){if(p.sw&&p.sw.k===k)return setPlan(p,{sw:0});if(p.sg<1)return 'Sway opens up once he names a top 5.';if(p.mo.includes(k))return 'He already cares about that.';return setPlan(p,{sw:{k}})}
@@ -1514,7 +1517,7 @@ function recruitWeek(){const W=S.rw,u=S.u,off=S.ph==='off';if(off&&!isOffRec())r
       if(p.sl){const hit=p.mo.includes(p.sl.k),gf=.4+(gN(u,p.sl.k,p)-40)/50;g+=(p.sl.t==='hard'?(hit?14:-4):(hit?7:2))*gf*m}
       if(p.sw&&R()*100<swayOdds(p)){const ix=weakMo(p),old=p.mo[ix];p.mo[ix]=p.sw.k;p.sw=0;rsum('s',p,`Sway worked: ${pnm(p)} now cares about ${GN[p.mo[ix]].toLowerCase()} instead of ${GN[old].toLowerCase()}.`)}
       p.ui=Math.max(0,p.ui+g);p.lg=Math.round(g/t*100)}else p.lg=0;
-    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*(1+.15*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
+    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*(1+.22*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
     stageStep(p,cnt);
     if(p.b){const r1=myRank(p),d=p.ui-rival(p).v-g0;p.mv=r0&&r1&&r1!==r0?(r1<r0?1:-1):d>.03*t?1:d<-.03*t?-1:0}
     p.hw=0}
@@ -1564,7 +1567,7 @@ function autoRecruit(){const u=S.u,W=S.rw;if(!recOpen())return;const ps=teamPres
   for(const p of mine)setContact(p,'sm');
   if(visitCtx().ok)for(const p of hunt)if(!p.v&&visitors().length<VISMAX)doVisit(p);
   // go deep on the best battles first, then spread what is left
-  for(const p of hunt){if(S.hrs<RACT.fam.h)break;if(p.sc<2&&hrsOn(p)+RCOST.scout+RACT.fam.h<=RCAP)doScout(p);
+  for(const p of hunt){if(S.hrs<RACT.fam.h)break;if(p.sc<2)doScout(p);
     const k=p.mo.slice(0,knownMo(p)).find(k=>motOK(k,p));if(k)setSell(p,'soft',k);
     for(const c of ['house','fam','dm'])if(!setPlan(p,{ac:c}))break}
   for(const p of hunt){if(S.hrs<1)break;if(!p.ac)for(const c of ['dm','sm'])if(!setPlan(p,{ac:c}))break}}
@@ -1874,13 +1877,13 @@ function introView(g,rc){const A=T(g.a),H=T(g.h),u=S.u,row=(l,a,h)=>{const m=Mat
 /* ---------- recruiting views & actions ---------- */
 const ftin=h=>Math.floor(h/12)+"'"+h%12+'"';
 const GBN={'-1':'Bust','0':'As advertised','1':'Gem'};
-function stChip(p){const u=S.u;if(p.cm===u)return `<em class="stc ${p.sn?'s4':'s3'}">${p.sd?'Signed':p.sn?'Hard commit':'Verbal'}</em>`;if(p.cm!=null)return `<em class="stc sx">${p.sn?'Signed':'Verbal'} ${esc(T(p.cm).ab)}</em>`;if(p.lo)return '<em class="stc sx">Locked out</em>';return `<em class="stc s${p.sg}">${RSTG[p.sg]}</em>`}
+function stChip(p){const u=S.u;if(p.cm===u)return `<em class="rstg ${p.sn?'s4':'s3'}">${p.sd?'Signed':p.sn?'Hard commit':'Verbal'}</em>`;if(p.cm!=null)return `<em class="rstg sx">${p.sn?'Signed':'Verbal'} ${esc(T(p.cm).ab)}</em>`;if(p.lo)return '<em class="rstg sx">Locked out</em>';return `<em class="rstg s${p.sg}">${RSTG[p.sg]}</em>`}
 const rtxt=p=>{const r=rRange(p);return r[0]===r[1]?''+r[0]:r[0]+'-'+r[1]};
 function prow(p,find){const u=S.u,rv=topRival(p),mine=p.cm===u,me=mine&&p.sn?100:pct(p.ui,p),them=pct(rv.v,p),h=hrsOn(p),need=UI.rneed&&UI.rneed[p.p]>0&&p.cm==null;
   const tags=(need?'<i class="mk n">Need</i>':'')+(p.of&&p.cm==null?'<i class="mk">Offer</i>':'')+(p.vw&&p.vw===S.rw.w?'<i class="mk y">Visit</i>':'')+(p.tp?`<i class="mk">${YR[p.y]||'TR'} transfer</i>`:'');
   const mv=p.b&&p.mv&&!p.sn?`<i class="dl ${p.mv>0?'up':'dn'}">${p.mv>0?'▲':'▼'}</i>`:'';
   const right=find?`<button class="radd" data-a="rb" data-v="${p.i}" aria-label="Add to board">${ico('plus',22)}</button>`:`<span class="rhr ${h?'on':''}"><b>${h||'–'}</b><small>hrs</small></span>`;
-  return `<div class="rrow ${mine?'mine':''} ${p.lo||(p.cm!=null&&!mine)?'gone':''}" role="button" tabindex="0" data-a="ropen" data-v="${p.i}"><span class="rpos"><b>${p.p}</b><i>${'★'.repeat(p.st)}</i></span><span class="rmid"><span class="rnm">${p.fav?'<u>★</u>':''}<span>${esc(p.f+' '+p.l)}</span>${mv}</span>
+  return `<div class="prw ${mine?'mine':''} ${p.lo||(p.cm!=null&&!mine)?'gone':''}" role="button" tabindex="0" data-a="ropen" data-v="${p.i}"><span class="rpos"><b>${p.p}</b><i>${'★'.repeat(p.st)}</i></span><span class="rmid"><span class="rnm">${p.fav?'<u>★</u>':''}<span>${esc(p.f+' '+p.l)}</span>${mv}</span>
   <span class="rtrack"><i class="me" style="width:${me}%"></i>${rv.id!=null&&!(mine&&p.sn)?`<i class="th" style="left:${them}%"></i>`:''}</span><span class="rsub">${stChip(p)}${tags}<span class="rvs">${mine&&p.sn?'Locked in':`${me}%${rv.id!=null?` · ${esc(T(rv.id).ab)} ${them}%`:''}`}</span></span></span>${right}</div>`}
 function rfilters(){const sel=(k,lab,opts)=>`<select class="rsel" data-rf="${k}" aria-label="${lab}">${opts.map(([v,n])=>`<option value="${v}" ${String(UI[k]??opts[0][0])===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
   return `<div class="rfil">${sel('rp','Position',[['All','Position'],...POS.map(p=>[p,p])])}${sel('rs','Stars',[[0,'Stars'],[5,'5 star'],[4,'4 star'],[3,'3 star'],[2,'2 star'],[1,'1 star']])}${sel('rrg','Region',[[-1,'Region'],...REG.map((r,i)=>[i,r])])}${sel('rsg','Stage',[[-1,'Stage'],[0,'Open'],[1,'Top 5'],[2,'Top 3'],[3,'Committed'],[9,'Transfers']])}</div>`}
@@ -1903,7 +1906,7 @@ function recruitView(){const u=S.u,W=S.rw,open=recOpen(),cm=commits(),bd=S.pool.
   if(!['board','find','class'].includes(UI.rt))UI.rt='board';
   const plan=bd.reduce((s,p)=>s+planCost(p),0),spent=S.pool.reduce((s,p)=>s+(p.hw||0),0),tot=Math.max(off?hrsWk(true):hrsWk(),plan+spent+S.hrs,1),os=W.os;
   const offBar=isOffRec()?`<div class="card rosb"><div class="grow"><div class="lab Gd">Offseason recruiting</div><b>${os.wk>=OFFWKS?'Signing day is here':'Week '+(os.wk+1)+' of '+OFFWKS}</b><div class="mu sm">Transfer portal is open</div></div>${os.wk>=OFFWKS?`<button class="btn pri" data-a="rnsd">Signing day ${ico('chev',18)}</button>`:`<button class="btn pri" data-a="rnext">${ico('ff',18)} Next week</button>`}</div>`:'';
-  const head=`<div class="card rhd"><div class="rh1"><div><div class="lab">Hours left</div><div class="big">${S.hrs}<span> / ${tot}</span></div></div><div style="text-align:right"><div class="lab">Class · #${classRank()}</div><div class="big">${cm.length}<span> / ${openSpots()}</span></div></div></div>
+  const head=`<div class="card rqh"><div class="rh1"><div><div class="lab">Hours left</div><div class="big">${S.hrs}<span> / ${tot}</span></div></div><div style="text-align:right"><div class="lab">Class · #${classRank()}</div><div class="big">${cm.length}<span> / ${openSpots()}</span></div></div></div>
   ${open?`<div class="hbar" role="img" aria-label="${plan} hours in the weekly plan, ${spent} spent, ${S.hrs} free"><i class="pl" style="width:${(plan/tot*100).toFixed(1)}%"></i><i class="sp" style="width:${(spent/tot*100).toFixed(1)}%"></i></div><div class="hleg"><span><i class="pl"></i>Weekly plan ${plan}h</span><span><i class="sp"></i>Spent ${spent}h</span><span><i></i>Free ${S.hrs}h</span></div>
   <div class="acts"><button class="btn sm" data-a="rauto">${ico('bolt',16)} Auto-assign</button><button class="btn sm ${W.auto?'pri':''}" data-a="rasst" aria-pressed="${!!W.auto}">${ico('head',16)} Assistants ${W.auto?'on':'off'}</button></div>`:''}</div>${offBar}
   <div class="seg">${[['board','Board · '+bd.length],['find','Find'],['class','Class · '+cm.length]].map(([k,n])=>`<button class="${UI.rt===k?'on':''}" data-a="rt" data-v="${k}">${n}</button>`).join('')}</div>`;
@@ -1915,26 +1918,26 @@ function recruitView(){const u=S.u,W=S.rw,open=recOpen(),cm=commits(),bd=S.pool.
   const vc=visitCtx(),vn=visitors().length,vbar=`<div class="rvb ${vc.ok?'ok':''}">${ico('home2',15)}<span>${vc.ok?`${esc(vc.lab)} · ${vn}/${VISMAX} visits booked${vc.m>1?' · high stakes':''}`:esc(vc.why)}</span></div>`;
   if(UI.rt==='board'){const grp=p=>p.lo?5:p.cm===u?(p.sn?4:3):p.cm!=null?2:need[p.p]>0?0:1;
     const b=bd.filter(rpass).sort((a,c)=>(c.fav-a.fav)||grp(a)-grp(c)||c.st-a.st||c.ui/th(c)-a.ui/th(a));
-    const how=`<details class="how" data-k="how" ${(UI.dk||{}).how?'open':''}><summary>How recruiting works</summary><ul><li>Set weekly actions on a prospect. They repeat every week until you change them, up to ${RCAP}h each.</li><li>He trims his list to a top 5, then a top 3. Fall below the cut and you are locked out.</li><li>Fill his bar with an offer out and he gives a verbal. Verbals can be flipped until he becomes a hard commit.</li><li>Scout to learn what he cares about and his dealbreaker. Sell him on topics he cares about where your grade is strong.</li><li>Official visits need an offer and a top 5 spot, at a home game or a bye. A win in a big game counts for more.</li><li>Offers out: ${offersOut()} of ${maxOffers()}.</li></ul></details>`;
+    const how=`<details class="how" data-k="how" ${(UI.dk||{}).how?'open':''}><summary>How recruiting works</summary><ul><li>Set weekly actions on a prospect. They repeat every week until you change them, up to ${RCAP}h a week on each prospect.</li><li>He trims his list to a top 5, then a top 3. Fall below the cut and you are locked out.</li><li>Fill his bar with an offer out and he gives a verbal. Verbals can be flipped until he becomes a hard commit.</li><li>Scout to learn what he cares about and his dealbreaker. Sell him on topics he cares about where your grade is strong.</li><li>Official visits need an offer and a top 5 spot, at a home game or a bye. A win in a big game counts for more.</li><li>Offers out: ${offersOut()} of ${maxOffers()}.</li></ul></details>`;
     return head+sumCard(4)+needs+rfilters()+vbar+(b.length?`<div class="rlist">${b.map(p=>prow(p)).join('')}</div>`:bd.length?'<p class="mu" style="text-align:center">Nobody on your board fits that filter.</p>':`<div class="card empty"><div class="ti">${ico('recruit',26)}</div><h3>Your board is empty</h3><p class="mu">Add up to ${BOARD_MAX} prospects, then set weekly hours on them. Or let your assistants build a board.</p><div class="acts"><button class="btn pri" data-a="rt" data-v="find">Find prospects</button><button class="btn" data-a="rauto">Auto-assign</button></div></div>`)+how+sheet}
   const sgf=UI.rsg==null?-1:+UI.rsg,f=S.pool.filter(p=>!p.b&&!p.lo&&!p.sn&&(p.cm==null||sgf===3)&&rpass(p)).sort((a,b)=>b.st-a.st||b.est-a.est).slice(0,40);
   return head+needs+rfilters()+`<div class="lab" style="margin:0 0 8px">${f.length} shown · board ${bd.length}/${BOARD_MAX}</div>`+(f.length?`<div class="rlist">${f.map(p=>prow(p,1)).join('')}</div>`:'<p class="mu" style="text-align:center">Nobody left who fits that filter.</p>')+sheet}
 function prospectSheet(p){if(!p)return '';const u=S.u,W=S.rw,t=th(p),a=ranks(p).slice(0,5),mine=p.cm===u,work=canWork(p),km=knownMo(p),r=rRange(p),ab=esc(T(u).ab),h=hrsOn(p),home=p.rg===treg(T(u));
-  const list=a.length?a.map((x,i)=>`<div class="sch ${x.id===u?'me':''}"><span class="n">${i+1}</span>${badge(x.id,22)}<b>${tn(x.id)}${p.cm===x.id?' <i class="mk y">'+(p.sn?'Signed':'Verbal')+'</i>':''}</b><div class="meter"><i style="width:${pct(x.v,p)}%"></i></div><em>${pct(x.v,p)}%</em></div>`).join(''):'<p class="mu sm" style="margin:6px 0">Nobody is recruiting him yet.</p>';
+  const list=a.length?a.map((x,i)=>`<div class="rsch ${x.id===u?'me':''}"><span class="n">${i+1}</span>${badge(x.id,22)}<b>${tn(x.id)}${p.cm===x.id?' <i class="mk y">'+(p.sn?'Signed':'Verbal')+'</i>':''}</b><div class="meter"><i style="width:${pct(x.v,p)}%"></i></div><em>${pct(x.v,p)}%</em></div>`).join(''):'<p class="mu sm" style="margin:6px 0">Nobody is recruiting him yet.</p>';
   const mo=p.mo.map((k,i)=>i<km?`<div class="mot"><b class="${motOK(k,p)?'W':'L'}">${motOK(k,p)?'✓':'✕'}</b><span>${GN[k]}</span><em>${ab} ${gradeLetter(gN(u,k,p))}</em></div>`:`<div class="mot q"><b>?</b><span>Unknown · scout to reveal</span></div>`).join('');
   const db=p.db?(p.sc>=1||mine?`<div class="mot db ${dbOK(p)?'':'bad'}"><b class="${dbOK(p)?'W':'L'}">${dbOK(p)?'✓':'✕'}</b><span>Dealbreaker: ${GN[p.db.k]} ${gradeLetter(p.db.m)} or better</span><em>${ab} ${gradeLetter(gN(u,p.db.k,p))}</em></div>`:`<div class="mot q"><b>!</b><span>Dealbreaker unknown · scout to reveal</span></div>`):'';
   let acts='';
   if(work){const mode=UI.rsm||'soft',vc=visitCtx(),ve=visitErr(p),vOn=p.vw===W.w,syn=vOn?visitSyn(p,visitors()):0;
     const one=`<div class="acts">${p.sc<3?`<button class="btn" data-a="rsc" data-v="${p.i}" ${S.hrs<RCOST.scout?'disabled':''}>${ico('eye',18)} Scout · ${RCOST.scout}h</button>`:''}${p.of?'':`<button class="btn pri" data-a="ro" data-v="${p.i}" ${S.hrs<RCOST.offer?'disabled':''}>${ico('pen',18)} Offer · ${RCOST.offer}h</button>`}</div>${p.sc<3?`<div class="mu sm hint">Next scouting report: ${['a tighter rating range, his top motivation and his dealbreaker','all three motivations','his exact rating and whether he is a gem or a bust'][p.sc]}.</div>`:''}`;
-    const con=`<div class="lab sec">Weekly contact</div><div class="rgrid c4">${Object.keys(RACT).map(k=>`<button class="rb ${p.ac===k?'on':''}" data-a="rct" data-v="${p.i}:${k}"><b>${RACT[k].s}</b><span>${RACT[k].h}h</span></button>`).join('')}</div>`;
+    const con=`<div class="lab rsec">Weekly contact</div><div class="rgrid c4">${Object.keys(RACT).map(k=>`<button class="rb ${p.ac===k?'on':''}" data-a="rct" data-v="${p.i}:${k}"><b>${RACT[k].s}</b><span>${RACT[k].h}h</span></button>`).join('')}</div>`;
     const tops=mode==='sway'?GRADES.map(g=>g.k).filter(k=>!p.mo.includes(k)).sort((x,y)=>gN(u,y,p)-gN(u,x,p)).slice(0,4):pitches(p);
     const wk=p.mo[weakMo(p)],isOn=k=>mode==='sway'?(p.sw&&p.sw.k===k):(p.sl&&p.sl.t===mode&&p.sl.k===k);
     const cur=(p.sl?`${RSELL[p.sl.t].n}: ${GN[p.sl.k]}`:'')+(p.sl&&p.sw?' · ':'')+(p.sw?`Sway to ${GN[p.sw.k]}`:'');
-    const sell=`<div class="lab sec">Pitch${cur?` · <span class="W">${cur}</span>`:''}</div><div class="seg rseg">${[['soft','Soft sell',RSELL.soft.h],['hard','Hard sell',RSELL.hard.h],['sway','Sway',RCOST.sway]].map(([k,n,c])=>`<button class="${mode===k?'on':''}" data-a="rsm" data-v="${k}">${n} · ${c}h</button>`).join('')}</div>
+    const sell=`<div class="lab rsec">Pitch${cur?` · <span class="W">${cur}</span>`:''}</div><div class="seg rseg">${[['soft','Soft sell',RSELL.soft.h],['hard','Hard sell',RSELL.hard.h],['sway','Sway',RCOST.sway]].map(([k,n,c])=>`<button class="${mode===k?'on':''}" data-a="rsm" data-v="${k}">${n} · ${c}h</button>`).join('')}</div>
     <div class="mu sm hint">${mode==='soft'?'A safe weekly pitch. Lands best on a topic he cares about where your grade is strong.':mode==='hard'?'Twice the punch on a topic he cares about. Backfires if he does not. Needs his top 5.':`Talk him into caring about one of your strengths instead of ${km>=3?GN[wk].toLowerCase():'his worst fit'}. <b class="Gd">${swayOdds(p)}% chance each week.</b> Needs his top 5.`}</div>
     <div class="rgrid c2">${tops.map(k=>`<button class="rb t ${isOn(k)?'on':''}" data-a="rsl" data-v="${p.i}:${k}"><b>${GN[k]}</b><span>${gradeLetter(gN(u,k,p))}${p.mo.slice(0,km).includes(k)?' · he cares':''}</span></button>`).join('')}</div>`;
-    const visit=`<div class="lab sec">Official visit</div>${p.v?'<div class="mu sm hint">He has taken his official visit.</div>':`<button class="btn wide ${vOn?'pri':''}" data-a="rvis" data-v="${p.i}" ${!vOn&&ve?'disabled':''}>${ico('home2',18)} ${vOn?'Visit booked · tap to cancel':'Book visit · '+RCOST.visit+'h'}</button><div class="mu sm hint">${vOn?(syn>0?'Good mix with the other visitors (+'+Math.round(syn*100)+'%). ':syn<0?'Too many at his position this week ('+Math.round(syn*100)+'%). ':'')+(vc.gm?(vc.m>1?'Big game: a win counts for more, a loss hurts.':'Win and he will be wowed.'):'A steady boost from a quiet campus visit.'):ve?esc(ve):esc(vc.lab)+'. '+(vc.m>1?'Big game: a win counts for more, a loss hurts.':'')}</div>`}`;
-    const nil=typeof budget==='function'&&p.of?`<div class="lab sec">NIL offer · expected ${NILX[p.st]} pts · budget ${budget().left}</div><div class="rgrid c3">${[1,1.5,2].map(x=>`<button class="rb ${p.nil===x?'on':''}" data-a="rnil" data-v="${p.i}:${x}" ${p.nil>=x?'disabled':''}><b>${x}x</b><span>${Math.round(NILX[p.st]*x)} pts</span></button>`).join('')}</div>`:'';
+    const visit=`<div class="lab rsec">Official visit</div>${p.v?'<div class="mu sm hint">He has taken his official visit.</div>':`<button class="btn wide ${vOn?'pri':''}" data-a="rvis" data-v="${p.i}" ${!vOn&&ve?'disabled':''}>${ico('home2',18)} ${vOn?'Visit booked · tap to cancel':'Book visit · '+RCOST.visit+'h'}</button><div class="mu sm hint">${vOn?(syn>0?'Good mix with the other visitors (+'+Math.round(syn*100)+'%). ':syn<0?'Too many at his position this week ('+Math.round(syn*100)+'%). ':'')+(vc.gm?(vc.m>1?'Big game: a win counts for more, a loss hurts.':'Win and he will be wowed.'):'A steady boost from a quiet campus visit.'):ve?esc(ve):esc(vc.lab)+'. '+(vc.m>1?'Big game: a win counts for more, a loss hurts.':'')}</div>`}`;
+    const nil=typeof budget==='function'&&p.of?`<div class="lab rsec">NIL offer · expected ${NILX[p.st]} pts · budget ${budget().left}</div><div class="rgrid c3">${[1,1.5,2].map(x=>`<button class="rb ${p.nil===x?'on':''}" data-a="rnil" data-v="${p.i}:${x}" ${p.nil>=x?'disabled':''}><b>${x}x</b><span>${Math.round(NILX[p.st]*x)} pts</span></button>`).join('')}</div>`:'';
     acts=one+con+sell+visit+nil}
   else if(mine)acts=`<div class="card" style="margin-top:12px"><div class="lab W">${p.sd?'Signed':'Hard commit'}</div><p style="margin:6px 0 0">He is locked in with ${tn(u)}. ${p.sd?(W.rv[p.i]?'Development trait: <b>'+DTN[p.dt]+'</b>.':'Reveal his development trait on the Class tab.'):'His development trait is revealed when he signs.'}</p></div>`;
   else if(p.lo)acts='<div class="card" style="margin-top:12px"><div class="lab L">Locked out</div><p style="margin:6px 0 0">He trimmed his list and you did not make the cut.</p></div>';
@@ -1945,9 +1948,9 @@ function prospectSheet(p){if(!p)return '';const u=S.u,W=S.rw,t=th(p),a=ranks(p).
   <div class="pch" style="--o:${tier(r[1])}"><div class="pob ${r[0]===r[1]?'':'rng'}"><b>${rtxt(p)}</b><span>${r[0]===r[1]?'OVR':'EST'}</span></div><div class="grow"><div class="lab">${p.p} · ${PARCH[p.p][p.ar]||''} · <span class="stars">${'★'.repeat(p.st)}</span></div><div class="pnm" style="font-size:26px">${esc(p.f)} ${esc(p.l)}</div><div class="mu sm">${ftin(p.ht)} · ${p.wt} lb · ${esc(TOWNS[p.hn]||'')}, ${esc(REG[p.rg]||'')}${home?' (home region)':''}</div>
   <div class="ptg">${stChip(p)}${p.of&&p.cm==null?'<span class="tag t">Offered</span>':''}${p.tp?`<span class="tag">${YR[p.y]||''} transfer</span>`:''}${p.sc>=3||p.en?`<span class="tag ${p.gb>0?'g':p.gb<0?'b':''}">${GBN[p.gb]}</span><span class="tag">Pot ${grade(p.pt)}</span>`:''}</div></div>
   <button class="fav ${p.fav?'on':''}" data-a="rfav" data-v="${p.i}" aria-label="Favourite" aria-pressed="${!!p.fav}">★</button></div>
-  ${work?`<div class="rmeter"><span>On him this week <b>${h}h</b> / ${RCAP}h${p.lg?` · last week <b class="${p.lg>0?'W':'L'}">${p.lg>0?'+':''}${p.lg}%</b>`:''}</span><span>Free <b>${S.hrs}h</b></span></div>`:''}
-  <div class="lab sec">His list · ${RSTG[Math.min(p.sg,4)]}</div><div class="schs">${list}</div>
-  <div class="lab sec">What matters to him</div><div class="mots">${mo}${db}</div>${acts}
+  ${work?`<div class="rmeter"><span>Weekly plan <b>${planCost(p)}h</b> / ${RCAP}h${p.lg?` · last week <b class="${p.lg>0?'W':'L'}">${p.lg>0?'+':''}${p.lg}%</b>`:''}</span><span>Free <b>${S.hrs}h</b></span></div>`:''}
+  <div class="lab rsec">His list · ${RSTG[Math.min(p.sg,4)]}</div><div class="schs">${list}</div>
+  <div class="lab rsec">What matters to him</div><div class="mots">${mo}${db}</div>${acts}
   <div class="acts" style="margin-top:14px">${p.b&&!p.sn?`<button class="btn gh" data-a="rx" data-v="${p.i}">${ico('x',16)} Remove</button>`:''}<button class="btn" data-a="rclose">Close</button></div></div>`}
 function recruitHubCard(){if(!S.rw||S.ph==='off')return '';const W=S.rw,vs=visitStakes(),L=W.sum||[];
   if(vs)return `<button class="card rhub hot" data-a="tab" data-v="recruit"><div class="lab Gd">${ico('home2',15)} ${vs.vs.length} recruit${vs.vs.length>1?'s':''} on campus${vs.gm?' this game':''}</div><div class="who">${vs.vs.map(p=>`<span>${'★'.repeat(p.st)} ${p.p} ${esc(p.l)}</span>`).join('')}</div><div class="mu sm">${vs.tx}</div></button>`;

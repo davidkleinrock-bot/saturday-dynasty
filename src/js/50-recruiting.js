@@ -104,13 +104,14 @@ function rsum(k,p,tx){S.rw.pend.push({k,i:p?p.i:0,tx})}
 
 /* ----- actions (each returns '' on success or the reason it cannot be done) ----- */
 const canWork=p=>!!p.b&&!p.lo&&!p.sn&&recOpen();
-function spendErr(p,h){if(S.hrs<h)return 'Not enough hours left this week.';if(hrsOn(p)+h>RCAP)return `Max ${RCAP}h on one prospect each week.`;return ''}
+// One-off actions (scout, offer, visit) only need free hours; the per-prospect cap is on his weekly plan.
+function spendErr(p,h){return S.hrs<h?'Not enough hours left this week.':''}
 function boardAdd(p){if(p.b)return '';if(p.lo)return 'He has cut his list without you.';if(p.sn)return 'He is locked in.';if(p.tp&&portalIn()>=portalCap())return portalCap()?'You have reached the transfer portal cap.':'The transfer portal is off in this league.';if(boardN()>=BOARD_MAX)return `Your board is full (${BOARD_MAX}). Remove someone first.`;p.b=1;p.mv=0;return ''}
 function boardDrop(p){cancelVisit(p);S.hrs+=planCost(p);dropPlan(p);p.b=0;p.fav=0}
 function doScout(p){if(!canWork(p))return 'Add him to your board first.';if(p.sc>=3)return 'Already fully scouted.';const e=spendErr(p,RCOST.scout);if(e)return e;S.hrs-=RCOST.scout;p.hw=(p.hw||0)+RCOST.scout;p.sc++;return ''}
 function doOffer(p){if(!canWork(p))return 'Add him to your board first.';if(p.of)return 'Already offered.';if(offersOut()>=maxOffers())return 'No scholarship offers left to hand out.';const e=spendErr(p,RCOST.offer);if(e)return e;S.hrs-=RCOST.offer;p.hw=(p.hw||0)+RCOST.offer;p.of=1;p.ui+=6*rMult(p);return ''}
 function setPlan(p,next){if(!canWork(p))return 'He is not on your board.';const was={ac:p.ac,sl:p.sl,sw:p.sw},old=planCost(p);Object.assign(p,next);const d=planCost(p)-old;
-  if(d>0&&(S.hrs<d||hrsOn(p)>RCAP)){Object.assign(p,was);return S.hrs<d?'Not enough hours left this week.':`Max ${RCAP}h on one prospect each week.`}S.hrs-=d;return ''}
+  if(d>0&&(S.hrs<d||planCost(p)>RCAP)){Object.assign(p,was);return S.hrs<d?'Not enough hours left this week.':`His weekly plan is capped at ${RCAP}h.`}S.hrs-=d;return ''}
 const setContact=(p,k)=>setPlan(p,{ac:p.ac===k?0:k});
 function setSell(p,t,k){if(p.sl&&p.sl.t===t&&p.sl.k===k)return setPlan(p,{sl:0});if(t==='hard'&&p.sg<1)return 'Hard sell opens up once he names a top 5.';return setPlan(p,{sl:{t,k}})}
 function setSway(p,k){if(p.sw&&p.sw.k===k)return setPlan(p,{sw:0});if(p.sg<1)return 'Sway opens up once he names a top 5.';if(p.mo.includes(k))return 'He already cares about that.';return setPlan(p,{sw:{k}})}
@@ -168,7 +169,7 @@ function recruitWeek(){const W=S.rw,u=S.u,off=S.ph==='off';if(off&&!isOffRec())r
       if(p.sl){const hit=p.mo.includes(p.sl.k),gf=.4+(gN(u,p.sl.k,p)-40)/50;g+=(p.sl.t==='hard'?(hit?14:-4):(hit?7:2))*gf*m}
       if(p.sw&&R()*100<swayOdds(p)){const ix=weakMo(p),old=p.mo[ix];p.mo[ix]=p.sw.k;p.sw=0;rsum('s',p,`Sway worked: ${pnm(p)} now cares about ${GN[p.mo[ix]].toLowerCase()} instead of ${GN[old].toLowerCase()}.`)}
       p.ui=Math.max(0,p.ui+g);p.lg=Math.round(g/t*100)}else p.lg=0;
-    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*(1+.15*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
+    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*(1+.22*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
     stageStep(p,cnt);
     if(p.b){const r1=myRank(p),d=p.ui-rival(p).v-g0;p.mv=r0&&r1&&r1!==r0?(r1<r0?1:-1):d>.03*t?1:d<-.03*t?-1:0}
     p.hw=0}
@@ -218,7 +219,7 @@ function autoRecruit(){const u=S.u,W=S.rw;if(!recOpen())return;const ps=teamPres
   for(const p of mine)setContact(p,'sm');
   if(visitCtx().ok)for(const p of hunt)if(!p.v&&visitors().length<VISMAX)doVisit(p);
   // go deep on the best battles first, then spread what is left
-  for(const p of hunt){if(S.hrs<RACT.fam.h)break;if(p.sc<2&&hrsOn(p)+RCOST.scout+RACT.fam.h<=RCAP)doScout(p);
+  for(const p of hunt){if(S.hrs<RACT.fam.h)break;if(p.sc<2)doScout(p);
     const k=p.mo.slice(0,knownMo(p)).find(k=>motOK(k,p));if(k)setSell(p,'soft',k);
     for(const c of ['house','fam','dm'])if(!setPlan(p,{ac:c}))break}
   for(const p of hunt){if(S.hrs<1)break;if(!p.ac)for(const c of ['dm','sm'])if(!setPlan(p,{ac:c}))break}}
