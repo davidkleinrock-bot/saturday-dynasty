@@ -25,7 +25,7 @@ const ROT={QB:0,RB:1,WR:2,TE:1,OL:1,DL:2,LB:1,CB:1,S:1,K:0,P:0};
 const INJN=['Ankle sprain','Hamstring','Knee sprain','Shoulder','Concussion','Broken hand','Groin','Foot','High ankle sprain','Ribs'];
 const DBK=['pt','win','pro','brand','fac','atm','cpres','stab','trad','aca'];
 const TRM=[1,1.2,1.4,1.65],OFFM=[.75,1,1.25,1.55];
-const hsh=n=>{n=(n*2654435761)>>>0;n^=n>>>15;return (n%10000)/10000};
+const hsh=n=>{n=(n*2654435761)>>>0;n=(n^(n>>>15))>>>0;return (n%10000)/10000};
 const subS=()=>SUBS[S&&S.sub!=null?S.sub:1]||SUBS[1];
 function dvToDt(p){const d=p.dv??1,h=hsh(p.i||1);if(d===0)return 0;if(d===2)return (p.pt||0)>=92||h<.25?3:2;return h<((p.pt||70)>=86?.55:.32)?1:0}
 function ensureP(p){p.dt??=dvToDt(p);p.dv??=p.dt>=2?2:1;p.wr??=0;p.wf??=0;p.inj??=0;p.hc??=0;p.xp??=0;p.sxp??=0;p.sg??=0;p.gs??=0;p.rsd??=0;p.hist??=[];p.db??=DBK[Math.floor(hsh((p.i||1)*7+3)*DBK.length)];return p}
@@ -50,7 +50,7 @@ function rotN(pos){return ROT[pos]?Math.max(0,ROT[pos]+subS().rot):0}
 function playedIds(g){const s=new Set();for(const id in (g&&g.ps)||{})s.add(+id);for(const p of POS){const d=depth(p);for(const x of d.slice(0,START[p]+rotN(p)))if(!x.inj)s.add(x.i)}return s}
 
 /* ----- weekly practice, wear, injuries, growth ----- */
-function pxp(p,x,rep){p.xp=(p.xp||0)+x;p.sxp=(p.sxp||0)+x;const need=16+Math.max(0,p.o-60)*.6;if(p.xp>=need){p.xp-=need;if(p.o<p.pt){p.o++;p.sg=(p.sg||0)+1;p.ga=S.wkey;if(rep)rep.up.push(p.i)}}}
+function pxp(p,x,rep){p.xp=(p.xp||0)+x;p.sxp=(p.sxp||0)+x;const need=18+Math.max(0,p.o-60)*.6;if(p.xp>=need){p.xp-=need;if(p.o<p.pt){p.o++;p.sg=(p.sg||0)+1;p.ga=S.wkey;if(rep)rep.up.push(p.i)}}}
 function injure(p,src,rep){if(p.inj>0||p.p==='K'||p.p==='P')return;const wasSt=starters(p.p).includes(p),x=R(),w=x<.5?1:x<.8?ri(2,3):x<.95?ri(4,6):ri(7,10);p.inj=w;p.ijn=pick(INJN);p.injk=src==='game'?S.wkey:-1;p.hc=0;
   if(rep)rep.inj.push(p.i);if(wasSt||p.o>=72)news(`${p.p} ${esc(p.f+' '+p.l)} is out ${w} week${w>1?'s':''} (${p.ijn.toLowerCase()}) after ${src==='game'?'the game':'practice'}.`)}
 function newRep(){return {wk:S.wkey,lab:S.ph==='reg'?'Week '+(S.wk+1):(typeof roundName==='function'?roundName():''),hot:[],cold:[],inj:[],up:[]}}
@@ -74,17 +74,18 @@ on('newSeason',()=>{ensureAll();for(const p of S.ros){p.wr=0;p.wf=0;p.inj=0;p.ij
 /* ----- happiness & transfer risk ----- */
 function teamGP(){const r=recs()[S.u];return r?r.w+r.l:0}
 function expRole(p){const L=S.ros.filter(x=>x.p===p.p).sort((a,b)=>b.o-a.o),r=L.indexOf(p),n=START[p.p]||1;let e=r<n?2:r<n+Math.max(1,ROT[p.p]||0)?1:0;
-  if((p.st||1)>=4)e=Math.max(e,p.y>=2?2:1);if(p.y===1&&(p.st||1)<4)e=Math.max(0,e-1);return e}
+  if((p.st||1)>=4)e=Math.max(e,1);if(p.y===1&&(p.st||1)<4)e=Math.max(0,e-1);return e}
 function actRole(p,tg){if(tg<2){const d=depth(p.p);const i=d.indexOf(p);return i<0?0:i<START[p.p]?2:i<START[p.p]+rotN(p.p)?1:0}const s=(p.gs||0)/tg,g=(p.gp||0)/tg;return s>=.5?2:g>=.5||s>=.25?1:0}
 const dbNeed=p=>Math.round(cl(48+(p.o-60)*.9+((p.st||2)-3)*4,40,92));
 // risk of leaving, 0-80 (percent-ish) with plain-language reasons
 function riskOf(p,tg){if(p.y>=4)return {v:0,why:['Senior. Playing out his final year.']};tg??=teamGP();const e=expRole(p),a=actRole(p,tg),why=[];let v=3;
   if(e>a){v+=(e-a)*16;why.push(`Expects ${['a depth role','rotation snaps','to start'][e]}, ${['barely playing','in the rotation','starting'][a]}`)}else why.push(a===2?'Happy with his playing time':'Fine with his role');
-  if(p.db){const g=GRADES.find(x=>x.k===p.db),have=gradeNum(S.u,p.db,p),need=dbNeed(p);if(have<need){v+=8+(need-have)*.7;why.push(`Dealbreaker: ${g?g.n:p.db} is ${gradeLetter(have)}, he wants ${gradeLetter(need)}`)}else why.push(`${g?g.n:p.db} (${gradeLetter(have)}) meets his bar`)}
+  if(a===0&&p.y>=2&&tg>=2){v+=6;why.push('An upperclassman who wants snaps before his time runs out')}
+  if(p.db){const g=GRADES.find(x=>x.k===p.db),have=gradeNum(S.u,p.db,p),need=dbNeed(p);if(have<need){v+=Math.min(16,5+(need-have)*.35);why.push(`Dealbreaker: ${g?g.n:p.db} is ${gradeLetter(have)}, he wants ${gradeLetter(need)}`)}else why.push(`${g?g.n:p.db} (${gradeLetter(have)}) meets his bar`)}
   if(p.brk){v+=25;why.push('You broke a promise to him')}
   if(p.nil===S.yr){v-=18;why.push('Signed an NIL deal')}
   if(p.promN===S.yr+1){v-=14;why.push('Promised a starting job next year')}
-  if(p.y===1)v*=.6;return {v:Math.round(cl(v,1,80)),why}}
+  if(p.y===1)v*=.6;if(a===2)v*=.7;return {v:Math.round(cl(v,1,80)),why}}
 const riskLab=v=>v>=25?['High','L']:v>=12?['Med','Gd']:['Low','W'];
 const retainOpen=()=>S.ph!=='off'&&(S.ph!=='reg'||S.wk>=((S.sch||[]).length||12)-3);
 const nilCost=p=>cl(Math.round((p.o-50)/6),1,8);
@@ -93,14 +94,14 @@ const promLeft=()=>3-S.ros.filter(p=>p.promN===S.yr+1).length;
 /* ----- season end: redshirts, outgoing portal, progression ----- */
 on('preEndSeason',()=>{ensureAll();const tg=teamGP();S._rs=0;S._tro=[];
   for(const p of S.ros){if(p.promN===S.yr&&(p.gs||0)<tg*.5)p.brk=1}
-  for(const p of S.ros){if(p.y>=4||p.y<1)continue;if(R()*100<riskOf(p,tg).v*.55){p.tro=1;S._tro.push({n:p.f+' '+p.l,p:p.p,o:p.o,why:'Entered the transfer portal'})}}
+  for(const p of S.ros){if(p.y>=4||p.y<1)continue;if(R()*100<riskOf(p,tg).v*.7){p.tro=1;S._tro.push({n:p.f+' '+p.l,p:p.p,o:p.o,why:'Entered the transfer portal'})}}
   S.ros=S.ros.filter(p=>!p.tro);
   for(const p of S.ros){if(!p.rsd&&(p.gp||0)<=4){p.rsd=1;p.rsy=S.yr;p.y--;S._rs++}}
   if(S._tro.length)news(`${S._tro.length} ${tn(S.u)} player${S._tro.length>1?'s':''} entered the transfer portal.`)});
 function progressRoster(){const prog=[],tr={ups:[],gains:[],rs:S._rs||0},gm=growthMult()*(1+.1*((S.up||{}).str||0));
   for(const p of S.ros){ensureP(p);const b=p.o,d0=p.dt,s0=b-(p.sg||0);const gain=Math.round((Math.max(0,p.pt-p.o)*.27*rf(.4,1.3)+rf(-1,2.5))*OFFM[p.dt]*gm);p.o=cl(p.o+gain,38,p.pt);
     const strong=((p.gs||0)>=6&&((p.sxp||0)>=40||(p.sg||0)>=2))||(p.sg||0)>=3;
-    if(p.dt<3&&strong&&R()<[.4,.28,.16][p.dt]){p.dt++;if(p.dt>=2)p.dv=2;else if(p.dv===0)p.dv=1}
+    if(p.dt<3&&strong&&R()<[.3,.2,.12][p.dt]){p.dt++;if(p.dt>=2)p.dv=2;else if(p.dv===0)p.dv=1}
     p.hist.push({yr:S.yr,y:Math.max(1,p.y),o:s0,a:p.o,gp:p.gp||0,gs:p.gs||0,ln:typeof sline==='function'?sline(p):''});if(p.hist.length>6)p.hist.shift();
     p.y++;const n=p.f+' '+p.l;if(p.o-b>0)prog.push({n,p:p.p,b,a:p.o});
     if(p.o>s0||p.dt>d0)tr.gains.push({i:p.i,n,p:p.p,b:s0,a:p.o,sg:p.sg||0,og:p.o-b,dt:p.dt,up:p.dt>d0?1:0});if(p.dt>d0)tr.ups.push({n,p:p.p,f:d0,t:p.dt,o:p.o})}

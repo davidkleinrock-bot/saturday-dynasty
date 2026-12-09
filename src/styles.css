@@ -524,7 +524,7 @@ button.li:active{background:var(--pn3)}
 .wbar{display:inline-block;width:52px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;vertical-align:middle}
 .wbar i{display:block;height:100%;border-radius:3px}
 .rep{margin-bottom:12px;padding:12px 14px}
-.rpl{font-size:14px;margin-top:4px}.rpl .lab{display:inline-block;min-width:56px}
+.rpl{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:baseline;font-size:14px;margin-top:4px}
 .dhd{display:flex;align-items:center;justify-content:space-between;min-height:40px;margin-bottom:4px}
 .drow{padding:6px 6px 6px 10px;gap:8px}
 .drow .dn{flex:none;width:18px;font:800 15px/1 var(--d);color:var(--mu2);text-align:center}
@@ -534,7 +534,7 @@ button.li:active{background:var(--pn3)}
 span.upb{background:none;border:0}
 .li.dim{opacity:.6}
 .seg.sm3 button{font-size:13px;min-height:44px;letter-spacing:.02em}
-.card.pg{margin-top:10px}
+.card.pgc{margin-top:10px}
 .pgh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.pgh h3{margin:0}
 .mseg{display:flex;gap:3px;padding:3px;border-radius:10px;background:var(--pn);border:1px solid var(--ln)}
 .mseg button{flex:1;min-width:40px;min-height:40px;border-radius:7px;font:800 12px/1 var(--d);text-transform:uppercase;letter-spacing:.03em;color:var(--mu)}
@@ -556,3 +556,4 @@ span.upb{background:none;border:0}
 .upc{display:flex;align-items:center;gap:8px;padding:12px;border-radius:14px;background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 22%,var(--pn2)),var(--pn));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);animation:upIn .5s var(--ease) both}
 .upc .t{font:700 18px/1.1 var(--d);text-transform:uppercase}
 @keyframes upIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.psheet .pcs{margin-top:14px}.psheet .pcs .btn{margin-bottom:6px}
