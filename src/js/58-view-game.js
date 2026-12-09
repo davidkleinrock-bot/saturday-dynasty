@@ -13,7 +13,7 @@ function fieldSVG(g){const u=S.u,op=oth(g,u),x=fieldX(g),dir=g.pos===u?1:-1,fd=c
 function animBall(){const g=S.live;const x=fieldX(g);const b=document.getElementById('ball');if(b&&UI.prevX!=null&&UI.prevX!==x){requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.transform=`translate(${x}px,0)`}))}UI.prevX=x}
 function playFlash(g,pre){const u=S.u,nw=[];for(const l of g.log){if(l===pre.top)break;nw.push(l)}const tx=nw.map(l=>l.tx).join(' '),mine=pre.pos===u,o=oth(g,u),du=g.s[u]-pre.s[u],dop=g.s[o]-pre.s[o],sc=du>dop?u:o,dfn=mine?o:u;let f=null;
   const W=(t,id,c,sub)=>({t,big:1,id,c,sub});
-  if(/TOUCHDOWN/.test(tx))f=W('Touchdown',sc,sc===u?'good':'bad',T(sc).n+' '+T(sc).m);
+  if(/TOUCHDOWN/.test(tx))f=W('Touchdown',sc,sc===u?'good':'bad',T(sc).n);
   else if(/INTERCEPTED|picked off/.test(tx))f=W('Intercepted',dfn,mine?'bad':'good',T(dfn).ab+' ball');
   else if(/fumbles/.test(tx)&&g.pos!==pre.pos)f=W('Fumble',dfn,mine?'bad':'good',T(dfn).ab+' recover');
   else if(/field goal is GOOD/.test(tx))f=W("It's good",sc,sc===u?'good':'bad','Field goal · 3 points');

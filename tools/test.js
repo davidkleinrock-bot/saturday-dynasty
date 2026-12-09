@@ -12,7 +12,7 @@ function sanity(T,tag){const S=T.S;ok(S.v===T.SAVE_V,tag+' save version '+S.v);o
   for(const t of S.T){ok(typeof t.n==='string'&&t.n.length>0,tag+' team name');}
   const js=JSON.stringify(S);ok(js.length<4.5e6,tag+' save size '+js.length);ok(!/NaN/.test(js.replace(/"[^"]*NaN[^"]*"/g,'')),tag+' no NaN in save');}
 // 1) fresh dynasties
-for(const [seed,team] of [[101,0],[202,17],[303,39]]){const T=load(FILE,seed);T.newDynasty('Test Coach',team,null);sanity(T,'new'+seed);renderAll(T,'new'+seed);
+for(const [seed,team] of [[101,0],[202,17],[303,39],[404,71]]){const T=load(FILE,seed);T.newDynasty('Test Coach',team,null);sanity(T,'new'+seed);renderAll(T,'new'+seed);
   for(let s=0;s<SEASONS;s++)playSeason(T,'new'+seed);sanity(T,'new'+seed+' end');
   // live game played snap by snap
   const gm=T.uGame();if(gm){const g=T.newGame(gm.h,gm.a);T.S.live=g;let k=0;while(!g.over&&k++<400){T.play(g,T.autoOff(g),T.autoDef(g));if(k%25===0)renderAll(T,'live'+seed)}ok(g.over,'live game finishes');T.finishUser(g)}
@@ -25,4 +25,5 @@ for(const f of fs.readdirSync(FX).filter(f=>f.endsWith('.json'))){const raw=JSON
   // also via localStorage boot path
   const T3=load(FILE,6);T3.__store[T3.KEY]=JSON.stringify(JSON.parse(fs.readFileSync(path.join(FX,f),'utf8')));const L=T3.loadLocal();ok(L&&L.v===T3.SAVE_V,f+' loadLocal migrates');
   if(S.ph==='off'){T.nextYear()}playSeason(T,f);playSeason(T,f+'#2');sanity(T,f+' after');}
+require('./test-league')(ok,load,FILE);
 console.log(`${checks-fails}/${checks} checks passed`);process.exit(fails?1:0);

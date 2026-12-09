@@ -1,8 +1,8 @@
 /* ---------- recruiting ---------- */
 const th=p=>50+p.st*22;
 const hrsWk=()=>50+6*((S.up||{}).rec||0);
-function rMult(p){const t=T(S.u);return(.55+t.pr/100+(p.rg===t.cf?.3:0)+S.coach.rep/300+(t.fac-3)*.05)*p.fit}
-function sg(k,p){const t=T(S.u);if(k==='fac')return t.fac;if(k==='aca')return t.aca;if(k==='home')return p&&p.rg===t.cf?5:2;
+function rMult(p){const t=T(S.u);return(.55+t.pr/100+(p.rg===(t.rg??t.cf)?.3:0)+S.coach.rep/300+(t.fac-3)*.05)*p.fit}
+function sg(k,p){const t=T(S.u);if(k==='fac')return t.fac;if(k==='aca')return t.aca;if(k==='home')return p&&p.rg===(t.rg??t.cf)?5:2;
   if(k==='win'){const r=S.rk[S.u];return r<=5?5:r<=12?4:r<=25?3:t.pr>=70?2:1}if(k==='pro')return cl(Math.round(((t.pr+S.coach.rep)/2-30)/12),1,5);
   if(k==='pt'){if(!p)return 3;const n=S.ros.filter(x=>x.p===p.p&&x.y<4&&x.o>=p.o-3).length;return cl(5-n,1,5)}return 3}
 const LG=v=>'FDCBA'[cl(v,1,5)-1];
@@ -10,7 +10,7 @@ function pitches(p){const ks=Object.keys(MOT),out=[];let seed=(p.i*7919+S.wkey*1
   const pool=ks.slice();if(rnd()<.75){out.push(p.mo[rnd()<.6?0:1]);pool.splice(pool.indexOf(out[0]),1)}while(out.length<3)out.push(pool.splice(Math.floor(rnd()*pool.length),1)[0]);return out.sort()}
 function genPool(){S.pool=[];const ps=[];for(const p of POS)for(let i=0;i<PW[p];i++)ps.push(p);
   for(let i=0;i<150;i++){const x=R(),st=x<.05?5:x<.2?4:x<.58?3:x<.88?2:1,base=[0,46,53,59,66,73][st];const o=Math.round(base+rf(0,7)),rg=ri(0,3),want=30+st*13;
-    const cands=S.T.filter(t=>t.id!==S.u).map(t=>({id:t.id,w:Math.exp(-Math.abs(t.pr-want)/11)*(t.cf===rg?1.8:1)*R()})).sort((a,b)=>b.w-a.w).slice(0,3);const ci={};for(const c of cands)ci[c.id]=rf(0,18);
+    const cands=S.T.filter(t=>t.id!==S.u).map(t=>({id:t.id,w:Math.exp(-Math.abs(t.pr-want)/11)*((t.rg??t.cf)===rg?1.8:1)*R()})).sort((a,b)=>b.w-a.w).slice(0,3);const ci={};for(const c of cands)ci[c.id]=rf(0,18);
     const dx=R(),mo=shuf(Object.keys(MOT)).slice(0,2);S.pool.push({i:++S.pid,f:pick(FN),l:pick(LN),p:pick(ps),st,o,est:o+ri(-7,7),pt:cl(o+ri(8,24),o,99),dv:dx<.15?0:dx<.83?1:2,mo,rg,fit:+rf(.75,1.25).toFixed(2),ui:0,ci,b:0,of:0,v:0,vs:0,sc:0,pw:-1,cm:null})}
   S.pool.sort((a,b)=>b.st-a.st||b.o-a.o)}
 const leaving=()=>S.ros.filter(p=>p.y>=4).length;

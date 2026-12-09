@@ -504,3 +504,14 @@ button.li:active{background:var(--pn3)}
 .custom{transition:background .3s}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
 
+
+/* league & postseason */
+.sch .t.lg{font-size:15px}.sch .t.xl{font-size:13px}
+.ovn.lg{font-size:25px}.ovn.xl{font-size:21px}
+.seg.s4 button{font-size:14px;letter-spacing:.02em}
+.ovn{overflow-wrap:anywhere}
+.gsub{width:100%;margin-bottom:-4px;color:var(--mu)}
+.sd{font:800 12px/1 var(--d);font-style:normal;color:var(--gold);margin:0 5px 0 0;vertical-align:1px}
+.sd.r{margin:0 0 0 5px}
+.top .nm.lg{font-size:19px;line-height:23px}
+.mu-v .tn.lg,.in.lg{font-size:17px;white-space:normal;line-height:1}
