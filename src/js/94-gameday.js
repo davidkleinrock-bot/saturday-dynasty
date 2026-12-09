@@ -19,15 +19,15 @@ function gdRng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(
 const gdH=(a,b)=>gdRng(a*7919+b*104729+17)();
 const gdRanked=id=>(S.rk[id]||99)<=25;
 const gdPostseason=()=>S.ph!=='reg'&&S.ph!=='off';
-const gdNeutral=gm=>!!(gm&&(gm.n||gm.neu||gm.neutral));
+const gdNeutral=gm=>!!(gm&&(gm.n||gm.b||gm.neu||gm.cf!=null||gm.po>=3)); // bowls, conference title games, semifinals and the final
 const gdBig=gm=>!!gm.rv||(gdRanked(gm.h)&&gdRanked(gm.a))||gdPostseason();
 // Kickoff slot and forecast for a scheduled game. Seeded, so the hub shows the same report every time.
 function gdMeta(gm,keep){if(gm.wx&&gm.ko!=null)return gm;
   const wk=S.ph==='reg'?S.wk:40+S.ph.length*3+(S.ph.charCodeAt(2)||0),r=gdRng(((S.yr||0)*131+wk)*977+gm.h*61+gm.a*7+11),post=gdPostseason();
   let x=r();const ko=gdBig(gm)?(x<.62?2:x<.9?1:0):(x<.4?0:x<.78?1:2);
-  const th=T(gm.h),reg=(th.rg??th.cf??0)%4,f=S.ph==='reg'?cl(S.wk/Math.max(8,S.sch.length-1),0,1):1.05;
-  const t=gdNeutral(gm)?Math.round(48+r()*28):Math.round(86-40*f+[-2,-7,8,3][reg]+(r()-.5)*16+[2,5,-5][ko]);
-  let p=r()<.58?Math.round(r()*14):Math.round(15+r()*70);if(reg===3)p=Math.round(p*.6);
+  const th=T(gm.h),reg=(th.rg??th.cf??0)%6,f=S.ph==='reg'?cl(S.wk/Math.max(8,S.sch.length-1),0,1):1.05;
+  const t=gdNeutral(gm)?Math.round(48+r()*28):Math.round(86-40*f+[-2,8,-8,-4,-5,4][reg]+(r()-.5)*16+[2,5,-5][ko]);
+  let p=r()<.58?Math.round(r()*14):Math.round(15+r()*70);if(reg===4)p=Math.round(p*.6);
   const m={ko,wx:{t,p,w:Math.round(3+r()*r()*26)}};if(keep){gm.ko=m.ko;gm.wx=m.wx}return m}
 const gdTier=(gm,ko)=>ko===2||gdBig(gm)?2:ko===0&&!gdRanked(gm.h)&&!gdRanked(gm.a)?0:1;
 function gdNoise(gm,h,tier,ko){if(gdNeutral(gm))return 0;return +cl(.3+(T(h).pr-60)/90+(tier===2?.2:0)+(gm&&gm.rv?.1:0)+(ko===2?.1:0),.1,1).toFixed(2)}
@@ -71,7 +71,7 @@ function gdPre(g,o,d,oc,opts){if(!g.wx||!g.qs)gdFill(g);const u=S.u,P=PL[oc],G=g
     if(tp===2){G.sm=.5;g.fat=Math.min(1,g.fat+.045);if(R()<.09){G.unset=1;G.e+=1.3;G.c+=.05;lg(g,'Hurry-up catches the defense before it is set!')}}
     else if(tp===1){G.sm=.78;g.fat=Math.min(1,g.fat+.015)}else g.fat=Math.max(0,g.fat-.03);
     G.e-=g.fat*1.5;G.fum*=1+g.fat*.5}
-  else if(g.fat>0){g.fat=Math.max(0,g.fat-.012);if(d===u)G.e+=g.fat*.6}
+  else if(g.fat>0){g.fat=Math.max(0,g.fat-.012);if(d===u)G.e+=g.fat*.3}
   return G}
 const gdClock=(sec,G)=>G.sm<1&&sec>12?Math.max(7,Math.round(sec*G.sm)):sec;
 function gdWxTick(g){const w=g.wx,was=w.now;

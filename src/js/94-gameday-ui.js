@@ -13,7 +13,7 @@ const gdVisitors=()=>(S.pool||[]).filter(p=>p.vs).length;
 
 /* ----- hub: kickoff slot, weather report, stakes ----- */
 function gdStakes(gm){const u=S.u,op=gm.h===u?gm.a:gm.h,out=[],v=gdVisitors(),ru=S.rk[u]||99,ro=S.rk[op]||99;
-  if(S.ph==='ccg')out.push(['y','Title on the line']);else if(gdPostseason())out.push(['y',gm.n?'Bowl game':'Win or go home']);
+  if(S.ph==='ccg')out.push(['y','Title on the line']);else if(gdPostseason())out.push(['y',gm.n||gm.b?'Bowl game':'Win or go home']);
   if(gm.rv)out.push(['y','Rivalry'+(T(gm.h).tr?' · '+esc(T(gm.h).tr):'')]);
   if(ru<=10&&ro<=10)out.push(['y','Top-10 showdown']);else if(ru<=25&&ro<=25)out.push(['y','Ranked matchup']);else if(ro<=25)out.push(['','Upset chance vs #'+ro]);else if(ru<=25&&ro>40)out.push(['','Trap game']);
   if(v)out.push(['g',v+' recruit'+(v>1?'s':'')+' visiting']);
@@ -152,20 +152,17 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
 on('roundDone',()=>{try{if(!S||(S.opt&&S.opt.skipShow)){UI.show=null;return}
   const gs=roundGames().filter(g=>g.hs!=null).map(g=>({h:g.h,a:g.a,hs:g.hs,as:g.as,ot:g.ot?1:0,rv:g.rv?1:0,n:g.n||'',rh:S.rk[g.h]||99,ra:S.rk[g.a]||99}));
   UI.show=gs.length?{ph:S.ph,wk:S.wk,yr:S.yr,lab:typeof roundName==='function'?roundName():'Results',gs,step:0,t0:0,fast:0}:null}catch(e){UI.show=null}});
-// Which ranking to reveal: the Media poll if workstream A's S.polls has one, else S.rk / S.prk.
-function gdPoll(){const P=S.polls||{},mp=o=>{if(Array.isArray(o)){const m={};o.forEach((id,i)=>{if(typeof id==='number')m[id]=i+1});o=m}return o&&typeof o==='object'&&typeof o[S.u]==='number'?o:null};
-  let rk=S.rk,prk=S.prk||{},n='Top 25',cm=null;
-  for(const k of['media','ap','press']){const m=mp(P[k]);if(m){rk=m;n='Media poll';prk=mp((P.prev||P.prk||{})[k])||mp(P['p'+k])||prk;break}}
-  for(const k of['cfp','committee','com','playoff']){const m=mp(P[k]);if(m){cm=m;break}}
-  return{rk,prk,n,cm}}
-function gdPicture(sh){try{const P=gdPoll(),rk=P.cm||S.rk,by=(a,b)=>(rk[a]||999)-(rk[b]||999);
-  if(S.ph==='off')return null;
-  if(S.ph!=='reg'&&S.ph!=='ccg'){return sh.ph==='ccg'&&Array.isArray(S.seed)&&S.seed.length?{set:1,field:S.seed.slice(),champs:S.cch||[],out:[],byes:S.seed.length>8?4:0}:null}
+// Which ranking to reveal: the Playoff Committee's once it is published (workstream A: S.cr / S.pcr), else the Media poll (S.rk / S.prk).
+function gdPoll(){const has=o=>o&&typeof o[S.u]==='number',cm=(typeof crPub==='function'?crPub():has(S.cr))&&has(S.cr)&&!isPost()&&S.ph!=='off'?S.cr:null;
+  return cm?{rk:cm,prk:has(S.pcr)?S.pcr:{},n:'Committee Top 25',cm}:{rk:S.rk,prk:S.prk||{},n:has(S.cp)?'Media Top 25':'Top 25',cm:null}}
+function gdPicture(sh){try{if(S.ph==='off')return null;const rk=typeof selRank==='function'?selRank():S.rk,by=(a,b)=>(rk[a]||999)-(rk[b]||999);
+  if(isPost())return sh.ph==='ccg'&&Array.isArray(S.seed)&&S.seed.length?{set:1,field:S.seed.slice(),champs:S.cch||[],out:[],byes:S.seed.length>8?4:0}:null;
   if(S.ph==='reg'&&S.wk<Math.floor(S.sch.length/2))return null;
-  const confs=[...new Set(S.T.map(t=>t.cf))],lead=confs.map(c=>standings(c)[0]).filter(x=>x!=null).sort(by),size=confs.length>4?12:8,auto=lead.slice(0,Math.min(confs.length,5));
-  const rest=S.T.map(t=>t.id).filter(id=>!auto.includes(id)).sort(by),al=rest.slice(0,size-auto.length),out=rest.slice(size-auto.length,size-auto.length+4);
-  const byes=size>8?4:0,field=byes?[...auto.slice(0,4),...[...auto.slice(4),...al].sort(by)]:[...auto,...al].sort(by);
-  return{field,champs:auto,out,byes,cm:!!P.cm}}catch(e){return null}}
+  let field,champs;
+  if(typeof postProj==='function'){const p=postProj();field=p.field.slice();champs=p.cch||[]}
+  else{const cs=[...new Set(S.T.map(t=>t.cf))];champs=cs.map(c=>standings(c)[0]).filter(x=>x!=null).sort(by).slice(0,5);const size=cs.length>4?12:8,rest=S.T.map(t=>t.id).filter(id=>!champs.includes(id)).sort(by).slice(0,size-champs.length);field=size>8?[...champs.slice(0,4),...[...champs.slice(4),...rest].sort(by)]:[...champs,...rest].sort(by)}
+  const out=S.T.map(t=>t.id).filter(id=>!field.includes(id)).sort(by).slice(0,4);
+  return{field,champs,out,byes:field.length>8?4:0,cm:typeof crPub==='function'&&crPub()}}catch(e){return null}}
 function gdShowSteps(sh){const st=['res'];const ups=sh.gs.filter(g=>{const w=g.hs>g.as,rw=w?g.rh:g.ra,rl=w?g.ra:g.rh;return rl<=25&&rw>rl+5}).sort((x,y)=>Math.min(x.rh,x.ra)-Math.min(y.rh,y.ra)).slice(0,4);
   sh.ups=ups;if(ups.length)st.push('ups');st.push('t25');sh.pic=gdPicture(sh);if(sh.pic)st.push('pic');return st}
 const gdT25Delay=r=>r>10?(25-r)*.07:r>3?1.15+(10-r)*.26:r===3?3.15:r===2?3.7:4.5; // seconds before rank r appears
@@ -178,7 +175,7 @@ function gdShowView(){const sh=UI.show,u=S.u;sh.steps??=gdShowSteps(sh);const k=
     body=`${top}${oth2.length?`<div class="lab shl">Scores around the country</div><div class="shcs">${oth2.map(sc).join('')}</div>`:''}`}
   else if(k==='ups'){title='Upset alert';body=`<div class="shu">${sh.ups.map((g,i)=>{const hw=g.hs>g.as,w=hw?g.h:g.a,l=hw?g.a:g.h,ws=Math.max(g.hs,g.as),ls=Math.min(g.hs,g.as),rw=rk0(w,g),rl=rk0(l,g);
     return `<div class="up" style="--d:${(i*.22).toFixed(2)}s;--uc:${esc(T(w).c1)}">${badge(w,52)}<div class="grow"><div class="uh">${rw<=25?'#'+rw+' ':''}${tn(w)} <b>${ws}</b></div><div class="ul">#${rl} ${tn(l)} <b>${ls}</b>${g.ot?' · OT':''}</div><div class="ut">${rw>25?'Unranked '+esc(T(w).ab)+' stun':esc(T(w).ab)+' knock off'} the No. ${rl} team${w===g.a&&!g.n?' on the road':''}</div></div><span class="tag b">Upset</span></div>`}).join('')}</div>`}
-  else if(k==='t25'){const P=gdPoll(),ids=S.T.map(t=>t.id).sort((a,b)=>(P.rk[a]||999)-(P.rk[b]||999)).slice(0,25),rc=recs();title=P.n==='Top 25'?'The new Top 25':'The new '+P.n;
+  else if(k==='t25'){const P=gdPoll(),ids=S.T.map(t=>t.id).sort((a,b)=>(P.rk[a]||999)-(P.rk[b]||999)).slice(0,25),rc=recs();title=P.n;
     if(!sh.t0)sh.t0=Date.now();const el=(Date.now()-sh.t0)/1000,an=r=>{const d=gdT25Delay(r)-el;return sh.fast||d<-.05?'':`style="--d:${Math.max(0,d).toFixed(2)}s" data-an="1"`};
     const mv=id=>{const p=P.prk[id],r=P.rk[id];if(!p||p===r)return '<i class="mv">–</i>';if(p>25)return '<i class="mv new">New</i>';return p>r?`<i class="mv up">▲${p-r}</i>`:`<i class="mv dn">▼${r-p}</i>`};
     const big=ids.slice(0,10).map((id,i)=>`<div class="tr ${id===u?'me':''} ${i===0?'one':''}" ${an(i+1)}><span class="rn">${i+1}</span>${badge(id,i===0?34:26)}<span class="tnm">${tn(id)}</span><span class="trc">${recStr(id,rc)}</span>${mv(id)}</div>`).join('');
