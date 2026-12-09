@@ -111,11 +111,11 @@ on('endSeason',o=>{ensureAll();if(S._tro){o.deps.push(...S._tro);o.tro=S._tro.le
 
 /* ----- position changes (offseason, after signing day) ----- */
 const PMV={QB:['WR','RB'],RB:['WR','LB'],WR:['CB','RB','TE'],TE:['OL','WR','DL'],OL:['DL','TE'],DL:['OL','LB'],LB:['DL','S','TE'],CB:['WR','S'],S:['CB','LB'],K:['P'],P:['K']};
-function posMoves(){const out=[];for(const p of S.ros){if(p.pmv===S.yr)continue;const mine=S.ros.filter(x=>x.p===p.p);if(mine.length<=NEED[p.p])continue;if(mine.filter(x=>x.o>p.o).length<START[p.p])continue;
+function posMoves(){const out=[];for(const p of S.ros){if(p.pmv===S.yr)continue;const mine=S.ros.filter(x=>x.p===p.p);if(mine.length<=NEED[p.p]&&S.ros.length>=64)continue;if(mine.filter(x=>x.o>p.o).length<START[p.p])continue;
     let best=null;for(const to of PMV[p.p]||[]){const no=Math.max(38,p.o-3),rk=S.ros.filter(x=>x.p===to&&x.o>no).length;if(rk<START[to]&&(!best||rk<best.rk))best={i:p.i,to,no,rk}}if(best)out.push(best)}
   return out.sort((a,b)=>a.rk-b.rk||b.no-a.no).slice(0,8)}
-function movePos(id,to){const p=S.ros.find(x=>x.i===id);if(!p||!PMV[p.p]||!PMV[p.p].includes(to)||p.pmv===S.yr)return false;if(S.ros.filter(x=>x.p===p.p).length<=NEED[p.p])return false;
-  const fr=p.p;p.p=to;p.o=Math.max(38,p.o-3);p.pt=Math.max(p.o,p.pt-2);p.pmv=S.yr;p.pfr=fr;p.pp=null;for(const k in S.dc)S.dc[k]=S.dc[k].filter(i=>i!==id);calcUR();return true}
+function movePos(id,to){const p=S.ros.find(x=>x.i===id);if(!p||!PMV[p.p]||!PMV[p.p].includes(to)||p.pmv===S.yr)return false;const short=S.ros.filter(x=>x.p===p.p).length<=NEED[p.p];if(short&&S.ros.length>=64)return false;
+  const fr=p.p;p.p=to;p.o=Math.max(38,p.o-3);p.pt=Math.max(p.o,p.pt-2);p.pmv=S.yr;p.pfr=fr;p.pp=null;for(const k in S.dc)S.dc[k]=S.dc[k].filter(i=>i!==id);if(short){const w=ensureP(newPlayer(fr,ri(44,50)+T(S.u).pr*.12,1));w.st=1;S.ros.push(w);news(`A walk-on ${fr} joins ${tn(S.u)} after ${esc(p.f+" "+p.l)} moves to ${to}.`)}calcUR();return true}
 
 /* ----- actions (called first from act()) ----- */
 function rosterAct(a,v){ensureAll();const P=()=>S.ros.find(x=>x.i===+v);const done=m=>{calcUR();save();render();if(m)toast(m);return true};
