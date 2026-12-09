@@ -39,7 +39,7 @@ function gradeNum(id,k,ctx){const t=T(id),u=id===S.u,rk=(S.rk&&S.rk[id])||99,c=S
     case'conf':{const cf=S.T.filter(x=>x.cf===t.cf);v=cf.reduce((a,x)=>a+x.pr,0)/cf.length*1.05+8;break}
     case'cpres':v=u?30+(c.rep||0)*.68:40+t.pr*.5;break;
     case'stab':v=u?28+(c.sec||50)*.45+Math.min(c.ten||0,8)*3:60;break;
-    case'home':{if(!ctx||ctx.rg==null)return 60;return ctx.rg===(t.rg??t.cf)?92:52}
+    case'home':{if(!ctx||ctx.rg==null)return 60;v=ctx.rg===(t.rg??t.cf)?92:52;break}
   }
   for(const f of gradeMods[k]||[])v+=f(id,ctx)||0;
   return Math.round(cl(v,20,99));
