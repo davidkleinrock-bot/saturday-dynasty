@@ -1,15 +1,15 @@
 /* ---------- offseason ---------- */
 function endSeason(){
-  const rc=recs(),u=S.u,r=rc[u],champ=winner(S.po[2][0]),c=S.coach;S.cch=S.cch||[];
+  const rc=recs(),u=S.u,r=rc[u],fin=S.po.filter(r=>r.length).pop(),champ=winner(fin[0]),ub=uBowl(),c=S.coach;S.cch=S.cch||[];
   const cc=S.cch.includes(u),inPO=(S.seed||[]).includes(u);let post='No bowl';
-  if(champ===u)post='National champions';else if(inPO){const ix=S.po.findIndex(rd=>rd.some(g=>hasU(g)&&loser(g)===u));post='Lost in the '+['quarterfinal','semifinal','title game'][ix]}else if(S.bowl)post=(winner(S.bowl)===u?'Won the ':'Lost the ')+S.bowl.n;
-  S.champs.unshift({y:S.yr,id:champ,n:T(champ).n+' '+T(champ).m});
+  if(champ===u)post='National champions';else if(inPO){const ix=S.po.findIndex(rd=>rd.some(g=>hasU(g)&&loser(g)===u));post=ix<0?'Playoff':'Lost in the '+(S.po.length>3?['first round','quarterfinal','semifinal','title game']:['quarterfinal','semifinal','title game'])[ix]}else if(ub)post=(winner(ub)===u?'Won the ':'Lost the ')+ub.n;
+  S.champs.unshift({y:S.yr,id:champ,n:T(champ).n});
   S.hist.unshift({y:S.yr,id:u,n:T(u).n,w:r.w,l:r.l,rk:S.rk[u],cc,post});
   news(`${tm(champ)} win the ${S.yr} national championship.`);
   const prB=T(u).pr,exp=cl(6+(T(u).pr-62)/6,2.5,11.5),dw=r.w-exp;
-  c.w+=r.w;c.l+=r.l;c.yrs++;c.ten++;if(cc)c.cc++;if(inPO)c.po++;if(champ===u)c.nt++;if(S.bowl&&winner(S.bowl)===u)c.bw++;
+  c.w+=r.w;c.l+=r.l;c.yrs++;c.ten++;if(cc)c.cc++;if(inPO)c.po++;if(champ===u)c.nt++;if(ub&&winner(ub)===u)c.bw++;
   const repB=c.rep;c.rep=cl(Math.round(c.rep+dw*2.2+(cc?4:0)+(inPO?5:0)+(champ===u?12:0)),0,100);c.sec=cl(Math.round(c.sec+dw*9+(cc?10:0)+(champ===u?25:0)),0,100);
-  for(const t of S.T){const q=rc[t.id],wp=q.w/Math.max(1,q.w+q.l);t.pr=cl(Math.round(t.pr+(wp-.5)*11+(S.cch.includes(t.id)?3:0)+((S.seed||[]).includes(t.id)?3:0)+(t.id===champ?6:0)+(66-t.pr)*.12),35,97)}
+  for(const t of S.T){const q=rc[t.id],wp=q.w/Math.max(1,q.w+q.l);t.pr=cl(Math.round(t.pr+(wp-.5)*11+(S.cch.includes(t.id)?3:0)+((S.seed||[]).includes(t.id)?3:0)+(t.id===champ?6:0)+((S.bowls||[]).some(g=>winner(g)===t.id)?1:0)+(66-t.pr)*.12),35,97)}
   // records
   const R0=S.rec[u]||(S.rec[u]={});const chk=(k,v,n)=>{if(v>0&&(!R0[k]||v>R0[k].v)){R0[k]={v,n,y:S.yr};return true}return false};const nr=[];
   for(const p of S.ros){const n=p.f+' '+p.l;if(chk('py',p.s.py||0,n))nr.push('passing yards');if(chk('pt',p.s.pt||0,n))nr.push('passing TDs');if(chk('ry',p.s.ry||0,n))nr.push('rushing yards');if(chk('cy',p.s.cy||0,n))nr.push('receiving yards');if(chk('sk',p.s.sk||0,n))nr.push('sacks')}
