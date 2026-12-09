@@ -29,3 +29,11 @@ const CX={ps:{rs:.04,bl:0,bz:.03,cv:-.05},pd:{rs:.1,bl:0,bz:.02,cv:-.15},pa:{rs:
 let S=null;
 const UI={intro:0,edit:null,tab:'home',rk:'t25',cf:0,rt:'board',rp:'All',rs:0,open:null,sel:null,reset:0,prevX:null,seg:'sched',rpos:'ST',scf:0,dk:{},anim:1,flash:null,pop:null,gain:null,tickN:1};
 
+/* ---------- extension points (v2) ----------
+   UPGRADES: idempotent fns(S) that fill in any missing v2 fields. They run on every load
+   (old v1 saves included) and at the end of newDynasty, so new and old saves share one shape.
+   HOOKS: feature files subscribe with on('event',fn); core code calls emit('event',...args). */
+const SAVE_V=2,UPGRADES=[],HOOKS={};
+const onUpgrade=f=>UPGRADES.push(f);
+const on=(ev,f)=>(HOOKS[ev]||(HOOKS[ev]=[])).push(f);
+function emit(ev,...a){for(const f of HOOKS[ev]||[]){try{f(...a)}catch(e){if(typeof console!=='undefined')console.error('hook '+ev,e)}}}

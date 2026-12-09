@@ -3,7 +3,7 @@ if(typeof document!=='undefined'){
   document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;act(b.dataset.a,b.dataset.v)});
   document.addEventListener('change',e=>{if(e.target.id==='eid'){UI.edit=+e.target.value;render()}});
   document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.k)UI.dk[d.dataset.k]=d.open},true);
-  const start=d=>{S=(d&&d.S&&d.S.v===1)?d.S:loadLocal();if(S&&S.live)UI.prevX=null;render();cloudInit()};
+  const start=d=>{S=(d&&okSave(d.S))?upgradeSave(d.S):loadLocal();if(S&&S.live)UI.prevX=null;render();cloudInit()};
   try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
   if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
-}else{globalThis.__T={get S(){return S},set S(v){S=v},newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),views:()=>[homeView,schedView,pollView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash}}
+}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),views:()=>[homeView,schedView,pollView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash}}

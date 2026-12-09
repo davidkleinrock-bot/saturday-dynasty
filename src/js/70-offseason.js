@@ -35,6 +35,7 @@ function endSeason(){
   if(fired&&!offers.length)offers=shuf(others).slice(0,3).map(t=>t.id);
   S.pts+=r.w>=exp?15:5;
   S.off={step:0,champ,post,w:r.w,l:r.l,rk:S.rk[u],cc,repB,repA:c.rep,prB,prA:T(u).pr,deps,cls,clsRank,walk,prog:prog.slice(0,8),ovrB,ovrA,fired,offers,nr:[...new Set(nr)]};
+  emit('endSeason',S.off);
   S.ph='off';
 }
 function takeJob(id){const old=S.u;T(old).off=S.ur.off;T(old).def=S.ur.def;news(`${esc(S.coach.n)} leaves ${tn(old)} to take over at ${tm(id)}.`);S.u=id;S.ros=genRoster(T(id));calcUR();S.coach.ten=0;S.coach.sec=55;S.coach.jobs.push(id)}

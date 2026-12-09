@@ -1,0 +1,36 @@
+# Saturday Dynasty — working notes
+
+An original college football coaching game in one HTML page, built for phones first.
+
+## Layout
+- `src/shell-head.html`, `src/styles.css`, `src/shell-body.html`, `src/shell-tail.html`: the page shell.
+- `src/js/NN-name.js`: game code, concatenated in filename order inside ONE block scope
+  (`{ 'use strict'; ... }`). Everything is a plain top-level `const`/`function`; no modules, no imports,
+  no build-time dependencies. A later file can use anything an earlier file declared.
+- `tools/build.mjs` writes `index.html` (the shipped, self-contained page). Always rebuild before testing.
+  `index.html` is a build product but IS committed, so the repo root is playable.
+- `tools/smoke.mjs [seasons]` sims whole seasons headlessly through the `globalThis.__T` test hook
+  (exported in `src/js/99-boot.js`; add anything you need to test there).
+- `tools/test-v1-save.mjs` loads saves made by the original build (`original/index.v1.html`, never edit it)
+  and plays on. It must keep passing.
+
+## Rules that every change follows
+1. **Old saves must keep loading.** Saves live in localStorage key `saturday-dynasty-v1` (never change the key)
+   and in the artifact's cloud store. Any new state goes in through `onUpgrade(S=>{...})` in your own file:
+   idempotent, fills only what is missing (`S.x ??= ...`, `p.y ??= ...` per player), works on a v1 save
+   at ANY phase (mid-season, playoff, offseason, live game). `newDynasty` runs the same upgrades, so new
+   games get their defaults the same way. Never assume a field exists without an upgrade creating it.
+2. **Hooks over edits.** Prefer new files plus `on('newSeason'|'roundDone'|'userGameDone'|'endSeason',fn)`
+   to editing shared core files. When you must edit a shared file, keep the change small and local.
+3. **Original look and names.** No real logos, marks, mascots or nicknames, and no EA / "College Football" /
+   console branding anywhere in the UI or code. Schools are named for states and places
+   (e.g. "Georgia", "Ohio State") and wear school colours on the game's own shield badge.
+   Conferences, bowls, trophies and awards use original names.
+4. **Phone first.** One column, max-width 520px, thumb-sized tap targets (44px+), no hover-only UI,
+   safe-area insets respected, nothing that needs a keyboard. Keep the existing visual language:
+   Saira Condensed uppercase display type, Barlow body, dark stadium palette, school colours as accent.
+5. **Performance.** Simulating a week for the whole league must stay well under ~150 ms on a phone.
+6. **Escape all text** that goes into HTML with `esc()`; team/coach names are user-editable.
+7. After a change: `node tools/build.mjs && node tools/smoke.mjs 3 && node tools/test-v1-save.mjs`.
+   Also load `index.html` in Playwright at a phone size (390x844) and click through what you changed;
+   check the console for errors.

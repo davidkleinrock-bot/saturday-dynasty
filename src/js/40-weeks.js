@@ -7,10 +7,12 @@ function finishUser(g){const gm=uGame();if(!gm){S.live=null;return}gm.hs=g.s[gm.
   const vis=S.pool.filter(p=>p.vs);for(const p of vis){p.vs=0;const g2=(won?rf(30,45):rf(8,15))*rMult(p)*(gm.rv?1.25:1);p.ui+=g2}
   if(vis.length)news(`${vis.length} recruit${vis.length>1?'s':''} on campus saw a ${won?'win. Big boost to interest':'loss. Interest barely moved'}.`);
   S.lastRes={won,us,them,op,lab,ot:gm.ot,rk:S.rk[op],pts};news(`${won?'Win':'Loss'}: ${tn(S.u)} ${us}, ${rkTag(op)}${tn(op)} ${them}${gm.ot?' (OT)':''}. ${lab}.`);
+  emit('userGameDone',gm,g,won);
   S.live=null;completeRound()}
 function completeRound(){
   for(const gm of roundGames())if(gm.hs==null)quickGame(gm);
   for(const gm of roundGames()){const w=winner(gm),l=loser(gm);if(!hasU(gm)&&S.rk[l]<=10&&S.rk[w]>S.rk[l]+6)news(`Upset: ${rkTag(w)}${tn(w)} beat #${S.rk[l]} ${tn(l)} ${Math.max(gm.hs,gm.as)}-${Math.min(gm.hs,gm.as)}.`)}
+  emit('roundDone',S.ph,S.wk);
   if(S.ph!=='po3')recruitWeek();
   for(const p of S.pool)p.vs=0;
   S.mod={off:0,def:0};S.wkey++;S.ev=null;

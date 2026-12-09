@@ -4,7 +4,7 @@ function newDynasty(coach,uid,cust){
     coach:{n:coach||'Coach',rep:35,w:0,l:0,nt:0,cc:0,bw:0,po:0,yrs:0,sec:60,ten:0,rw:0,rl:0,jobs:[uid]},pts:20,up:{str:0,rec:0},idn:null,ev:null,mod:{off:0,def:0},wkey:0,hist:[],champs:[],rec:{},news:[],ph:'reg',wk:0,hrs:50,pool:[],ros:[],sch:[],ccg:[],po:[[],[],[]],bowl:null,live:null,rk:{},prk:{}};
   for(let c=0;c<4;c++)RPAIR.forEach(([x,y],k)=>{const A=S.T[c*10+x],B=S.T[c*10+y];A.riv=B.id;B.riv=A.id;A.tr=B.tr=TROPHY[c*5+k]});
   if(cust){const t=T(uid);if(cust.n)t.n=cust.n;if(cust.m)t.m=cust.m;if(cust.ab)t.ab=cust.ab.toUpperCase().slice(0,4);if(cust.c1)t.c1=cust.c1;if(cust.c2)t.c2=cust.c2}
-  S.ros=genRoster(T(uid));calcUR();newSeason();
+  S.ros=genRoster(T(uid));calcUR();upgradeSave(S);newSeason();
 }
 function rr(ids){const n=ids.length,a=ids.slice(),out=[];for(let r=0;r<n-1;r++){const rd=[];for(let i=0;i<n/2;i++)rd.push([a[i],a[n-1-i]]);out.push(rd);a.splice(1,0,a.pop())}return out}
 const mk=(x,y,c)=>R()<.5?{h:x,a:y,hs:null,as:null,c}:{h:y,a:x,hs:null,as:null,c};
@@ -20,6 +20,7 @@ function newSeason(){
   S.sch=genSched();S.ccg=[];S.po=[[],[],[]];S.bowl=null;S.ph='reg';S.wk=0;S.hrs=hrsWk();S.live=null;S.off=null;S.rk={};S.idn=null;S.mod={off:0,def:0};
   genPool();rankAll();S.prk={...S.rk};
   newEvent();
+  emit('newSeason');
   news(`${S.yr} season kicks off. ${tm(S.u)} open the year ranked ${S.rk[S.u]<=25?'#'+S.rk[S.u]:'outside the top 25'}.`);
 }
 function news(s){S.news.unshift(s);S.news=S.news.slice(0,30)}
