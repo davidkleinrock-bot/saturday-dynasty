@@ -126,3 +126,14 @@ progression, coaching carousel), coach legacy and upgrades, cloud + local saves.
 - Effective rating (D): `effOvr(p)`; injured or "Week off" players are excluded from `starters()`.
 - Phase checks: use `S.ph==='reg'|'ccg'|'off'` and `isPost()` (A adds it) rather than po1/po2 names.
 - When a feature from another stream is missing, guard with `typeof fn==='function'` and degrade quietly.
+
+## Round 2 (from the finished write-up's "What this means for Saturday Dynasty")
+- **Awards**: a weekly award-watch race (original award names, no real trophies) and an **awards night**
+  in bowl season with finalists and winners; all-conference/all-league teams; awards in the history room.
+- **Bracket reveal**: the playoff field announced as an event (seeds revealed one by one, byes, your seed).
+- **Composure** that swings during games (big plays, turnovers, crowd) on top of hot/cold starts; the crowd
+  meter rattles road teams.
+- **One swipeable weekly recap** that combines your result, XP, polls (Top 25 reveal), school grade changes
+  and recruiting movement, instead of several screens.
+- **Rivalry series history** (all-time record, streak, last meetings) on the trophy room and pre-game.
+- Avoid: random-feeling sims and rankings, paid or timer-gated progression, silent ratings-ceiling changes.
