@@ -539,6 +539,8 @@ const ACT={};
 /* Migration registry: MIG.push(s=>{...}) fills in fields a feature needs on any loaded save (old or new). Must be idempotent. */
 const MIG=[];
 /* View slots: modules add HTML fragments with addSlot('home.top',()=>html); views call slot('home.top'). */
+/* Test exports: modules add internals for tools/test.js with Object.assign(TEST,{fnA,fnB}); merged into globalThis.__T. */
+const TEST={};
 const SLOTS={};const addSlot=(n,f)=>{(SLOTS[n]||(SLOTS[n]=[])).push(f)};const slot=(n,...a)=>(SLOTS[n]||[]).map(f=>{try{return f(...a)||''}catch(e){if(typeof console!=='undefined')console.error('slot '+n,e);return ''}}).join('');
 const CONF=['Coastal League','Heartland League','Southern Pines','Frontier Conference'];
 const REG=['East','Midwest','South','West'];
@@ -1091,7 +1093,7 @@ if(typeof document!=='undefined'){
   const start=d=>{S=(d&&d.S&&okSave(d.S))?migrate(d.S):loadLocal();if(S&&S.live)UI.prevX=null;render();cloudInit()};
   try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
   if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
-}else{globalThis.__T={get S(){return S},set S(v){S=v},migrate,okSave,emit,HK,ACT,MIG,SAVE_V,save,loadLocal,KEY,endSeason,signingDay,newSeason,rankAll,standings,allGames,roundGames,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),views:()=>[homeView,schedView,pollView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash}}
+}else{globalThis.__T={get S(){return S},set S(v){S=v},migrate,okSave,emit,HK,ACT,MIG,SAVE_V,save,loadLocal,KEY,endSeason,signingDay,newSeason,rankAll,standings,allGames,roundGames,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),views:()=>[homeView,schedView,pollView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash};Object.assign(globalThis.__T,TEST)}
 }
 </script>
 </body>

@@ -6,5 +6,5 @@ if(typeof document!=='undefined'){
   const start=d=>{S=(d&&d.S&&okSave(d.S))?migrate(d.S):loadLocal();if(S&&S.live)UI.prevX=null;render();cloudInit()};
   try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
   if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
-}else{globalThis.__T={get S(){return S},set S(v){S=v},migrate,okSave,emit,HK,ACT,MIG,SAVE_V,save,loadLocal,KEY,endSeason,signingDay,newSeason,rankAll,standings,allGames,roundGames,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),views:()=>[homeView,schedView,pollView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash}}
+}else{globalThis.__T={get S(){return S},set S(v){S=v},migrate,okSave,emit,HK,ACT,MIG,SAVE_V,save,loadLocal,KEY,endSeason,signingDay,newSeason,rankAll,standings,allGames,roundGames,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),views:()=>[homeView,schedView,pollView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash};Object.assign(globalThis.__T,TEST)}
 }

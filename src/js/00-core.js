@@ -13,6 +13,8 @@ const ACT={};
 /* Migration registry: MIG.push(s=>{...}) fills in fields a feature needs on any loaded save (old or new). Must be idempotent. */
 const MIG=[];
 /* View slots: modules add HTML fragments with addSlot('home.top',()=>html); views call slot('home.top'). */
+/* Test exports: modules add internals for tools/test.js with Object.assign(TEST,{fnA,fnB}); merged into globalThis.__T. */
+const TEST={};
 const SLOTS={};const addSlot=(n,f)=>{(SLOTS[n]||(SLOTS[n]=[])).push(f)};const slot=(n,...a)=>(SLOTS[n]||[]).map(f=>{try{return f(...a)||''}catch(e){if(typeof console!=='undefined')console.error('slot '+n,e);return ''}}).join('');
 const CONF=['Coastal League','Heartland League','Southern Pines','Frontier Conference'];
 const REG=['East','Midwest','South','West'];

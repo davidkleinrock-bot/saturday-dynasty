@@ -11,7 +11,7 @@ An original college football coaching game that ships as ONE self-contained `ind
 ## Tests (run all three before every commit)
 - `node tools/build.js && node tools/test.js 3`: headless seasons, all views render with no `undefined`/`NaN`, every v1 fixture migrates and plays two more seasons.
 - `node tools/browser-test.js --shots /tmp/shots`: iPhone 13 viewport, no JS errors, no horizontal overflow. Look at the screenshots for anything you changed.
-- `tools/harness.js` loads the page in Node with seeded `Math.random`; the page exposes internals on `globalThis.__T` when there is no `document` (see `src/js/99-boot.js`). Add anything you need to `__T`.
+- `tools/harness.js` loads the page in Node with seeded `Math.random`; the page exposes internals on `globalThis.__T` when there is no `document` (see `src/js/99-boot.js`). Export internals for tests with `Object.assign(TEST,{...})` in your own module (do not edit the `__T` line in 99-boot).
 
 ## Extension points (use these so parallel work does not collide)
 - `MIG.push(s=>{...})`: fill defaults for your new state on ANY save (old v1 or new). Idempotent, never throws, never deletes old fields. New dynasties run MIG too.
