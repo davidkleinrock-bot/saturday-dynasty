@@ -2,7 +2,7 @@
 const yrl=p=>(p.rsd?'RS ':'')+YR[cl(p.y|0,1,4)];
 const xc=(t,c)=>`<span class="xc ${c||''}">${t}</span>`;
 const trChip=p=>p.dt>0?xc(TRAITS[p.dt],'t'+p.dt):'';
-const rsCand=p=>!p.rsd&&S.ph!=='off'&&(p.gp||0)<=4;
+const rsCand=p=>!p.rsd&&S.ph!=='off'&&(p.gp||0)<=4&&(!(p.gs>0)||p.rsx);
 function stChips(p,o){o=o||{};const a=[];if(p.inj>0)a.push(xc('Out '+p.inj+'w','inj'));else if(planOf(p)==='off')a.push(xc('Week off','off'));
   if(p.hc>0)a.push(xc('Hot','hot'));if(p.hc<0)a.push(xc('Cold','cold'));if(!o.nt)a.push(trChip(p));
   if(rsCand(p))a.push(xc(p.rsx?'RS hold':'RS '+(p.gp||0)+'/4','rs'));return a.join('')}

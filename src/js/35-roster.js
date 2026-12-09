@@ -53,7 +53,7 @@ function playedIds(g){const s=new Set();for(const id in (g&&g.ps)||{})s.add(+id)
 function pxp(p,x,rep){p.xp=(p.xp||0)+x;p.sxp=(p.sxp||0)+x;const need=18+Math.max(0,p.o-60)*.6;if(p.xp>=need){p.xp-=need;if(p.o<p.pt){p.o++;p.sg=(p.sg||0)+1;p.ga=S.wkey;if(rep)rep.up.push(p.i)}}}
 function injure(p,src,rep){if(p.inj>0||p.p==='K'||p.p==='P')return;const wasSt=starters(p.p).includes(p),x=R(),w=x<.5?1:x<.8?ri(2,3):x<.95?ri(4,6):ri(7,10);p.inj=w;p.ijn=pick(INJN);p.injk=src==='game'?S.wkey:-1;p.hc=0;
   if(rep)rep.inj.push(p.i);if(wasSt||p.o>=72)news(`${p.p} ${esc(p.f+' '+p.l)} is out ${w} week${w>1?'s':''} (${p.ijn.toLowerCase()}) after ${src==='game'?'the game':'practice'}.`)}
-function newRep(){return {wk:S.wkey,lab:S.ph==='reg'?'Week '+(S.wk+1):(typeof roundName==='function'?roundName():''),hot:[],cold:[],inj:[],up:[]}}
+function newRep(){return {wk:S.wkey,lab:typeof roundName==='function'?roundName():'',hot:[],cold:[],inj:[],up:[]}}
 // Resolves this round's practice once (at kickoff, or at round end on a bye): recovery, form, XP, practice injuries.
 function prepWeek(){ensureAll();if(S.prac.done===S.wkey||S.ph==='off')return false;S.prac.done=S.wkey;const rep=S.prac.rep=newRep(),gm=growthMult();
   for(const p of S.ros){ensureP(p);const P=PLAN[planOf(p)];p.wr=Math.round(p.wf+Math.max(0,p.wr-p.wf)*(1-P.rec));p.hc=0;if(p.inj>0)continue;

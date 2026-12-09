@@ -56,5 +56,5 @@ const nu=boot('../index.html');nu.store['saturday-dynasty-v1']=JSON.stringify(ol
 if(!s.S.live)fail('live game lost');s.act('fin');s.act('done');if(s.S.live)fail('live game did not finish');
 for(const p of s.S.ros)if(p.dt==null||p.wr==null||!p.db)fail('v1 player not upgraded');
 for(const v of s.views())try{v(s.recs())}catch(e){if(!/reading '(pos|step)'/.test(e.message))fail(v.name+': '+e.message)}
-s.UI.rseg='dep';s.views()[3]();s.UI.rseg='prac';s.views()[3]();s.UI.rseg='ros';s.UI.rgrp='RISK';s.views()[3]();
+const rv=s.views().find(v=>v.name==='rosterView');s.UI.rseg='dep';rv();s.UI.rseg='prac';rv();s.UI.rseg='ros';s.UI.rgrp='RISK';rv();
 console.log('OK');

@@ -1,6 +1,6 @@
 /* ---------- teams & players ---------- */
 const T=id=>S.T[id];
-const tn=id=>esc(T(id).n), tm=id=>esc(T(id).n+' '+T(id).m);
+const tn=id=>esc(T(id).n), tm=tn; // schools have no mascots: tm() kept as an alias of tn()
 const ovr=id=>Math.round((T(id).off+T(id).def)/2);
 const pstar=pr=>cl(Math.round((pr-46)/9),1,5);
 const grade=v=>v>=92?'A+':v>=86?'A':v>=81?'B+':v>=76?'B':v>=71?'C+':v>=66?'C':'D';
@@ -16,3 +16,44 @@ const avgO=a=>a.length?a.reduce((s,x)=>s+x.o,0)/a.length:40;
 function calcUR(){let off=0,def=0;for(const p in OW)off+=OW[p]*posVal(p);for(const p in DW)def+=DW[p]*posVal(p);S.ur={off:Math.round(off),def:Math.round(def),k:posVal('K'),p:posVal('P')};T(S.u).off=S.ur.off;T(S.u).def=S.ur.def}
 const tK=id=>id===S.u?S.ur.k:72;
 
+
+/* ---------- league structure (v2): 72 schools, 6 conferences of 12 ----------
+   Each team carries t.sk (its row in TD0), t.cf (conference index into CONF), t.rg (recruiting region into REG).
+   Rival of school row k is row k^1; its trophy is TROPHY[k>>1]. */
+const CSZ=12;
+const confs=()=>[...new Set(S.T.map(t=>t.cf))].sort((a,b)=>a-b);
+const cfn=c=>CONF[c]||'Conference', cfs=c=>cfn(c).split(' ')[0];
+function schoolTeam(sk,id){const d=TD0[sk];return{id,sk,n:d[0],m:'',ab:d[2],c1:d[3],c2:d[4],cf:Math.floor(sk/CSZ),rg:d[6],pr:d[5],fac:cl(Math.round((d[5]-50)/9)+ri(-1,1),1,5),aca:ri(1,5),riv:null,tr:null,off:cl(Math.round(d[5]*.75+18)+ri(-3,3),50,95),def:cl(Math.round(d[5]*.75+18)+ri(-3,3),50,95)}}
+function setRivals(){const by={};for(const t of S.T)by[t.sk]=t;for(const t of S.T){const o=by[t.sk^1];if(o){t.riv=o.id;t.tr=TROPHY[t.sk>>1]}}}
+// Grows a 40-team v1 league to the full 72 (called from newSeason, between seasons only).
+function expandLeague(){const used=new Set(S.T.map(t=>t.sk));TD0.forEach((d,sk)=>{if(!used.has(sk))S.T.push(schoolTeam(sk,S.T.length))});
+  for(const t of S.T){const d=TD0[t.sk];t.cf=Math.floor(t.sk/CSZ);t.rg=d[6]}setRivals();upgradeSave(S);
+  news(`The league expands to ${S.T.length} schools in ${confs().length} conferences, with a 12-team playoff.`)}
+/* v1 default school names and mascots (original/index.v1.html TD0), used only to upgrade old saves */
+const V1N=[["Kingsbridge","Knights"],["Harbor City","Gulls"],["Marlow State","Marauders"],["Wexford","Wolves"],["Pinecrest Tech","Engineers"],["Bayport","Pelicans"],["Ashford","Foxes"],["Grayson State","Bison"],["Saltmarsh","Herons"],["Cedar Ridge","Rams"],["Prairie State","Stampede"],["Ironwood","Miners"],["Fort Lyle","Cavalry"],["Ridgeway","Rangers"],["Maple Falls","Lumberjacks"],["Blue River","Otters"],["Clearwater Tech","Comets"],["Redfield","Raptors"],["Hollow Creek","Hornets"],["Granite Bluff","Goats"],["Magnolia State","Monarchs"],["Palmetto Bay","Sharks"],["Delta Valley","Gators"],["Live Oak","Lions"],["Tidewater","Titans"],["Cypress Point","Cougars"],["Bayou Tech","Bayhawks"],["Copper Springs","Coyotes"],["Crescent Bay","Crusaders"],["Sable Coast","Stingrays"],["Canyon State","Condors"],["Summit Valley","Eagles"],["Sierra Tech","Sentinels"],["Timberline","Bears"],["Mesa Grande","Mustangs"],["Silver Peak","Scorpions"],["High Desert","Hawks"],["Westport","Sea Lions"],["Redrock","Rattlers"],["Golden Plains","Pronghorns"]];
+const V1CF=[0,2,1,5]; // v1 conference -> v2 conference (Coastal->Seaboard, Heartland->Heartland, Southern Pines->Magnolia, Frontier->Redwood)
+// v1 team i -> TD0 row: v1 rival pairs (best first) map onto the five strongest rival pairs of the matching v2 conference.
+function v1Map(){const out=[],VP=[[0,3],[1,2],[4,7],[5,6],[8,9]];
+  for(let c=0;c<4;c++){const base=V1CF[c]*CSZ,prs=[0,1,2,3,4,5].map(k=>[base+2*k,base+2*k+1].sort((a,b)=>TD0[b][5]-TD0[a][5])).sort((a,b)=>TD0[b[0]][5]-TD0[a[0]][5]);
+    VP.forEach(([x,y],k)=>{out[c*10+x]=prs[k][0];out[c*10+y]=prs[k][1]})}return out}
+onUpgrade(S=>{
+  S.bowls??=[];S.cp??={};S.pcp??={};S.cr??={};S.pcr??={};
+  if(!S.lg&&S.T.length===40&&S.T[0].sk==null){ // v1 league: rename to place-name schools, drop mascots, keep ids/ratings/history
+    const map=v1Map(),rep=new Map(),up=new Map(),add=(a,b)=>{if(a&&a!==b&&!rep.has(a))rep.set(a,b)};
+    S.T.forEach((t,i)=>{const sk=map[i],d=TD0[sk],v=V1N[i]||['',''],custom=t.n!==v[0],nn=custom?t.n:d[0];
+      for(const m of new Set([t.m,v[1]]))if(m){add(t.n+' '+m,nn);add(esc(t.n)+' '+esc(m),esc(nn));up.set(m.toUpperCase(),nn.toUpperCase())}
+      if(!custom){add(t.n,nn);t.n=d[0];t.ab=d[2];t.c1=d[3];t.c2=d[4]}
+      t.m='';t.sk=sk;t.cf=V1CF[t.cf]??t.cf;t.rg=d[6]});
+    for(const g of S.ccg||[])if(g.cf!=null)g.cf=V1CF[g.cf]??g.cf;
+    const keys=[...rep.keys()].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    const rx=keys.length?new RegExp(keys.join('|'),'g'):null,fix=s=>rx&&typeof s==='string'?s.replace(rx,m=>rep.get(m)):s;
+    S.news=(S.news||[]).map(fix);
+    for(const c of S.champs||[])if(S.T[c.id])c.n=S.T[c.id].n;
+    for(const h of S.hist||[])h.n=fix(h.n);
+    for(const id in S.rec||{})for(const k in S.rec[id]){const r=S.rec[id][k];if(r&&r.n)r.n=fix(r.n)}
+    if(S.live){S.live.lab=fix(S.live.lab);for(const l of S.live.log||[]){l.tx=fix(l.tx);for(const [m,n] of up)l.tx=l.tx.split('TOUCHDOWN '+m+'!').join('TOUCHDOWN '+n+'!')}}
+    if(S.lastRes)S.lastRes.lab=fix(S.lastRes.lab);
+  }
+  for(const t of S.T){t.m='';if(t.sk!=null)t.rg??=TD0[t.sk][6];t.rg??=t.cf}
+  S.lg=1;
+});
