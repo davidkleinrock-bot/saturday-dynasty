@@ -1,5 +1,6 @@
 /* ---------- offseason ---------- */
 function endSeason(){
+  emit('preEndSeason');
   const rc=recs(),u=S.u,r=rc[u],fin=S.po.filter(r=>r.length).pop(),champ=winner(fin[0]),ub=uBowl(),c=S.coach;S.cch=S.cch||[];
   const cc=S.cch.includes(u),inPO=(S.seed||[]).includes(u);let post='No bowl';
   if(champ===u)post='National champions';else if(inPO){const ix=S.po.findIndex(rd=>rd.some(g=>hasU(g)&&loser(g)===u));post=ix<0?'Playoff':'Lost in the '+(S.po.length>3?['first round','quarterfinal','semifinal','title game']:['quarterfinal','semifinal','title game'])[ix]}else if(ub)post=(winner(ub)===u?'Won the ':'Lost the ')+ub.n;
@@ -19,9 +20,9 @@ function endSeason(){
   // signing day
   signingDay();const cls=commits().map(p=>({n:p.f+' '+p.l,p:p.p,st:p.st,o:p.o}));const ovrB=ovr(u);
   // progression
-  const prog=[];for(const p of S.ros){const b=p.o,gain=Math.round((Math.max(0,p.pt-p.o)*.27*rf(.4,1.3)+rf(-1,2.5))*[.5,1,1.5][p.dv??1]*(1+.1*S.up.str));p.o=cl(p.o+gain,38,p.pt);p.y++;if(p.o-b>0)prog.push({n:p.f+' '+p.l,p:p.p,b,a:p.o})}
+  const prog=progressRoster();
   prog.sort((a,b)=>(b.a-b.b)-(a.a-a.b));
-  for(const p of commits()){const np=newPlayer(p.p,p.o,1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;S.ros.push(np)}
+  for(const p of commits()){const np=newPlayer(p.p,p.o,1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;np.dt=p.dt;S.ros.push(np)}
   let walk=0;for(const p of POS){let n=S.ros.filter(x=>x.p===p).length;while(n<NEED[p]){const w=newPlayer(p,ri(44,50)+T(u).pr*.12,1);w.st=1;S.ros.push(w);n++;walk++}}
   if(S.ros.length>64){S.ros.sort((a,b)=>b.o-a.o);const keep=[];const cnt={};for(const p of S.ros){cnt[p.p]=(cnt[p.p]||0)+1;if(keep.length<64||cnt[p.p]<=NEED[p.p])keep.push(p)}S.ros=keep}
   // class ranks and CPU teams
