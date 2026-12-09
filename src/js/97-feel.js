@@ -1,0 +1,137 @@
+/* ---------- feel (round 2): composure, blowout management, one swipeable weekly recap ----------
+   Engine hooks (called from 94-gameday.js / 30-engine.js / 90-views.js):
+     flGT(g,id)        0..1 how far team id has called off the dogs (leading big, second string in)
+     flPre(g,o,d,oc,G) per-snap modifiers: game management for every game, composure for the user's games
+     flFs(g,o)         false-start multiplier from the offence's composure
+     flPost(g,G,x)     composure swings after the snap; g.mom mirrors (home - away)/2 for the one meter
+     flCall(g,w)       play-call weights when a team is sitting on a big lead
+   g.cmp {teamId:-100..100} composure (0 neutral), g.gt {teamId:1} second string is in.
+   Recap hooks (94-gameday-ui.js): flShowSteps, flShowBody, flXpStrip, flShowFoot; hub: flHubRecruit; settings: flSetOpts.
+   Saved state: S.fl {xp0: coach XP at the last recap, gw:{wk,sid,v,d} this week's school-grade snapshot and moves}. */
+
+/* ===== 1. game management: big second-half leads ===== */
+function flGT(g,id){if(g.ot||g.over)return 0;const me=g.s[id],L=me-g.s[oth(g,id)];if(L<14)return 0;
+  const thr=g.q===1?42:g.q===2?(g.t>450?35:31):g.q===3?(g.t>450?24:21):(g.t>450?17:14);let f=cl((L-thr)/10,0,1);
+  if(me>=49&&L>=21)f=Math.max(f,me>=56?1:.6); // nobody keeps the starters in to hang 70
+  return f}
+function flCall(g,w){const f=flGT(g,g.pos);if(f>0){const c=[52,36,10,0,2];for(let i=0;i<5;i++)w[i]=w[i]*(1-f)+c[i]*f}return w}
+
+/* ===== 2. composure ===== */
+const flSteady=()=>cl(coachBonus('composure')*.14,0,.45); // Motivator and the composure abilities steady your team
+function flFill(g){if(g.cmp)return g;g.cmp={[g.h]:0,[g.a]:0};
+  // hot and cold starters set the mood before kickoff
+  try{if(hasU(g)&&!g.bx[g.h].pl&&!g.bx[g.a].pl&&S.ros){let s=0;for(const p of['QB','RB','WR','OL','DL','LB','CB','S'])for(const x of starters(p))s+=x.hc||0;g.cmp[S.u]=cl(s*2,-12,12)}}catch(e){}
+  return g}
+function flShift(g,id,v){if(!g.cmp||!v)return;const ep=g.tier===2?1.35:1,cn=g.cn||0;
+  if(v<0){if(id!==g.h&&cn>0)v*=1+.6*cn*ep;if(id===S.u)v*=1-flSteady()}else if(id===g.h&&cn>0)v*=1+.25*cn*ep;
+  g.cmp[id]=Math.round(cl(g.cmp[id]+v,-100,100)*10)/10}
+const flFs=(g,o)=>{if(!g.cmp||!hasU(g))return 1;const c=g.cmp[o]/100;return 1+Math.max(0,-c)*.8-Math.max(0,c)*.3};
+function flPre(g,o,d,oc,G){const fo=flGT(g,o),fd=flGT(g,d);
+  if(fo||fd||g.gt){const gt=g.gt||(g.gt={}),ld=fo?o:fd?d:null,f=fo||fd;
+    if(ld!=null&&f>=.3&&!gt[ld]){gt[ld]=1;lg(g,`${T(ld).ab} send in the second string with the game in hand.`)}
+    for(const id of[o,d])if(gt[id]&&!flGT(g,id)&&g.s[id]-g.s[oth(g,id)]<14){gt[id]=0;lg(g,`The ${T(id).ab} starters are back in.`)}
+    if(fo){G.e-=2.3*fo;G.cs=Math.round(8*fo)}if(fd)G.e+=1.2*fd}
+  if(!hasU(g))return;flFill(g);const c=g.cmp[o]/100,k=g.cmp[d]/100,neg=Math.max(0,-c),pos=Math.max(0,c);
+  G.e+=.3*c-.2*k;G.c+=pos*.012-neg*.03;G.i+=neg*.006-pos*.003;G.fum*=1+neg*.25;G.fg+=pos*.01-neg*.04}
+function flPost(g,G,x){if(!hasU(g))return;flFill(g);const o=G.pos,d=oth(g,o),C=g.cmp,w0=C[o],w1=C[d],four=G.down===4&&!!PL[x.oc];
+  for(const id of[o,d])C[id]*=C[id]<0&&id===S.u?.955-flSteady()*.06:.955; // settles back toward neutral
+  let a=0,b=0;
+  if(x.dsd>=6){a=-22;b=16}
+  else if(x.dso>=6){a=13;b=-11;if(four){a+=4;b-=3}}
+  else if(x.dsd===2){a=-16;b=12}
+  else if(x.to){a=-17;b=13}
+  else if(x.downs){a=-13;b=12}
+  else if(x.dso===3){a=5;b=-3}
+  else if(/no good/.test(x.tx)){a=-8;b=5}
+  else if(four&&x.fd){a=9;b=-8}
+  else if(x.sack){a=-5;b=5}
+  else if(x.gained>=20){a=7;b=-7}
+  else if(x.oc==='punt'){const quick=g.dr&&g.dr.o===o&&g.dr.n<=3;a=quick?-4:-2;b=quick?4:2}
+  else if(x.fd){a=2;b=-1}
+  else if(PL[x.oc]&&x.gained<=0){a=-1;b=1}
+  flShift(g,o,a);flShift(g,d,b);C[o]=Math.round(C[o]*10)/10;C[d]=Math.round(C[d]*10)/10;
+  g.mom=Math.round(cl((C[g.h]-C[g.a])/2,-100,100));
+  if(g.quiet||g.over)return;
+  for(const[id,was]of[[o,w0],[d,w1]]){const now=C[id];
+    if(was>-35&&now<=-35)lg(g,`${T(id).ab} look rattled${id!==g.h&&g.cn>=.55?'. The crowd smells it':''}.`);
+    else if(was<35&&now>=35)lg(g,`${T(id).ab} are playing with real confidence now.`);
+    else if(was<=-35&&now>-20)lg(g,`${T(id).ab} have settled down.`)}}
+const flWord=c=>c<=-60?'Shaken':c<=-35?'Rattled':c<=-15?'Tight':c<15?'Steady':c<35?'Confident':c<60?'Locked in':'Rolling';
+// The scorebug meter: one tug-of-war bar, home side right. Replaces the old display-only momentum bar.
+function flMeter(g){flFill(g);const C=g.cmp,h=C[g.h],a=C[g.a],m=cl((h-a)/2,-100,100),mt=T(m>=0?g.h:g.a),mw=Math.min(50,Math.abs(m)/1.1).toFixed(1);
+  const lo=h<a?g.h:g.a,hi=h<a?g.a:g.h,ab=id=>esc(T(id).ab),rat=C[lo]<=-35,hot=rat||C[hi]>=35;
+  const who=rat?ab(lo)+' '+flWord(C[lo]).toLowerCase():C[hi]>=35?ab(hi)+' '+flWord(C[hi]).toLowerCase():Math.abs(m)>=8?ab(m>0?g.h:g.a)+' steadier':'Even';
+  return `<div class="momb fl-cmp ${hot?'roll':''} ${rat?'fl-rat':''}" aria-label="Composure: ${ab(g.a)} ${flWord(a)}, ${ab(g.h)} ${flWord(h)}"><span class="mlab">Composure</span><div class="mtr" style="color:${esc(vis(mt))}"><i style="${m>=0?'left:50%;transform-origin:left':'right:50%;transform-origin:right'};width:${mw}%;background:currentColor"></i><em></em></div><span class="mwho">${who}</span></div>`}
+// Coaching notes for the rotating info card on the play-call screen.
+function flInfo(g){const u=S.u,op=oth(g,u),out=[];flFill(g);const cu=g.cmp[u],co=g.cmp[op],ab=id=>esc(T(id).ab),road=g.h!==u&&g.cn>0;
+  if(flGT(g,u)>0)out.push(['heart','Starters resting','Up big, so the second string is in. Keep it on the ground, run the clock and get everyone home healthy.']);
+  else if(flGT(g,op)>0)out.push(['heart','Their backups are in',`${ab(op)} have pulled starters and are running the clock. Yards come easier now.`]);
+  if(cu<=-35)out.push(['flame','Composure: '+flWord(cu).toLowerCase(),`Your players are pressing${road&&g.cn>=.55?' and the crowd is on them':''}: more drops, flags and forced throws. Safe calls and first downs settle them.`,1]);
+  else if(co<=-35)out.push(['flame',ab(op)+' are '+flWord(co).toLowerCase(),'They are making mistakes. Keep the pressure on before they settle.']);
+  else if(cu>=35)out.push(['flame','Composure: '+flWord(cu).toLowerCase(),'Your team is playing loose and sharp. Execution is up across the board.']);
+  else if(Math.abs(cu)>=15||Math.abs(co)>=15)out.push(['flame','Composure',`${ab(u)} ${flWord(cu).toLowerCase()} · ${ab(op)} ${flWord(co).toLowerCase()}. Big plays, turnovers and fourth downs swing it${g.cn>0?'; the crowd leans on the visitors':''}.`]);
+  return out}
+
+/* ===== 3. one swipeable weekly recap ===== */
+function flGradeWeek(){const F=S.fl;if(!F)return null;if(F.gw&&F.gw.v&&F.gw.wk===S.wkey&&F.gw.sid===S.u)return F.gw.d||[];
+  let v;try{v=gradeSnap(S.u)}catch(e){return null}
+  const p=F.gw&&F.gw.sid===S.u&&F.gw.v?F.gw.v:null,d=[];
+  if(p)for(const k in v){const a=p[k],b=v[k];if(a==null||b==null||gradeLetter(a)===gradeLetter(b))continue;d.push({k,a,b})}
+  d.sort((x,y)=>Math.abs(y.b-y.a)-Math.abs(x.b-x.a));if(d.length>6)d.length=6;
+  F.gw={wk:S.wkey,sid:S.u,v,d};return d}
+on('roundDone',()=>{if(!S.fl||!S.coach)return;if(UI.show)UI.show.xp0=S.fl.xp0;S.fl.xp0=S.coach.xp||0});
+function flShowSteps(sh,st){try{const c=S.coach,add=[];
+  if(c&&S.fl){const from=sh.xp0??S.fl.xp0??(c.xp||0),gain=(c.xp||0)-from;S.fl.xp0=c.xp||0;
+    if(gain>0){const why=[];let s=0;for(const x of c.xpl||[]){if(s>=gain||why.length>=3)break;why.push(x);s+=x.n}sh.xp={n:gain,why,l0:lvlFor(from),l:lvlFor(c.xp||0)}}}
+  const d=flGradeWeek();if(d&&d.length){sh.grd=d;add.push('grd')}
+  const L=(S.rw&&S.rw.sum)||[];if(L.length){sh.rec=L.slice();add.push('rec')}
+  if(add.length){const i=st.indexOf('pic');st.splice(i<0?st.length:i,0,...add)}}catch(e){}
+  return st}
+function flXpStrip(sh){const x=sh.xp,c=S.coach;if(!x||!c)return '';const l=x.l,pc=cl(((c.xp||0)-xpAt(l))/(xpAt(l+1)-xpAt(l))*100,0,100);
+  return `<div class="fl-xp ${x.l>x.l0?'up':''}"><div class="fl-xh"><b>+${x.n} XP</b><span class="tag t">Lv ${l}</span>${x.l>x.l0?'<span class="tag y">Level up</span>':''}${c.cp>0?`<span class="tag y">${c.cp} coach pt${c.cp>1?'s':''} to spend</span>`:''}</div><div class="meter y"><i style="width:${pc.toFixed(0)}%"></i></div>${x.why.length?`<div class="fl-xw">${x.why.map(y=>`<span>+${y.n} ${esc(y.w)}</span>`).join('')}</div>`:''}</div>`}
+function flShowBody(k,sh){
+  if(k==='grd'){const u=S.u,d=sh.grd||[],up=d.filter(x=>x.b>x.a).length,G=k2=>GRADES.find(x=>x.k===k2)||{n:k2,h:''};
+    return{title:'School grades',body:`<div class="fl-gh">${badge(u,40)}<div><b>${up===d.length?'On the rise':up?'Mixed week':'Slipping'}</b><span>What recruits and your players see when they size up ${tn(u)}.</span></div></div>
+    <div class="fl-grs">${d.map((x,i)=>{const g=G(x.k),r=x.b>x.a;return `<div class="fl-gr ${r?'u':'d'}" style="--dl:${(i*.09).toFixed(2)}s"><i class="fl-ga">${r?'▲':'▼'}</i><div class="grow"><b>${esc(g.n)}</b><span>${esc(g.h)}</span></div><span class="fl-gl"><s>${gradeLetter(x.a)}</s><em>${gradeLetter(x.b)}</em></span></div>`}).join('')}</div>`}}
+  if(k==='rec'){UI.flRec=S.wkey;const L=sh.rec||[],ord={c:0,h:1,x:2,l:3,e:4,v:5,s:6,t:7},cls={c:'W',h:'W',x:'L',l:'L',e:'Gd',v:'',s:'Gd',t:''},ic={c:'✓',h:'',x:'✕',l:'✕',e:'✎',v:'⌂',s:'↻',t:'▲'};
+    const n=flRecCount(L),items=L.slice().sort((a,b)=>(ord[a.k]??9)-(ord[b.k]??9)),show=items.slice(0,8),cm=typeof commits==='function'?commits().length:0;
+    return{title:'Recruiting trail',body:`<div class="fl-rs"><div class="${n.c?'W':''}"><b>${n.c}</b><span>Commit${n.c===1?'':'s'}</span></div><div class="${n.x?'L':''}"><b>${n.x}</b><span>Lost</span></div><div><b>${n.m}</b><span>Mover${n.m===1?'':'s'}</span></div><div><b>${cm}</b><span>In class</span></div></div>
+    <div class="card rsum fl-rl"><ul>${show.map((x,i)=>`<li style="--dl:${(i*.07).toFixed(2)}s"><b class="${cls[x.k]||''}">${x.k==='h'?ico('pen',14):ic[x.k]||'•'}</b><span>${x.tx}</span></li>`).join('')}</ul>${items.length>show.length?`<div class="mu sm fl-more">+${items.length-show.length} more on the Recruit tab</div>`:''}</div>`}}
+  return null}
+const flRecCount=L=>{const n={c:0,x:0,m:0};for(const x of L){if(x.k==='c'||x.k==='h')n.c++;else if(x.k==='x'||x.k==='l')n.x++;else if(x.k==='t'||x.k==='s'||x.k==='v')n.m++}return n};
+// Footer: back arrow + next, and a step counter. The whole card also swipes (pointer events below).
+function flShowFoot(sh,label){const n=sh.steps.length;
+  return `<div class="shft fl-ft">${sh.step>0?`<button class="btn fl-prev" data-a="shprev" aria-label="Previous">${ico('chev',22)}</button>`:''}<button class="btn pri go" data-a="shnext">${label} ${ico('chev',20)}</button></div>${n>1?`<div class="fl-hint lab">${sh.step+1} of ${n} · swipe or tap</div>`:''}`}
+const flShowDir=sh=>{const d=sh.dir||0;sh.dir=0;return d<0?'fl-back':d>0?'fl-fwd':''};
+// Hub: once the recap has shown this week's recruiting movement, the hub card shrinks to one line.
+function flHubRecruit(){const full=recruitHubCard();try{flGradeWeek()}catch(e){}
+  if(!full||UI.flRec!==S.wkey||/rhub hot/.test(full))return full;
+  const n=flRecCount((S.rw&&S.rw.sum)||[]),bits=[];if(n.c)bits.push(n.c+' commit'+(n.c>1?'s':''));if(n.x)bits.push(n.x+' lost');if(n.m)bits.push(n.m+' mover'+(n.m>1?'s':''));
+  return `<button class="card rhub fl-r1" data-a="tab" data-v="recruit"><span class="lab">${ico('recruit',15)} Recruiting</span><span class="grow">${bits.join(' · ')||'Quiet week'}</span>${ico('chev',16)}</button>`}
+
+/* ===== 4. settings ===== */
+function flSetOpts(){const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;
+  return `<h2>Game day</h2><div class="card fl-set"><div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly recap','No results show after each week')}</div></div>`}
+
+/* ===== actions, swipe ===== */
+function flAct(a,v){const sh=UI.show;
+  if(a==='shprev'){if(sh&&sh.step>0){sh.step--;sh.fast=1;sh.t0=0;sh.dir=-1;render()}return true}
+  if(a==='shswn'){if(sh){sh.fast=1;act('shnext')}return true}
+  if(a==='shnext'&&sh&&sh.steps){const run=sh.steps[sh.step]==='t25'&&!sh.fast&&(Date.now()-sh.t0)/1000<gdT25Delay(1)+.6;if(!run)sh.dir=1}
+  return false}
+let flSw=null,flSwT=0;
+if(typeof document!=='undefined'&&document.addEventListener){
+  const rst=()=>{if(flSw&&flSw.el){flSw.el.style.transition='transform .2s,opacity .2s';flSw.el.style.transform='';flSw.el.style.opacity=''}flSw=null};
+  document.addEventListener('pointerdown',e=>{const el=e.target&&e.target.closest?e.target.closest('.show'):null;if(!el||!UI.show||(e.pointerType==='mouse'&&e.button!==0))return;flSw={x:e.clientX,y:e.clientY,id:e.pointerId,lock:0,dx:0,el:el.querySelector('.shb')}},{passive:true});
+  document.addEventListener('pointermove',e=>{const s=flSw;if(!s||e.pointerId!==s.id)return;const dx=e.clientX-s.x,dy=e.clientY-s.y;
+    if(!s.lock){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3)s.lock=1;else if(Math.abs(dy)>12){flSw=null;return}else return}
+    s.dx=dx;if(s.el){const sh=UI.show,edge=sh&&sh.step===0&&dx>0;s.el.style.transition='none';s.el.style.transform=`translateX(${(dx*(edge?.18:.55)).toFixed(0)}px)`;s.el.style.opacity=String(cl(1-Math.abs(dx)/420,.45,1))}},{passive:true});
+  document.addEventListener('pointerup',e=>{const s=flSw;if(!s||e.pointerId!==s.id)return;
+    if(s.lock===1){flSwT=Date.now()+450;if(Math.abs(s.dx)>=44&&UI.show&&!(s.dx>0&&UI.show.step===0)){flSw=null;act(s.dx<0?'shswn':'shprev');return}}rst()},{passive:true});
+  document.addEventListener('pointercancel',e=>{if(flSw&&e.pointerId===flSw.id)rst()},{passive:true});
+  // a swipe must not also count as a tap on whatever was under the finger
+  document.addEventListener('click',e=>{if(Date.now()<flSwT&&e.target&&e.target.closest&&e.target.closest('.show')){flSwT=0;e.stopPropagation();e.preventDefault()}},true)}
+
+onUpgrade(S=>{const F=S.fl||(S.fl={});F.xp0??=(S.coach&&S.coach.xp)||0;
+  if(!F.gw){let v=null;try{v=gradeSnap(S.u)}catch(e){}F.gw={wk:S.wkey||0,sid:S.u,v,d:[]}}
+  if(S.live&&S.live.bx&&S.live.s&&!S.live.cmp){const g=S.live;g.cmp={[g.h]:0,[g.a]:0}}});

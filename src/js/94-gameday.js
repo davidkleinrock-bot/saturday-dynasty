@@ -60,10 +60,11 @@ function gdWxFx(g,oc){const w=g.wx,n=w.now||0,P=PL[oc],pass=P&&P.t==='p',X={e:0,
 const gdFgPct=(g,id,dist)=>cl(1.04-(dist-20)*.019+(tK(id)-72)/250+gdWxFx(g,'fg').fg,.05,.985);
 function gdPre(g,o,d,oc,opts){if(!g.wx||!g.qs)gdFill(g);const u=S.u,P=PL[oc],G=gdWxFx(g,oc);
   G.q=g.q;G.ot=g.ot;G.pos=o;G.so=g.s[o];G.sd=g.s[d];G.ytg=g.ytg;G.down=g.down;G.sm=1;G.tempo=0;
+  flPre(g,o,d,oc,G); // game management + composure (97-feel.js)
   if(!P)return G;
   // crowd noise: the visiting offence hears it
-  const road=o!==g.h&&g.cn>0,fs=road?(.004+.02*g.cn)*(g.down>=3?1.5:1):.003;
-  if(R()<fs&&g.ytg<95){g.ytg+=5;g.dist+=5;g.bx[o].pen++;const tx=`False start, ${T(o).ab}.${road&&g.cn>=.55?' The crowd noise got to them.':''} Five-yard penalty.`;lg(g,tx);g.lastTx=tx;if(!g.quiet)g.mom=cl(g.mom*.94+(o===g.h?-5:5),-100,100);return null}
+  const road=o!==g.h&&g.cn>0,fs=(road?(.004+.02*g.cn)*(g.down>=3?1.5:1):.003)*flFs(g,o);
+  if(R()<fs&&g.ytg<95){g.ytg+=5;g.dist+=5;g.bx[o].pen++;const tx=`False start, ${T(o).ab}.${road&&g.cn>=.55?' The crowd noise got to them.':''} Five-yard penalty.`;lg(g,tx);g.lastTx=tx;if(hasU(g)){flFill(g);flShift(g,o,-5)}return null}
   if(road&&P.t==='p')G.c-=.025*g.cn;
   G.e+=gdEdge(o,d,P.t)/10;
   // tempo (user's offence only)
@@ -73,7 +74,7 @@ function gdPre(g,o,d,oc,opts){if(!g.wx||!g.qs)gdFill(g);const u=S.u,P=PL[oc],G=g
     G.e-=g.fat*1.5;G.fum*=1+g.fat*.5}
   else if(g.fat>0){g.fat=Math.max(0,g.fat-.012);if(d===u)G.e+=g.fat*.3}
   return G}
-const gdClock=(sec,G)=>G.sm<1&&sec>12?Math.max(7,Math.round(sec*G.sm)):sec;
+const gdClock=(sec,G)=>G.sm<1&&sec>12?Math.max(7,Math.round(sec*G.sm)):sec>12?sec+(G.cs||0):sec;
 function gdWxTick(g){const w=g.wx,was=w.now;
   if(!was){if(R()<w.p/100*.22)w.now=w.t<=34?3:R()<.3?2:1}
   else if(R()<(w.p<45?.4:.2))w.now=0;else if(was<3&&R()<.3)w.now=was===1?2:1;
@@ -83,11 +84,10 @@ function gdPost(g,G,tx,sec,oc){if(typeof clkMul==='function')sec=Math.round(sec*
   b.top+=sec;const fd=tx.indexOf('First down')>=0;
   if(P){b.pl++;if(fd||(dso>=6&&G.ytg>10))b.fd++;if(G.down===3){b.d3a++;if(fd||dso>=6)b.d3c++}}
   if(g.q!==G.q&&!g.ot&&!g.over)gdWxTick(g);
-  if(g.quiet)return;
+  if(g.quiet&&!hasU(g))return;
   const to=/INTERCEPT|picked off|fumbles/.test(tx),downs=tx.indexOf('Turnover on downs')>=0,sack=tx.indexOf('sacked')>=0,half=G.q===2&&g.q===3,gained=g.pos===o&&!dso&&!dsd?G.ytg-g.ytg:dso>=6?G.ytg:0;
-  // momentum
-  const dm=dso>=6?24:dsd>=6?-30:dso===3?8:dsd===2?-20:to?-24:downs?-16:/no good/.test(tx)?-10:oc==='punt'?-4:sack?-7:gained>=20?10:fd?3:gained<=0?-1:0;
-  g.mom=Math.round(cl(g.mom*.94+(o===g.h?dm:-dm),-100,100));
+  flPost(g,G,{dso,dsd,to,downs,sack,gained,fd,tx,oc}); // composure swings; g.mom mirrors it (97-feel.js)
+  if(g.quiet)return;
   // drives
   let dr=g.dr;if(!dr||dr.o!==o)dr=g.dr={o,y0:G.ytg,n:0,yd:0,t:0,q:G.ot?5:G.q};
   if(P)dr.n++;dr.t+=sec;if(P&&!to)dr.yd+=gained;

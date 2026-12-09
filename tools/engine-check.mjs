@@ -1,6 +1,6 @@
 // Engine sanity: sims many games (CPU v CPU, and user games with each tempo) and checks that
 // scoring stays realistic with weather, crowd noise and tempo. Usage: node tools/engine-check.mjs [games]
-import {T} from './smoke.mjs';
+import {T} from './smoke.mjs';import {balance} from './engine-check2.mjs';
 const N=+(process.argv[2]||3000);let fail=0;
 const chk=(ok,msg)=>{console.log((ok?'ok   ':'FAIL ')+msg);if(!ok)fail++};
 T.newDynasty('Engine Check',0);const S=T.S,ids=S.T.map(t=>t.id);
@@ -26,6 +26,7 @@ for(const tempo of[0,1,2]){let us=0,th=0,plays=0,k=0;const M=Math.round(N/4);
   const a2=(us+th)/k/2;res.push(plays/k);console.log(`tempo ${['huddle','no-huddle','hurry-up'][tempo]}: user ${(us/k).toFixed(1)} opp ${(th/k).toFixed(1)} user plays/game ${(plays/k).toFixed(0)}`);
   chk(a2>=18&&a2<=38,`tempo ${tempo} points per team ${a2.toFixed(1)} in 18-38`)}
 if(S.live!==undefined&&T.S.T[0]&&res[2]!==res[0])chk(res[2]>res[0],'hurry-up runs more plays than huddle');
+balance(T,N,chk);
 // 3. speed: one league week
 const t0=Date.now();for(let i=0;i<36;i++){const[h,a]=pickPair();T.simGame(T.newGame(h,a,true))}const ms=Date.now()-t0;
 chk(ms<150,`36 games simmed in ${ms} ms`);

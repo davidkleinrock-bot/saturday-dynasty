@@ -52,7 +52,7 @@ function autoOff(g){const o=g.pos,d=oth(g,o),lead=g.s[o]-g.s[d],fgd=g.ytg+17,lat
     if(late&&lead<0&&(lead<-3||fgd>52))return goCall(g);if(late&&lead<=0&&lead>=-3&&fgd<=52)return 'fg';
     if(g.dist<=1&&g.ytg<=60&&g.ytg>3)return goCall(g);if(fgd<=52)return 'fg';if(g.dist<=2&&g.ytg<=45)return goCall(g);return 'punt'}
   return goCall(g)}
-function goCall(g){const w=g.dist<=3?[36,22,24,4,14]:g.dist>=8?[10,15,40,22,13]:[24,22,30,10,14];const late=(g.q===2||g.q===4)&&g.t<=150&&g.s[g.pos]<g.s[oth(g,g.pos)];if(late){w[0]=4;w[1]=6}let x=R()*w.reduce((a,b)=>a+b);const k=['ri','ro','ps','pd','pa'];for(let i=0;i<5;i++){x-=w[i];if(x<=0)return k[i]}return 'ps'}
+function goCall(g){const w=g.dist<=3?[36,22,24,4,14]:g.dist>=8?[10,15,40,22,13]:[24,22,30,10,14];const late=(g.q===2||g.q===4)&&g.t<=150&&g.s[g.pos]<g.s[oth(g,g.pos)];if(late){w[0]=4;w[1]=6}flCall(g,w);let x=R()*w.reduce((a,b)=>a+b);const k=['ri','ro','ps','pd','pa'];for(let i=0;i<5;i++){x-=w[i];if(x<=0)return k[i]}return 'ps'}
 function autoDef(g){const w=g.dist<=3?[45,30,18,7]:g.dist>=8?[8,32,28,32]:[22,42,20,16];let x=R()*100;const k=['rs','bl','bz','cv'];for(let i=0;i<4;i++){x-=w[i];if(x<=0)return k[i]}return 'bl'}
 function simGame(g){let n=0;while(!g.over&&n++<500)play(g,autoOff(g),autoDef(g));if(!g.over){g.over=true;if(g.s[g.h]===g.s[g.a])g.s[R()<.5?g.h:g.a]+=3}return g}
 function simDrive(g){const p=g.pos,q=g.q;let n=0;while(!g.over&&g.pos===p&&n++<40){play(g,autoOff(g),autoDef(g));if(q===2&&g.q===3)break}}
