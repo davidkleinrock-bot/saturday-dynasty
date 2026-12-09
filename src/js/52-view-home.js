@@ -1,6 +1,6 @@
 function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
   if(gm){const A=T(gm.a),H=T(gm.h),w=v=>cl((v-40)/58*100,4,100).toFixed(0);const cmp=(k,l)=>{const a=A[k],h=H[k];return `<div class="cmp"><b class="${a>h?'lead':''}">${a}</b><div class="bar rev"><i style="width:${w(a)}%;background:${vis(A)}"></i></div><span class="l">${l}</span><div class="bar"><i style="width:${w(h)}%;background:${vis(H)}"></i></div><b class="${h>a?'lead':''}" style="text-align:right">${h}</b></div>`};
-    const side=id=>`<div class="side">${badge(id,84)}<div class="tn${T(id).n.length>12?' lg':''}">${tn(id)}</div><div class="tr">${S.rk[id]<=25?'<b>#'+S.rk[id]+'</b> · ':''}${recStr(id,rc)}</div></div>`;
+    const side=id=>`<div class="side">${badge(id,84)}<div class="tn${T(id).n.length>10?' lg':''}">${tn(id)}</div><div class="tr">${S.rk[id]<=25?'<b>#'+S.rk[id]+'</b> · ':''}${recStr(id,rc)}</div></div>`;
     const tags=[gm.rv?`<span class="tag y">${esc(H.tr)}</span>`:'',S.ph!=='reg'?`<span class="tag y">${esc(gLabel(gm))}</span>`:gm.c?'<span class="tag">Conference</span>':'<span class="tag">Non-conference</span>'].join('');
     const idn=S.idn&&S.idn.until>S.wk&&S.ph==='reg'?`<div class="idn lab">Identity: ${({run:'Ground and pound',pass:'Air it out',def:'Defense wins'})[S.idn.k]}</div>`:'';
     top=`<div class="gd"><div class="bgA" style="background:${esc(A.c1)}"></div><div class="bgH" style="background:${esc(H.c1)}"></div><div class="lights"></div>

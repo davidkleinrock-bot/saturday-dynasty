@@ -8,7 +8,15 @@ Built from `docs/dynasty-play-report.md`. Status: [ ] planned, [~] in progress, 
 - [x] Headless + phone browser tests, v1 save fixtures from the original game
 
 ## Wave 1
-- [~] League & teams: state/place-name schools with school colors, no nicknames; bigger league and more conferences; 12-team playoff (byes, on-campus first round), CPU bowl slate, Coaches/Media polls, CFP rankings from November; v1 saves migrated
+- [x] League & teams (`00-core` data, `15-league`, `16-polls`, `17-league-migrate`, `26-postseason`, `53-view-season`, `tools/test-league.js`)
+  - [x] 72 schools named by state/place with school colors in 8 original conferences of 9 (5 power, 3 group by prestige); no nicknames anywhere; home recruiting region `t.rg` (6 regions) and `teamRg(id)`
+  - [x] 36 geographic rivalries with original trophies, all played in the final week
+  - [x] Schedule for any league shape: 12 games, 8-9 conference games, one bye per team when conferences are odd-sized (13 weeks), balanced home/away
+  - [x] Media poll (`S.rk`), Coaches poll (`S.ck`), playoff committee ranking for the last five weeks (`S.cfp`), power ranking under the hood (`S.pw`); a team that loses always drops
+  - [x] 12-team playoff: five best champions + seven at-large, byes for the top four, first round at the higher seed, named quarterfinal/semifinal bowls, bracket in the Season tab ("Playoff"), projected field during the season
+  - [x] Bowl slate for every other 6-win team, simulated for CPU teams, listed in the Season tab; the user plays theirs
+  - [x] v1 saves: default schools renamed to place names with new colors (customized schools kept), league shape/ids/schedules/results untouched, old 8-team brackets in progress finish as they were; optional one-way "Expand the league" to 72 teams in the offseason (Legacy tab)
+  - [ ] Later: conference tie-ins for bowls, head-to-head tiebreakers, selection-show presentation, realignment
 - [~] Recruiting: 35-player board, prestige-based weekly hours, scouting stages, gems/busts, three motivations + dealbreaker, funnel (Open/Top 5/Top 3/Verbal/Hard commit) with lockouts and flips, soft/hard sell, visits with position synergy, NIL, Early + National Signing Day
 
 ## Wave 2

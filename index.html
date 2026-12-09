@@ -614,12 +614,15 @@ const tK=id=>id===S.u?S.ur.k:72;
 /* Conference names live in the save (S.cfn) so old 4-conference dynasties and the current league both work. */
 const cfN=c=>((S&&S.cfn)||CONF)[c]||'Conference',cfS=c=>cfN(c).split(' ')[0];
 const cfIds=c=>S.T.filter(t=>t.cf===c).map(t=>t.id);
+const newTeam=(d,id)=>({id,n:d[0],m:'',ab:d[2],c1:d[3],c2:d[4],cf:d[6],rg:d[7],pr:d[5],bp:d[5],fac:cl(Math.round((d[5]-50)/9)+ri(-1,1),1,5),aca:ri(1,5),riv:null,tr:null,off:cl(d[5]+ri(-3,3),50,95),def:cl(d[5]+ri(-3,3),50,95)});
+/* Rivalries and trophies for the current league; at[k] is the team sitting in TD0 slot k. */
+function setRivals(at){const pair=(A,B,tr)=>{if(!A||!B)return;A.riv=B.id;B.riv=A.id;A.tr=B.tr=tr};let b=0;
+  for(const c of LEAGUE){c[2].forEach((tr,k)=>pair(at[b+2*k],at[b+2*k+1],tr));b+=c[1].length}
+  const ix=n=>at[TD0.findIndex(d=>d[0]===n)];for(const [x,y,tr] of XRIV)pair(ix(x),ix(y),tr)}
 function newDynasty(coach,uid,cust){
-  S={v:SAVE_V,at:0,yr:2027,pid:0,u:uid,T:TD0.map((d,i)=>({id:i,n:d[0],m:'',ab:d[2],c1:d[3],c2:d[4],cf:d[6],rg:d[7],pr:d[5],bp:d[5],fac:cl(Math.round((d[5]-50)/9)+ri(-1,1),1,5),aca:ri(1,5),riv:null,tr:null,off:cl(d[5]+ri(-3,3),50,95),def:cl(d[5]+ri(-3,3),50,95)})),cfn:CONF.slice(),
+  S={v:SAVE_V,at:0,yr:2027,pid:0,u:uid,T:TD0.map(newTeam),cfn:CONF.slice(),
     coach:{n:coach||'Coach',rep:35,w:0,l:0,nt:0,cc:0,bw:0,po:0,yrs:0,sec:60,ten:0,rw:0,rl:0,jobs:[uid]},pts:20,up:{str:0,rec:0},idn:null,ev:null,mod:{off:0,def:0},wkey:0,hist:[],champs:[],rec:{},news:[],ph:'reg',wk:0,hrs:50,pool:[],ros:[],sch:[],ccg:[],fr:[],po:[[],[],[]],bowl:null,bowls:[],live:null,rk:{},prk:{}};
-  const byN={};for(const t of S.T)byN[t.n]=t;const pair=(A,B,tr)=>{if(!A||!B)return;A.riv=B.id;B.riv=A.id;A.tr=B.tr=tr};let b=0;
-  for(const c of LEAGUE){c[2].forEach((tr,k)=>pair(S.T[b+2*k],S.T[b+2*k+1],tr));b+=c[1].length}
-  for(const [x,y,tr] of XRIV)pair(byN[x],byN[y],tr);
+  setRivals(S.T);
   if(cust){const t=T(uid);if(cust.n)t.n=cust.n;if(cust.ab)t.ab=cust.ab.toUpperCase().slice(0,4);if(cust.c1)t.c1=cust.c1;if(cust.c2)t.c2=cust.c2}
   S.ros=genRoster(T(uid));for(const f of MIG)f(S);calcUR();newSeason();
 }
@@ -723,7 +726,16 @@ MIG.push(s=>{
   for(const c of s.champs||[])if(nm(c.id))c.n=nm(c.id);
   for(const h of s.hist||[]){const d=V1T[h.id];if(d&&h.n===d[0]&&nm(h.id)&&s.T.length===V1T.length)h.n=nm(h.id)}
 });
-Object.assign(TEST,{V1T});
+/* Optional, offseason only: move an old 40-team dynasty into the current league. The 40 schools keep their ids, names, colors,
+   ratings and history and take the conference seats of the schools they were renamed after; the rest of the league joins as new teams. */
+const canExpand=()=>!!S&&S.T.length===V1T.length&&S.cfn.length===V1CF.length&&S.cfn.every((n,i)=>n===V1CF[i]);
+function expandLeague(){if(!canExpand()||S.ph!=='off')return false;const at=[],used=new Set(S.T.map(t=>t.n)),n0=S.T.length;
+  for(const t of S.T){const k=TD0.findIndex(d=>d[0]===V1T[t.id][5]);if(k<0||at[k])return false;at[k]=t}
+  TD0.forEach((d,k)=>{let t=at[k];if(t){t.cf=d[6];t.rg=d[7];t.bp=d[5]}else{t=at[k]=newTeam(d,S.T.length);if(used.has(t.n))t.n+=' Tech';S.T.push(t);for(const r of [S.rk,S.prk,S.ck,S.pck,S.pw])if(r)r[t.id]=S.T.length}});
+  setRivals(at);S.cfn=CONF.slice();S.lgx=S.yr;news(`The league grows to ${S.T.length} schools in ${S.cfn.length} conferences. ${tn(S.u)} join the ${esc(cfN(T(S.u).cf))}.`);return S.T.length>n0}
+ACT.expand=()=>{if(!canExpand()||S.ph!=='off')return;if(!UI.xp){UI.xp=1;render();return}UI.xp=0;if(expandLeague()){save();render();toast('Welcome to the '+cfN(T(S.u).cf))}};
+addSlot('legacy.league',()=>canExpand()?`<details class="set" data-k="lg" ${(UI.dk||{}).lg||UI.xp?'open':''}><summary>League</summary><div><p class="mu sm">This dynasty plays in the original 40-school, 4-conference league. You can move it into the ${TD0.length}-school national league with ${CONF.length} conferences. Your schools keep their names, colors, ratings and history. Conferences, rivalries and trophies change, and it cannot be undone.</p>${S.ph==='off'?`<button class="btn sm" data-a="expand" style="margin-bottom:14px;${UI.xp?'background:#a4161a;color:#fff;border-color:#a4161a':''}">${UI.xp?'Tap again to expand':'Expand the league'}</button>`:'<p class="mu sm" style="margin-bottom:14px">Available in the offseason, before you start the next year.</p>'}</div></details>`:'');
+Object.assign(TEST,{V1T,expandLeague,canExpand});
 /* ---------- game engine ---------- */
 function newGame(h,a,quiet){const g={h,a,s:{[h]:0,[a]:0},q:1,t:900,ot:0,otn:0,pos:h,ytg:75,down:1,dist:10,log:[],over:false,quiet:!!quiet,nm:{},ps:{},bx:{[h]:{py:0,ry:0,to:0},[a]:{py:0,ry:0,to:0}}};const rcv=R()<.5?h:a;g.k2=rcv===h?a:h;setPos(g,rcv,75);if(!quiet)lg(g,`${T(rcv).ab} will receive the opening kickoff.`);return g}
 const oth=(g,id)=>id===g.h?g.a:g.h;
@@ -1011,7 +1023,7 @@ function setupView(){const sel=UI.sel,d=sel!=null?TD0[sel]:null,cf=CONF[UI.scf]?
   <div class="sheet"><button class="btn pri go" data-a="start" ${d?'':'disabled'}>${d?ico('play',22)+' Start dynasty':'Pick a school'}</button></div></div>`}
 function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
   if(gm){const A=T(gm.a),H=T(gm.h),w=v=>cl((v-40)/58*100,4,100).toFixed(0);const cmp=(k,l)=>{const a=A[k],h=H[k];return `<div class="cmp"><b class="${a>h?'lead':''}">${a}</b><div class="bar rev"><i style="width:${w(a)}%;background:${vis(A)}"></i></div><span class="l">${l}</span><div class="bar"><i style="width:${w(h)}%;background:${vis(H)}"></i></div><b class="${h>a?'lead':''}" style="text-align:right">${h}</b></div>`};
-    const side=id=>`<div class="side">${badge(id,84)}<div class="tn${T(id).n.length>12?' lg':''}">${tn(id)}</div><div class="tr">${S.rk[id]<=25?'<b>#'+S.rk[id]+'</b> · ':''}${recStr(id,rc)}</div></div>`;
+    const side=id=>`<div class="side">${badge(id,84)}<div class="tn${T(id).n.length>10?' lg':''}">${tn(id)}</div><div class="tr">${S.rk[id]<=25?'<b>#'+S.rk[id]+'</b> · ':''}${recStr(id,rc)}</div></div>`;
     const tags=[gm.rv?`<span class="tag y">${esc(H.tr)}</span>`:'',S.ph!=='reg'?`<span class="tag y">${esc(gLabel(gm))}</span>`:gm.c?'<span class="tag">Conference</span>':'<span class="tag">Non-conference</span>'].join('');
     const idn=S.idn&&S.idn.until>S.wk&&S.ph==='reg'?`<div class="idn lab">Identity: ${({run:'Ground and pound',pass:'Air it out',def:'Defense wins'})[S.idn.k]}</div>`:'';
     top=`<div class="gd"><div class="bgA" style="background:${esc(A.c1)}"></div><div class="bgH" style="background:${esc(H.c1)}"></div><div class="lights"></div>
@@ -1095,7 +1107,7 @@ function legacyView(rc){const c=S.coach,t=T(UI.edit??S.u),recKeys={py:'Passing y
   <h2>Champions</h2>${S.champs.length?`<div class="list">${S.champs.slice(0,20).map(x=>`<div class="li ${x.id===S.u?'me':''}"><span class="rk" style="width:44px">${x.y}</span>${badge(x.id,28)}<div class="grow t">${esc(x.n)}</div></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Crowned after the first playoff.</p></div>'}
   <details class="set" data-k="edit" ${dk.edit||UI.edit!=null?'open':''}><summary>Edit a school</summary><div><label class="field"><span>School to edit</span><select id="eid">${S.T.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(x.n)}${x.id===S.u?' (yours)':''}</option>`).join('')}</select></label><label class="field"><span>School</span><input id="en" maxlength="22" value="${esc(t.n)}"></label>
   <div class="row3"><label class="field"><span>Short</span><input id="eab" maxlength="4" value="${esc(t.ab)}"></label><label class="field"><span>Main</span><input id="ec1" type="color" value="${esc(t.c1)}"></label><label class="field"><span>Trim</span><input id="ec2" type="color" value="${esc(t.c2)}"></label></div><button class="btn pri wide" data-a="saveTeam">Save school</button></div></details>
-  <details class="set" data-k="save" ${dk.save?'open':''}><summary>Save file</summary><div><p class="mu sm">Your dynasty saves to your account after every game. A save code is a spare copy you can keep anywhere.</p><button class="btn sm" data-a="copy">Copy save code</button><label class="field" style="margin-top:12px"><span>Paste a save code</span><textarea id="code" spellcheck="false"></textarea></label><button class="btn sm" data-a="load">Load save code</button>
+  ${slot('legacy.league')}<details class="set" data-k="save" ${dk.save?'open':''}><summary>Save file</summary><div><p class="mu sm">Your dynasty saves to your account after every game. A save code is a spare copy you can keep anywhere.</p><button class="btn sm" data-a="copy">Copy save code</button><label class="field" style="margin-top:12px"><span>Paste a save code</span><textarea id="code" spellcheck="false"></textarea></label><button class="btn sm" data-a="load">Load save code</button>
   <div style="border-top:1px solid var(--ln);margin-top:16px;padding-top:14px"><div class="lab" style="margin-bottom:8px">Start over</div><button class="btn sm" data-a="reset" style="${UI.reset?'background:#a4161a;color:#fff;border-color:#a4161a':''}">${UI.reset?'Tap again to erase':'Erase this dynasty'}</button></div></div></details>`}
 function offView(){const o=S.off,u=S.u,steps=['Season recap','Departures','Signing day','Progression','Coaching carousel'];const nx=l=>`<button class="btn pri go" style="margin-top:14px" data-a="next">${l} ${ico('chev',20)}</button>`;let b='';
   if(o.step===0)b=`<div class="champ">${badge(o.champ,96)}<div class="lab Gd" style="margin-top:12px">${S.yr} national champions</div><h1>${tm(o.champ)}</h1></div>
@@ -1169,7 +1181,7 @@ function gameView(){const g=S.live,u=S.u,uo=g.pos===u,pt=T(g.pos);
   const intro=UI.intro&&!g.over?introView(g,recs()):'';
   return `<div class="gm"><div class="bug"><div class="sb">${tb(g.a,false)}${scr(g.a)}<div class="clk">${g.over?'FINAL':g.ot?'OT':clock(g.t)}<small>${g.over?(g.ot?'OT':''):g.ot?'Overtime':'Q'+g.q}</small></div>${scr(g.h)}${tb(g.h,true)}</div>${strip}${xs}</div><div class="fldw ${F&&F.shake?'shake':''}">${fieldSVG(g)}${wipe}</div><div class="gbody">${body}</div>${intro}</div>`}
 
-function phaseChip(){if(S.ph==='off')return 'Offseason';if(S.ph==='reg'){const left=S.sch.length-S.wk-1;return 'Week '+(S.wk+1)+(left<=0?' · Rivalry week':' of '+S.sch.length)}if(S.ph==='ccg')return 'Conference title week';return (S.ph==='po0'?'':'Playoff · ')+(['First round','Quarterfinals','Semifinals','Title game'][+S.ph[2]]||'Postseason')}
+function phaseChip(){if(S.ph==='off')return 'Offseason';if(S.ph==='reg'){const left=S.sch.length-S.wk-1;return 'Week '+(S.wk+1)+(left<=0?' · Rivalry week':' of '+S.sch.length)}if(S.ph==='ccg')return 'Conference title week';return (['Playoff round 1','Quarterfinals','Semifinals','Title game'][+S.ph[2]]||'Postseason')}
 function navDot(k,tab){if(k===tab)return '';if(k==='home'&&S.ev&&uGame())return '<i class="dot"></i>';if(k==='recruit'&&S.ph!=='off'&&S.hrs>=5&&S.pool.some(p=>p.b&&p.cm==null))return '<i class="dot"></i>';if(k==='legacy'&&Object.keys(UPG).some(x=>upLvl(x)<UPG[x].max&&S.pts>=upCost(x)))return '<i class="dot"></i>';return ''}
 function ctaBar(){const u=S.u,gm=uGame();if(gm){const op=oth(gm,u);return `<div class="cta"><div class="nx">${badge(op,30)}<div class="grow"><div class="lab">${S.ph==='reg'?'Week '+(S.wk+1):esc(gLabel(gm))}${gm.rv?' · Rivalry':''}</div><b>${gm.h===u||neutral(gm)?'vs':'@'} ${rkTag(op)}${tn(op)}</b></div></div><button class="btn gh" data-a="sim">Sim</button><button class="btn pri" data-a="play">${ico('play',20)}Play</button></div>`}
   return `<div class="cta"><div class="nx"><div class="grow"><div class="lab">${esc(roundName())}</div><b>${idleMsg()[0]}</b></div></div><button class="btn pri" data-a="adv">${ico('ff',20)}Sim ${S.ph==='reg'?'week':'round'}</button></div>`}
@@ -1185,7 +1197,7 @@ function playerSheet(id){const x=S.ros.find(p=>p.i===id);if(!x)return '';const C
 function sugOff(g){const fgd=g.ytg+17,u=S.u,lead=g.s[u]-g.s[oth(g,u)],late=(g.q===2||g.q===4)&&g.t<=150&&lead<0;if(g.down===4){if(g.dist<=1&&g.ytg<=60&&g.ytg>3)return g.dist<=1?'ri':'ps';return fgd<=52?'fg':'punt'}if(late)return g.dist>=10?'pd':'ps';if(g.dist<=3)return 'ri';if(g.dist>=8)return 'ps';return g.down===1?'pa':'ro'}
 function sugDef(g){return g.dist<=3?'rs':g.dist>=8?'cv':g.down===3?'bz':'bl'}
 function introView(g,rc){const A=T(g.a),H=T(g.h),u=S.u,row=(l,a,h)=>{const m=Math.max(a,h);return `<div class="ibr"><b class="${a>=h?'lead':''}">${a}</b><div class="bar rev"><i style="width:${cl((a-40)/58*100,4,100).toFixed(0)}%;background:${vis(A)}"></i></div><span class="l">${l}</span><div class="bar"><i style="width:${cl((h-40)/58*100,4,100).toFixed(0)}%;background:${vis(H)}"></i></div><b class="${h>=a?'lead':''}">${h}</b></div>`};
-  const col=(id,c)=>`<div class="icol ${c}" style="background:linear-gradient(${c==='a'?'115deg':'245deg'},${esc(T(id).c1)},color-mix(in srgb,${esc(T(id).c1)} 45%,#000))">${badge(id,92)}<div class="in${T(id).n.length>12?' lg':''}">${tn(id)}</div><div class="ir">${S.rk[id]<=25?'#'+S.rk[id]+' · ':''}${recStr(id,rc)}</div></div>`;
+  const col=(id,c)=>`<div class="icol ${c}" style="background:linear-gradient(${c==='a'?'115deg':'245deg'},${esc(T(id).c1)},color-mix(in srgb,${esc(T(id).c1)} 45%,#000))">${badge(id,92)}<div class="in${T(id).n.length>10?' lg':''}">${tn(id)}</div><div class="ir">${S.rk[id]<=25?'#'+S.rk[id]+' · ':''}${recStr(id,rc)}</div></div>`;
   return `<div class="intro" data-a="skip"><div class="ilab lab">${esc(g.lab||'')}</div><div class="icols">${col(g.a,'a')}<div class="ivs">VS</div>${col(g.h,'h')}</div><div class="ibars">${row('Offense',A.off,H.off)}${row('Defense',A.def,H.def)}${row('Overall',ovr(g.a),ovr(g.h))}</div><div class="iskip lab">Tap to kick off</div></div>`}
 
 /* ---------- actions ---------- */

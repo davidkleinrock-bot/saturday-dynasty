@@ -2,12 +2,15 @@
 /* Conference names live in the save (S.cfn) so old 4-conference dynasties and the current league both work. */
 const cfN=c=>((S&&S.cfn)||CONF)[c]||'Conference',cfS=c=>cfN(c).split(' ')[0];
 const cfIds=c=>S.T.filter(t=>t.cf===c).map(t=>t.id);
+const newTeam=(d,id)=>({id,n:d[0],m:'',ab:d[2],c1:d[3],c2:d[4],cf:d[6],rg:d[7],pr:d[5],bp:d[5],fac:cl(Math.round((d[5]-50)/9)+ri(-1,1),1,5),aca:ri(1,5),riv:null,tr:null,off:cl(d[5]+ri(-3,3),50,95),def:cl(d[5]+ri(-3,3),50,95)});
+/* Rivalries and trophies for the current league; at[k] is the team sitting in TD0 slot k. */
+function setRivals(at){const pair=(A,B,tr)=>{if(!A||!B)return;A.riv=B.id;B.riv=A.id;A.tr=B.tr=tr};let b=0;
+  for(const c of LEAGUE){c[2].forEach((tr,k)=>pair(at[b+2*k],at[b+2*k+1],tr));b+=c[1].length}
+  const ix=n=>at[TD0.findIndex(d=>d[0]===n)];for(const [x,y,tr] of XRIV)pair(ix(x),ix(y),tr)}
 function newDynasty(coach,uid,cust){
-  S={v:SAVE_V,at:0,yr:2027,pid:0,u:uid,T:TD0.map((d,i)=>({id:i,n:d[0],m:'',ab:d[2],c1:d[3],c2:d[4],cf:d[6],rg:d[7],pr:d[5],bp:d[5],fac:cl(Math.round((d[5]-50)/9)+ri(-1,1),1,5),aca:ri(1,5),riv:null,tr:null,off:cl(d[5]+ri(-3,3),50,95),def:cl(d[5]+ri(-3,3),50,95)})),cfn:CONF.slice(),
+  S={v:SAVE_V,at:0,yr:2027,pid:0,u:uid,T:TD0.map(newTeam),cfn:CONF.slice(),
     coach:{n:coach||'Coach',rep:35,w:0,l:0,nt:0,cc:0,bw:0,po:0,yrs:0,sec:60,ten:0,rw:0,rl:0,jobs:[uid]},pts:20,up:{str:0,rec:0},idn:null,ev:null,mod:{off:0,def:0},wkey:0,hist:[],champs:[],rec:{},news:[],ph:'reg',wk:0,hrs:50,pool:[],ros:[],sch:[],ccg:[],fr:[],po:[[],[],[]],bowl:null,bowls:[],live:null,rk:{},prk:{}};
-  const byN={};for(const t of S.T)byN[t.n]=t;const pair=(A,B,tr)=>{if(!A||!B)return;A.riv=B.id;B.riv=A.id;A.tr=B.tr=tr};let b=0;
-  for(const c of LEAGUE){c[2].forEach((tr,k)=>pair(S.T[b+2*k],S.T[b+2*k+1],tr));b+=c[1].length}
-  for(const [x,y,tr] of XRIV)pair(byN[x],byN[y],tr);
+  setRivals(S.T);
   if(cust){const t=T(uid);if(cust.n)t.n=cust.n;if(cust.ab)t.ab=cust.ab.toUpperCase().slice(0,4);if(cust.c1)t.c1=cust.c1;if(cust.c2)t.c2=cust.c2}
   S.ros=genRoster(T(uid));for(const f of MIG)f(S);calcUR();newSeason();
 }

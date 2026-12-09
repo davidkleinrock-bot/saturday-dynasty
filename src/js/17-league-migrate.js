@@ -24,4 +24,13 @@ MIG.push(s=>{
   for(const c of s.champs||[])if(nm(c.id))c.n=nm(c.id);
   for(const h of s.hist||[]){const d=V1T[h.id];if(d&&h.n===d[0]&&nm(h.id)&&s.T.length===V1T.length)h.n=nm(h.id)}
 });
-Object.assign(TEST,{V1T});
+/* Optional, offseason only: move an old 40-team dynasty into the current league. The 40 schools keep their ids, names, colors,
+   ratings and history and take the conference seats of the schools they were renamed after; the rest of the league joins as new teams. */
+const canExpand=()=>!!S&&S.T.length===V1T.length&&S.cfn.length===V1CF.length&&S.cfn.every((n,i)=>n===V1CF[i]);
+function expandLeague(){if(!canExpand()||S.ph!=='off')return false;const at=[],used=new Set(S.T.map(t=>t.n)),n0=S.T.length;
+  for(const t of S.T){const k=TD0.findIndex(d=>d[0]===V1T[t.id][5]);if(k<0||at[k])return false;at[k]=t}
+  TD0.forEach((d,k)=>{let t=at[k];if(t){t.cf=d[6];t.rg=d[7];t.bp=d[5]}else{t=at[k]=newTeam(d,S.T.length);if(used.has(t.n))t.n+=' Tech';S.T.push(t);for(const r of [S.rk,S.prk,S.ck,S.pck,S.pw])if(r)r[t.id]=S.T.length}});
+  setRivals(at);S.cfn=CONF.slice();S.lgx=S.yr;news(`The league grows to ${S.T.length} schools in ${S.cfn.length} conferences. ${tn(S.u)} join the ${esc(cfN(T(S.u).cf))}.`);return S.T.length>n0}
+ACT.expand=()=>{if(!canExpand()||S.ph!=='off')return;if(!UI.xp){UI.xp=1;render();return}UI.xp=0;if(expandLeague()){save();render();toast('Welcome to the '+cfN(T(S.u).cf))}};
+addSlot('legacy.league',()=>canExpand()?`<details class="set" data-k="lg" ${(UI.dk||{}).lg||UI.xp?'open':''}><summary>League</summary><div><p class="mu sm">This dynasty plays in the original 40-school, 4-conference league. You can move it into the ${TD0.length}-school national league with ${CONF.length} conferences. Your schools keep their names, colors, ratings and history. Conferences, rivalries and trophies change, and it cannot be undone.</p>${S.ph==='off'?`<button class="btn sm" data-a="expand" style="margin-bottom:14px;${UI.xp?'background:#a4161a;color:#fff;border-color:#a4161a':''}">${UI.xp?'Tap again to expand':'Expand the league'}</button>`:'<p class="mu sm" style="margin-bottom:14px">Available in the offseason, before you start the next year.</p>'}</div></details>`:'');
+Object.assign(TEST,{V1T,expandLeague,canExpand});

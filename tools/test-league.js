@@ -86,5 +86,12 @@ module.exports=function(ok,load,FILE){
         ok([S.po[0][0],S.po[0][1]].map(win).sort().join()===[S.po[1][0].h,S.po[1][0].a].sort().join(),f+' old bracket pairings');if(hadBowl)ok(S.bowl.hs!=null,f+' user bowl was played')}
       ok(S.off&&S.champs[0].id===win(S.po[2][0])&&typeof S.off.post==='string'&&S.off.post.length>3,f+' season wraps up: '+(S.off&&S.off.post));views(T,f+' off');
       T.nextYear();schedule(T,f+' next');const r=season(T,f+' next',true);ok(T.S.seed.length===12,f+' next season uses 12 teams')}
+    else if(S.ph==='off'||f.includes('custom')){ // optional league expansion at the offseason
+      ok(T.canExpand()&&!(S.ph!=='off'&&T.expandLeague()),f+' expansion only in the offseason');let n=0;while(T.S.ph!=='off'&&n++<40)simWeek(T);
+      const names=S.T.map(t=>t.n),hist=JSON.stringify([S.hist,S.champs,S.coach,S.rec]),u=S.u;ok(T.expandLeague(),f+' expands');ok(!T.expandLeague()&&!T.canExpand(),f+' expands once');
+      ok(S.T.length===72&&S.cfn.length===8&&S.T.every((t,i)=>t.id===i)&&names.every((x,i)=>S.T[i].n===x)&&S.u===u,f+' keeps ids and names after expansion');
+      ok(new Set(S.T.map(t=>t.n)).size===72&&S.cfn.every((_,c)=>S.T.filter(t=>t.cf===c).length===9),f+' nine schools per conference');
+      ok(S.T.every(t=>t.riv!=null&&S.T[t.riv].riv===t.id&&t.tr===S.T[t.riv].tr),f+' rivalries rebuilt');ok(JSON.stringify([S.hist,S.champs,S.coach,S.rec])===hist,f+' history untouched');
+      views(T,f+' expanded off');T.nextYear();schedule(T,f+' expanded');season(T,f+' expanded',true);views(T,f+' expanded end');T.nextYear();ok(T.S.T.length===72,f+' stays expanded')}
     else if(S.ph==='reg'&&f.includes('fresh')){season(T,f,true);T.nextYear();schedule(T,f+' y2')}}
 };
