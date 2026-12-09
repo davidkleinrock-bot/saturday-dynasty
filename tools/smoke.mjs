@@ -21,7 +21,7 @@ if(import.meta.url===`file://${process.argv[1]}`){
   for(let y=0;y<n;y++){
     const yr=T.S.yr;
     while(T.S.yr===yr&&guard++<5000){
-      if(T.S.ph==='off'){if(T.S.off.step<4)T.act('next');else T.act('stay');continue}
+      if(T.S.ph==='off'){if(T.S.off.step<T.offSteps().length-1)T.act('next');else T.act('stay');continue}
       const g=T.uGame();if(g){T.act('sim');continue}
       T.completeRound();
     }
