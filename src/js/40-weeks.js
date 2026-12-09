@@ -4,7 +4,7 @@ function finishUser(g){const gm=uGame();if(!gm){S.live=null;return}gm.hs=g.s[gm.
   const won=winner(gm)===S.u,op=oth(gm,S.u),us=g.s[S.u],them=g.s[op];const lab=gLabel(gm);
   let pts=won?10+(S.rk[op]<=25?6:0)+(gm.rv?8:0)+(S.ph==='po3'||S.ph==='p4'?40:gm.b||(S.ph==='po1'&&gm.n)?15:isPost()?20:S.ph==='ccg'?25:0):2;S.pts+=pts;
   if(gm.rv){if(won)S.coach.rw++;else S.coach.rl++;news(`${won?tn(S.u)+' keep':tn(op)+' take'} the ${esc(T(S.u).tr)}.`)}
-  const vis=S.pool.filter(p=>p.vs);for(const p of vis){p.vs=0;const g2=(won?rf(30,45):rf(8,15))*rMult(p)*(gm.rv?1.25:1);p.ui+=g2}
+  const vis=S.pool.filter(p=>p.vs);for(const p of vis){p.vs=0;const g2=(won?rf(30,45):rf(8,15))*rMult(p)*(gm.rv?1.25:1)*(1+coachBonus('visit'));p.ui+=g2}
   if(vis.length)news(`${vis.length} recruit${vis.length>1?'s':''} on campus saw a ${won?'win. Big boost to interest':'loss. Interest barely moved'}.`);
   S.lastRes={won,us,them,op,lab,ot:gm.ot,rk:S.rk[op],pts};news(`${won?'Win':'Loss'}: ${tn(S.u)} ${us}, ${rkTag(op)}${tn(op)} ${them}${gm.ot?' (OT)':''}. ${lab}.`);
   emit('userGameDone',gm,g,won);

@@ -63,4 +63,5 @@ if(import.meta.url===`file://${process.argv[1]}`){
   const r=playSeason('stacked');ok(r.userPO,'stacked user team makes the 12-team playoff');
   ok(/National champions|Lost in the/.test(T.S.hist[0].post),'user played in the playoff: '+T.S.hist[0].post);
   console.log('OK');
+  await import('./test-program.mjs');
 }

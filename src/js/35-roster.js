@@ -98,8 +98,9 @@ on('preEndSeason',()=>{ensureAll();const tg=teamGP();S._rs=0;S._tro=[];
   S.ros=S.ros.filter(p=>!p.tro);
   for(const p of S.ros){if(!p.rsd&&(p.gp||0)<=4){p.rsd=1;p.rsy=S.yr;p.y--;S._rs++}}
   if(S._tro.length)news(`${S._tro.length} ${tn(S.u)} player${S._tro.length>1?'s':''} entered the transfer portal.`)});
-function progressRoster(){const prog=[],tr={ups:[],gains:[],rs:S._rs||0},gm=growthMult()*(1+.1*((S.up||{}).str||0));
-  for(const p of S.ros){ensureP(p);const b=p.o,d0=p.dt,s0=b-(p.sg||0);const gain=Math.round((Math.max(0,p.pt-p.o)*.27*rf(.4,1.3)+rf(-1,2.5))*OFFM[p.dt]*gm);p.o=cl(p.o+gain,38,p.pt);
+function progressRoster(){const prog=[],tr={ups:[],gains:[],rs:S._rs||0},gm=growthMult()*(typeof coachBonus==='function'?1:1+.1*((S.up||{}).str||0));// coachBonus('growth') already counts strength staff/equipment
+
+  for(const p of S.ros){ensureP(p);const b=p.o,d0=p.dt,s0=b-(p.sg||0);const gain=Math.round((Math.max(0,p.pt-p.o)*.27*rf(.4,1.3)+rf(-1,2.5))*OFFM[p.dt]*gm*(p.y<=2&&typeof coachBonus==='function'?1+(+coachBonus('growthYoung')||0):1));p.o=cl(p.o+gain,38,p.pt);
     const strong=((p.gs||0)>=6&&((p.sxp||0)>=40||(p.sg||0)>=2))||(p.sg||0)>=3;
     if(p.dt<3&&strong&&R()<[.3,.2,.12][p.dt]){p.dt++;if(p.dt>=2)p.dv=2;else if(p.dv===0)p.dv=1}
     p.hist.push({yr:S.yr,y:Math.max(1,p.y),o:s0,a:p.o,gp:p.gp||0,gs:p.gs||0,ln:typeof sline==='function'?sline(p):''});if(p.hist.length>6)p.hist.shift();

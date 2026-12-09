@@ -20,8 +20,10 @@ const RCAP=12,BOARD_MAX=35,OFFWKS=4,VISMAX=4,ROSTER_MAX=64;
 const RACT={sm:{n:'Social media',s:'Social',h:1,g:2},dm:{n:'Direct message',s:'DM',h:2,g:3.8},fam:{n:'Contact family',s:'Family',h:4,g:7},house:{n:'Send the house',s:'House',h:8,g:11.5}};
 const RSELL={soft:{n:'Soft sell',h:3},hard:{n:'Hard sell',h:6}};
 const RCOST={scout:2,offer:1,visit:6,sway:5};
-const NILX=[0,1,2,3,5,8];
-const ARCH={QB:['Pocket passer','Dual threat','Field general'],RB:['Power back','Speed back','Receiving back'],WR:['Deep threat','Route runner','Possession'],TE:['Blocker','Vertical threat','Possession'],OL:['Pass protector','Road grader','Agile'],DL:['Speed rusher','Power rusher','Run stopper'],LB:['Field general','Coverage','Run stopper'],CB:['Man to man','Zone','Slot'],S:['Center field','Run support','Hybrid'],K:['Power leg','Accurate'],P:['Power leg','Accurate']};
+const NILX=[0,2,4,6,10,16];
+const portalCap=()=>{const v=typeof setting==='function'?setting('portal'):null;return v==null?99:+v};
+const portalIn=()=>S.pool.filter(p=>p.tp&&p.cm===S.u).length;
+const PARCH={QB:['Pocket passer','Dual threat','Field general'],RB:['Power back','Speed back','Receiving back'],WR:['Deep threat','Route runner','Possession'],TE:['Blocker','Vertical threat','Possession'],OL:['Pass protector','Road grader','Agile'],DL:['Speed rusher','Power rusher','Run stopper'],LB:['Field general','Coverage','Run stopper'],CB:['Man to man','Zone','Slot'],S:['Center field','Run support','Hybrid'],K:['Power leg','Accurate'],P:['Power leg','Accurate']};
 const HTWT={QB:[75,215],RB:[70,205],WR:[73,190],TE:[77,240],OL:[77,300],DL:[76,275],LB:[74,230],CB:[71,185],S:[72,200],K:[71,185],P:[73,195]};
 const TOWNS='Cedar Falls,Riverside,Oak Grove,Fairview,Pine Hill,Lakewood,Mill Creek,Spring Valley,Clayton,Brookfield,Ashland,Greenville,Marion,Franklin,Salem,Clinton,Madison,Georgetown,Arlington,Bristol,Dover,Hudson,Kingston,Milton,Newport,Oxford,Auburn,Dayton,Lexington,Milford,Winchester,Burlington,Manchester,Centerville,Jackson,Troy,Florence,Canton,Monroe,Shelby'.split(',');
 const VSYN=[['QB','WR'],['QB','OL'],['QB','TE'],['RB','OL'],['WR','TE'],['DL','LB'],['LB','S'],['CB','S']];
@@ -43,7 +45,7 @@ const dbOK=p=>!p.db||gN(S.u,p.db.k,p)>=p.db.m;
 const fitMul=g=>cl((g-40)/30,.35,2);
 // Blue-chips are slow to warm to a program well below their level.
 const starGap=p=>cl(1-.35*Math.max(0,p.st-teamPrestige(S.u)-.5),.3,1);
-function rMult(p){return(.85+S.coach.rep/200)*p.fit*starGap(p)*fitMul(fitOf(S.u,p))*(dbOK(p)?1:.35)*(1+(p.nil||0)*.08)}
+function rMult(p){return(.85+S.coach.rep/200)*p.fit*starGap(p)*fitMul(fitOf(S.u,p))*(dbOK(p)?1:.35)*(1+(p.nil||0)*.08)*(1+cbon('recruitPitch'))}
 // A recruit sees less playing time when you already hold commits at his position.
 (gradeMods.pt||(gradeMods.pt=[])).push((id,c)=>{if(id!==S.u||!c||!c.ci||!S.pool)return 0;let n=0;for(const q of S.pool)if(q.cm===S.u&&!q.en&&q.p===c.p&&q.i!==c.i&&q.o>=c.o-3)n++;return -10*n});
 // v1 helpers kept for other files: 1-5 school grade for a topic, and its letter.
@@ -61,7 +63,7 @@ const dvOf=dt=>dt>=2?2:dt===1?1:R()<.2?0:1;
 function mkProspect(st,pos,rg,tp){const base=tp?[0,58,63,68,74,80][st]:[0,46,53,59,66,73][st],x=R(),gb=tp?0:x<.12?-1:x<.84?0:1,o=Math.round(base+rf(0,7)+gb*rf(4,7));
   const dx=R()-(st>=4?.08:0),dt=dx<.5?0:dx<.81?1:dx<.95?2:3,ci={};for(const c of pickCands(st,rg,6))ci[c.id]=rf(0,tp?10:18);
   const hw=HTWT[pos],p={i:++S.pid,f:pick(FN),l:pick(LN),p:pos,st,o,est:tp?o:base+3+ri(-2,2),pt:cl(o+(tp?ri(1,8):ri(8,24)),o,99),gb,dt,dv:dvOf(dt),mo:pickMo(st),rg,fit:+rf(.8,1.25).toFixed(2),pc:+(tp?rf(1.5,2.4):rf(.7,1.6)*(st<3?.8:1)).toFixed(2),
-    ar:ri(0,ARCH[pos].length-1),ht:hw[0]+ri(-2,2),wt:hw[1]+ri(-12,14),hn:ri(0,TOWNS.length-1),ui:0,ci,b:0,fav:0,of:0,v:0,vs:0,vw:0,sc:tp?2:0,pw:-1,cm:null,sg:0,sn:0,sd:0,en:0,lo:0,ac:0,sl:0,sw:0,hw:0,cw:0,mv:0,lg:0,nil:0};
+    ar:ri(0,PARCH[pos].length-1),ht:hw[0]+ri(-2,2),wt:hw[1]+ri(-12,14),hn:ri(0,TOWNS.length-1),ui:0,ci,b:0,fav:0,of:0,v:0,vs:0,vw:0,sc:tp?2:0,pw:-1,cm:null,sg:0,sn:0,sd:0,en:0,lo:0,ac:0,sl:0,sw:0,hw:0,cw:0,mv:0,lg:0,nil:0};
   p.db=pickDb(p);if(tp){p.tp=1;p.y=ri(2,4)}return p}
 function genPool(){const W=S.rw;if(W&&W.os&&!W.os.done)nationalSigningDay();
   S.pool=[];const ps=[];for(const p of POS)for(let i=0;i<PW[p];i++)ps.push(p);const n=Math.round(S.T.length*4.2);
@@ -103,7 +105,7 @@ function rsum(k,p,tx){S.rw.pend.push({k,i:p?p.i:0,tx})}
 /* ----- actions (each returns '' on success or the reason it cannot be done) ----- */
 const canWork=p=>!!p.b&&!p.lo&&!p.sn&&recOpen();
 function spendErr(p,h){if(S.hrs<h)return 'Not enough hours left this week.';if(hrsOn(p)+h>RCAP)return `Max ${RCAP}h on one prospect each week.`;return ''}
-function boardAdd(p){if(p.b)return '';if(p.lo)return 'He has cut his list without you.';if(p.sn)return 'He is locked in.';if(boardN()>=BOARD_MAX)return `Your board is full (${BOARD_MAX}). Remove someone first.`;p.b=1;p.mv=0;return ''}
+function boardAdd(p){if(p.b)return '';if(p.lo)return 'He has cut his list without you.';if(p.sn)return 'He is locked in.';if(p.tp&&portalIn()>=portalCap())return portalCap()?'You have reached the transfer portal cap.':'The transfer portal is off in this league.';if(boardN()>=BOARD_MAX)return `Your board is full (${BOARD_MAX}). Remove someone first.`;p.b=1;p.mv=0;return ''}
 function boardDrop(p){cancelVisit(p);S.hrs+=planCost(p);dropPlan(p);p.b=0;p.fav=0}
 function doScout(p){if(!canWork(p))return 'Add him to your board first.';if(p.sc>=3)return 'Already fully scouted.';const e=spendErr(p,RCOST.scout);if(e)return e;S.hrs-=RCOST.scout;p.hw=(p.hw||0)+RCOST.scout;p.sc++;return ''}
 function doOffer(p){if(!canWork(p))return 'Add him to your board first.';if(p.of)return 'Already offered.';if(offersOut()>=maxOffers())return 'No scholarship offers left to hand out.';const e=spendErr(p,RCOST.offer);if(e)return e;S.hrs-=RCOST.offer;p.hw=(p.hw||0)+RCOST.offer;p.of=1;p.ui+=6*rMult(p);return ''}
@@ -124,18 +126,18 @@ function visitErr(p){if(!canWork(p))return 'He is not on your board.';if(p.vw===
   const c=visitCtx();if(!c.ok)return c.why;if(visitors().length>=VISMAX)return `Only ${VISMAX} official visits a week.`;return spendErr(p,RCOST.visit)}
 function doVisit(p){const e=visitErr(p);if(e)return e;if(p.vw===S.rw.w)return '';S.hrs-=RCOST.visit;p.hw=(p.hw||0)+RCOST.visit;p.vw=S.rw.w;return ''}
 function cancelVisit(p){if(p.vw!==S.rw.w||p.vw===0)return;p.vw=0;S.hrs+=RCOST.visit;p.hw=Math.max(0,(p.hw||0)-RCOST.visit)}
-function resolveVisits(res){const W=S.rw,vs=visitors();if(!vs.length)return;const vb=cbon('recruitVisit'),bon=1+(vb>1?vb/100:vb);let up=0;
+function resolveVisits(res){const W=S.rw,vs=visitors();if(!vs.length)return;const bon=1+cbon('visit');let up=0;
   for(const p of vs){const sy=visitSyn(p,vs),m=res?stakeMult(res.gm):1,g=(res?(res.won?rf(17,25)*m:m>1?-rf(4,9)*m:rf(2,7)):rf(10,15))*rMult(p)*(1+sy)*bon;
     p.ui=Math.max(0,p.ui+g);p.vw=0;p.v=1;if(g>0)up++;const d=Math.round(g/th(p)*100);
     rsum('v',p,`${pnm(p)} visited${res?res.won?' and saw a win':' and saw a loss':''}: interest ${d>=0?'+':''}${d}%${sy>0?' (clicked with other visitors)':sy<0?' (crowded at his position)':''}.`)}
   news(`${vs.length} recruit${vs.length>1?'s':''} on campus ${res?res.won?'saw a win. Big boost to interest':'saw a loss. '+(up?'Interest barely moved':'It hurt'):'toured the facilities'}.`)}
 function visitStakes(){const vs=visitors();if(!vs.length)return null;const gm=uGame(),m=gm?stakeMult(gm):1;return{vs,gm,m,tx:gm?(m>1?`High stakes: a win counts ${m.toFixed(2).replace(/0$/,'')}x, a loss will cost you.`:'A win wows them. A loss barely moves the needle.'):'Quiet campus visit: a steady boost.'}}
 function doNil(p,x){if(typeof budget!=='function'||typeof spendBudget!=='function')return 'No budget.';if(!canWork(p)||!p.of)return 'Offer him first.';if(p.nil>=x)return 'Already promised.';const amt=Math.round(NILX[p.st]*(x-(p.nil||0)));
-  if(budget().left<amt||!spendBudget('nil',amt))return 'Not enough budget left.';p.ui+=th(p)*.07*(x-(p.nil||0));p.nil=x;return ''}
+  if(budget().left<amt||!spendBudget('recruitNil',amt))return 'Not enough budget left.';p.ui+=th(p)*.07*(x-(p.nil||0));p.nil=x;return ''}
 
 /* ----- the weekly step ----- */
 function stageStep(p,cnt){const u=S.u,W=S.rw,t=th(p);let a=ranks(p);if(!a.length)return;
-  const inU=()=>a.some(x=>x.id===u),room=()=>p.of&&dbOK(p)&&spotsLeft()>0;
+  const inU=()=>a.some(x=>x.id===u),room=()=>p.of&&dbOK(p)&&spotsLeft()>0&&(!p.tp||portalIn()<portalCap());
   // A cut keeps the top n schools. You squeeze in if you are close to the line; at the top 5 a school that has not
   // started on him yet is not shut out, at the top 3 everyone outside is.
   const cut=n=>{const ix=a.findIndex(x=>x.id===u);if(ix>=n&&a[ix].v>=.6*a[n-1].v){const me=a.splice(ix,1)[0];a.splice(n-1,0,me)}
@@ -183,7 +185,7 @@ function addSignee(p){const np=newPlayer(p.p,p.o,p.tp?p.y:1);np.f=p.f;np.l=p.l;n
 // National signing day: everyone left makes his choice, your late signees and transfers join the roster,
 // and prospects nobody signed walk on.
 function nationalSigningDay(){const W=S.rw,os=W.os,u=S.u;if(!os||os.done)return;resolveVisits(null);const here=os.u0===u;
-  for(const p of S.pool){if(p.cm==null){const t=th(p),w=ranks(p).find(x=>x.id===u?(here&&p.of&&dbOK(p)&&x.v>=.6*t&&spotsLeft()>0):x.v>=.45*t&&(p.st>2||p.tp||(p.i%3)>0));if(w)p.cm=w.id}
+  for(const p of S.pool){if(p.cm==null){const t=th(p),w=ranks(p).find(x=>x.id===u?(here&&p.of&&dbOK(p)&&x.v>=.6*t&&spotsLeft()>0&&(!p.tp||portalIn()<portalCap())):x.v>=.45*t&&(p.st>2||p.tp||(p.i%3)>0));if(w)p.cm=w.id}
     if(p.cm!=null){p.sn=1;p.sg=4;if(!p.sd)p.sd=2}dropPlan(p);p.vw=0}
   let late=0,walk=0;
   if(here){for(const p of S.pool)if(p.cm===u&&!p.en){addSignee(p);late++}
@@ -192,8 +194,7 @@ function nationalSigningDay(){const W=S.rw,os=W.os,u=S.u;if(!os||os.done)return;
     calcUR()}
   const cr=classRanks();W.cr=cr.slice(0,10);os.rank=cr.findIndex(x=>x.id===u)+1;os.late=late;os.walk=walk;os.done=1;W.sum=W.pend;W.pend=[];
   if(S.off&&here){S.off.cls=commits().map(p=>({n:p.f+' '+p.l,p:p.p,st:p.st,o:p.o,dt:p.dt,tp:p.tp?1:0}));S.off.clsRank=os.rank;S.off.walk=walk;S.off.nsd=1}
-  news(`National signing day: ${tn(u)} sign the #${os.rank} class.`);
-  if(typeof addXP==='function'&&here)try{addXP(os.rank<=5?60:os.rank<=10?40:os.rank<=25?20:8,'Recruiting class #'+os.rank)}catch(e){}}
+  news(`National signing day: ${tn(u)} sign the #${os.rank} class.`);}
 // endSeason calls this. Committed recruits are locked in and enroll; the rest are decided in the offseason weeks.
 function signingDay(){for(const p of S.pool)if(p.cm===S.u){p.sn=1;p.sg=4;dropPlan(p)}}
 on('endSeason',o=>{const W=S.rw,u=S.u;
@@ -208,7 +209,7 @@ on('newSeason',()=>{for(const x of S.ros)if(x.wo)delete x.wo});
 function autoRecruit(){const u=S.u,W=S.rw;if(!recOpen())return;const ps=teamPrestige(u),need=needMap(),hr=treg(T(u));
   for(const p of S.pool)if(p.b&&(p.lo||(p.sn&&p.cm!==u)))boardDrop(p);
   const val=p=>p.st*10*starGap(p)+(need[p.p]>0?12:0)+(fitOf(u,p)-60)*.3+(dbOK(p)?0:-25)+(p.rg===hr?5:0)-Math.max(0,p.st-ps-1)*14+(p.tp?6:0)+(p.fav?30:0);
-  if(boardN()<BOARD_MAX){const av=S.pool.filter(p=>!p.b&&!p.lo&&p.cm==null&&!p.sn).map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0]);for(const [,p] of av){if(boardN()>=BOARD_MAX)break;p.b=1}}
+  if(boardN()<BOARD_MAX){const pok=portalIn()<portalCap(),av=S.pool.filter(p=>!p.b&&!p.lo&&p.cm==null&&!p.sn&&(!p.tp||pok)).map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0]);for(const [,p] of av){if(boardN()>=BOARD_MAX)break;p.b=1}}
   const pri=p=>{const t=th(p),me=p.ui/t,rv=topRival(p).v/t;return val(p)+45*Math.min(1,me)-(p.cm!=null&&p.cm!==u?18:0)-(rv>.8&&me<rv-.3?40:0)};
   const tg=S.pool.filter(p=>canWork(p)).map(p=>[pri(p),p]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
   for(const p of tg){S.hrs+=planCost(p);const sw=p.sw;dropPlan(p);if(sw&&S.hrs>=RCOST.sway){p.sw=sw;S.hrs-=RCOST.sway}}
@@ -232,6 +233,6 @@ onUpgrade(S=>{const W=S.rw||(S.rw={});W.w??=1;W.sum??=[];W.pend??=[];W.esd??=0;W
       else{p.sg=off?4:3;p.sn=off?1:0;p.sd=off?2:0;p.en=off&&p.cm===S.u?1:0}
       p.vw=p.vs?W.w:0;p.vs=0}
     p.mo??=pickMo(p.st);p.db??=pickDb(p);p.dt??=0;p.dv??=dvOf(p.dt);p.gb??=0;p.pc??=+rf(.7,1.6).toFixed(2);p.fit??=1;p.ui??=0;p.ci??={};p.est??=p.o;p.rg??=0;
-    p.ar??=ri(0,ARCH[p.p].length-1);p.ht??=HTWT[p.p][0]+ri(-2,2);p.wt??=HTWT[p.p][1]+ri(-12,14);p.hn??=ri(0,TOWNS.length-1);
+    p.ar??=ri(0,PARCH[p.p].length-1);p.ht??=HTWT[p.p][0]+ri(-2,2);p.wt??=HTWT[p.p][1]+ri(-12,14);p.hn??=ri(0,TOWNS.length-1);
     p.sg??=0;p.sn??=0;p.sd??=0;p.en??=0;p.lo??=0;p.fav??=0;p.ac??=0;p.sl??=0;p.sw??=0;p.hw??=0;p.vw??=0;p.cw??=W.w;p.mv??=0;p.lg??=0;p.nil??=0;p.sc??=0;p.b??=0;p.of??=0;p.v??=0}
   if(!(S.hrs>=0))S.hrs=0});
