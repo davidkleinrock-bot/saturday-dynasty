@@ -25,8 +25,8 @@ function endSeason(){
   let walk=0;for(const p of POS){let n=S.ros.filter(x=>x.p===p).length;while(n<NEED[p]){const w=newPlayer(p,ri(44,50)+T(u).pr*.12,1);w.st=1;S.ros.push(w);n++;walk++}}
   if(S.ros.length>64){S.ros.sort((a,b)=>b.o-a.o);const keep=[];const cnt={};for(const p of S.ros){cnt[p.p]=(cnt[p.p]||0)+1;if(keep.length<64||cnt[p.p]<=NEED[p.p])keep.push(p)}S.ros=keep}
   // class ranks and CPU teams
-  const cs={};for(const p of S.pool)if(p.cm!=null)cs[p.cm]=(cs[p.cm]||0)+p.st**1.4;const clsRank=S.T.map(t=>t.id).sort((a,b)=>(cs[b]||0)-(cs[a]||0)).indexOf(u)+1;
-  for(const t of S.T){if(t.id===u)continue;const tgt=56+(t.pr-40)*.6+((cs[t.id]||0)-13)*.25;t.off=cl(Math.round(t.off*.62+tgt*.38+rf(-4,4)),45,96);t.def=cl(Math.round(t.def*.62+tgt*.38+rf(-4,4)),45,96)}
+  const cs={};for(const p of S.pool)if(p.cm!=null)cs[p.cm]=(cs[p.cm]||0)+p.st**1.4;const csAvg=Object.values(cs).reduce((a,b)=>a+b,0)/Math.max(1,S.T.length);const clsRank=S.T.map(t=>t.id).sort((a,b)=>(cs[b]||0)-(cs[a]||0)).indexOf(u)+1;
+  for(const t of S.T){if(t.id===u)continue;const tgt=56+(t.pr-40)*.6+((cs[t.id]||0)-csAvg)*.25;t.off=cl(Math.round(t.off*.62+tgt*.38+rf(-4,4)),45,96);t.def=cl(Math.round(t.def*.62+tgt*.38+rf(-4,4)),45,96)}
   calcUR();const ovrA=ovr(u);
   // jobs
   const fired=c.sec<15&&c.ten>=2;let offers=[];const others=S.T.filter(t=>t.id!==u);

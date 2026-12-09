@@ -9,7 +9,7 @@ const RBOARD=35,RCAP=50;
 const RMOT={win:'Contender',brand:'Brand exposure',pro:'Pro potential',pt:'Playing time',home:'Close to home',aca:'Academics',fac:'Facilities',coach:'Coach stability',conf:'Conference',trad:'Tradition',life:'Campus life',gday:'Gameday'};
 const hsh=(a,b)=>{let x=Math.imul((a|0)+1,374761393)+Math.imul((b|0)+7,668265263);x=Math.imul(x^(x>>>13),1274126177);return ((x^(x>>>16))>>>0)%1000/1000};
 /* Home recruiting region of a team (the league module may add t.rg; older saves use the conference). */
-const trg=id=>{const t=T(id);return (((t.rg??t.cf)|0)%REG.length+REG.length)%REG.length};
+const trg=id=>{if(typeof teamRg==='function')return teamRg(id);const t=T(id);return (((t.rg??t.cf)|0)%REG.length+REG.length)%REG.length};
 const pstarT=id=>pstar(T(id).pr);
 const RG={
   win:id=>{const r=S.rk[id]||99,n=S.T.length;return Math.max(r<=n*.125?5:r<=n*.3?4:r<=n*.6?3:r<=n*.8?2:1,pstarT(id)-1)},
