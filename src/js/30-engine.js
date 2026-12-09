@@ -5,7 +5,7 @@ function setPos(g,id,y){g.pos=id;g.ytg=g.ot?25:y;g.down=1;g.dist=Math.min(10,g.y
 function give(g,id,y){if(g.ot){g.otn++;if(g.otn%2===0){if(g.s[g.h]!==g.s[g.a]){g.over=true;return}g.ot++;if(g.otn>24){g.s[R()<.5?g.h:g.a]+=3;g.over=true;return}}}setPos(g,id,y)}
 function lg(g,tx){if(!g.quiet){g.log.unshift({q:g.ot?'OT':'Q'+g.q,t:g.ot?'':clock(g.t),tx});if(g.log.length>60)g.log.length=60}}
 const clock=t=>Math.floor(Math.max(0,t)/60)+':'+String(Math.max(0,t)%60).padStart(2,'0');
-function tick(g,sec){if(g.ot||g.over)return;g.t-=sec;if(g.t>0)return;
+function tick(g,sec){if(g.ot||g.over)return;g.t-=Math.round(sec*clkMul(g));if(g.t>0)return;
   if(g.q===2){g.q=3;g.t=900;setPos(g,g.k2,75);lg(g,`Halftime. ${T(g.k2).ab} get the ball to start the second half.`)}
   else if(g.q===4){if(g.s[g.h]===g.s[g.a]){g.ot=1;g.otn=0;g.t=0;setPos(g,R()<.5?g.h:g.a,25);lg(g,`Tied at the end of regulation. Overtime! ${T(g.pos).ab} ball at the 25.`)}else{g.over=true;g.t=0}}
   else{g.q++;g.t=900}}
@@ -17,7 +17,7 @@ function wrRecv(g,id,oc){const r=roster(g,id),w=oc==='pd'?[40,30,18,8,4]:oc==='p
 function spot(g){return g.ytg>50?T(g.pos).ab+' '+(100-g.ytg):g.ytg===50?'midfield':T(oth(g,g.pos)).ab+' '+g.ytg}
 function play(g,oc,dc){
   if(g.over)return;const o=g.pos,d=oth(g,o),ro=roster(g,o),rd=roster(g,d);let e=(T(o).off-T(d).def)/10+(o===g.h?.15:-.15);
-  if(hasU(g)){const id=S.idn&&S.idn.until>S.wk&&S.ph==='reg'?S.idn.k:null;if(o===S.u){e+=S.mod.off/10;if(id==='run'&&(oc==='ri'||oc==='ro'))e+=.25;if(id==='pass'&&(oc==='ps'||oc==='pd'||oc==='pa'))e+=.25}if(d===S.u){e-=S.mod.def/10;if(id==='def')e-=.2}}
+  if(hasU(g)){const id=S.idn&&S.idn.until>S.wk&&S.ph==='reg'?S.idn.k:null;if(o===S.u){e+=S.mod.off/10;if(id==='run'&&(oc==='ri'||oc==='ro'))e+=.25;if(id==='pass'&&(oc==='ps'||oc==='pd'||oc==='pa'))e+=.25}if(d===S.u){e-=S.mod.def/10;if(id==='def')e-=.2}e+=gameEdge(g,o,d,oc)}
   let tx='',sec=ri(25,36),y=null;
   const late=(g.q===2||g.q===4)&&g.t<=150&&!g.ot;
   if(late&&g.s[o]<g.s[d])sec=ri(9,16);else if(g.q===4&&g.s[o]>g.s[d])sec=ri(34,42);

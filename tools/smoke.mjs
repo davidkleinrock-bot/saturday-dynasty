@@ -29,4 +29,5 @@ if(import.meta.url===`file://${process.argv[1]}`){
   }
   for(const v of T.views()){try{v(T.recs())}catch(e){if(!/live|g is/.test(e.message))console.log('view error',v.name,e.message)}}
   console.log('OK');
+  await import('./test-program.mjs');
 }
