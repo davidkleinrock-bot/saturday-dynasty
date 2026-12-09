@@ -1,5 +1,5 @@
 /* ---------- game engine ---------- */
-function newGame(h,a,quiet){const g={h,a,s:{[h]:0,[a]:0},q:1,t:900,ot:0,otn:0,pos:h,ytg:75,down:1,dist:10,log:[],over:false,quiet:!!quiet,nm:{},ps:{},bx:{[h]:{py:0,ry:0,to:0},[a]:{py:0,ry:0,to:0}}};const rcv=R()<.5?h:a;g.k2=rcv===h?a:h;setPos(g,rcv,75);if(!quiet)lg(g,`${T(rcv).ab} will receive the opening kickoff.`);return g}
+function newGame(h,a,quiet){const g={h,a,s:{[h]:0,[a]:0},q:1,t:900,ot:0,otn:0,pos:h,ytg:75,down:1,dist:10,log:[],over:false,quiet:!!quiet,nm:{},ps:{},bx:{[h]:{py:0,ry:0,to:0},[a]:{py:0,ry:0,to:0}}};gdFill(g);const rcv=R()<.5?h:a;g.k2=rcv===h?a:h;setPos(g,rcv,75);if(!quiet)lg(g,`${T(rcv).ab} will receive the opening kickoff.`);return g}
 const oth=(g,id)=>id===g.h?g.a:g.h;
 function setPos(g,id,y){g.pos=id;g.ytg=g.ot?25:y;g.down=1;g.dist=Math.min(10,g.ytg)}
 function give(g,id,y){if(g.ot){g.otn++;if(g.otn%2===0){if(g.s[g.h]!==g.s[g.a]){g.over=true;return}g.ot++;if(g.otn>24){g.s[R()<.5?g.h:g.a]+=3;g.over=true;return}}}setPos(g,id,y)}
@@ -15,35 +15,36 @@ function roster(g,id){if(id!==S.u){if(!g.nm[id]){const n=()=>({n:pick(FN)+' '+pi
 function cr(g,who,k,v){if(who&&who.id){const o=g.ps[who.id]||(g.ps[who.id]={});o[k]=(o[k]||0)+v}}
 function wrRecv(g,id,oc){const r=roster(g,id),w=oc==='pd'?[40,30,18,8,4]:oc==='pa'?[30,24,16,18,12]:[28,22,15,18,17],pool=[r.WR[0],r.WR[1],r.WR[2],r.TE,r.RB[0]];let x=R()*100;for(let i=0;i<5;i++){x-=w[i];if(x<=0)return pool[i]}return pool[0]}
 function spot(g){return g.ytg>50?T(g.pos).ab+' '+(100-g.ytg):g.ytg===50?'midfield':T(oth(g,g.pos)).ab+' '+g.ytg}
-function play(g,oc,dc){
+function play(g,oc,dc,opts){
   if(g.over)return;const o=g.pos,d=oth(g,o),ro=roster(g,o),rd=roster(g,d);let e=(T(o).off-T(d).def)/10+(o===g.h?.15:-.15);
+  const G=gdPre(g,o,d,oc,opts);if(!G)return;e+=G.e; // game day: weather, crowd noise, tempo, matchup lean (94-gameday.js)
   if(hasU(g)){const id=S.idn&&S.idn.until>S.wk&&S.ph==='reg'?S.idn.k:null;if(o===S.u){e+=S.mod.off/10;if(id==='run'&&(oc==='ri'||oc==='ro'))e+=.25;if(id==='pass'&&(oc==='ps'||oc==='pd'||oc==='pa'))e+=.25}if(d===S.u){e-=S.mod.def/10;if(id==='def')e-=.2}}
   let tx='',sec=ri(25,36),y=null;
   const late=(g.q===2||g.q===4)&&g.t<=150&&!g.ot;
   if(late&&g.s[o]<g.s[d])sec=ri(9,16);else if(g.q===4&&g.s[o]>g.s[d])sec=ri(34,42);
-  if(oc==='punt'){const net=Math.round(rf(35,47)+(id=>id===S.u?(S.ur.p-70)/6:0)(o)),sp=g.ytg-net;tx=`Punt of ${Math.min(net,g.ytg)+ri(0,6)} yards.`;sec=8;
+  if(oc==='punt'){const net=Math.round(rf(35,47)+G.pn+(id=>id===S.u?(S.ur.p-70)/6:0)(o)),sp=g.ytg-net;tx=`Punt of ${Math.min(net,g.ytg)+ri(0,6)} yards.`;sec=8;
     if(sp<=0){tx+=' Touchback.';give(g,d,80)}else{tx+=` ${T(d).ab} take over at the ${100-sp>50?T(d).ab+' '+sp:T(o).ab+' '+(100-sp)}.`;give(g,d,100-sp)}}
-  else if(oc==='fg'){const dist=g.ytg+17,pk=cl(1.04-(dist-20)*.019+(tK(o)-72)/250,.05,.985);sec=5;
+  else if(oc==='fg'){const dist=g.ytg+17,pk=cl(1.04-(dist-20)*.019+(tK(o)-72)/250+G.fg,.05,.985);sec=5;
     if(R()<pk){g.s[o]+=3;tx=`${dist}-yard field goal is GOOD.`;give(g,d,75)}else{tx=`${dist}-yard field goal is no good.`;give(g,d,Math.min(80,93-g.ytg))}}
   else{const P=PL[oc];let inc=false,to=false;
     if(P.t==='r'){const rb=oc==='ri'?ro.RB[R()<.75?0:1]:(R()<.12?ro.QB:ro.RB[R()<.8?0:1]);
       y=Math.round(P.m+MX[oc][dc]+e*.9+gs()*P.s);if(R()<(oc==='ro'?.045:.02)+(dc==='bz'?.03:0)+e*.004)y+=ri(12,50);
-      if(R()<.012){const yy=cl(y,0,g.ytg-1);tx=`${rb.n} fumbles after ${yy}! ${T(d).ab} recover.`;cr(g,rb,'ra',1);cr(g,rb,'ry',yy);g.bx[o].ry+=yy;g.bx[o].to++;cr(g,rd.D[3],'ff',1);to=true;give(g,d,cl(100-(g.ytg-yy),1,99))}
+      if(R()<.012*G.fum){const yy=cl(y,0,g.ytg-1);tx=`${rb.n} fumbles after ${yy}! ${T(d).ab} recover.`;cr(g,rb,'ra',1);cr(g,rb,'ry',yy);g.bx[o].ry+=yy;g.bx[o].to++;cr(g,rd.D[3],'ff',1);to=true;give(g,d,cl(100-(g.ytg-yy),1,99))}
       else{y=Math.min(y,g.ytg);cr(g,rb,'ra',1);cr(g,rb,'ry',y);g.bx[o].ry+=y;if(y>=g.ytg)cr(g,rb,'rt',1);
         tx=y>=15?`${rb.n} breaks free on the ${oc==='ri'?'inside':'outside'} run for ${y}!`:y>0?`${rb.n} runs ${oc==='ri'?'up the middle':'to the outside'} for ${y}.`:y===0?`${rb.n} is stopped for no gain.`:`${rb.n} is dropped for a loss of ${-y}.`}}
     else{const qb=ro.QB,rc=wrRecv(g,o,oc);let sk=.045+(dc==='bz'?.07:0)+(oc==='pd'?.025:oc==='pa'?.015:0)-e*.008;if(oc==='ps')sk*=.5;
       if(R()<sk){y=-ri(3,9);tx=`${qb.n} is sacked for a loss of ${-y}.`;cr(g,pick(rd.PR||rd.D),'sk',1);if(g.ytg-y>=100)y=-(99-g.ytg)-1}
-      else if(R()<P.i+(dc==='cv'?.012:0)-e*.004){const air=oc==='pd'?ri(18,38):oc==='pa'?ri(10,22):ri(3,10),sp=g.ytg-air,db=pick(rd.D);cr(g,qb,'pa',1);cr(g,qb,'pi',1);cr(g,db,'di',1);g.bx[o].to++;to=true;
+      else if(R()<P.i+G.i+(dc==='cv'?.012:0)-e*.004){const air=oc==='pd'?ri(18,38):oc==='pa'?ri(10,22):ri(3,10),sp=g.ytg-air,db=pick(rd.D);cr(g,qb,'pa',1);cr(g,qb,'pi',1);cr(g,db,'di',1);g.bx[o].to++;to=true;
         if(R()<.05&&sp>0){tx=`${qb.n} is picked off by ${db.n}, and he takes it back for a TOUCHDOWN!`;g.s[d]+=R()<.97?7:6;give(g,o,75)}
         else{tx=`INTERCEPTED! ${qb.n}'s pass is picked off by ${db.n}.`;give(g,d,sp<=0?80:cl(100-sp,1,99))}}
-      else if(R()<P.c+CX[oc][dc]+e*.035){y=Math.max(oc==='ps'?1:5,Math.round(P.m+MX[oc][dc]+e*1.1+gs()*P.s));if(R()<.045+(dc==='bz'?.03:0))y+=ri(10,40);y=Math.min(y,g.ytg);
+      else if(R()<P.c+G.c+CX[oc][dc]+e*.035){y=Math.max(oc==='ps'?1:5,Math.round(P.m+MX[oc][dc]+e*1.1+gs()*P.s));if(R()<.045+(dc==='bz'?.03:0))y+=ri(10,40);y=Math.min(y,g.ytg);
         cr(g,qb,'pa',1);cr(g,qb,'pc',1);cr(g,qb,'py',y);cr(g,rc,'rc',1);cr(g,rc,'cy',y);g.bx[o].py+=y;if(y>=g.ytg){cr(g,qb,'pt',1);cr(g,rc,'ct',1)}
         tx=oc==='pd'?`${qb.n} goes deep... caught by ${rc.n} for ${y}!`:y>=20?`${qb.n} finds ${rc.n} wide open for ${y}!`:`${qb.n} hits ${rc.n} for ${y}.`}
       else{y=0;inc=true;sec=6;cr(g,qb,'pa',1);tx=`${qb.n}'s pass ${oc==='pd'?'deep ':''}for ${rc.n} falls incomplete.`}}
     if(!to){if(y>=g.ytg){g.s[o]+=6;const ok=R()<.97;if(ok)g.s[o]++;tx+=` TOUCHDOWN ${esc(T(o).m).toUpperCase()}!${ok?'':' The extra point is no good.'}`;give(g,d,75)}
       else if(g.ytg-y>=100){g.s[d]+=2;tx+=' Safety!';give(g,d,65)}
       else{g.ytg-=y;if(y>=g.dist&&!inc){g.down=1;g.dist=Math.min(10,g.ytg);if(y>0)tx+=' First down.'}else{g.down++;if(!inc)g.dist-=y;if(g.down>4){tx+=' Turnover on downs.';give(g,d,100-g.ytg)}}}}}
-  lg(g,tx);g.lastTx=tx;tick(g,sec);
+  lg(g,tx);g.lastTx=tx;sec=gdClock(sec,G);tick(g,sec);gdPost(g,G,tx,sec,oc);
   if(g.over)lg(g,`Final: ${T(g.a).ab} ${g.s[g.a]}, ${T(g.h).ab} ${g.s[g.h]}${g.ot?' (OT)':''}.`);
 }
 function autoOff(g){const o=g.pos,d=oth(g,o),lead=g.s[o]-g.s[d],fgd=g.ytg+17,late=g.q===4&&g.t<360&&!g.ot;
