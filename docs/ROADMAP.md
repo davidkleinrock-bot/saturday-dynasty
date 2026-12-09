@@ -9,7 +9,21 @@ Built from `docs/dynasty-play-report.md`. Status: [ ] planned, [~] in progress, 
 
 ## Wave 1
 - [~] League & teams: state/place-name schools with school colors, no nicknames; bigger league and more conferences; 12-team playoff (byes, on-campus first round), CPU bowl slate, Coaches/Media polls, CFP rankings from November; v1 saves migrated
-- [~] Recruiting: 35-player board, prestige-based weekly hours, scouting stages, gems/busts, three motivations + dealbreaker, funnel (Open/Top 5/Top 3/Verbal/Hard commit) with lockouts and flips, soft/hard sell, visits with position synergy, NIL, Early + National Signing Day
+- [x] Recruiting (`30-recruiting.js`, `31-recruit-actions.js`, `32-portal.js`, `55-view-recruit.js`)
+  - [x] 35-player board; weekly hours from program prestige (1-star 350 to 5-star 1000 in preseason, 45% in-season, 80% in the postseason window) + recruiting staff (+8%/level); 50h per player per week
+  - [x] Prospects: archetype, height/weight, made-up hometown + state by region, pool scaled to league size (~4.5 per team)
+  - [x] Scouting in steps (unscouted/partly/mostly/fully): rating range narrows, motivations revealed, gem/bust, dealbreaker; development trait revealed on signing day
+  - [x] Three motivations from 12 school grades read through `sgT(id,k,p)` / `RG[k]` (a later school-grades module can replace `RG[k]`); green check / red X per motivation; dealbreaker stricter for higher stars
+  - [x] "Set it and forget it" weekly plans: DM / Family / Send the house + Soft / Hard sell with a pitch topic; one-time scout, offer, visit
+  - [x] Funnel Open, Top 5, Top 3, Verbal, Hard commit, Signed; cuts on a per-prospect schedule lock you out for good; Top 3 rivals flip verbals; dealbreaker failure decommits; CPU schools use the same rules
+  - [x] Official visits at home games or open weeks (4 a week), big-game stakes both ways, position synergy
+  - [x] NIL: expected figure per recruit, offers 0-200% from a yearly NIL budget by prestige
+  - [x] Early Signing Day when the regular season ends, National Signing Day at endSeason; class rankings for every team
+  - [x] Weekly recap (`recruitSummary()`), shown on the recruit tab
+  - [x] Transfer portal from Early Signing Day to National Signing Day: CPU transfers with short lists, a few of your own unhappy backups
+  - [x] v1 saves: prospects upgraded in place (board, interest, offers, commits kept)
+  - [ ] Home screen card for the weekly recap (needs a `home` slot from the home view owner)
+  - [ ] Recruiting coach abilities (70h cap), sway pitches, visit activities
 
 ## Wave 2
 - [ ] Program & career: 14 school grades + prestige, athletic director (temperament + 3 goals), job security/hot seat, coach XP/levels/archetypes/abilities, coaching carousel and coordinators

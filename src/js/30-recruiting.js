@@ -117,7 +117,7 @@ function weekEffects(){const gm=roundGames().find(g=>hasU(g)&&g.hs!=null),vis=S.
   if(vn){const won=gm&&gm.h===S.u?winner(gm)===S.u:null;summ(won===false?'dn':'up',`${vn} official visit${vn>1?'s':''}${won==null?' on a quiet campus week':won?' saw a home win':' saw a home loss'}: interest ${vg>=0?'+':''}${Math.round(vg/vn*100)}% each.`)}
   for(const p of S.pool){if(p.cm!=null&&p.stg>=5)continue;
     if(p.b&&p.ac&&!p.lo){const m=rMult(p);let g=CON[p.pc|0].g*rf(.85,1.15)*m;if(p.pp&&p.stg>=1)g+=pitchGain(p,p.pk,p.pp===2)*m;p.ui=Math.max(0,p.ui+g)}
-    for(const id in p.ci){const t=+id;let g=rf(.6,1.4)*(3+T(t).pr/12)*[.6,.9,1.1,1,1][p.stg]*aff(p,t);if(R()<.06)g+=th(p)*.12*aff(p,t);if(p.cm!=null)g*=p.cm===t?.5:.6;p.ci[id]=+(p.ci[id]+g).toFixed(1)}}}
+    for(const id in p.ci){const t=+id;let g=rf(.6,1.4)*(3+T(t).pr/12)*[.6,.9,1.1,1,1][p.stg]*aff(p,t);if(R()<.06)g+=th(p)*.12*aff(p,t);if(p.cm!=null)g*=p.cm===t?.5:p.stg===3?1:.3;p.ci[id]=+(p.ci[id]+g).toFixed(1)}}}
 function cutTo(p,N){const L=plist(p),keep=new Set(L.slice(0,N).map(x=>x.id));if(p.cm!=null)keep.add(p.cm);
   for(const id in p.ci)if(!keep.has(+id))delete p.ci[id];
   if(!p.lo&&!keep.has(S.u)){p.lo=1;if(p.b){summ('lo',`${pName(p)} cut his list to ${N}. You are locked out.`);p.pc=p.pp=0}}}

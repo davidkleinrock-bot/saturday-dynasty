@@ -916,7 +916,7 @@ function weekEffects(){const gm=roundGames().find(g=>hasU(g)&&g.hs!=null),vis=S.
   if(vn){const won=gm&&gm.h===S.u?winner(gm)===S.u:null;summ(won===false?'dn':'up',`${vn} official visit${vn>1?'s':''}${won==null?' on a quiet campus week':won?' saw a home win':' saw a home loss'}: interest ${vg>=0?'+':''}${Math.round(vg/vn*100)}% each.`)}
   for(const p of S.pool){if(p.cm!=null&&p.stg>=5)continue;
     if(p.b&&p.ac&&!p.lo){const m=rMult(p);let g=CON[p.pc|0].g*rf(.85,1.15)*m;if(p.pp&&p.stg>=1)g+=pitchGain(p,p.pk,p.pp===2)*m;p.ui=Math.max(0,p.ui+g)}
-    for(const id in p.ci){const t=+id;let g=rf(.6,1.4)*(3+T(t).pr/12)*[.6,.9,1.1,1,1][p.stg]*aff(p,t);if(R()<.06)g+=th(p)*.12*aff(p,t);if(p.cm!=null)g*=p.cm===t?.5:.6;p.ci[id]=+(p.ci[id]+g).toFixed(1)}}}
+    for(const id in p.ci){const t=+id;let g=rf(.6,1.4)*(3+T(t).pr/12)*[.6,.9,1.1,1,1][p.stg]*aff(p,t);if(R()<.06)g+=th(p)*.12*aff(p,t);if(p.cm!=null)g*=p.cm===t?.5:p.stg===3?1:.3;p.ci[id]=+(p.ci[id]+g).toFixed(1)}}}
 function cutTo(p,N){const L=plist(p),keep=new Set(L.slice(0,N).map(x=>x.id));if(p.cm!=null)keep.add(p.cm);
   for(const id in p.ci)if(!keep.has(+id))delete p.ci[id];
   if(!p.lo&&!keep.has(S.u)){p.lo=1;if(p.b){summ('lo',`${pName(p)} cut his list to ${N}. You are locked out.`);p.pc=p.pp=0}}}
@@ -1219,7 +1219,7 @@ function rRow(p,add){const u=S.u,L=plist(p),rk=myRank(p),lead=L.find(x=>x.id!==u
     <span class="rmeta">${stgChip(p)}<span class="who">${who}</span>${hrs}</span>${p.lo||(p.cm!=null&&p.cm!==u)?'':`<span class="rtrack"><i class="me" style="width:${me.toFixed(0)}%"></i>${lead?`<i class="th" style="left:${them.toFixed(0)}%"></i>`:''}</span>`}</span><span class="rov"><b>${rngTx(p)}</b><span>${known(p)?"OVR":"Est"}</span></span></button>`;
   return `<div class="rrow${p.cm===u?' mine':''}${p.lo||(p.cm!=null&&p.cm!==u)?' gone':''}">${main}${add&&!p.b?`<button class="radd" data-a="rb" data-v="${p.i}" aria-label="Add to board">${ico('plus',20)}</button>`:''}</div>`}
 function rSummary(){const s=recruitSummary();if(!s.it.length)return '';const ic={cm:'W',up:'W',fl:'L',dc:'L',lo:'L',dn:'L',in:'mu'},sy={cm:'★',up:'▲',fl:'⇄',dc:'✕',lo:'✕',dn:'▼',in:'•'};
-  return `<details class="how rsum" data-k="rsum" ${(UI.dk||{}).rsum===false?'':'open'}><summary>${esc(s.w)} recap · ${s.it.length}</summary><ul>${s.it.map(([k,tx])=>`<li><b class="${ic[k]}">${sy[k]}</b> ${tx}</li>`).join('')}</ul></details>`}
+  return `<details class="how rsum" data-k="rsum" ${(UI.dk||{}).rsum===false?'':'open'}><summary>${esc(s.w)} recap · ${s.it.length}</summary><ul>${s.it.slice(0,8).map(([k,tx])=>`<li><b class="${ic[k]}">${sy[k]}</b> ${tx}</li>`).join('')}${s.it.length>8?`<li class="mu">+${s.it.length-8} more moves on your board</li>`:''}</ul></details>`}
 function rNeeds(){const nd=needs();return `<div class="needs">${nd.length?nd.map(x=>`<button class="nd ${UI.rp===x.p?'on':''}" data-a="rp" data-v="${UI.rp===x.p?'All':x.p}"><b>${x.p}</b><span>${x.n}</span></button>`).join(''):'<span class="tag g">Every position is covered</span>'}</div>`}
 function recruitView(){const u=S.u,cm=commits(),nb=board().length,x=S.rcx||{hb:0,nb:0};if(UI.rp==null)UI.rp='All';
   const po=typeof portalOpen==='function'&&portalOpen(),segs=[['board','Board '+nb],['find','Find'],['class','Class '+cm.length]];if(po)segs.push(['portal','Portal']);if(!segs.some(s=>s[0]===UI.rt))UI.rt='board';
@@ -1229,7 +1229,7 @@ function recruitView(){const u=S.u,cm=commits(),nb=board().length,x=S.rcx||{hb:0
   const gm=uGame(),vo=visitOpen(),vb=visitsBooked();
   const vline=`<div class="lab vbk">${ico('home2',14)} ${vo?(gm?'Home game':'Open week')+` · ${vb}/4 visits booked`:'Road game · no visits this week'}</div>`;
   if(UI.rt==='board'){const f=UI.rbf||'all',all=board(),active=p=>!p.lo&&!(p.cm!=null&&p.cm!==u);
-    const b=all.filter(p=>f==='all'||(f==='live'?active(p)&&p.cm!==u:f==='mine'?p.cm===u:!active(p))).sort((a,c)=>(active(c)-active(a))||((a.cm===u)-(c.cm===u))||c.st-a.st||c.ui/th(c)-a.ui/th(a));
+    const b=all.filter(p=>(UI.rp==='All'||p.p===UI.rp)&&(f==='all'||(f==='live'?active(p)&&p.cm!==u:f==='mine'?p.cm===u:!active(p)))).sort((a,c)=>(active(c)-active(a))||((a.cm===u)-(c.cm===u))||c.st-a.st||c.ui/th(c)-a.ui/th(a));
     const cnt=k=>all.filter(p=>k==='live'?active(p)&&p.cm!==u:k==='mine'?p.cm===u:!active(p)).length;
     return head+rSummary()+(all.length?rNeeds()+vline+`<div class="chips">${[['all','All '+all.length],['live','Live '+cnt('live')],['mine','Yours '+cnt('mine')],['lost','Lost '+cnt('lost')]].map(([k,n])=>`<button class="chip ${f===k?'on':''}" data-a="rbf" data-v="${k}">${n}</button>`).join('')}</div>`+(b.length?`<div class="rlist">${b.map(p=>rRow(p)).join('')}</div>`:'<p class="mu" style="text-align:center">Nobody here.</p>')+rHow()
       :`<div class="card empty"><div class="ti">${ico('recruit',26)}</div><h3>Your board is empty</h3><p class="mu">Add up to ${RBOARD} prospects, then set weekly plans to spend your hours.</p><button class="btn pri" data-a="rt" data-v="find">Find prospects</button></div>`+rHow())}
@@ -1250,7 +1250,7 @@ function prospectSheet(id){const p=rP(id);if(!p)return '';const u=S.u,L=plist(p)
   const list=L.slice(0,p.stg>=1?(p.stg>=2?3:5):6).map(r=>{const w=cl(r.v/t*100,0,100);return `<div class="sl ${r.id===u?'me':''}">${badge(r.id,24)}<span class="sn">${esc(T(r.id).ab)}${p.cm===r.id?' <i class="tag g">'+(p.stg>=5?'Signed':p.stg>=4?'Hard':'Verbal')+'</i>':''}</span><span class="sbr"><i style="width:${w.toFixed(0)}%;background:${vis(T(r.id))}"></i></span><b>${Math.round(w)}%</b></div>`}).join('');
   const opt=(a,cur,arr,dis)=>arr.map((o,i)=>`<button class="opt ${cur===i?'on':''}" data-a="${a}" data-v="${p.i}:${i}" ${dis&&dis(i)?'disabled':''}><b>${o.n==='Send the house'?'House':o.n}</b><span>${o.h?o.h+'h':'-'}</span></button>`).join('');
   const topics=[...p.mo.filter((k,i)=>p.sc>i||p.sc>=2),...Object.keys(RMOT).filter(k=>!(p.mo.includes(k)&&(p.sc>p.mo.indexOf(k)||p.sc>=2)))];
-  const plan=talk?`<div class="pblk"><div class="lab">Weekly plan${p.ac?`<span class="W">· ${planH(p)}h active</span>`:p.pc||p.pp?'<span class="L">· paused</span>':''}</div><div class="opts4">${opt('rcn',p.pc|0,CON)}</div>
+  const plan=talk?`<div class="pblk"><div class="lab">Weekly plan${p.ac?`<span class="W"> · ${planH(p)}h active</span>`:p.pc||p.pp?'<span class="L"> · paused</span>':''}</div><div class="opts4">${opt('rcn',p.pc|0,CON)}</div>
     <div class="opts4 o3">${opt('rpp',p.pp|0,PIT,i=>i&&p.stg<1)}</div>${p.stg<1?'<div class="mu sm">Pitches unlock when he cuts to a Top 5 and you are in it.</div>':`<div class="lab" style="margin-top:8px">Pitch topic</div><div class="chips">${topics.map(k=>`<button class="chip ${p.pk===k?'on':''}" data-a="rpk" data-v="${p.i}:${k}">${RMOT[k]} <b class="${lgc(LG(sg(k,p)))}">${LG(sg(k,p))}</b></button>`).join('')}</div>`}</div>`:'';
   const vc=visCost(p),vo=visitOpen();
   const once=talk?`<div class="acts">${p.of?'<span class="tag t">Offered</span>':`<button class="btn sm pri" data-a="ro" data-v="${p.i}" ${S.hrs<5||offersOut()>=maxOffers()?'disabled':''}>${ico('pen',16)} Offer · 5h</button>`}

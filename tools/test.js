@@ -41,7 +41,8 @@ for(const [seed,team] of [[404,3],[505,25]]){const T=load(FILE,seed);T.newDynast
     ok(cr.filter(x=>x.n>0).length>=T.S.T.length*.75,tag+' CPU classes signed ('+cr.filter(x=>x.n>0).length+' teams)');
     ok(T.S.pool.filter(p=>!p.tr).every(p=>p.cm!=null&&p.stg===5),tag+' every HS prospect signed somewhere');
     ok(T.S.rcx.esd&&T.S.rcx.nsd,tag+' early and national signing days ran');ok(o.crk&&o.crk.length===10,tag+' class rankings');
-    ok(T.S.pool.some(p=>p.tr),tag+' transfer portal opened');console.log(tag,'year',y,'class',o.cls.length,'rank',o.clsRank,'open',T.openSpots(),'portal',T.S.pool.filter(p=>p.tr&&p.cm===T.S.u).length);
+    ok(T.S.pool.some(p=>p.tr),tag+' transfer portal opened');const own=T.S.pool.filter(p=>p.tr&&p.fr===T.S.u);
+    ok(own.every(p=>p.cm===T.S.u||!T.S.ros.some(x=>x.i===p.rid)),tag+' own portal players leave unless won back ('+own.length+')');console.log(tag,'year',y,'class',o.cls.length,'rank',o.clsRank,'open',T.openSpots(),'portal',T.S.pool.filter(p=>p.tr&&p.cm===T.S.u).length);
     T.nextYear()}}
 // v1 board survives migration
 {const FX=path.join(__dirname,'..','tests','fixtures');const raw=JSON.parse(fs.readFileSync(path.join(FX,'v1-midseason.json'),'utf8'));const pool=raw.pool;for(let i=0;i<20;i++){const p=pool[i];p.b=1;p.ui=10+i*3;if(i<12)p.of=1;if(i<5)p.sc=1}
