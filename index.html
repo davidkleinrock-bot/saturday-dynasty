@@ -530,6 +530,16 @@ const R=Math.random,ri=(a,b)=>Math.floor(a+R()*(b-a+1)),rf=(a,b)=>a+R()*(b-a),cl
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='saturday-dynasty-v1';
+/* Save format version. Saves from v1 (the original single-file game) are upgraded by migrate() on load. */
+const SAVE_V=2;
+/* Hook bus: feature modules subscribe with on('event',fn); core code calls emit('event',...). */
+const HK={};const on=(e,f)=>{(HK[e]||(HK[e]=[])).push(f)};const emit=(e,...a)=>{for(const f of HK[e]||[])try{f(...a)}catch(err){if(typeof console!=='undefined')console.error('hook '+e,err)}};
+/* Action registry: feature modules add UI actions with ACT.name=(v)=>{...}; act() checks it before the built-in actions. */
+const ACT={};
+/* Migration registry: MIG.push(s=>{...}) fills in fields a feature needs on any loaded save (old or new). Must be idempotent. */
+const MIG=[];
+/* View slots: modules add HTML fragments with addSlot('home.top',()=>html); views call slot('home.top'). */
+const SLOTS={};const addSlot=(n,f)=>{(SLOTS[n]||(SLOTS[n]=[])).push(f)};const slot=(n,...a)=>(SLOTS[n]||[]).map(f=>{try{return f(...a)||''}catch(e){if(typeof console!=='undefined')console.error('slot '+n,e);return ''}}).join('');
 const CONF=['Coastal League','Heartland League','Southern Pines','Frontier Conference'];
 const REG=['East','Midwest','South','West'];
 const TD0=[
@@ -576,11 +586,11 @@ const tK=id=>id===S.u?S.ur.k:72;
 
 /* ---------- dynasty setup & schedule ---------- */
 function newDynasty(coach,uid,cust){
-  S={v:1,at:0,yr:2027,pid:0,u:uid,T:TD0.map((d,i)=>({id:i,n:d[0],m:d[1],ab:d[2],c1:d[3],c2:d[4],cf:Math.floor(i/10),pr:d[5],fac:cl(Math.round((d[5]-50)/9)+ri(-1,1),1,5),aca:ri(1,5),riv:null,tr:null,off:cl(d[5]+ri(-3,3),50,95),def:cl(d[5]+ri(-3,3),50,95)})),
+  S={v:SAVE_V,at:0,yr:2027,pid:0,u:uid,T:TD0.map((d,i)=>({id:i,n:d[0],m:d[1],ab:d[2],c1:d[3],c2:d[4],cf:Math.floor(i/10),pr:d[5],fac:cl(Math.round((d[5]-50)/9)+ri(-1,1),1,5),aca:ri(1,5),riv:null,tr:null,off:cl(d[5]+ri(-3,3),50,95),def:cl(d[5]+ri(-3,3),50,95)})),
     coach:{n:coach||'Coach',rep:35,w:0,l:0,nt:0,cc:0,bw:0,po:0,yrs:0,sec:60,ten:0,rw:0,rl:0,jobs:[uid]},pts:20,up:{str:0,rec:0},idn:null,ev:null,mod:{off:0,def:0},wkey:0,hist:[],champs:[],rec:{},news:[],ph:'reg',wk:0,hrs:50,pool:[],ros:[],sch:[],ccg:[],po:[[],[],[]],bowl:null,live:null,rk:{},prk:{}};
   for(let c=0;c<4;c++)RPAIR.forEach(([x,y],k)=>{const A=S.T[c*10+x],B=S.T[c*10+y];A.riv=B.id;B.riv=A.id;A.tr=B.tr=TROPHY[c*5+k]});
   if(cust){const t=T(uid);if(cust.n)t.n=cust.n;if(cust.m)t.m=cust.m;if(cust.ab)t.ab=cust.ab.toUpperCase().slice(0,4);if(cust.c1)t.c1=cust.c1;if(cust.c2)t.c2=cust.c2}
-  S.ros=genRoster(T(uid));calcUR();newSeason();
+  S.ros=genRoster(T(uid));for(const f of MIG)f(S);calcUR();newSeason();
 }
 function rr(ids){const n=ids.length,a=ids.slice(),out=[];for(let r=0;r<n-1;r++){const rd=[];for(let i=0;i<n/2;i++)rd.push([a[i],a[n-1-i]]);out.push(rd);a.splice(1,0,a.pop())}return out}
 const mk=(x,y,c)=>R()<.5?{h:x,a:y,hs:null,as:null,c}:{h:y,a:x,hs:null,as:null,c};
@@ -595,7 +605,7 @@ function newSeason(){
   for(const p of S.ros){for(const k in p.s)p.c[k]=(p.c[k]||0)+p.s[k];p.s={};p.c.gp=(p.c.gp||0)+(p.gp||0);p.gp=0}
   S.sch=genSched();S.ccg=[];S.po=[[],[],[]];S.bowl=null;S.ph='reg';S.wk=0;S.hrs=hrsWk();S.live=null;S.off=null;S.rk={};S.idn=null;S.mod={off:0,def:0};
   genPool();rankAll();S.prk={...S.rk};
-  newEvent();
+  newEvent();emit('newSeason');
   news(`${S.yr} season kicks off. ${tm(S.u)} open the year ranked ${S.rk[S.u]<=25?'#'+S.rk[S.u]:'outside the top 25'}.`);
 }
 function news(s){S.news.unshift(s);S.news=S.news.slice(0,30)}
@@ -681,14 +691,15 @@ function finishUser(g){const gm=uGame();if(!gm){S.live=null;return}gm.hs=g.s[gm.
   const vis=S.pool.filter(p=>p.vs);for(const p of vis){p.vs=0;const g2=(won?rf(30,45):rf(8,15))*rMult(p)*(gm.rv?1.25:1);p.ui+=g2}
   if(vis.length)news(`${vis.length} recruit${vis.length>1?'s':''} on campus saw a ${won?'win. Big boost to interest':'loss. Interest barely moved'}.`);
   S.lastRes={won,us,them,op,lab,ot:gm.ot,rk:S.rk[op],pts};news(`${won?'Win':'Loss'}: ${tn(S.u)} ${us}, ${rkTag(op)}${tn(op)} ${them}${gm.ot?' (OT)':''}. ${lab}.`);
-  S.live=null;completeRound()}
+  emit('userGameEnd',gm,g);S.live=null;completeRound()}
 function completeRound(){
   for(const gm of roundGames())if(gm.hs==null)quickGame(gm);
+  emit('roundPlayed',roundGames());
   for(const gm of roundGames()){const w=winner(gm),l=loser(gm);if(!hasU(gm)&&S.rk[l]<=10&&S.rk[w]>S.rk[l]+6)news(`Upset: ${rkTag(w)}${tn(w)} beat #${S.rk[l]} ${tn(l)} ${Math.max(gm.hs,gm.as)}-${Math.min(gm.hs,gm.as)}.`)}
   if(S.ph!=='po3')recruitWeek();
   for(const p of S.pool)p.vs=0;
   S.mod={off:0,def:0};S.wkey++;S.ev=null;
-  rankAll();
+  rankAll();emit('ranked');
   if(S.ph==='reg'){S.wk++;if(S.wk<12)newEvent();if(S.wk>=12){S.ph='ccg';S.ccg=[0,1,2,3].map(c=>{const st=standings(c);return{h:st[0],a:st[1],hs:null,as:null,c:false,cf:c}});if(S.ccg.some(hasU))news(`${tn(S.u)} are headed to the ${CONF[T(S.u).cf]} championship game.`)}}
   else if(S.ph==='ccg'){const ch=S.ccg.map(winner);S.cch=ch;ch.forEach((id,c)=>news(`${tm(id)} win the ${CONF[c]} title.`));
     const rest=S.T.map(t=>t.id).filter(id=>!ch.includes(id)).sort((a,b)=>S.rk[a]-S.rk[b]).slice(0,4);const eight=[...ch,...rest].sort((a,b)=>S.rk[a]-S.rk[b]);S.seed=eight;
@@ -794,21 +805,27 @@ function endSeason(){
   if(fired&&!offers.length)offers=shuf(others).slice(0,3).map(t=>t.id);
   S.pts+=r.w>=exp?15:5;
   S.off={step:0,champ,post,w:r.w,l:r.l,rk:S.rk[u],cc,repB,repA:c.rep,prB,prA:T(u).pr,deps,cls,clsRank,walk,prog:prog.slice(0,8),ovrB,ovrA,fired,offers,nr:[...new Set(nr)]};
-  S.ph='off';
+  S.ph='off';emit('endSeason',S.off);
 }
 function takeJob(id){const old=S.u;T(old).off=S.ur.off;T(old).def=S.ur.def;news(`${esc(S.coach.n)} leaves ${tn(old)} to take over at ${tm(id)}.`);S.u=id;S.ros=genRoster(T(id));calcUR();S.coach.ten=0;S.coach.sec=55;S.coach.jobs.push(id)}
-function nextYear(){S.yr++;newSeason()}
+function nextYear(){S.yr++;emit('beforeNewYear');newSeason()}
 
 /* ---------- saving ---------- */
 let DB=null,UID=null,cloudOK=false,inflight=false,pend=false,ctimer=null;
 function save(){if(!S)return;S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush()}
-function loadLocal(){try{const j=localStorage.getItem(KEY);if(j){const s=JSON.parse(j);if(s&&s.v===1&&s.T)return s}}catch(e){}return null}
+function okSave(s){return !!(s&&typeof s==='object'&&s.T&&s.T.length&&s.v>=1&&s.v<=SAVE_V)}
+/* Upgrade any accepted save to the current format. Never throws; returns the same object. */
+function migrate(s){if(!okSave(s))return null;
+  if(s.v<2){try{localStorage.setItem(KEY+'-backup-v'+s.v,JSON.stringify(s))}catch(e){}}
+  for(const f of MIG){try{f(s)}catch(e){if(typeof console!=='undefined')console.error('migration failed',e)}}
+  s.v=SAVE_V;return s}
+function loadLocal(){try{const j=localStorage.getItem(KEY);if(j){const s=JSON.parse(j);if(okSave(s))return migrate(s)}}catch(e){}return null}
 function cloudPush(){if(!cloudOK)return;clearTimeout(ctimer);ctimer=setTimeout(doPush,1200)}
 async function doPush(){if(!DB||!S)return;if(inflight){pend=true;return}inflight=true;try{await DB.collection('data/users/'+UID).doc('dynasty').set({j:JSON.stringify(S),at:S.at})}catch(e){}inflight=false;if(pend){pend=false;doPush()}}
 function withTO(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))])}
 async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const db=await C.use('db'),user=await C.use('user');if(!db||!user)return;UID=await user.id();if(!UID)return;DB=db;
   const snap=await withTO(DB.collection('data/users/'+UID).doc('dynasty').get(),10000);
-  if(snap&&snap.exists){const d=snap.data();if(d&&d.j){const rs=JSON.parse(d.j);if(rs&&rs.v===1&&rs.T&&(!S||(rs.at||0)>(S.at||0))){S=rs;try{localStorage.setItem(KEY,d.j)}catch(e){}UI.prevX=null;render();toast('Dynasty loaded from your account')}}}
+  if(snap&&snap.exists){const d=snap.data();if(d&&d.j){const rs=JSON.parse(d.j);if(okSave(rs)&&(!S||(rs.at||0)>(S.at||0))){S=migrate(rs);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}UI.prevX=null;render();toast('Dynasty loaded from your account')}}}
   cloudOK=true;if(S&&(!snap||!snap.exists||(S.at||0)>((snap.data()||{}).at||0)))cloudPush()}catch(e){}}
 
 /* ---------- views ---------- */
@@ -1024,6 +1041,7 @@ function introView(g,rc){const A=T(g.a),H=T(g.h),u=S.u,row=(l,a,h)=>{const m=Mat
 
 /* ---------- actions ---------- */
 function act(a,v){
+  if(ACT[a]){if(a!=='start'&&!S)return;ACT[a](v);return}
   if(a==='pick'){UI.sel=+v;const nm=document.getElementById('cname');const keep=nm?nm.value:'';render();const n2=document.getElementById('cname');if(n2)n2.value=keep;const cu=document.getElementById('custom');if(cu&&cu.scrollIntoView)cu.scrollIntoView({behavior:'smooth',block:'nearest'});return}
   if(a==='scf'){UI.scf=+v;render();return}
   if(a==='start'){const gv=id=>((document.getElementById(id)||{}).value||'').trim();const c1=gv('sc1'),c2=gv('sc2');newDynasty(gv('cname')||'Coach',UI.sel,{n:gv('sn'),m:gv('sm'),ab:gv('sab'),c1:/^#[0-9a-f]{6}$/i.test(c1)?c1:'',c2:/^#[0-9a-f]{6}$/i.test(c2)?c2:''});UI.tab='home';UI.anim=1;save();render();return}
@@ -1061,7 +1079,7 @@ function act(a,v){
   if(a==='stay'){nextYear();UI.tab='home';UI.anim=1;save();render();return}
   if(a==='saveTeam'){const t=T(UI.edit??S.u),g=id=>document.getElementById(id).value.trim();t.n=g('en')||t.n;t.m=g('em')||t.m;t.ab=(g('eab')||t.ab).toUpperCase().slice(0,4);const c1=g('ec1'),c2=g('ec2');if(/^#[0-9a-f]{6}$/i.test(c1))t.c1=c1;if(/^#[0-9a-f]{6}$/i.test(c2))t.c2=c2;save();render();toast('School saved');return}
   if(a==='copy'){const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const ta=document.getElementById('code');try{navigator.clipboard.writeText(code).then(()=>toast('Save code copied'),()=>{ta.value=code;ta.select();toast('Select all and copy the code below')})}catch(e){ta.value=code;toast('Copy the code below')}return}
-  if(a==='load'){try{const s=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('code').value.trim()))));if(s&&s.v===1&&s.T&&s.T.length===40){S=s;UI.tab='home';save();render();toast('Save loaded')}else throw 0}catch(e){toast("That code didn't work")}return}
+  if(a==='load'){try{const s=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('code').value.trim()))));if(okSave(s)){S=migrate(s);UI.tab='home';save();render();toast('Save loaded')}else throw 0}catch(e){toast("That code didn't work")}return}
   if(a==='reset'){if(!UI.reset){UI.reset=1;render();return}S=null;UI.reset=0;UI.sel=null;try{localStorage.removeItem(KEY)}catch(e){}if(DB)DB.collection('data/users/'+UID).doc('dynasty').delete().catch(()=>{});render();return}
 }
 
@@ -1070,10 +1088,10 @@ if(typeof document!=='undefined'){
   document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;act(b.dataset.a,b.dataset.v)});
   document.addEventListener('change',e=>{if(e.target.id==='eid'){UI.edit=+e.target.value;render()}});
   document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.k)UI.dk[d.dataset.k]=d.open},true);
-  const start=d=>{S=(d&&d.S&&d.S.v===1)?d.S:loadLocal();if(S&&S.live)UI.prevX=null;render();cloudInit()};
+  const start=d=>{S=(d&&d.S&&okSave(d.S))?migrate(d.S):loadLocal();if(S&&S.live)UI.prevX=null;render();cloudInit()};
   try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
   if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
-}else{globalThis.__T={get S(){return S},set S(v){S=v},newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),views:()=>[homeView,schedView,pollView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash}}
+}else{globalThis.__T={get S(){return S},set S(v){S=v},migrate,okSave,emit,HK,ACT,MIG,SAVE_V,save,loadLocal,KEY,endSeason,signingDay,newSeason,rankAll,standings,allGames,roundGames,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),views:()=>[homeView,schedView,pollView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash}}
 }
 </script>
 </body>
