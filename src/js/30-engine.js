@@ -56,5 +56,5 @@ function goCall(g){const w=g.dist<=3?[36,22,24,4,14]:g.dist>=8?[10,15,40,22,13]:
 function autoDef(g){const w=g.dist<=3?[45,30,18,7]:g.dist>=8?[8,32,28,32]:[22,42,20,16];let x=R()*100;const k=['rs','bl','bz','cv'];for(let i=0;i<4;i++){x-=w[i];if(x<=0)return k[i]}return 'bl'}
 function simGame(g){let n=0;while(!g.over&&n++<500)play(g,autoOff(g),autoDef(g));if(!g.over){g.over=true;if(g.s[g.h]===g.s[g.a])g.s[R()<.5?g.h:g.a]+=3}return g}
 function simDrive(g){const p=g.pos,q=g.q;let n=0;while(!g.over&&g.pos===p&&n++<40){play(g,autoOff(g),autoDef(g));if(q===2&&g.q===3)break}}
-function quickGame(gm){const g=simGame(newGame(gm.h,gm.a,true));gm.hs=g.s[gm.h];gm.as=g.s[gm.a];gm.ot=g.ot?1:0}
+function quickGame(gm){const g=simGame(newGame(gm.h,gm.a,true));gm.hs=g.s[gm.h];gm.as=g.s[gm.a];gm.ot=g.ot?1:0;emit('quickGame',gm,g)}
 
