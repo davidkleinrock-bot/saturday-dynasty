@@ -31,24 +31,25 @@ function newStar(t,p,y){const r=SKILL.includes(p)||p==='OL'?t.off:DEFP.includes(
   const x=R();return{n:pick(FN)+' '+pick(LN),p,o:cl(Math.round(r+ri(-2,7)),50,99),y:y||(x<.18?1:x<.45?2:x<.73?3:4),s:{}}}
 function genStars(id){const t=T(id);return STP.map(p=>newStar(t,p))}
 // Credits one game to a CPU school's stars from its box score (py/ry/to) and the turnovers its defence forced.
-function creditStars(id,pts,py,ry,to,fto){const L=S.aw&&S.aw.st[id];if(!L||id===S.u)return;const by={};for(const x of L)(by[x.p]||(by[x.p]=[])).push(x);
+function creditStars(id,pts,py,ry,to,fto,opp){const L=S.aw&&S.aw.st[id];if(!L||id===S.u)return;const by={};for(const x of L)(by[x.p]||(by[x.p]=[])).push(x);
   const add=(x,k,v)=>{if(x&&v)x.s[k]=(x.s[k]||0)+v},g=(p,i)=>(by[p]||[])[i||0];
   for(const x of L)add(x,'gp',1);
   const qb=g('QB'),rb=g('RB'),w1=g('WR'),w2=g('WR',1),te=g('TE'),lb=g('LB'),cb=g('CB'),sf=g('S'),d1=g('DL'),d2=g('DL',1);
-  py=Math.max(0,py|0);ry=Math.max(0,ry|0);
+  const mg=pts-(opp|0),f=mg>=28?.68:mg>=17?.84:1;   // starters sit late in blowouts
+  py=Math.max(0,Math.round((py|0)*f));ry=Math.max(0,Math.round((ry|0)*f));
   const qpy=Math.round(py*rf(.93,1)),pa=qpy?Math.max(8,Math.round(qpy/rf(6.4,8.2))):ri(2,8);add(qb,'pa',pa);add(qb,'pc',Math.min(pa,Math.round(pa*rf(.56,.72))));add(qb,'py',qpy);
   const rby=Math.round(ry*rf(.55,.75)),qry=Math.round(ry*rf(0,.14));add(rb,'ra',rby>0?Math.max(6,Math.round(rby/rf(3.8,5.6))):ri(3,8));add(rb,'ry',rby);add(qb,'ra',ri(1,6));add(qb,'ry',qry);
   const rec=(x,f0,f1)=>{const y=Math.round(py*rf(f0,f1));if(y>0){add(x,'cy',y);add(x,'rc',Math.max(1,Math.round(y/rf(10,15))))}};rec(w1,.25,.4);rec(w2,.12,.22);rec(te,.07,.15);
   const td=Math.max(0,Math.round((pts-(pts>=10?ri(0,2)*3:0))/7)),ps=(py+1)/(py+ry+2);
-  for(let i=0;i<td;i++){if(R()<ps){add(qb,'pt',1);const r=R();add(r<.38?w1:r<.55?w2:r<.67?te:r<.72?rb:null,'ct',1)}else{const r=R();add(r<.62?rb:r<.74?qb:null,'rt',1)}}
+  for(let i=0;i<td;i++){if(R()>f)continue;if(R()<ps){add(qb,'pt',1);const r=R();add(r<.38?w1:r<.55?w2:r<.67?te:r<.72?rb:null,'ct',1)}else{const r=R();add(r<.62?rb:r<.74?qb:null,'rt',1)}}
   for(let i=0;i<(to|0);i++)if(R()<.6)add(qb,'pi',1);
   for(let i=0;i<(fto|0);i++){const r=R();if(r<.6){const x=R();add(x<.36?cb:x<.6?sf:x<.74?lb:null,'di',1)}else{const x=R();add(x<.3?d1:x<.45?lb:x<.55?d2:null,'ff',1)}}
   const sk=Math.round(rf(0,3.6)+(T(id).def-72)/14);for(let i=0;i<sk;i++){const x=R();add(x<.32?d1:x<.52?d2:x<.68?lb:x<.72?sf:null,'sk',1)}}
 // Box score made up from a final score (old games without one, at upgrade time).
 function synthCredit(id,pts,opp,oppPts){const t=T(id),o=T(opp)||t;const tot=Math.max(150,Math.round(210+pts*5+(t.off-o.def)*3+rf(-60,60))),pp=rf(.45,.65);
-  creditStars(id,pts,Math.round(tot*pp),Math.round(tot*(1-pp)),R()<.5?ri(0,2):ri(1,3),R()<.5?ri(0,2):ri(1,3))}
-on('quickGame',(gm,g)=>{if(!S.aw||!g||!g.bx)return;for(const id of [gm.h,gm.a]){const op=oth(gm,id),b=g.bx[id]||{},ob=g.bx[op]||{};creditStars(id,g.s[id],b.py,b.ry,b.to,ob.to)}});
-on('userGameDone',(gm,g)=>{if(!S.aw||!g||!g.bx)return;const op=oth(gm,S.u),b=g.bx[op]||{},ub=g.bx[S.u]||{};creditStars(op,g.s[op],b.py,b.ry,b.to,ub.to)});
+  creditStars(id,pts,Math.round(tot*pp),Math.round(tot*(1-pp)),R()<.5?ri(0,2):ri(1,3),R()<.5?ri(0,2):ri(1,3),oppPts)}
+on('quickGame',(gm,g)=>{if(!S.aw||!g||!g.bx)return;for(const id of [gm.h,gm.a]){const op=oth(gm,id),b=g.bx[id]||{},ob=g.bx[op]||{};creditStars(id,g.s[id],b.py,b.ry,b.to,ob.to,g.s[op])}});
+on('userGameDone',(gm,g)=>{if(!S.aw||!g||!g.bx)return;const op=oth(gm,S.u),b=g.bx[op]||{},ub=g.bx[S.u]||{};creditStars(op,g.s[op],b.py,b.ry,b.to,ub.to,g.s[S.u])});
 
 /* ----- candidates & scoring ----- */
 const sv=(s,k)=>(s&&s[k])||0;
@@ -89,7 +90,7 @@ function honor(id,t){const p=(S.ros||[]).find(x=>x.i===id);if(!p)return;p.hon??=
 const honorsOf=p=>(p&&p.hon)||[];
 function histEntry(){let h=S.aw.h.find(x=>x.y===S.yr);if(!h){h={y:S.yr};S.aw.h.unshift(h);S.aw.h.sort((a,b)=>b.y-a.y);if(S.aw.h.length>30)S.aw.h.length=30}return h}
 function giveAwards(){if(!S.aw||(S.aw.res&&S.aw.res.y===S.yr))return S.aw&&S.aw.res;const rc=recs(),C=awCands(rc),L=[];
-  for(const a of AWD)L.push({k:a.k,f:a.k==='coy'?coachCands(rc):ranked(C,AWS[a.k],3).map(snap)});
+  const dw=new Set();for(const a of AWD){const f=a.k==='coy'?coachCands(rc):ranked(a.k==='line'?C.filter(c=>!dw.has(c.k)):C,AWS[a.k],3).map(snap);if(a.k==='def'&&f[0])dw.add(f[0].k);L.push({k:a.k,f})}
   S.aw.res={y:S.yr,l:L,seen:0};histEntry().aw=L.map(x=>({k:x.k,w:x.f[0]}));
   let bz=0;const top=L[0].f[0];if(top)news(`${esc(top.n)} of ${tn(top.t)} wins the ${S.yr} ${awardName('top')}.`);
   for(const x of L){const w=x.f[0];if(!w||!w.u)continue;const nm=awardName(x.k);bz+=x.k==='top'?4:1.5;

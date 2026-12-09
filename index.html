@@ -1398,7 +1398,7 @@ function goCall(g){const w=g.dist<=3?[36,22,24,4,14]:g.dist>=8?[10,15,40,22,13]:
 function autoDef(g){const w=g.dist<=3?[45,30,18,7]:g.dist>=8?[8,32,28,32]:[22,42,20,16];let x=R()*100;const k=['rs','bl','bz','cv'];for(let i=0;i<4;i++){x-=w[i];if(x<=0)return k[i]}return 'bl'}
 function simGame(g){let n=0;while(!g.over&&n++<500)play(g,autoOff(g),autoDef(g));if(!g.over){g.over=true;if(g.s[g.h]===g.s[g.a])g.s[R()<.5?g.h:g.a]+=3}return g}
 function simDrive(g){const p=g.pos,q=g.q;let n=0;while(!g.over&&g.pos===p&&n++<40){play(g,autoOff(g),autoDef(g));if(q===2&&g.q===3)break}}
-function quickGame(gm){const g=simGame(newGame(gm.h,gm.a,true));gm.hs=g.s[gm.h];gm.as=g.s[gm.a];gm.ot=g.ot?1:0}
+function quickGame(gm){const g=simGame(newGame(gm.h,gm.a,true));gm.hs=g.s[gm.h];gm.as=g.s[gm.a];gm.ot=g.ot?1:0;emit('quickGame',gm,g)}
 
 /* ---------- roster, practice & development (Workstream D) ----------
    Player fields (filled by ensureP through onUpgrade and the season hooks; never assume them elsewhere):
@@ -1846,6 +1846,151 @@ onUpgrade(S=>{const W=S.rw||(S.rw={});W.w??=1;W.sum??=[];W.pend??=[];W.esd??=0;W
     p.ar??=ri(0,PARCH[p.p].length-1);p.ht??=HTWT[p.p][0]+ri(-2,2);p.wt??=HTWT[p.p][1]+ri(-12,14);p.hn??=ri(0,TOWNS.length-1);
     p.sg??=0;p.sn??=0;p.sd??=0;p.en??=0;p.lo??=0;p.fav??=0;p.ac??=0;p.sl??=0;p.sw??=0;p.hw??=0;p.vw??=0;p.cw??=W.w;p.mv??=0;p.lg??=0;p.nil??=0;p.sc??=0;p.b??=0;p.of??=0;p.v??=0}
   if(!(S.hrs>=0))S.hrs=0});
+/* ---------- awards, bracket reveal, rivalry series (round 2) ----------
+   State (all created by onUpgrade below, safe on v1 saves at any phase):
+     S.aw.st   {teamId:[star]}  light-weight CPU "stars" (the user's team uses its real roster instead).
+                                star = {n,p,o,y,s:{gp,pa,pc,py,pt,pi,ra,ry,rt,rc,cy,ct,sk,di,ff}}; season stats are
+                                credited from each simulated CPU game's box score (quickGame hook) and the user's games.
+     S.aw.wl   award-watch top 5 for the top award [{...snap,r,mv}], S.aw.pv previous ranks by candidate key
+     S.aw.res  this season's awards {y,l:[{k,f:[snap x3]}],seen}  (winner is f[0]); given after title week
+     S.aw.h    history, newest first [{y,aw:[{k,w:snap}],al:[snap],ac:{cf,l:[snap]}}]
+     S.aw.br   year the bracket reveal was last shown; S.aw.bz {y,v} recruiting buzz from awards
+     S.rv      rivalry series {'a_b':{a,b,wa,wb,m:[{y,w,ws,ls}] newest first (10 kept)}}; a<b team ids
+     p.hon     [{y,t}] honours on the user's players
+   Public API: AWD, awCands(rc), awardsDue(), bracketDue(), giveAwards(), pickAllLeague(), rivalryRec(a,b),
+     rivalryLine(a,b), awardName(k), honorsOf(p). */
+const AWD=[
+  {k:'top',n:'Saturday Crown',h:'The most outstanding player in the country'},
+  {k:'qb',n:'Field General Award',h:'The best quarterback'},
+  {k:'rb',n:'Workhorse Trophy',h:'The best running back'},
+  {k:'wr',n:'Sure Hands Award',h:'The best receiver'},
+  {k:'def',n:'Brick Wall Award',h:'The best defensive player'},
+  {k:'line',n:'Trench Trophy',h:'The best lineman, offense or defense'},
+  {k:'fr',n:'Rising Star Award',h:'The best freshman'},
+  {k:'coy',n:'Sideline Award',h:'Coach of the year'}];
+const awardName=k=>(AWD.find(a=>a.k===k)||{n:k}).n;
+const ALS={QB:1,RB:2,WR:3,TE:1,OL:5,DL:4,LB:3,CB:2,S:2,K:1};           // all-league / all-conference first team (24)
+const STP=['QB','RB','WR','WR','TE','OL','DL','DL','LB','CB','S','K'];    // CPU stars per school
+const SKILL=['QB','RB','WR','TE'],DEFP=['DL','LB','CB','S'];
+const coachName=id=>id===S.u?S.coach.n:FN[(id*17+5)%FN.length]+' '+LN[(id*29+11)%LN.length];
+
+/* ----- CPU stars ----- */
+function newStar(t,p,y){const r=SKILL.includes(p)||p==='OL'?t.off:DEFP.includes(p)?t.def:Math.max(60,t.off-4);
+  const x=R();return{n:pick(FN)+' '+pick(LN),p,o:cl(Math.round(r+ri(-2,7)),50,99),y:y||(x<.18?1:x<.45?2:x<.73?3:4),s:{}}}
+function genStars(id){const t=T(id);return STP.map(p=>newStar(t,p))}
+// Credits one game to a CPU school's stars from its box score (py/ry/to) and the turnovers its defence forced.
+function creditStars(id,pts,py,ry,to,fto,opp){const L=S.aw&&S.aw.st[id];if(!L||id===S.u)return;const by={};for(const x of L)(by[x.p]||(by[x.p]=[])).push(x);
+  const add=(x,k,v)=>{if(x&&v)x.s[k]=(x.s[k]||0)+v},g=(p,i)=>(by[p]||[])[i||0];
+  for(const x of L)add(x,'gp',1);
+  const qb=g('QB'),rb=g('RB'),w1=g('WR'),w2=g('WR',1),te=g('TE'),lb=g('LB'),cb=g('CB'),sf=g('S'),d1=g('DL'),d2=g('DL',1);
+  const mg=pts-(opp|0),f=mg>=28?.68:mg>=17?.84:1;   // starters sit late in blowouts
+  py=Math.max(0,Math.round((py|0)*f));ry=Math.max(0,Math.round((ry|0)*f));
+  const qpy=Math.round(py*rf(.93,1)),pa=qpy?Math.max(8,Math.round(qpy/rf(6.4,8.2))):ri(2,8);add(qb,'pa',pa);add(qb,'pc',Math.min(pa,Math.round(pa*rf(.56,.72))));add(qb,'py',qpy);
+  const rby=Math.round(ry*rf(.55,.75)),qry=Math.round(ry*rf(0,.14));add(rb,'ra',rby>0?Math.max(6,Math.round(rby/rf(3.8,5.6))):ri(3,8));add(rb,'ry',rby);add(qb,'ra',ri(1,6));add(qb,'ry',qry);
+  const rec=(x,f0,f1)=>{const y=Math.round(py*rf(f0,f1));if(y>0){add(x,'cy',y);add(x,'rc',Math.max(1,Math.round(y/rf(10,15))))}};rec(w1,.25,.4);rec(w2,.12,.22);rec(te,.07,.15);
+  const td=Math.max(0,Math.round((pts-(pts>=10?ri(0,2)*3:0))/7)),ps=(py+1)/(py+ry+2);
+  for(let i=0;i<td;i++){if(R()>f)continue;if(R()<ps){add(qb,'pt',1);const r=R();add(r<.38?w1:r<.55?w2:r<.67?te:r<.72?rb:null,'ct',1)}else{const r=R();add(r<.62?rb:r<.74?qb:null,'rt',1)}}
+  for(let i=0;i<(to|0);i++)if(R()<.6)add(qb,'pi',1);
+  for(let i=0;i<(fto|0);i++){const r=R();if(r<.6){const x=R();add(x<.36?cb:x<.6?sf:x<.74?lb:null,'di',1)}else{const x=R();add(x<.3?d1:x<.45?lb:x<.55?d2:null,'ff',1)}}
+  const sk=Math.round(rf(0,3.6)+(T(id).def-72)/14);for(let i=0;i<sk;i++){const x=R();add(x<.32?d1:x<.52?d2:x<.68?lb:x<.72?sf:null,'sk',1)}}
+// Box score made up from a final score (old games without one, at upgrade time).
+function synthCredit(id,pts,opp,oppPts){const t=T(id),o=T(opp)||t;const tot=Math.max(150,Math.round(210+pts*5+(t.off-o.def)*3+rf(-60,60))),pp=rf(.45,.65);
+  creditStars(id,pts,Math.round(tot*pp),Math.round(tot*(1-pp)),R()<.5?ri(0,2):ri(1,3),R()<.5?ri(0,2):ri(1,3),oppPts)}
+on('quickGame',(gm,g)=>{if(!S.aw||!g||!g.bx)return;for(const id of [gm.h,gm.a]){const op=oth(gm,id),b=g.bx[id]||{},ob=g.bx[op]||{};creditStars(id,g.s[id],b.py,b.ry,b.to,ob.to,g.s[op])}});
+on('userGameDone',(gm,g)=>{if(!S.aw||!g||!g.bx)return;const op=oth(gm,S.u),b=g.bx[op]||{},ub=g.bx[S.u]||{};creditStars(op,g.s[op],b.py,b.ry,b.to,ub.to,g.s[S.u])});
+
+/* ----- candidates & scoring ----- */
+const sv=(s,k)=>(s&&s[k])||0;
+function apts(c){const s=c.s;switch(c.p){
+  case'QB':return sv(s,'py')/22+sv(s,'pt')*5-sv(s,'pi')*4+sv(s,'ry')/12+sv(s,'rt')*5;
+  case'RB':return sv(s,'ry')/10+sv(s,'rt')*6+sv(s,'cy')/12+sv(s,'ct')*4;
+  case'WR':case'TE':return sv(s,'cy')/9+sv(s,'ct')*6;
+  case'DL':case'LB':case'CB':case'S':return sv(s,'sk')*9+sv(s,'di')*11+sv(s,'ff')*6;
+  default:return 0}}
+function posScore(c){if(c.p==='OL')return (c.o-60)*3+c.w*3;if(c.p==='K'||c.p==='P')return (c.o-60)*2+c.w*2;return apts(c)+(c.o-70)*1.5+c.w*2}
+const topScore=c=>c.p==='OL'||c.p==='K'||c.p==='P'?-1e9:apts(c)*(DEFP.includes(c.p)?.85:1)+(c.o-70)*1.2+c.w*4;
+const AWS={top:topScore,qb:c=>c.p==='QB'?posScore(c):-1e9,rb:c=>c.p==='RB'?posScore(c):-1e9,wr:c=>c.p==='WR'||c.p==='TE'?posScore(c)+(c.p==='TE'?8:0):-1e9,
+  def:c=>DEFP.includes(c.p)?apts(c)+(c.o-70)*2+c.w*2:-1e9,line:c=>c.p==='OL'?(c.o-60)*3+c.w*3:c.p==='DL'?(c.o-60)*3+c.w*2+sv(c.s,'sk')*5:-1e9,
+  fr:c=>c.y===1&&c.p!=='K'&&c.p!=='P'?posScore(c):-1e9};
+function awCands(rc){rc=rc||recs();const out=[],W=id=>rc[id]?rc[id].w:0,st=(S.aw&&S.aw.st)||{};
+  for(const id in st){const tid=+id;if(tid===S.u||!S.T[tid])continue;st[id].forEach((x,j)=>out.push({k:'t'+tid+':'+j,n:x.n,p:x.p,o:x.o,y:x.y,t:tid,s:x.s,w:W(tid),u:0}))}
+  const r=rc[S.u]||{w:0,l:0},tg=r.w+r.l;
+  for(const p of S.ros||[]){if(p.p==='P')continue;const c={k:'u'+p.i,i:p.i,n:p.f+' '+p.l,p:p.p,o:p.o,y:p.y,t:S.u,s:p.s||{},w:r.w,u:1};
+    if(tg&&!((p.gs||0)*2>=tg||((p.gp||0)*2>=tg&&apts(c)>0)))continue;if(!tg&&!starters(p.p).includes(p))continue;out.push(c)}
+  return out}
+function statLine(c){const s=c.s||{},n=v=>(v||0).toLocaleString();
+  switch(c.p){case'QB':return `${n(s.py)} pass yds · ${s.pt||0} TD · ${s.pi||0} INT`;case'RB':return `${n(s.ry)} rush yds · ${s.rt||0} TD`;
+    case'WR':case'TE':return `${s.rc||0} rec · ${n(s.cy)} yds · ${s.ct||0} TD`;
+    case'DL':case'LB':case'CB':case'S':return (s.sk||s.di||s.ff)?`${s.sk||0} sacks · ${s.di||0} INT · ${s.ff||0} FF`:`${c.o} OVR`;
+    default:return `${c.o} OVR · ${c.w} wins`}}
+const snap=c=>{const o={n:c.n,p:c.p,y:c.y,t:c.t,u:c.u?1:0,ln:statLine(c),k:c.k};if(c.u)o.i=c.i;return o};
+function coachCands(rc){return S.T.map(t=>{const r=rc[t.id],ex=cl(6+(t.pr-62)/6,2.5,11.5),rk=S.rk[t.id]||99;
+    return{n:coachName(t.id),p:'HC',t:t.id,u:t.id===S.u?1:0,ln:`${r.w}-${r.l}${rk<=25?' · #'+rk:''}${(S.cch||[]).includes(t.id)?' · conf champs':''}`,v:(r.w-ex)*3+r.w*.8+(rk<=25?(26-rk)*.4:0)+((S.cch||[]).includes(t.id)?4:0)}})
+  .sort((a,b)=>b.v-a.v).slice(0,3).map(({v,...x})=>x)}
+const ranked=(C,f,n)=>C.map(c=>({c,v:f(c)})).filter(x=>x.v>-1e8).sort((a,b)=>b.v-a.v).slice(0,n).map(x=>x.c);
+
+/* ----- award watch ----- */
+function awWatch(){if(!S.aw)return;const C=ranked(awCands(),topScore,12),pv=S.aw.pv||{},had=Object.keys(pv).length>0,nv={};C.forEach((c,i)=>nv[c.k]=i+1);
+  S.aw.wl=C.slice(0,5).map((c,i)=>({...snap(c),r:i+1,mv:!had?0:pv[c.k]?pv[c.k]-(i+1):99}));S.aw.pv=nv;S.aw.wy=S.yr}
+
+/* ----- awards night (computed after title week, revealed when the postseason starts) ----- */
+function honor(id,t){const p=(S.ros||[]).find(x=>x.i===id);if(!p)return;p.hon??=[];if(!p.hon.some(h=>h.y===S.yr&&h.t===t))p.hon.push({y:S.yr,t})}
+const honorsOf=p=>(p&&p.hon)||[];
+function histEntry(){let h=S.aw.h.find(x=>x.y===S.yr);if(!h){h={y:S.yr};S.aw.h.unshift(h);S.aw.h.sort((a,b)=>b.y-a.y);if(S.aw.h.length>30)S.aw.h.length=30}return h}
+function giveAwards(){if(!S.aw||(S.aw.res&&S.aw.res.y===S.yr))return S.aw&&S.aw.res;const rc=recs(),C=awCands(rc),L=[];
+  const dw=new Set();for(const a of AWD){const f=a.k==='coy'?coachCands(rc):ranked(a.k==='line'?C.filter(c=>!dw.has(c.k)):C,AWS[a.k],3).map(snap);if(a.k==='def'&&f[0])dw.add(f[0].k);L.push({k:a.k,f})}
+  S.aw.res={y:S.yr,l:L,seen:0};histEntry().aw=L.map(x=>({k:x.k,w:x.f[0]}));
+  let bz=0;const top=L[0].f[0];if(top)news(`${esc(top.n)} of ${tn(top.t)} wins the ${S.yr} ${awardName('top')}.`);
+  for(const x of L){const w=x.f[0];if(!w||!w.u)continue;const nm=awardName(x.k);bz+=x.k==='top'?4:1.5;
+    if(typeof addXP==='function')addXP(x.k==='top'?150:x.k==='coy'?90:60,nm);if(w.i!=null)honor(w.i,nm);if(x.k!=='top')news(`${esc(w.n)} wins the ${esc(nm)}.`)}
+  if(bz)S.aw.bz={y:S.yr,v:Math.min(6,bz)};return S.aw.res}
+const awardsDue=()=>!!(S&&S.aw&&S.aw.res&&S.aw.res.y===S.yr&&!S.aw.res.seen&&isPost());
+const bracketDue=()=>!!(S&&S.aw&&S.ph==='p1'&&S.seed&&S.seed.length===12&&S.aw.br!==S.yr);
+
+/* ----- all-league and all-conference teams (after the title game) ----- */
+function pickTeam(C){const out=[];for(const p in ALS)for(const c of ranked(C.filter(c=>c.p===p),posScore,ALS[p]))out.push(snap(c));return out}
+function pickAllLeague(){if(!S.aw)return;const h=histEntry();if(h.al)return h;const rc=recs(),C=awCands(rc),cf=T(S.u).cf;
+  h.al=pickTeam(C);h.ac={cf,l:pickTeam(C.filter(c=>T(c.t).cf===cf))};
+  const mine=h.al.filter(x=>x.u),mc=h.ac.l.filter(x=>x.u);for(const x of mine)if(x.i!=null)honor(x.i,'All-League');for(const x of mc)if(x.i!=null)honor(x.i,'All-Conference');
+  if(mine.length&&typeof addXP==='function')addXP(Math.min(60,mine.length*12),'All-League selections');
+  if(mine.length)news(`${mine.length} ${tn(S.u)} player${mine.length>1?'s':''} named to the All-League team.`);
+  if(mine.length&&S.aw.bz&&S.aw.bz.y===S.yr)S.aw.bz.v=Math.min(6,S.aw.bz.v+.5);else if(mine.length)S.aw.bz={y:S.yr,v:Math.min(2,mine.length*.5)};
+  return h}
+// a small brand bump for award winners while that class is being recruited (this bowl season and next year)
+(gradeMods.brand||(gradeMods.brand=[])).push(id=>S&&S.aw&&S.aw.bz&&id===S.u&&S.yr<=S.aw.bz.y+1?S.aw.bz.v:0);
+
+/* ----- rivalry series ----- */
+const rvKey=(a,b)=>a<b?a+'_'+b:b+'_'+a;
+function rivalryRec(a,b){return S&&S.rv?S.rv[rvKey(a,b)]||null:null}
+function rvAdd(r,y,w,ws,ls){if(w===r.a)r.wa++;else r.wb++;r.m.unshift({y,w,ws,ls});if(r.m.length>10)r.m.length=10}
+function rvNew(a,b){const x=Math.min(a,b),y=Math.max(a,b);return{a:x,b:y,wa:0,wb:0,m:[]}}
+function rvSeed(a,b,yr){const r=rvNew(a,b),pa=cl(.5+(T(r.a).pr-T(r.b).pr)/50,.2,.8);
+  for(let y=yr-20;y<yr;y++){const w=R()<pa?r.a:r.b,ws=ri(14,45),ls=Math.max(0,ws-ri(1,24));rvAdd(r,y,w,ws,ls===ws?ws-1:ls)}return r}
+function rvRecord(g){if(g.hs==null||g.rvr||!S.T[g.h]||T(g.h).riv!==g.a)return;g.rvr=1;const k=rvKey(g.h,g.a),r=S.rv[k]||(S.rv[k]=rvNew(g.h,g.a));rvAdd(r,S.yr,winner(g),Math.max(g.hs,g.as),Math.min(g.hs,g.as))}
+function rvStreak(r){if(!r||!r.m.length)return{id:null,n:0};const id=r.m[0].w;let n=0;for(const m of r.m){if(m.w!==id)break;n++}return{id,n}}
+const rvHolder=r=>r&&r.m.length?r.m[0].w:null;
+function rivalryLine(a,b){const r=rivalryRec(a,b);if(!r)return '';const me=a===r.a?r.wa:r.wb,them=a===r.a?r.wb:r.wa,s=rvStreak(r);
+  const st=s.n?(s.id===a?'won':'lost')+(s.n>1?' last '+s.n:' last meeting'):'';return `Series ${me}-${them}${st?' · '+st:''}`}
+
+/* ----- hooks ----- */
+on('newSeason',()=>{if(!S.aw)return;const st=S.aw.st;
+  for(const t of S.T){const id=t.id;if(id===S.u){delete st[id];continue}
+    if(!st[id]){st[id]=genStars(id);continue}
+    st[id]=st[id].map(x=>x.y>=4||(x.y===3&&x.o>=86&&R()<.4)?newStar(t,x.p,R()<.35?1:ri(2,3)):{...x,y:x.y+1,o:cl(x.o+ri(0,4),50,99),s:{}})}
+  S.aw.pv={};S.aw.wl=[];awWatch()});
+on('roundDone',ph=>{if(!S.aw)return;for(const g of roundGames())rvRecord(g);
+  if(ph==='reg'||ph==='ccg')awWatch();if(ph==='ccg')giveAwards();
+  if(ph==='p4'||ph==='po3'){if(!S.aw.res||S.aw.res.y!==S.yr)giveAwards();pickAllLeague()}});
+on('endSeason',o=>{const h=S.aw&&S.aw.h.find(x=>x.y===S.yr);if(h&&h.al)o.al=1;if(S.aw&&S.aw.res&&S.aw.res.y===S.yr)S.aw.res.seen=1});
+onUpgrade(s=>{s.aw??={};const A=s.aw;A.st??={};A.h??=[];A.pv??={};A.wl??=[];A.res??=null;A.br??=null;A.bz??=null;s.rv??={};
+  if(!s.T)return;const live=!!(s.sch&&s.sch.length);   // a brand-new dynasty gets its stars from newSeason
+  const fresh=[];if(live)for(const t of s.T)if(t.id!==s.u&&!A.st[t.id]){A.st[t.id]=genStars(t.id);fresh.push(t.id)}
+  if(fresh.length){const F=new Set(fresh);for(const g of allGames())if(g.hs!=null){if(F.has(g.h))synthCredit(g.h,g.hs,g.a,g.as);if(F.has(g.a))synthCredit(g.a,g.as,g.h,g.hs)}}
+  for(const t of s.T)if(t.riv!=null&&t.id<t.riv&&s.T[t.riv]&&!s.rv[rvKey(t.id,t.riv)])s.rv[rvKey(t.id,t.riv)]=rvSeed(t.id,t.riv,s.yr);
+  if(!live)return;for(const g of allGames())rvRecord(g);
+  if(!A.wl.length&&s.ph!=='off'&&!isPost())awWatch();
+  if(s.ph!=='p1'&&A.br!==s.yr&&isPost())A.br=s.yr;
+  if(isPost()&&s.ph!=='off'&&(!A.res||A.res.y!==s.yr))giveAwards()});
 /* ---------- weekly events ---------- */
 function newEvent(){S.ev=null;const gm=uGame();if(!gm)return;const op=oth(gm,S.u);
   if(gm.rv){S.ev={k:'rival',op,tx:`Rivalry week. ${tm(op)} are coming for the ${esc(T(S.u).tr)}.`,o:['Fire up the locker room','Treat it like any other week']};return}
@@ -1963,6 +2108,7 @@ function render0(){const app=document.getElementById('app');if(!S){app.innerHTML
   <main id="main" class="${an?'enter':''} ${tab==='home'&&!off?'has-cta':''}">${body}</main>${tab==='home'&&!off?ctaBar():''}
   <nav>${[['home','Hub'],['season','Season'],['recruit','Recruit'],['team','Team'],['legacy','Program']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}" aria-label="${n}">${ico(k==='home'?'home':k,24)}<span>${n}</span>${navDot(k,tab)}</button>`).join('')}</nav>${sheet}`;
   gdAfterRender(app); // weekly results show (94-gameday-ui.js)
+  if(typeof awAfterRender==='function')awAfterRender(app,tab,off); // bracket reveal, awards night, award watch (96-awards-views.js)
   UI.anim=0;if(an)countUp()}
 function badgeRaw(d,sz){const fg=txtOn(d[3]);return `<svg class="badge" width="${sz}" height="${Math.round(sz*1.15)}" viewBox="0 0 60 69" aria-hidden="true"><path d="M30 2 56 10v24c0 17-11 27-26 33C15 61 4 51 4 34V10Z" fill="${d[3]}" stroke="${d[4]}" stroke-width="4"/><path d="M30 8 50 14v20c0 13-8 21-20 26" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3"/><text x="30" y="${d[2].length>3?41:42}" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="${d[2].length>3?17:21}" fill="${fg}">${esc(d[2])}</text></svg>`}
 function setupView(){const sel=UI.sel,cf=UI.scf||0,d=sel!=null?TD0[sel]:null;
@@ -1997,7 +2143,7 @@ function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
   const tile=(a,v,ic,val,l,sub)=>`<button class="tile" data-a="${a}" data-v="${v}"><span class="ti">${ico(ic,18)}</span><span class="arr">${ico('chev',16)}</span><span class="tv">${val}</span><span class="tl">${l}</span>${sub?`<span class="mu sm">${sub}</span>`:''}</button>`;
   const t1=tile('tab','recruit','recruit',S.ph==='off'?cu(cm):cu(S.hrs)+'<small>h</small>',S.ph==='off'?'Signed':'Recruiting hours',`${cm} commit${cm===1?'':'s'}`),t2=tile('tab','legacy','coin',cu(S.pts),'Program funds','Budget & upgrades');
   const tiles=`<div class="tiles">${t1}${t2}${L?'':tile('go','c'+t.cf,'list',ordn(cp),esc(cfs(t.cf)),`${rc[u].cw}-${rc[u].cl} in conference`)+tile('go','t25','rank',S.rk[u]<=25?'#'+S.rk[u]:'NR','Top 25','Preseason')}</div>`;
-  return `${top}${ev}${recruitHubCard()}${recap}${progHubCard(rc)}${tiles}<div class="card feedc"><div class="lab" style="margin-bottom:8px">Around the league</div><ul class="feed">${S.news.slice(0,5).map(n=>`<li>${n}</li>`).join('')}</ul></div>`}
+  return `${top}${ev}${recruitHubCard()}${recap}${progHubCard(rc)}${typeof awHubCard==='function'?awHubCard():''}${tiles}<div class="card feedc"><div class="lab" style="margin-bottom:8px">Around the league</div><ul class="feed">${S.news.slice(0,5).map(n=>`<li>${n}</li>`).join('')}</ul></div>`}
 /* Season tab (Workstream A): Schedule (any school) · Top 25 (Media / Coaches / Committee) · Standings · Bowls */
 function seasonView(rc){const seg=UI.seg||'sched';const segs=`<div class="seg">${[['sched','Schedule'],['t25','Top 25'],['conf','Standings'],['bowls','Bowls']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="seg" data-v="${k}">${n}</button>`).join('')}</div>`;
   if(seg==='sched')return segs+schedView(rc);if(seg==='bowls')return segs+bowlsView(rc);if(seg==='t25')UI.rk='t25';else if(UI.rk==='t25')UI.rk='c'+T(S.u).cf;return segs+pollView(rc)}
@@ -2295,6 +2441,7 @@ function histSeg(){const c=S.coach,R0=S.rec[S.u]||{},rk={py:'Passing yards',pt:'
   return `<div class="card"><div class="tcase">${[[c.nt,'Natl titles',1],[c.cc,'Conf titles'],[c.bw,'Bowl wins'],[c.po,'Playoff trips'],[c.t5||0,'Top-5 classes'],[c.yrs,'Seasons']].map(([v,l,y])=>`<div><b class="${y?'Gd':''}">${v}</b><span>${l}</span></div>`).join('')}</div></div>
   <h2>Trophy room</h2>${tr.length?`<div class="list">${tr.map(([h,n,y])=>`<div class="li"><span class="ti2" ${y?'':'style="opacity:.75"'}>${ico('legacy',20)}</span><div class="grow"><div class="t">${esc(n)}</div><div class="s">${h.y} · ${esc(h.n)} · ${h.w}-${h.l}</div></div></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Win a bowl or a title and it goes on the shelf here.</p></div>'}
   ${tt.tr&&tt.riv!=null?`<h2>Rivalry</h2><div class="card troph"><div class="ti">${ico('legacy',28)}</div><div style="flex:1"><h3>${esc(tt.tr)}</h3><div class="mu sm">vs ${tn(tt.riv)}, every year</div></div><div style="text-align:right"><div class="num">${c.rw}-${c.rl}</div><div class="lab">Your record</div></div></div>`:''}
+  ${typeof awHistSeg==='function'?awHistSeg():''}
   <h2>Season by season</h2>${S.hist.length?`<div class="list">${S.hist.map(h=>`<div class="li"><div class="wk"><b style="font-size:17px">${h.y}</b></div><div class="grow"><div class="t">${esc(h.n)} · ${h.w}-${h.l}</div><div class="s">${esc(h.post)}${h.cc?' · Conf champs':''}</div></div><span class="tag ${h.post==='National champions'?'y':''}">${h.rk<=25?'#'+h.rk:'NR'}</span></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Your first season is under way.</p></div>'}
   <h2>Record book</h2>${Object.keys(R0).length?`<div class="list">${Object.entries(rk).filter(([k])=>R0[k]).map(([k,n])=>`<div class="li"><div class="grow"><div class="t">${n}</div><div class="s">${esc(R0[k].n)}, ${R0[k].y}</div></div><span class="num">${R0[k].v.toLocaleString()}</span></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Records are set at the end of each season.</p></div>'}
   <h2>Champions</h2>${S.champs.length?`<div class="list">${S.champs.slice(0,20).map(x=>`<div class="li ${x.id===S.u?'me':''}"><span class="rk" style="width:44px">${x.y}</span>${badge(x.id,28)}<div class="grow t">${esc(T(x.id)?T(x.id).n:x.n)}</div></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Crowned after the first playoff.</p></div>'}`}
@@ -2431,7 +2578,7 @@ function playerSheet(id){const x=S.ros.find(p=>p.i===id);if(!x)return '';ensureP
   return `<div class="shade" data-a="pl" data-v="${x.i}"></div><div class="psheet" role="dialog" aria-label="Player card"><div class="grab"></div><div class="pch" style="--o:${tier(e)}"><div class="pob"><b>${e}</b><span>${e!==x.o?'BASE '+x.o:'OVR'}</span></div><div class="grow"><div class="lab">${x.p} · ${yrl(x)} · ${esc(t.ab)}</div><div class="pnm">${esc(x.f)}<br>${esc(x.l)}</div><div class="ptg">${st?'<span class="tag t">Starter</span>':`<span class="tag">${dep?'Depth #'+dep:'Out'}</span>`}<span class="tag ${['','','y','g'][x.dt]}">${TRAITS[x.dt]}</span>${stChips(x,{nt:1})}</div></div></div>
   <div class="trio"><div><b>${grade(x.pt)}</b><span>Potential</span></div><div><b>${x.pt}</b><span>Ceiling</span></div><div><b class="stars" style="font-size:16px">${stars(x.st||1)}</b><span>Recruited</span></div></div>
   ${cond}${hap}
-  <div class="pcs"><div class="lab">This season</div><p>${sl||'No stats yet this season.'}</p><div class="lab">Career</div><p>${car.length?car.map(([k,v])=>`${v.toLocaleString()} ${CK[k]||k}`).join(', '):'First season with the team.'}</p></div>${hist}
+  <div class="pcs"><div class="lab">This season</div><p>${sl||'No stats yet this season.'}</p><div class="lab">Career</div><p>${car.length?car.map(([k,v])=>`${v.toLocaleString()} ${CK[k]||k}`).join(', '):'First season with the team.'}</p></div>${typeof honorsBlock==='function'?honorsBlock(x):''}${hist}
   <button class="btn wide" data-a="pl" data-v="${x.i}">Close</button></div>`}
 
 /* ----- offseason steps ----- */
@@ -2491,7 +2638,7 @@ function gdIntro(g,rc){gdFill(g);const A=T(g.a),H=T(g.h),u=S.u,tier=g.tier??1,ko
     ${tier===2?`<div class="smoke"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyro"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bnr"><div class="bl"><span>${esc(H.ab)}</span></div><div class="br"><span>${esc(H.ab)}</span></div></div><div class="run">${badge(g.h,150)}</div><div class="islate"><span>${ko===2?'Under the lights':ko===1?'Afternoon showdown':'High noon'}</span><b>${tn(g.a)}</b><i>at</i><b>${tn(g.h)}</b><em>${esc((g.lab||'').split(' · ').pop())}</em></div>`:''}</div>`:'';
   return `<div class="intro t${tier} k${ko}" data-a="skip" style="--h1:${hc};--h2:${h2};--ht:${ht};--a1:${esc(A.c1)}">${scene}
   <div class="icard"><div class="ilab lab">${tier===2?'<span class="tag epic">Big stage</span> ':''}${esc(g.lab||'')}</div><div class="icols">${col(g.a,'a')}<div class="ivs">VS</div>${col(g.h,'h')}</div>
-  <div class="ichips">${chips.map(c=>`<span>${c}</span>`).join('')}</div><div class="ibars"><div class="lab itt">Tale of the tape</div>${tape}</div></div>
+  ${g.rv??T(g.h).riv===g.a?`<div class="aw-rvl">${esc(rivalryLine(u,oth(g,u)))}</div>`:''}<div class="ichips">${chips.map(c=>`<span>${c}</span>`).join('')}</div><div class="ibars"><div class="lab itt">Tale of the tape</div>${tape}</div></div>
   <div class="ifoot"><div class="iskip lab">Tap anywhere to kick off</div><button class="iopt" data-a="gdopt" data-v="skipIntro">Always skip intros</button></div></div>`}
 
 /* ----- big moments, drive cards, XP ----- */
@@ -2757,7 +2904,8 @@ function act(a,v){
   if(a==='scf'){UI.scf=+v;render();return}
   if(a==='start'){const gv=id=>((document.getElementById(id)||{}).value||'').trim();const c1=gv('sc1'),c2=gv('sc2');newDynasty(gv('cname')||'Coach',UI.sel,{n:gv('sn'),m:gv('sm'),ab:gv('sab'),c1:/^#[0-9a-f]{6}$/i.test(c1)?c1:'',c2:/^#[0-9a-f]{6}$/i.test(c2)?c2:''});UI.tab='home';UI.anim=1;save();render();return}
   if(!S)return;
-  if(gdAct(a,v))return; // game day: tempo, weekly show, options (94-gameday-ui.js)
+  if(gdAct(a,v))return;
+  if(typeof awAct==='function'&&awAct(a,v))return; // awards, bracket reveal (96-awards-views.js) // game day: tempo, weekly show, options (94-gameday-ui.js)
   if(recruitAct(a,v))return; // recruiting actions live in 91-recruit-views.js
   if(typeof rosterAct==='function'&&rosterAct(a,v))return;
   if(a==='seg'){UI.seg=v;UI.anim=1;render();return}
@@ -2792,6 +2940,142 @@ function act(a,v){
   if(a==='reset'){if(!UI.reset){UI.reset=1;render();return}S=null;UI.reset=0;UI.sel=null;try{localStorage.removeItem(KEY)}catch(e){}if(DB)DB.collection('data/users/'+UID).doc('dynasty').delete().catch(()=>{});render();return}
 }
 
+/* ---------- awards views: bracket reveal, awards night, award watch, history sections ----------
+   Shared files call in through: awAfterRender(app,tab,off) (render0), awHubCard() (homeView), awHistSeg() (History),
+   honorsBlock(p) (player card), awAct(a,v) (act). Overlays never show over a live game or E's weekly show. */
+const awMe=x=>x&&x.t===S.u;
+const awRow=(x,o)=>{o=o||{};return `<div class="aw-row ${awMe(x)?'me':''} ${o.win?'win':''}" ${o.st||''}>${o.r?`<span class="aw-rn">${o.r}</span>`:''}${badge(x.t,o.sz||30)}<div class="aw-g"><b>${esc(x.n)}</b><span>${esc(x.p)}${x.y&&x.p!=='HC'?' · '+YR[cl(x.y,1,4)]:''} · ${tn(x.t)}</span>${x.ln?`<em>${esc(x.ln)}</em>`:''}</div>${o.tail||''}${awMe(x)?'<span class="tag t">Yours</span>':''}</div>`};
+
+/* ----- bracket reveal ----- */
+function brView(){const st=UI.brS|0,sd=S.seed,rc=recs(),N=12,shown=Math.min(st,N),u=S.u,my=seedOf(u),rk=selRank(),ch=new Set(S.cch||[]);
+  const seedRow=i=>{const id=sd[i],on=N-shown<=i;if(!on)return `<div class="aw-sd hid"><span class="aw-rn">${i+1}</span><i class="aw-q">?</i></div>`;
+    return `<div class="aw-sd ${id===u?'me':''} ${i<4?'bye':''} ${st<=N&&i===N-st?'nw':''}"><span class="aw-rn">${i+1}</span>${badge(id,26)}<b>${tn(id)}</b><span class="aw-rc">${recStr(id,rc)}</span>${ch.has(id)?'<span class="tag y">Champ</span>':''}${i<4?'<span class="tag g">Bye</span>':''}</div>`};
+  let body,foot;
+  if(st<=N){const cur=st?sd[N-st]:null;
+    body=`<div class="aw-call">${st===0?'<b>Selection day</b><span>Twelve teams. Four byes. One title.</span>':cur===u?`<b>You're in!</b><span>${tn(u)} are the #${N-st+1} seed</span>`:`<b>#${N-st+1} seed</b><span>${tn(cur)}</span>`}</div><div class="aw-sds">${sd.map((_,i)=>seedRow(i)).join('')}</div>`;
+    foot=`<button class="btn pri go" data-a="awbr">${st===0?'Reveal the field':st<N?'Next seed':'See the bracket'} ${ico('chev',20)}</button>`}
+  else{const pair=(a,b,lab)=>`<div class="aw-m"><div class="aw-ml">${lab}</div>${[a,b].map(id=>id==null?'<div class="aw-mt tbd"><span class="aw-rn">–</span><b>Winner</b></div>':`<div class="aw-mt ${id===u?'me':''}"><span class="aw-rn">${seedOf(id)}</span>${badge(id,20)}<b>${esc(T(id).ab)}</b><span>${tn(id)}</span></div>`).join('')}</div>`;
+    const r1=[[4,11],[5,10],[6,9],[7,8]].map(([x,y])=>pair(sd[x],sd[y],'First round · at #'+(x+1)));
+    const qf=[0,1,2,3].map(i=>pair(sd[i],null,'Quarterfinal · #'+(i+1)+' vs #'+(8-i)+'/#'+(9+i)+' winner'));
+    const out=S.T.map(t=>t.id).filter(id=>!sd.includes(id)).sort((a,b)=>rk[a]-rk[b])[0],ub=uBowl();
+    const me=my?`<div class="aw-you in">${badge(u,40)}<div><b>#${my} seed</b><span>${my<=4?'A first-round bye. You host a quarterfinal.':my<=8?`You host #${17-my} ${tn(sd[16-my])} in the first round.`:`You visit #${17-my} ${tn(sd[16-my])} in the first round.`}</span></div></div>`
+      :`<div class="aw-you">${badge(u,40)}<div><b>${out===u?'First team out':'Not in the field'}</b><span>${ub?`Bound for the ${esc(ub.n)} vs ${tn(oth(ub,u))}.`:'No bowl bid this year.'}</span></div></div>`;
+    body=`${me}<div class="aw-out">${badge(out,22)}<span>First team out: <b>${tn(out)}</b> · #${rk[out]}</span></div><div class="lab aw-sl">First round</div><div class="aw-br">${r1.join('')}</div><div class="lab aw-sl">Quarterfinals</div><div class="aw-br">${qf.join('')}</div>`;
+    foot=`<button class="btn pri go" data-a="awbrx">Continue ${ico('chev',20)}</button>`}
+  return `<div class="aw-ov" data-a="${st<=N?'awbr':'awnone'}" role="dialog" aria-label="Playoff bracket reveal"><div class="aw-bg"></div><div class="aw-top"><span class="aw-live">${S.yr} Playoff selection</span>${st<=N?'<button class="aw-x" data-a="awbrs">Skip</button>':''}<h2>${st<=N?'The field is set':'The bracket'}</h2></div><div class="aw-body">${body}</div><div class="aw-ft">${foot}</div></div>`}
+
+/* ----- awards night ----- */
+function nightView(){const res=S.aw.res,L=res.l.filter(x=>x.f.length),n=L.length,st=UI.anS|0,last=2*n+1;
+  let body,lab='Awards night',title=`${S.yr} Awards`,next='Next';
+  if(st===0){body=`<div class="aw-call big"><b>Awards night</b><span>The best in the country, honoured before the bowls kick off.</span></div><div class="aw-list">${L.map(x=>`<div class="aw-ai"><i>${ico('legacy',18)}</i><b>${esc(awardName(x.k))}</b><span>${esc((AWD.find(a=>a.k===x.k)||{}).h||'')}</span></div>`).join('')}</div>`;next='Start the show'}
+  else if(st<last){const i=(st-1)>>1,x=L[i],win=(st-1)%2===1,a=AWD.find(z=>z.k===x.k)||{},fs=x.f;lab=`Award ${i+1} of ${n}`;title=a.n||x.k;
+    body=`<div class="aw-call"><b>${esc(a.n)}</b><span>${esc(a.h||'')}</span></div><div class="lab aw-sl">${win?'And the winner is':'The finalists'}</div>
+      <div class="aw-fin">${(win?[fs[0]]:fs).map((f,j)=>awRow(f,{sz:win?52:36,win,st:`style="--dl:${(j*.25).toFixed(2)}s"`})).join('')}</div>${win&&awMe(fs[0])?`<div class="aw-cheer">${tn(S.u)} bring home the ${esc(a.n)}!</div>`:''}`;
+    next=win?(i+1<n?'Next award':'See all winners'):'Open the envelope'}
+  else{title='Winners';body=`<div class="aw-fin">${L.map(x=>`<div class="aw-wl"><div class="lab">${esc(awardName(x.k))}</div>${awRow(x.f[0],{sz:30})}</div>`).join('')}</div>`;next='Done'}
+  return `<div class="aw-ov night" data-a="${st<last?'awan':'awnone'}" role="dialog" aria-label="Awards night"><div class="aw-bg"></div><div class="aw-top"><span class="aw-live">${esc(lab)}</span>${st<last?'<button class="aw-x" data-a="awans">Skip</button>':''}<h2>${esc(title)}</h2></div><div class="aw-body">${body}</div><div class="aw-ft"><button class="btn pri go" data-a="${st<last?'awan':'awanx'}">${next} ${ico('chev',20)}</button></div></div>`}
+
+/* ----- award watch ----- */
+function watchList(){const L=(S.aw&&S.aw.wl)||[];return L.map(x=>awRow(x,{r:x.r,tail:x.mv===99?'<i class="aw-mv new">New</i>':x.mv>0?`<i class="aw-mv u">▲${x.mv}</i>`:x.mv<0?`<i class="aw-mv d">▼${-x.mv}</i>`:'<i class="aw-mv">–</i>'})).join('')}
+function watchView(){const res=S.aw.res&&S.aw.res.y===S.yr&&(S.aw.res.seen||!isPost())?S.aw.res:null,C=res?null:awCands();
+  const lead=k=>{const f=AWS[k],b=ranked(C,f,1)[0];return b?`<div class="aw-wl"><div class="lab">${esc(awardName(k))}</div>${awRow(snap(b),{sz:28})}</div>`:''};
+  const body=res?`<div class="lab aw-sl">${S.yr} winners</div><div class="aw-fin">${res.l.filter(x=>x.f.length).map(x=>`<div class="aw-wl"><div class="lab">${esc(awardName(x.k))}</div>${awRow(x.f[0],{sz:28})}</div>`).join('')}</div><button class="btn wide" style="margin-top:12px" data-a="awre">Replay awards night</button>`
+    :`<div class="lab aw-sl">${esc(awardName('top'))} race · top 5</div><div class="aw-fin">${watchList()||'<p class="mu">The race starts after Week 1.</p>'}</div><div class="lab aw-sl">Position races · leaders</div><div class="aw-fin">${['qb','rb','wr','def','line','fr'].map(lead).join('')}</div>`;
+  return `<div class="shade aw-shade" data-a="awv"></div><div class="psheet aw-sheet" role="dialog" aria-label="Award watch"><div class="grab"></div><div class="lab">Award watch</div><h2 style="margin-top:6px">${res?'Awards':'The '+esc(awardName('top'))+' race'}</h2>${body}<button class="btn wide" style="margin-top:12px" data-a="awv">Close</button></div>`}
+function awHubCard(){if(!S.aw||S.ph==='off')return '';const res=S.aw.res&&S.aw.res.y===S.yr&&S.aw.res.seen?S.aw.res:null,L=S.aw.wl||[];if(!res&&!L.length)return '';
+  const w=res&&res.l[0].f[0];
+  return `<button class="card aw-card" data-a="awv"><div class="aw-ch"><span class="lab">${ico('legacy',16)} ${res?S.yr+' '+esc(awardName('top')):esc(awardName('top'))+' watch'}</span><span class="aw-more">${ico('chev',16)}</span></div>
+    ${res?awRow(w,{sz:34}):L.slice(0,3).map(x=>`<div class="aw-mini ${awMe(x)?'me':''}"><span class="aw-rn">${x.r}</span>${badge(x.t,22)}<b>${esc(x.n)}</b><span>${esc(x.p)} · ${esc(T(x.t).ab)}</span>${x.mv===99?'<i class="aw-mv new">New</i>':x.mv>0?`<i class="aw-mv u">▲${x.mv}</i>`:x.mv<0?`<i class="aw-mv d">▼${-x.mv}</i>`:''}</div>`).join('')}</button>`}
+
+/* ----- overlays ----- */
+function awAfterRender(app,tab,off){if(!S||S.live||UI.show||!app||!app.insertAdjacentHTML||!S.aw)return;let h='';
+  try{if(tab==='home'&&!off&&bracketDue())h=brView();else if(tab==='home'&&!off&&(awardsDue()||UI.awRe)&&S.aw.res&&S.aw.res.y===S.yr)h=nightView();else if(UI.awv)h=watchView()}catch(e){if(typeof console!=='undefined')console.error(e);h=''}
+  if(h)app.insertAdjacentHTML('beforeend',h)}
+function awAct(a,v){if(!S||S.live||!S.aw)return false;const done=()=>{save();render();return true};
+  if(a==='awbr'){UI.brS=(UI.brS|0)+1;render();return true}
+  if(a==='awbrs'){UI.brS=13;render();return true}
+  if(a==='awbrx'){S.aw.br=S.yr;UI.brS=0;UI.anim=1;return done()}
+  if(a==='awan'){UI.anS=(UI.anS|0)+1;render();return true}
+  if(a==='awans'){UI.anS=999;render();return true}
+  if(a==='awanx'){if(S.aw.res)S.aw.res.seen=1;UI.anS=0;UI.awRe=0;UI.anim=1;return done()}
+  if(a==='awre'){UI.awv=0;UI.awRe=1;UI.anS=0;UI.tab='home';render();return true}
+  if(a==='awv'){UI.awv=UI.awv?0:1;render();return true}
+  if(a==='awnone')return true;
+  return false}
+
+/* ----- history room, player card ----- */
+function honorsBlock(p){const h=honorsOf(p);if(!h.length)return '';return `<div class="pcs"><div class="lab">Honours</div><div class="aw-hon">${h.slice().reverse().map(x=>`<span class="tag ${/All-/.test(x.t)?'':'y'}">${x.y} · ${esc(x.t)}</span>`).join('')}</div></div>`}
+function rvCard(a,b,full){const r=rivalryRec(a,b);if(!r)return '';const tr=T(a).tr||'Rivalry',hd=rvHolder(r),s=rvStreak(r),me=a===r.a?r.wa:r.wb,th=a===r.a?r.wb:r.wa;
+  return `<div class="card aw-rv"><div class="aw-rvh">${hd!=null?badge(hd,40):''}<div class="grow"><h3>${esc(tr)}</h3><div class="mu sm">${tn(a)} vs ${tn(b)}${hd!=null?' · held by '+esc(T(hd).ab):''}</div></div><div style="text-align:right"><div class="num">${me}-${th}</div><div class="lab">Series</div></div></div>
+    ${s.n?`<div class="aw-st">${s.id===a?'Won':'Lost'} the last ${s.n>1?s.n:''} ${s.n>1?'meetings':'meeting'}</div>`:''}
+    ${full?`<div class="aw-mts">${r.m.slice(0,5).map(m=>`<div class="aw-mtg ${m.w===a?'w':'l'}"><b>${m.y}</b>${badge(m.w,20)}<span>${esc(T(m.w).ab)} ${m.ws}-${m.ls}</span></div>`).join('')}</div>`:''}</div>`}
+function awHistSeg(){if(!S.aw)return '';const u=S.u,tu=T(u),H=S.aw.h||[],dk=UI.dk||{};
+  const mine=[];for(const p of S.ros||[])for(const h of honorsOf(p))mine.push({y:h.y,t:h.t,n:p.f+' '+p.l,p:p.p});
+  for(const h of H)for(const a of h.aw||[])if(a.k==='coy'&&a.w&&a.w.t===u&&!mine.some(x=>x.y===h.y&&x.t===awardName('coy')))mine.push({y:h.y,t:awardName('coy'),n:a.w.n,p:'HC'});
+  mine.sort((a,b)=>b.y-a.y);
+  const crowns=H.filter(h=>h.aw&&h.aw[0]&&h.aw[0].w);const al=H.find(h=>h.al);
+  const pairs=S.T.filter(t=>t.riv!=null&&t.id<t.riv&&t.id!==u&&t.riv!==u&&rivalryRec(t.id,t.riv));
+  return `<h2>Awards</h2>${mine.length?`<div class="list">${mine.slice(0,12).map(x=>`<div class="li me"><span class="ti2">${ico('legacy',20)}</span><div class="grow"><div class="t">${esc(x.t)}</div><div class="s">${x.y} · ${esc(x.n)} · ${esc(x.p)}</div></div></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Your players and staff have no national honours yet. Awards are handed out before the bowls.</p></div>'}
+  ${crowns.length?`<div class="lab aw-sl">${esc(awardName('top'))} winners</div><div class="list">${crowns.slice(0,10).map(h=>{const w=h.aw[0].w;return `<div class="li ${awMe(w)?'me':''}"><span class="rk" style="width:44px">${h.y}</span>${badge(w.t,28)}<div class="grow"><div class="t">${esc(w.n)}</div><div class="s">${esc(w.p)} · ${tn(w.t)}</div></div></div>`}).join('')}</div>`:''}
+  ${al?`<details class="aw-det" data-k="awal" ${dk.awal?'open':''}><summary><span class="lab">${al.y} All-League first team</span><span class="tag">${al.al.filter(x=>x.u).length} yours</span></summary><div class="aw-fin">${al.al.map(x=>awRow(x,{sz:24})).join('')}</div></details>
+  ${al.ac?`<details class="aw-det" data-k="awac" ${dk.awac?'open':''}><summary><span class="lab">${al.y} All-${esc(cfs(al.ac.cf))} first team</span><span class="tag">${al.ac.l.filter(x=>x.u).length} yours</span></summary><div class="aw-fin">${al.ac.l.map(x=>awRow(x,{sz:24})).join('')}</div></details>`:''}`:''}
+  <h2>Rivalries</h2>${tu.riv!=null?rvCard(u,tu.riv,1):''}
+  <details class="aw-det" data-k="awrv" ${dk.awrv?'open':''}><summary><span class="lab">Every rivalry in the league</span><span class="tag">${pairs.length}</span></summary><div class="list">${pairs.map(t=>{const r=rivalryRec(t.id,t.riv),hd=rvHolder(r),s=rvStreak(r);
+    return `<div class="li"><div class="grow"><div class="t">${esc(t.tr||'Rivalry')}</div><div class="s">${esc(t.ab)} ${r.a===t.id?r.wa:r.wb}-${r.a===t.id?r.wb:r.wa} ${esc(T(t.riv).ab)}${s.n>1?' · '+esc(T(s.id).ab)+' won '+s.n+' straight':''}</div></div>${hd!=null?badge(hd,28):''}</div>`}).join('')}</div></details>`}
+
+/* ----- offseason step: All-League teams ----- */
+if(typeof offStep==='function')offStep({k:'allleague',n:'All-League teams',at:15,when:o=>!!(o&&o.al),v:(o,nx)=>{const h=(S.aw.h||[]).find(x=>x.y===S.yr)||{};const L=h.al||[],C=(h.ac&&h.ac.l)||[],m=L.filter(x=>x.u).length,mc=C.filter(x=>x.u).length;
+  return `<div class="card stats3" style="margin:0 0 12px"><div><b class="Gd">${m}</b><span>All-League</span></div><div><b>${mc}</b><span>All-Conference</span></div><div><b>${L.length}</b><span>Spots</span></div></div><h2>All-League first team</h2><div class="aw-fin">${L.map(x=>awRow(x,{sz:24})).join('')}</div>${nx()}`}});
+
+const AWCSS=`.aw-ov{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;color:var(--ink);animation:fade .25s both;cursor:pointer}
+.aw-bg{position:absolute;inset:0;z-index:-1;background:radial-gradient(90% 45% at 50% 0,color-mix(in srgb,var(--tc) 45%,transparent),transparent 70%),radial-gradient(70% 50% at 50% 100%,rgba(255,201,64,.12),transparent 70%),#050807}
+.aw-ov.night .aw-bg{background:radial-gradient(80% 40% at 50% 0,rgba(255,201,64,.28),transparent 70%),radial-gradient(60% 40% at 50% 100%,color-mix(in srgb,var(--tc) 35%,transparent),transparent 70%),#050706}
+.aw-top{padding:calc(14px + env(safe-area-inset-top,0px)) 16px 6px;position:relative}.aw-top h2{margin:8px 0 0;font-size:30px}
+.aw-live{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:rgba(255,201,64,.18);color:var(--gold);font:800 12px/1 var(--d);text-transform:uppercase;letter-spacing:.14em}
+.aw-x{position:absolute;right:12px;top:calc(8px + env(safe-area-inset-top,0px));min-width:64px;min-height:44px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:var(--ink);font:800 15px/1 var(--d);text-transform:uppercase;letter-spacing:.06em}
+.aw-body{flex:1;overflow-y:auto;padding:6px 14px 10px;overscroll-behavior:contain}.aw-ft{padding:8px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+.aw-call{text-align:center;padding:10px 8px 12px;animation:awPop .45s var(--ease) both}.aw-call b{display:block;font:800 34px/1 var(--d);text-transform:uppercase;color:var(--gold)}.aw-call span{display:block;margin-top:6px;font:700 17px/1.2 var(--d);text-transform:uppercase;letter-spacing:.04em}
+.aw-call.big b{font-size:44px}
+.aw-sds{display:flex;flex-direction:column;gap:5px}
+.aw-sd{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;border-radius:12px;background:var(--pn);border:1px solid var(--ln)}
+.aw-sd b{flex:1;min-width:0;font:800 17px/1 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aw-rc{font:700 14px/1 var(--d);color:var(--mu)}
+.aw-sd.hid{opacity:.4;border-style:dashed}.aw-q{font:800 20px/1 var(--d);font-style:normal;color:var(--mu)}
+.aw-sd.bye{border-color:color-mix(in srgb,var(--gold) 45%,var(--ln));background:linear-gradient(90deg,rgba(255,201,64,.14),var(--pn))}
+.aw-sd.me,.aw-row.me,.aw-mt.me,.aw-mini.me{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 45%,var(--pn)),var(--pn));box-shadow:inset 3px 0 0 var(--tc2)}
+.aw-sd.nw{animation:awPop .5s var(--ease) both}
+.aw-rn{flex:none;width:26px;text-align:center;font:800 20px/1 var(--d);color:var(--gold)}
+.aw-out{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font:700 14px/1.2 var(--d);text-transform:uppercase;letter-spacing:.03em;color:var(--mu)}.aw-out b{color:var(--ink)}
+.aw-you{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--pn2);border:1px solid var(--ln2);animation:awPop .45s var(--ease) both}
+.aw-you.in{background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 50%,var(--pn2)),var(--pn));border-color:var(--tc2)}
+.aw-you b{display:block;font:800 26px/1 var(--d);text-transform:uppercase}.aw-you span{display:block;margin-top:4px;font-size:14px;line-height:1.3}
+.aw-sl{margin:14px 0 8px}
+.aw-br{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.aw-m{padding:6px;border-radius:12px;background:var(--pn);border:1px solid var(--ln)}.aw-ml{font:700 10px/1.1 var(--d);text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin-bottom:4px}
+.aw-mt{display:flex;align-items:center;gap:5px;min-height:30px;padding:2px 4px;border-radius:8px}.aw-mt .aw-rn{width:18px;font-size:15px}.aw-mt b{font:800 15px/1 var(--d)}.aw-mt span{flex:1;min-width:0;font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aw-mt.tbd{opacity:.5}
+.aw-fin{display:flex;flex-direction:column;gap:6px}
+.aw-row{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:14px;background:var(--pn);border:1px solid var(--ln);animation:awPop .45s var(--ease) both;animation-delay:var(--dl,0s)}
+.aw-row.win{padding:14px 12px;border-color:var(--gold);background:radial-gradient(90% 120% at 0 0,rgba(255,201,64,.25),transparent 60%),var(--pn2);box-shadow:0 0 30px rgba(255,201,64,.18)}
+.aw-g{flex:1;min-width:0}.aw-g b{display:block;font:800 18px/1.05 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aw-row.win .aw-g b{font-size:26px}
+.aw-g span{display:block;margin-top:3px;font:700 12px/1.1 var(--d);text-transform:uppercase;letter-spacing:.05em;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aw-g em{display:block;margin-top:3px;font-style:normal;font-size:13px;color:var(--ink)}
+.aw-cheer{margin-top:12px;text-align:center;font:800 20px/1.1 var(--d);text-transform:uppercase;color:var(--gold);animation:awPop .5s .3s var(--ease) both}
+.aw-list{display:flex;flex-direction:column;gap:6px}.aw-ai{display:grid;grid-template-columns:30px 1fr;column-gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--pn);border:1px solid var(--ln)}
+.aw-ai i{grid-row:span 2;color:var(--gold)}.aw-ai b{font:800 16px/1 var(--d);text-transform:uppercase}.aw-ai span{font-size:12px;color:var(--mu)}
+.aw-wl>.lab{margin:0 0 4px 2px;color:var(--gold)}
+.aw-mv{flex:none;font:800 13px/1 var(--d);font-style:normal;color:var(--mu);min-width:30px;text-align:right}.aw-mv.u{color:var(--win)}.aw-mv.d{color:var(--loss)}.aw-mv.new{color:var(--gold)}
+.aw-card{display:block;width:100%;text-align:left}.aw-ch{display:flex;align-items:center;margin-bottom:8px}.aw-ch .lab{color:var(--gold)}.aw-more{margin-left:auto;color:var(--mu)}
+.aw-mini{display:flex;align-items:center;gap:8px;min-height:36px;padding:2px 6px;border-radius:10px}.aw-mini b{font:800 16px/1 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aw-mini>span:not(.aw-rn){flex:1;font:700 12px/1 var(--d);text-transform:uppercase;color:var(--mu);white-space:nowrap}
+.aw-shade{z-index:44}.aw-sheet{z-index:45}
+.aw-hon{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.aw-rv{margin-top:0}.aw-rvh{display:flex;align-items:center;gap:12px}.aw-rvh h3{margin:0}.aw-st{margin-top:8px;font:700 14px/1 var(--d);text-transform:uppercase;letter-spacing:.05em;color:var(--gold)}
+.aw-mts{display:flex;flex-direction:column;gap:4px;margin-top:10px}.aw-mtg{display:flex;align-items:center;gap:8px;min-height:32px;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.04);box-shadow:inset 3px 0 0 var(--loss)}.aw-mtg.w{box-shadow:inset 3px 0 0 var(--win)}
+.aw-mtg b{width:44px;font:800 16px/1 var(--d)}.aw-mtg span{font:700 15px/1 var(--d);text-transform:uppercase}
+.aw-det{margin-top:10px;border:1px solid var(--ln);border-radius:var(--r);background:var(--pn);overflow:hidden}.aw-det>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:0 12px;cursor:pointer;list-style:none}
+.aw-det>summary::-webkit-details-marker{display:none}.aw-det>summary .lab{margin:0}.aw-det>.aw-fin{padding:0 8px 8px}.aw-det>.list{border:0;border-radius:0}
+.aw-rvl{text-align:center;font:800 15px/1 var(--d);text-transform:uppercase;letter-spacing:.08em;color:var(--gold)}
+@keyframes awPop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.aw-ov,.aw-row,.aw-call,.aw-sd.nw,.aw-you,.aw-cheer{animation:none}}`;
+if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=AWCSS;document.head.appendChild(st)}
 /* ---------- boot ---------- */
 if(typeof document!=='undefined'){
   document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;act(b.dataset.a,b.dataset.v)});
@@ -2800,7 +3084,7 @@ if(typeof document!=='undefined'){
   const start=d=>{S=(d&&okSave(d.S))?upgradeSave(d.S):loadLocal();if(S&&S.live)UI.prevX=null;render();cloudInit()};
   try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
   if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
-}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture}}
+}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture}}
 }
 </script>
 </body>
