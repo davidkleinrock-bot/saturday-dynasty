@@ -6,6 +6,7 @@ function act(a,v){
   if(a==='start'){const gv=id=>((document.getElementById(id)||{}).value||'').trim();const c1=gv('sc1'),c2=gv('sc2');newDynasty(gv('cname')||'Coach',UI.sel,{n:gv('sn'),m:gv('sm'),ab:gv('sab'),c1:/^#[0-9a-f]{6}$/i.test(c1)?c1:'',c2:/^#[0-9a-f]{6}$/i.test(c2)?c2:''});UI.tab='home';UI.anim=1;save();render();return}
   if(!S)return;
   if(gdAct(a,v))return; // game day: tempo, weekly show, options (94-gameday-ui.js)
+  if(recruitAct(a,v))return; // recruiting actions live in 91-recruit-views.js
   if(typeof rosterAct==='function'&&rosterAct(a,v))return;
   if(a==='seg'){UI.seg=v;UI.anim=1;render();return}
   if(a==='go'){UI.tab='season';UI.seg=v==='t25'?'t25':'conf';UI.rk=v;UI.anim=1;render();return}
@@ -27,13 +28,6 @@ function act(a,v){
   if(a==='pl'){UI.open=UI.open===+v?null:+v;render();return}
   const P=()=>S.pool.find(p=>p.i==v);
   if(a==='rt'){UI.rt=v;render();return}if(a==='rp'){UI.rp=v;render();return}if(a==='rs'){UI.rs=+v;render();return}
-  if(a==='rb'){if(S.pool.filter(p=>p.b).length>=20){toast('Your board is full (20). Remove someone first.');return}P().b=1;save();render();toast('Added to your board');return}
-  if(a==='rx'){const p=P();p.b=0;save();render();return}
-  if(a==='rc'){const p=P();if(S.hrs<5||p.cm!=null)return;S.hrs-=5;const g=rf(5,9)*rMult(p);p.ui+=g;save();render();toast(`Good call. Interest up ${Math.round(g/th(p)*100)}%`);return}
-  if(a==='rcall'){let n=0,gain=0;const L=S.pool.filter(p=>p.b&&p.of&&p.cm==null).sort((x,y)=>y.ui/th(y)-x.ui/th(x));for(const p of L){if(S.hrs<5)break;S.hrs-=5;const g=rf(5,9)*rMult(p);p.ui+=g;n++}save();render();toast(n?'Made '+n+' call'+(n===1?'':'s')+'. Interest is up across your board.':'No hours left for calls');return}
-  if(a==='rv'){const p=P(),gm=uGame();if(S.hrs<15||p.v||!p.of||p.cm!=null||!gm||gm.h!==S.u||S.pool.filter(x=>x.vs).length>=2)return;S.hrs-=15;p.v=1;p.vs=1;save();render();toast(`Visit booked for the ${tn(oth(gm,S.u))} game. Win it to wow him.`);return}
-  if(a==='rsc'){const p=P();if(S.hrs<10||p.sc)return;S.hrs-=10;p.sc=1;save();render();toast(p.dv===2?'Scouting report: he is a gem!':p.dv===0?'Scouting report: bust risk.':'Scouting report is in.');return}
-  if(a==='rpi'){const [id,k]=v.split(':');const p=S.pool.find(x=>x.i==id);if(!p||S.hrs<10||p.pw===S.wkey||p.cm!=null)return;S.hrs-=10;p.pw=S.wkey;const m=p.mo[0]===k?30:p.mo[1]===k?18:5,f=.5+sg(k,p)*.2,g=m*f*rMult(p)*rf(.85,1.15);p.ui+=g;save();render();toast(m>=18?`That pitch hit home. Interest up ${Math.round(g/th(p)*100)}%`:`He shrugged. Interest up ${Math.round(g/th(p)*100)}%`);return}
   if(a==='ev'){const r=resolveEvent(+v);save();render();if(r)toast(r.replace(/&#39;/g,"'").replace(/&amp;/g,'&'));return}
   if(a==='up'){const c=upCost(v),l=upLvl(v);if(S.pts<c||l>=UPG[v].max)return;S.pts-=c;if(v==='fac')T(S.u).fac++;else{S.up[v]++;if(v==='rec')S.hrs+=6}save();render();toast(`${UPG[v].n} upgraded`);return}
   if(a==='ro'){const p=P();if(p.of||offersOut()>=maxOffers())return;p.of=1;p.ui+=5*rMult(p);save();render();toast('Scholarship offered');return}

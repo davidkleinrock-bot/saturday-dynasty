@@ -442,6 +442,121 @@ button.li:active{background:var(--pn3)}
 .nd b{font:800 18px/1 var(--d)}
 .nd span{font:800 12px/1 var(--d);color:var(--gold);margin-top:4px}
 .nd.on{background:var(--gold);color:#1a1200}.nd.on span,.nd.on span::after{color:#1a1200}
+/* recruiting v2 */
+.rqh .rh1{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.rqh .big{font:800 38px/1 var(--d);font-variant-numeric:tabular-nums}
+.rqh .big span{font-size:18px;color:var(--mu)}
+.hbar{display:flex;height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px}
+.hbar i{display:block;height:100%;transition:width .4s var(--ease)}
+.hbar .pl,.hleg .pl{background:var(--tc2)}.hbar .sp,.hleg .sp{background:var(--gold)}
+.hleg{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font:700 12px/1 var(--d);text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.hleg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:rgba(255,255,255,.2)}
+.rosb{display:flex;align-items:center;gap:12px;margin-top:10px;border-color:color-mix(in srgb,var(--gold) 45%,var(--ln))}
+.rosb b{display:block;font:800 22px/1.1 var(--d);text-transform:uppercase;margin-top:4px}
+.rqh+.seg,.rosb+.seg{margin-top:10px}
+.rsum{margin-bottom:10px;padding:12px}
+.rsum ul,.rhub ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
+.rsum li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;font-size:14px;line-height:1.25;min-height:24px;align-items:start}
+.rsum li b{font:800 15px/1.2 var(--d);text-align:center}
+.rsum .btn{margin-top:10px}
+.rhub{display:block;width:100%;text-align:left;margin-top:10px;color:var(--ink)}
+.rhub.hot{border-color:color-mix(in srgb,var(--gold) 50%,var(--ln));background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 14%,var(--pn2)),var(--pn))}
+.rhub .lab{display:flex;align-items:center;gap:6px}
+.rhub li{font-size:14px;line-height:1.25}
+.rhub .who{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 6px;font:800 17px/1.1 var(--d);text-transform:uppercase}
+.ivis{text-align:center;color:var(--gold);margin-top:10px}
+.rneeds{display:flex;align-items:center;gap:6px;overflow-x:auto;margin:0 -14px 8px;padding:0 14px 2px;scrollbar-width:none}
+.rneeds::-webkit-scrollbar{display:none}
+.rneeds .lab{flex:none}
+.ndc{flex:none;min-height:40px;padding:0 10px;border-radius:10px;background:color-mix(in srgb,var(--gold) 12%,var(--pn2));border:1px solid color-mix(in srgb,var(--gold) 40%,var(--ln));font:800 14px/1 var(--d);color:var(--gold);display:inline-flex;align-items:center;gap:5px}
+.ndc b{color:var(--ink);font-size:15px}
+.ndc.on{background:var(--gold);color:#1a1200}.ndc.on b{color:#1a1200}
+.ndc.x{background:transparent;border-color:var(--ln2);color:var(--mu);text-transform:uppercase}
+.rfil{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.rsel{min-height:44px;width:100%;padding:0 6px;border-radius:10px;background:var(--pn);border:1px solid var(--ln2);color:var(--ink);font:700 14px/1 var(--d);text-transform:uppercase;letter-spacing:.03em;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
+.rvb{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 8px;font:700 12px/1.2 var(--d);text-transform:uppercase;letter-spacing:.08em;color:var(--mu2);text-align:center}
+.rvb.ok{color:var(--gold)}
+.rlist{display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:var(--r);overflow:hidden;background:var(--pn)}
+.prw{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:10px;align-items:center;padding:9px 10px;min-height:66px;border-top:1px solid var(--ln);cursor:pointer}
+.prw:first-child{border-top:0}
+.prw:active{background:var(--pn2)}
+.prw.mine{background:linear-gradient(90deg,color-mix(in srgb,var(--win) 14%,var(--pn)),var(--pn));box-shadow:inset 3px 0 0 var(--win)}
+.prw.gone{opacity:.55}
+.rpos{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:46px;border-radius:10px;background:var(--pn3);border:1px solid var(--ln2)}
+.rpos b{font:800 18px/1 var(--d)}
+.rpos i{font-style:normal;font-size:8px;letter-spacing:0;color:var(--gold);line-height:1}
+.rmid{display:flex;flex-direction:column;gap:5px;min-width:0}
+.rnm{display:flex;align-items:center;gap:5px;font:800 18px/1 var(--d);text-transform:uppercase;min-width:0}
+.rnm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rnm u{text-decoration:none;color:var(--gold);font-size:14px}
+.rnm .dl{margin:0;vertical-align:0;font-size:12px}
+.prw .rtrack{display:block;height:7px}
+.prw .rtrack .th{top:-3px;bottom:-3px;box-shadow:0 0 0 2px var(--pn)}
+.prw.mine .rtrack .me{background:var(--win)}
+.rsub{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden}
+.rvs{margin-left:auto;font:700 13px/1 var(--d);letter-spacing:.03em;text-transform:uppercase;flex:none}
+.rstg{flex:none;display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:5px;font:800 11px/1 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.06em;background:var(--pn3);border:1px solid var(--ln2);color:var(--mu);white-space:nowrap}
+.rstg.s1{color:#9fd8ff;border-color:#2f5d7a;background:#12283a}
+.rstg.s2{color:#ffe8a8;border-color:color-mix(in srgb,var(--gold) 50%,transparent);background:color-mix(in srgb,var(--gold) 16%,var(--pn3))}
+.rstg.s3{color:#c9ffdd;border-color:color-mix(in srgb,var(--win) 55%,transparent);background:color-mix(in srgb,var(--win) 14%,var(--pn3))}
+.rstg.s4{color:#06210f;border-color:transparent;background:var(--win)}
+.rstg.sx{color:#ffd1cb;border-color:color-mix(in srgb,var(--loss) 40%,transparent);background:color-mix(in srgb,var(--loss) 14%,var(--pn3))}
+.mk{flex:none;font:800 10px/1 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.06em;padding:3px 4px;border-radius:4px;background:rgba(255,255,255,.08);color:var(--ink)}
+.mk.y{background:var(--gold);color:#1a1200}.mk.n{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:2px 4px}
+.rhr{display:flex;flex-direction:column;align-items:center;justify-content:center;height:46px;border-radius:10px;border:1px dashed var(--ln2);color:var(--mu2)}
+.rhr b{font:800 20px/1 var(--d)}.rhr small{font:700 9px/1 var(--d);text-transform:uppercase;letter-spacing:.1em;margin-top:2px}
+.rhr.on{border:1px solid var(--tc2);color:var(--ink);background:color-mix(in srgb,var(--tc) 35%,var(--pn))}
+.radd{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--tc);color:var(--tct);border:1px solid color-mix(in srgb,var(--tc) 60%,#fff)}
+.shade.still,.psheet.still{animation:none}
+.rsheet .pch{align-items:flex-start}
+.rsheet .pob{width:72px;height:84px}
+.rsheet .pob b{font-size:40px}.rsheet .pob.rng b{font-size:21px}
+.rsheet .ptg{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.fav{position:relative;z-index:1;flex:none;width:44px;height:44px;border-radius:12px;font-size:22px;color:var(--mu2);background:rgba(0,0,0,.25);border:1px solid var(--ln2)}
+.fav.on{color:var(--gold);border-color:var(--gold)}
+.rmeter{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--pn);border:1px solid var(--ln);font:700 14px/1 var(--d);text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}
+.rmeter b{color:var(--ink);font-size:16px}.rmeter b.W{color:var(--win)}.rmeter b.L{color:var(--loss)}
+.lab.rsec{margin:16px 0 8px}
+.hint{margin:6px 0 8px;line-height:1.3}
+.schs{display:grid;gap:6px}
+.rsch{display:grid;grid-template-columns:14px 22px minmax(0,1.2fr) minmax(0,1fr) 38px;gap:8px;align-items:center;min-height:28px}
+.rsch .n{font:800 14px/1 var(--d);color:var(--mu2)}
+.rsch b{font:700 16px/1 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsch em{font:800 15px/1 var(--d);font-style:normal;text-align:right}
+.rsch .meter i{background:var(--mu2)}.rsch.me .meter i{background:linear-gradient(90deg,var(--tc),var(--tc2))}
+.rsch.me b{color:var(--tc2)}
+.mots{display:grid;gap:6px}
+.mot{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;background:var(--pn);border:1px solid var(--ln)}
+.mot b{font:800 18px/1 var(--d);text-align:center}
+.mot span{font:700 16px/1.1 var(--d);text-transform:uppercase}
+.mot em{font:800 15px/1 var(--d);font-style:normal;color:var(--mu)}
+.mot.q{color:var(--mu2);border-style:dashed}.mot.q span{font-size:14px}
+.mot.db{border-color:var(--ln2)}.mot.db.bad{border-color:var(--loss)}
+.rgrid{display:grid;gap:6px}.rgrid.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.rgrid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.rgrid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;padding:4px;border-radius:12px;background:var(--pn3);border:1px solid var(--ln2);color:var(--ink)}
+.rb b{font:800 16px/1 var(--d);text-transform:uppercase;letter-spacing:.02em;text-align:center}
+.rb span{font:700 12px/1 var(--d);text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.rb.t{min-height:48px}
+.rb.on{background:var(--tc);border-color:var(--tc2);color:var(--tct);box-shadow:0 0 0 2px color-mix(in srgb,var(--tc2) 50%,transparent)}
+.rb.on span{color:inherit;opacity:.85}
+.rb[disabled]{opacity:.35;pointer-events:none}
+.rseg{margin-bottom:0}.rseg button{font-size:13px;letter-spacing:.02em;min-height:44px}
+.sgl{display:grid;gap:6px}
+.sgc{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;min-height:60px;border-radius:14px;background:var(--pn);border:1px solid var(--ln);color:var(--ink);cursor:pointer}
+.sgc .grow{flex:1;min-width:0;display:block}
+.sgc .t{display:block;font:700 18px/1.1 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgc .s{display:block;font-size:13px;color:var(--mu);margin-top:2px}
+.dtc{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:30px;padding:0 10px;border-radius:8px;font:800 14px/1 var(--d);text-transform:uppercase;letter-spacing:.06em;background:var(--pn3);border:1px solid var(--ln2);color:var(--mu)}
+.dtc.q{border-style:dashed;color:var(--gold);border-color:var(--gold);font-size:12px}
+.dtc.d1{color:#9fd8ff;border-color:#2f5d7a;background:#12283a}
+.dtc.d2{color:#1a1200;background:var(--gold);border-color:transparent}
+.dtc.d3{color:#1a1200;background:linear-gradient(120deg,#fff3c4,var(--gold) 45%,#ff9d3c);border-color:transparent;box-shadow:0 0 14px color-mix(in srgb,var(--gold) 70%,transparent)}
+.sgc.rev.d2{border-color:color-mix(in srgb,var(--gold) 55%,var(--ln))}
+.sgc.rev.d3{border-color:var(--gold);background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 20%,var(--pn)),var(--pn))}
+.sgc.flip{animation:sgflip .5s var(--ease)}
+.sgc.flip .dtc{animation:sc .6s var(--ease)}
+@keyframes sgflip{0%{transform:rotateX(90deg)}60%{transform:rotateX(-8deg)}100%{transform:none}}
+.nsd h1{font-size:30px}
 
 /* play calling */
 .call{min-height:124px;padding-top:24px}
@@ -1072,7 +1187,7 @@ function buyUpgrade(k){const u=BUD[k];if(!u)return false;const l=u.lv();if(l>=u.
 function budgetYear(){const al=schoolBudget(S.u),carry=Math.min(Math.max(0,S.pts||0),Math.round(al*.5));S.pts=carry+al;S.bud={y:S.yr,g:S.yr,al,carry,sp:0,by:{}}}
 /* ----- athletic director ----- */
 const expW=id=>cl(6+(T(id).pr-62)/6,2.5,11.5);
-function clsRankNow(){if(!S.pool)return S.T.length;const cs={};for(const p of S.pool)if(p.cm!=null)cs[p.cm]=(cs[p.cm]||0)+(p.st||1)**1.4;if(!cs[S.u])return S.T.length;return S.T.map(t=>t.id).sort((a,b)=>(cs[b]||0)-(cs[a]||0)).indexOf(S.u)+1}
+function clsRankNow(){if(!S.pool)return S.T.length;return classRank()}   // recruiting's ranking (CPU classes are rounded out to a full class)
 function newAD(mid){const u=S.u,t=T(u),tp=adtOf(u),pr=t.pr,ex=Math.round(expW(u)),N=S.T.length,rv=t.riv!=null&&S.sch.flat().some(g=>g.rv&&hasU(g));
   const fw=cl(ex-1+(tp===2?1:0),2,10),F=[{k:'win',n:fw}],X=[{k:'win',n:Math.min(12,fw+2)}];
   if(rv)(pr>=76?F:X).push({k:'riv'});
@@ -1490,32 +1605,245 @@ function postProj(){const rc=recs(),rk=selRank(),left={};for(const g of S.sch.sl
   const pw=id=>{const r=rc[id],gp=r.w+r.l,p=gp?r.w/gp:.5;return r.w+(left[id]||0)*p};
   return{field,cch,bowls:pickBowls(rk,field,pw).map(([a,b],k)=>({h:a,a:b,n:BOWLS[k]}))}}
 
-/* ---------- recruiting ---------- */
-const th=p=>50+p.st*22;
-const hrsWk=()=>50+6*((S.up||{}).rec||0)+Math.round(coachBonus('recruitHours'));
-function rMult(p){const t=T(S.u);return(.55+t.pr/100+(p.rg===(t.rg??t.cf)?.3:0)+S.coach.rep/300+(t.fac-3)*.05)*p.fit*(1+coachBonus('recruitPitch'))}
-function sg(k,p){const t=T(S.u);if(k==='fac')return t.fac;if(k==='aca')return t.aca;if(k==='home')return p&&p.rg===(t.rg??t.cf)?5:2;
-  if(k==='win'){const r=S.rk[S.u];return r<=5?5:r<=12?4:r<=25?3:t.pr>=70?2:1}if(k==='pro')return cl(Math.round(((t.pr+S.coach.rep)/2-30)/12),1,5);
-  if(k==='pt'){if(!p)return 3;const n=S.ros.filter(x=>x.p===p.p&&x.y<4&&x.o>=p.o-3).length;return cl(5-n,1,5)}return 3}
+/* ---------- recruiting (v2) ----------
+   Prospect shape (S.pool[]). v1 fields are kept; everything else is added by the upgrade below.
+     i,f,l,p,st      id, names, position, stars
+     o,est,pt        true rating (hidden until scouted), public estimate, potential
+     gb              -1 bust / 0 / 1 gem: true rating against his stars (shown when fully scouted)
+     dt,dv           development trait 0-3 Normal/Impact/Star/Elite (hidden until he signs); dv is the v1 0/1/2 twin
+     mo[3],db{k,m}   three motivations (grade keys from 12-grades.js) and a dealbreaker grade he needs
+     rg,fit,pc       home region, personal fit with your staff, how fast his recruitment moves
+     ui,ci{id:pts}   your interest points and each CPU school still on his list; th(p) points earns a commitment
+     sg              stage 0 Open, 1 Top 5, 2 Top 3, 3 Verbal, 4 Hard commit; cm = school he is committed to
+     sn,sd,en        hard commit (locked), signed (1 early day, 2 national day), already added to S.ros
+     lo              you are locked out (missed a cut)
+     b,fav,of,sc     on your board, favourite, offered, scouting level 0-3
+     ac,sl,sw        weekly plan that persists: contact tier, sell {t,k}, sway {k}
+     hw,vw,v         one-off hours spent this week, visit booked for recruiting week vw, visit used
+     tp,y            transfer portal player and his class year
+   S.rw holds recruiting state: w (week counter), sum (last week's movement), esd, os (offseason), rv (reveals). */
+const RSTG=['Open','Top 5','Top 3','Verbal','Hard commit'],DTN=['Normal','Impact','Star','Elite'];
+const RCAP=12,BOARD_MAX=35,OFFWKS=4,VISMAX=4,ROSTER_MAX=64;
+const RACT={sm:{n:'Social media',s:'Social',h:1,g:2},dm:{n:'Direct message',s:'DM',h:2,g:3.8},fam:{n:'Contact family',s:'Family',h:4,g:7},house:{n:'Send the house',s:'House',h:8,g:11.5}};
+const RSELL={soft:{n:'Soft sell',h:3},hard:{n:'Hard sell',h:6}};
+const RCOST={scout:2,offer:1,visit:6,sway:5};
+const NILX=[0,2,4,6,10,16];
+const portalCap=()=>{const v=typeof setting==='function'?setting('portal'):null;return v==null?99:+v};
+const portalIn=()=>S.pool.filter(p=>p.tp&&p.cm===S.u).length;
+const PARCH={QB:['Pocket passer','Dual threat','Field general'],RB:['Power back','Speed back','Receiving back'],WR:['Deep threat','Route runner','Possession'],TE:['Blocker','Vertical threat','Possession'],OL:['Pass protector','Road grader','Agile'],DL:['Speed rusher','Power rusher','Run stopper'],LB:['Field general','Coverage','Run stopper'],CB:['Man to man','Zone','Slot'],S:['Center field','Run support','Hybrid'],K:['Power leg','Accurate'],P:['Power leg','Accurate']};
+const HTWT={QB:[75,215],RB:[70,205],WR:[73,190],TE:[77,240],OL:[77,300],DL:[76,275],LB:[74,230],CB:[71,185],S:[72,200],K:[71,185],P:[73,195]};
+const TOWNS='Cedar Falls,Riverside,Oak Grove,Fairview,Pine Hill,Lakewood,Mill Creek,Spring Valley,Clayton,Brookfield,Ashland,Greenville,Marion,Franklin,Salem,Clinton,Madison,Georgetown,Arlington,Bristol,Dover,Hudson,Kingston,Milton,Newport,Oxford,Auburn,Dayton,Lexington,Milford,Winchester,Burlington,Manchester,Centerville,Jackson,Troy,Florence,Canton,Monroe,Shelby'.split(',');
+const VSYN=[['QB','WR'],['QB','OL'],['QB','TE'],['RB','OL'],['WR','TE'],['DL','LB'],['LB','S'],['CB','S']];
+const MOTW={hi:{win:5,brand:5,pro:5,trad:3,conf:3,fac:3,atm:2,cpres:2,pt:1,aca:1,stab:1,home:1,camp:1},lo:{aca:5,stab:5,home:5,pt:4,camp:3,atm:2,fac:2,cpres:2,trad:1,conf:1,win:1,brand:1,pro:1}};
+const GN={};for(const g of GRADES)GN[g.k]=g.n;
+const cbon=k=>typeof coachBonus==='function'?(+coachBonus(k)||0):0;
+const treg=t=>t.rg??t.cf;
+const th=p=>Math.round((50+p.st*22)*(p.tp?.55:1));
+const isOffRec=()=>S.ph==='off'&&!!(S.rw&&S.rw.os&&!S.rw.os.done);
+const recOpen=()=>S.ph!=='off'||isOffRec();
+const hrsBase=()=>35+Math.round(T(S.u).pr*.5)+6*((S.up||{}).rec||0)+Math.round(cbon('recruitHours'));
+// Hours for the current week: more before the opener and in the offseason, fewer in season.
+function hrsWk(off){return Math.round(hrsBase()*((off||S.ph==='off'||(S.ph==='reg'&&S.wk===0))?1.35:1))}
+const gN=(id,k,p)=>gradeNum(id,k,p);
+const motOK=(k,p)=>gN(S.u,k,p)>=74;
+function fitOf(id,p){let a=0;for(const k of p.mo)a+=gN(id,k,p);return a/p.mo.length}
+const dbOK=p=>!p.db||gN(S.u,p.db.k,p)>=p.db.m;
+// How hard a school's pitch lands: its grades on the three things he cares about (70 is par).
+const fitMul=g=>cl((g-40)/30,.35,2);
+// Blue-chips are slow to warm to a program well below their level.
+const starGap=p=>cl(1-.35*Math.max(0,p.st-teamPrestige(S.u)-.5),.3,1);
+function rMult(p){return(.85+S.coach.rep/200)*p.fit*starGap(p)*fitMul(fitOf(S.u,p))*(dbOK(p)?1:.35)*(1+(p.nil||0)*.08)*(1+cbon('recruitPitch'))}
+// A recruit sees less playing time when you already hold commits at his position.
+(gradeMods.pt||(gradeMods.pt=[])).push((id,c)=>{if(id!==S.u||!c||!c.ci||!S.pool)return 0;let n=0;for(const q of S.pool)if(q.cm===S.u&&!q.en&&q.p===c.p&&q.i!==c.i&&q.o>=c.o-3)n++;return -10*n});
+// v1 helpers kept for other files: 1-5 school grade for a topic, and its letter.
+function sg(k,p){return cl(Math.round((gN(S.u,k,p)-40)/12),1,5)}
 const LG=v=>'FDCBA'[cl(v,1,5)-1];
-function pitches(p){const ks=Object.keys(MOT),out=[];let seed=(p.i*7919+S.wkey*104729)%2147483646+1;const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647};
-  const pool=ks.slice();if(rnd()<.75){out.push(p.mo[rnd()<.6?0:1]);pool.splice(pool.indexOf(out[0]),1)}while(out.length<3)out.push(pool.splice(Math.floor(rnd()*pool.length),1)[0]);return out.sort()}
-function genPool(){S.pool=[];const ps=[];for(const p of POS)for(let i=0;i<PW[p];i++)ps.push(p);
-  for(let i=0;i<150;i++){const x=R(),st=x<.05?5:x<.2?4:x<.58?3:x<.88?2:1,base=[0,46,53,59,66,73][st];const o=Math.round(base+rf(0,7)),rg=ri(0,REG.length-1),want=30+st*13;
-    const cands=S.T.filter(t=>t.id!==S.u).map(t=>({id:t.id,w:Math.exp(-Math.abs(t.pr-want)/11)*((t.rg??t.cf)===rg?1.8:1)*R()})).sort((a,b)=>b.w-a.w).slice(0,3);const ci={};for(const c of cands)ci[c.id]=rf(0,18);
-    const dx=R(),mo=shuf(Object.keys(MOT)).slice(0,2);S.pool.push({i:++S.pid,f:pick(FN),l:pick(LN),p:pick(ps),st,o,est:o+ri(-7,7),pt:cl(o+ri(8,24),o,99),dv:dx<.15?0:dx<.83?1:2,mo,rg,fit:+rf(.75,1.25).toFixed(2),ui:0,ci,b:0,of:0,v:0,vs:0,sc:0,pw:-1,cm:null})}
-  S.pool.sort((a,b)=>b.st-a.st||b.o-a.o)}
+const knownMo=p=>p.cm===S.u||p.sc>=2?3:p.sc>=1?1:0;
+// Topics you can sell him on: what you know he wants, then your strongest grades.
+function pitches(p){const out=p.mo.slice(0,knownMo(p));const best=GRADES.map(g=>g.k).sort((a,b)=>gN(S.u,b,p)-gN(S.u,a,p));for(const k of best){if(out.length>=6)break;if(!out.includes(k))out.push(k)}return out}
+
+/* ----- pool ----- */
+function pickMo(st){const t=(st-1)/4,w={};for(const k in MOTW.hi)w[k]=MOTW.lo[k]*(1-t)+MOTW.hi[k]*t;const out=[];while(out.length<3){let tot=0;for(const k in w)tot+=w[k];let x=R()*tot;for(const k in w){x-=w[k];if(x<=0){out.push(k);delete w[k];break}}}return out}
+function pickDb(p){const k=R()<.6?p.mo[0]:pick(['pt','home','win','aca','pro','brand','stab','fac']);return{k,m:cl(50+p.st*5+ri(-4,4),45,88)}}
+function pickCands(st,rg,n,skip){const want=30+st*13;return S.T.filter(t=>t.id!==S.u&&!(skip&&skip[t.id]!=null)).map(t=>({id:t.id,w:Math.exp(-Math.abs(t.pr-want)/11)*(treg(t)===rg?1.8:1)*R()})).sort((a,b)=>b.w-a.w).slice(0,n)}
+const dvOf=dt=>dt>=2?2:dt===1?1:R()<.2?0:1;
+function mkProspect(st,pos,rg,tp){const base=tp?[0,58,63,68,74,80][st]:[0,46,53,59,66,73][st],x=R(),gb=tp?0:x<.12?-1:x<.84?0:1,o=Math.round(base+rf(0,7)+gb*rf(4,7));
+  const dx=R()-(st>=4?.08:0),dt=dx<.5?0:dx<.81?1:dx<.95?2:3,ci={};for(const c of pickCands(st,rg,6))ci[c.id]=rf(0,tp?10:18);
+  const hw=HTWT[pos],p={i:++S.pid,f:pick(FN),l:pick(LN),p:pos,st,o,est:tp?o:base+3+ri(-2,2),pt:cl(o+(tp?ri(1,8):ri(8,24)),o,99),gb,dt,dv:dvOf(dt),mo:pickMo(st),rg,fit:+rf(.8,1.25).toFixed(2),pc:+(tp?rf(1.5,2.4):rf(.7,1.6)*(st<3?.8:1)).toFixed(2),
+    ar:ri(0,PARCH[pos].length-1),ht:hw[0]+ri(-2,2),wt:hw[1]+ri(-12,14),hn:ri(0,TOWNS.length-1),ui:0,ci,b:0,fav:0,of:0,v:0,vs:0,vw:0,sc:tp?2:0,pw:-1,cm:null,sg:0,sn:0,sd:0,en:0,lo:0,ac:0,sl:0,sw:0,hw:0,cw:0,mv:0,lg:0,nil:0};
+  p.db=pickDb(p);if(tp){p.tp=1;p.y=ri(2,4)}return p}
+function genPool(){const W=S.rw;if(W&&W.os&&!W.os.done)nationalSigningDay();
+  S.pool=[];const ps=[];for(const p of POS)for(let i=0;i<PW[p];i++)ps.push(p);const n=Math.round(S.T.length*4.2);
+  for(let i=0;i<n;i++){const x=R(),st=x<.04?5:x<.17?4:x<.52?3:x<.85?2:1;S.pool.push(mkProspect(st,pick(ps),ri(0,REG.length-1)))}
+  S.pool.sort((a,b)=>b.st-a.st||b.est-a.est);
+  if(W){W.w=(W.w||1)+1;W.sum=[];W.pend=[];W.esd=0;W.os=null;W.rv={};W.pid0=S.pid}}
+function genPortal(){const ps=[];for(const p of POS)for(let i=0;i<PW[p];i++)ps.push(p);const n=Math.round(S.T.length*.6);
+  for(let i=0;i<n;i++){const x=R(),st=x<.05?5:x<.2?4:x<.58?3:2;S.pool.push(mkProspect(st,pick(ps),ri(0,REG.length-1),1))}}
+
+/* ----- counts ----- */
 const leaving=()=>S.ros.filter(p=>p.y>=4).length;
 const commits=()=>S.pool.filter(p=>p.cm===S.u);
-const openSpots=()=>Math.max(0,56-(S.ros.length-leaving()));
+const walkOns=()=>S.ros.filter(x=>x.wo).length;
+// Size of the class you can sign. In the offseason the seniors are gone, so it is what the roster can still hold.
+const offMode=()=>S.ph==='off'||!!(S.rw&&S.rw.os&&!S.rw.os.done);
+function openSpots(){if(offMode())return S.pool.filter(p=>p.cm===S.u&&p.en).length+Math.max(0,ROSTER_MAX-(S.ros.length-walkOns()));return cl(60-(S.ros.length-leaving()),6,25)}
+const spotsLeft=()=>openSpots()-commits().length;
 const offersOut=()=>S.pool.filter(p=>p.of&&p.cm==null).length;
-const maxOffers=()=>Math.max(4,openSpots()-commits().length+5);
+const maxOffers=()=>Math.max(6,spotsLeft()+10);
+const boardN=()=>S.pool.filter(p=>p.b).length;
 function rival(p){let best=null,v=-1;for(const id in p.ci)if(p.ci[id]>v){v=p.ci[id];best=+id}return{id:best,v}}
-function recruitWeek(){for(const p of S.pool){if(p.cm!=null)continue;for(const id in p.ci)p.ci[id]+=rf(3,9)*(.6+T(+id).pr/100);
-  const rv=rival(p),t=th(p);if(p.of&&p.ui>=t&&p.ui>=rv.v){p.cm=S.u;news(`${'★'.repeat(p.st)} ${p.p} ${esc(p.f+' '+p.l)} commits to ${tn(S.u)}!`)}
-  else if(rv.v>=t&&rv.v>p.ui){p.cm=rv.id;if(p.b)news(`${p.p} ${esc(p.f+' '+p.l)} picks ${tn(rv.id)} over ${tn(S.u)}.`)}}S.hrs=hrsWk()}
-function signingDay(){for(const p of S.pool){if(p.cm!=null)continue;const rv=rival(p);if(p.of&&p.ui>=rv.v&&p.ui>=th(p)*.6)p.cm=S.u;else p.cm=rv.id}}
+function ranks(p){const a=[];if(p.ui>0&&!p.lo)a.push({id:S.u,v:p.ui});for(const id in p.ci)a.push({id:+id,v:p.ci[id]});return a.sort((x,y)=>y.v-x.v)}
+function topRival(p){if(p.cm!=null&&p.cm!==S.u)return{id:p.cm,v:p.ci[p.cm]||0};return rival(p)}
+const myRank=p=>ranks(p).findIndex(x=>x.id===S.u)+1;
+const pct=(v,p)=>Math.round(cl(v/th(p)*100,0,100));
+function needMap(){const m={},off=offMode();for(const p of POS)m[p]=NEED[p]-S.ros.filter(x=>x.p===p&&(off?!x.wo:x.y<4)).length;for(const q of S.pool)if(q.cm===S.u&&!q.en)m[q.p]--;return m}
+const planCost=p=>(p.ac?RACT[p.ac].h:0)+(p.sl?RSELL[p.sl.t].h:0)+(p.sw?RCOST.sway:0);
+const hrsOn=p=>planCost(p)+(p.hw||0);
+function dropPlan(p){p.ac=0;p.sl=0;p.sw=0}
+function rRange(p){if(p.sc>=3||p.en)return[p.o,p.o];const j=(p.i*7)%3-1;if(p.sc===2)return[p.o+j-1,p.o+j+1];if(p.sc===1){const c=Math.round((p.est+p.o)/2)+j;return[c-4,c+4]}return[p.est-6,p.est+6]}
+// Class rankings. The pool only holds the prospects worth a recruiting battle; CPU schools round out an 18-man
+// class with depth signings at their usual level, so a full class is compared with a full class.
+function classRanks(){const cs={},n={};for(const p of S.pool)if(p.cm!=null){cs[p.cm]=(cs[p.cm]||0)+p.st**1.4*(p.tp?.6:1);n[p.cm]=(n[p.cm]||0)+1}
+  return S.T.map(t=>{const k=n[t.id]||0,me=t.id===S.u,fill=Math.max(0,18-k);return{id:t.id,s:(cs[t.id]||0)+fill*(me?1:cl(1.2+(t.pr-35)/62*1.9,1,3.2)**1.4),n:me?k:k+fill,k}}).sort((a,b)=>b.s-a.s||T(b.id).pr-T(a.id).pr)}
+const classRank=()=>classRanks().findIndex(x=>x.id===S.u)+1;
+const pnm=p=>`${p.st}★ ${p.p} ${esc(p.f+' '+p.l)}`;
+function rsum(k,p,tx){S.rw.pend.push({k,i:p?p.i:0,tx})}
 
+/* ----- actions (each returns '' on success or the reason it cannot be done) ----- */
+const canWork=p=>!!p.b&&!p.lo&&!p.sn&&recOpen();
+// One-off actions (scout, offer, visit) only need free hours; the per-prospect cap is on his weekly plan.
+function spendErr(p,h){return S.hrs<h?'Not enough hours left this week.':''}
+function boardAdd(p){if(p.b)return '';if(p.lo)return 'He has cut his list without you.';if(p.sn)return 'He is locked in.';if(p.tp&&portalIn()>=portalCap())return portalCap()?'You have reached the transfer portal cap.':'The transfer portal is off in this league.';if(boardN()>=BOARD_MAX)return `Your board is full (${BOARD_MAX}). Remove someone first.`;p.b=1;p.mv=0;return ''}
+function boardDrop(p){cancelVisit(p);S.hrs+=planCost(p);dropPlan(p);p.b=0;p.fav=0}
+function doScout(p){if(!canWork(p))return 'Add him to your board first.';if(p.sc>=3)return 'Already fully scouted.';const e=spendErr(p,RCOST.scout);if(e)return e;S.hrs-=RCOST.scout;p.hw=(p.hw||0)+RCOST.scout;p.sc++;return ''}
+function doOffer(p){if(!canWork(p))return 'Add him to your board first.';if(p.of)return 'Already offered.';if(offersOut()>=maxOffers())return 'No scholarship offers left to hand out.';const e=spendErr(p,RCOST.offer);if(e)return e;S.hrs-=RCOST.offer;p.hw=(p.hw||0)+RCOST.offer;p.of=1;p.ui+=6*rMult(p);return ''}
+function setPlan(p,next){if(!canWork(p))return 'He is not on your board.';const was={ac:p.ac,sl:p.sl,sw:p.sw},old=planCost(p);Object.assign(p,next);const d=planCost(p)-old;
+  if(d>0&&(S.hrs<d||planCost(p)>RCAP)){Object.assign(p,was);return S.hrs<d?'Not enough hours left this week.':`His weekly plan is capped at ${RCAP}h.`}S.hrs-=d;return ''}
+const setContact=(p,k)=>setPlan(p,{ac:p.ac===k?0:k});
+function setSell(p,t,k){if(p.sl&&p.sl.t===t&&p.sl.k===k)return setPlan(p,{sl:0});if(t==='hard'&&p.sg<1)return 'Hard sell opens up once he names a top 5.';return setPlan(p,{sl:{t,k}})}
+function setSway(p,k){if(p.sw&&p.sw.k===k)return setPlan(p,{sw:0});if(p.sg<1)return 'Sway opens up once he names a top 5.';if(p.mo.includes(k))return 'He already cares about that.';return setPlan(p,{sw:{k}})}
+const swayOdds=p=>cl(Math.round(12+45*Math.min(1,p.ui/th(p))+S.coach.rep*.15+cbon('recruitSway')),10,75);
+function weakMo(p){let ix=0,lo=999;p.mo.forEach((k,i)=>{const v=gN(S.u,k,p);if(v<lo){lo=v;ix=i}});return ix}
+const visitors=()=>S.pool.filter(p=>p.vw===S.rw.w);
+// Visits happen at regular-season home games, or as a quiet campus visit when you have no game that week.
+function visitCtx(){if(!recOpen())return{ok:0,why:'Recruiting is closed.'};const gm=uGame();if(S.ph==='off')return{ok:1,bye:1,lab:'Offseason campus visit'};if(!gm)return{ok:1,bye:1,lab:S.ph==='reg'?'Bye week campus visit':'Campus visit'};
+  if(S.ph!=='reg')return{ok:0,why:'No visits around postseason games.'};if(gm.h!==S.u)return{ok:0,why:'Road game this week. Visits need a home game or a bye.'};return{ok:1,gm,m:stakeMult(gm),lab:'Home game vs '+T(oth(gm,S.u)).n}}
+const stakeMult=gm=>(gm.rv?1.25:1)*(S.rk[oth(gm,S.u)]<=25?1.2:1)*(S.rk[S.u]<=25&&S.rk[oth(gm,S.u)]<=25?1.1:1);
+function visitSyn(p,vs){let s=0;for(const q of vs){if(q===p)continue;if(q.p===p.p)s-=.2;else if(VSYN.some(([a,b])=>(a===p.p&&b===q.p)||(b===p.p&&a===q.p)))s+=.15}return cl(s,-.4,.3)}
+function visitErr(p){if(!canWork(p))return 'He is not on your board.';if(p.vw===S.rw.w)return '';if(p.v)return 'He already took his official visit.';if(!p.of)return 'Offer him a scholarship first.';const r=myRank(p);if(!r||r>5)return 'You need to be in his top 5.';
+  const c=visitCtx();if(!c.ok)return c.why;if(visitors().length>=VISMAX)return `Only ${VISMAX} official visits a week.`;return spendErr(p,RCOST.visit)}
+function doVisit(p){const e=visitErr(p);if(e)return e;if(p.vw===S.rw.w)return '';S.hrs-=RCOST.visit;p.hw=(p.hw||0)+RCOST.visit;p.vw=S.rw.w;return ''}
+function cancelVisit(p){if(p.vw!==S.rw.w||p.vw===0)return;p.vw=0;S.hrs+=RCOST.visit;p.hw=Math.max(0,(p.hw||0)-RCOST.visit)}
+function resolveVisits(res){const W=S.rw,vs=visitors();if(!vs.length)return;const bon=1+cbon('visit');let up=0;
+  for(const p of vs){const sy=visitSyn(p,vs),m=res?stakeMult(res.gm):1,g=(res?(res.won?rf(17,25)*m:m>1?-rf(4,9)*m:rf(2,7)):rf(10,15))*rMult(p)*(1+sy)*bon;
+    p.ui=Math.max(0,p.ui+g);p.vw=0;p.v=1;if(g>0)up++;const d=Math.round(g/th(p)*100);
+    rsum('v',p,`${pnm(p)} visited${res?res.won?' and saw a win':' and saw a loss':''}: interest ${d>=0?'+':''}${d}%${sy>0?' (clicked with other visitors)':sy<0?' (crowded at his position)':''}.`)}
+  news(`${vs.length} recruit${vs.length>1?'s':''} on campus ${res?res.won?'saw a win. Big boost to interest':'saw a loss. '+(up?'Interest barely moved':'It hurt'):'toured the facilities'}.`)}
+function visitStakes(){const vs=visitors();if(!vs.length)return null;const gm=uGame(),m=gm?stakeMult(gm):1;return{vs,gm,m,tx:gm?(m>1?`High stakes: a win counts ${m.toFixed(2).replace(/0$/,'')}x, a loss will cost you.`:'A win wows them. A loss barely moves the needle.'):'Quiet campus visit: a steady boost.'}}
+function doNil(p,x){if(typeof budget!=='function'||typeof spendBudget!=='function')return 'No budget.';if(!canWork(p)||!p.of)return 'Offer him first.';if(p.nil>=x)return 'Already promised.';const amt=Math.round(NILX[p.st]*(x-(p.nil||0)));
+  if(budget().left<amt||!spendBudget('recruitNil',amt))return 'Not enough budget left.';p.ui+=th(p)*.07*(x-(p.nil||0));p.nil=x;return ''}
+
+/* ----- the weekly step ----- */
+function stageStep(p,cnt){const u=S.u,W=S.rw,t=th(p);let a=ranks(p);if(!a.length)return;
+  const inU=()=>a.some(x=>x.id===u),room=()=>p.of&&dbOK(p)&&spotsLeft()>0&&(!p.tp||portalIn()<portalCap());
+  // A cut keeps the top n schools. You squeeze in if you are close to the line; at the top 5 a school that has not
+  // started on him yet is not shut out, at the top 3 everyone outside is.
+  const cut=n=>{const ix=a.findIndex(x=>x.id===u);if(ix>=n&&a[ix].v>=.6*a[n-1].v){const me=a.splice(ix,1)[0];a.splice(n-1,0,me)}
+    for(const x of a.slice(n))if(x.id!==u)delete p.ci[x.id];a=a.slice(0,n);if(!inU()&&!p.lo&&(n<=3||p.ui>0)){p.lo=1;if(p.b){dropPlan(p);rsum('l',p,`${pnm(p)} cut his list to a top ${n} without you. Locked out.`)}}};
+  if(p.cm==null){
+    if(p.sg<1&&a[0].v>=.4*t){p.sg=1;cut(5);if(p.b&&inU())rsum('t',p,`${pnm(p)} named his top 5 and you made the cut.`)}
+    if(p.sg<2&&a[0].v>=.7*t){p.sg=2;cut(3);if(p.b&&inU())rsum('t',p,`${pnm(p)} is down to a top 3 and you are in it.`)}
+    if(a[0].v>=t){let w=a[0];
+      if(w.id===u&&!room())w=a[1]&&a[1].v>=t*1.05?a[1]:null;else if(a[1]&&w.v-a[1].v<.03*t&&w.v<1.2*t)w=null;
+      if(w){if(p.sg<2){p.sg=2;cut(3)}p.cm=w.id;p.sg=3;p.cw=W.w;cnt[w.id]=(cnt[w.id]||0)+1;
+        if(w.id===u){rsum('c',p,`${pnm(p)} gave you his verbal commitment.`);news(`${'★'.repeat(p.st)} ${p.p} ${esc(p.f+' '+p.l)} commits to ${tn(u)}!`)}
+        else if(p.b)rsum('x',p,`${pnm(p)} committed to ${tn(w.id)}.${inU()?' You can still flip him.':''}`)}}
+  }else{const hv=p.cm===u?p.ui:(p.ci[p.cm]||0),ch=a.find(x=>x.id!==p.cm);
+    if(ch&&ch.v>hv+.07*t&&(ch.id!==u||room())){const from=p.cm;p.cm=ch.id;p.cw=W.w;cnt[from]--;cnt[ch.id]=(cnt[ch.id]||0)+1;
+      if(ch.id===u){rsum('c',p,`Flipped! ${pnm(p)} left ${tn(from)} for you.`);news(`${p.p} ${esc(p.f+' '+p.l)} flips from ${tn(from)} to ${tn(u)}!`)}
+      else if(from===u){rsum('x',p,`${pnm(p)} flipped to ${tn(ch.id)}. Win him back before he signs.`);news(`${p.p} ${esc(p.f+' '+p.l)} flips from ${tn(u)} to ${tn(ch.id)}.`)}
+      else if(p.b)rsum('x',p,`${pnm(p)} flipped from ${tn(from)} to ${tn(ch.id)}.`)}
+    else if(p.cm===u&&p.db&&gN(u,p.db.k,p)<p.db.m-3){p.cm=null;p.sg=2;p.ui*=.7;cnt[u]--;rsum('x',p,`${pnm(p)} decommitted: your ${GN[p.db.k].toLowerCase()} grade fell below his dealbreaker.`);news(`${p.p} ${esc(p.f+' '+p.l)} reopens his recruitment.`)}
+    else if(W.w-p.cw>=3){p.sn=1;p.sg=4;const pc0=planCost(p);dropPlan(p);if(p.cm===u)rsum('h',p,`${pnm(p)} is a hard commit. He is locked in${pc0?' and his hours are freed up':''}.`);else if(p.b){rsum('x',p,`${pnm(p)} is locked in with ${tn(p.cm)}.`);p.b=0;p.fav=0}}}
+}
+function recruitWeek(){const W=S.rw,u=S.u,off=S.ph==='off';if(off&&!isOffRec())return;
+  if(W.auto)autoRecruit();
+  resolveVisits(null);
+  const pm=off?1.7:1,cnt={};for(const p of S.pool)if(p.cm!=null)cnt[p.cm]=(cnt[p.cm]||0)+1;
+  for(const p of S.pool){if(p.sn)continue;const t=th(p),r0=p.b?myRank(p):0,g0=p.ui-rival(p).v;
+    if(p.b&&!p.lo&&planCost(p)){const m=rMult(p);let g=0;
+      if(p.ac)g+=RACT[p.ac].g*m*rf(.9,1.1);
+      if(p.sl){const hit=p.mo.includes(p.sl.k),gf=.4+(gN(u,p.sl.k,p)-40)/50;g+=(p.sl.t==='hard'?(hit?14:-4):(hit?7:2))*gf*m}
+      if(p.sw&&R()*100<swayOdds(p)){const ix=weakMo(p),old=p.mo[ix];p.mo[ix]=p.sw.k;p.sw=0;rsum('s',p,`Sway worked: ${pnm(p)} now cares about ${GN[p.mo[ix]].toLowerCase()} instead of ${GN[old].toLowerCase()}.`)}
+      p.ui=Math.max(0,p.ui+g);p.lg=Math.round(g/t*100)}else p.lg=0;
+    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*(1+.22*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
+    stageStep(p,cnt);
+    if(p.b){const r1=myRank(p),d=p.ui-rival(p).v-g0;p.mv=r0&&r1&&r1!==r0?(r1<r0?1:-1):d>.03*t?1:d<-.03*t?-1:0}
+    p.hw=0}
+  W.w++;if(off)W.os.wk++;
+  if(!W.esd&&!off&&S.ph!=='reg')earlySigning();
+  W.sum=W.pend;W.pend=[];startWeek(off)}
+// Next week's hours: the standing plan is paid first; if the budget shrank, the weakest battles lose their plan.
+function startWeek(off){let h=off?hrsWk(true):hrsBase();const act=S.pool.filter(p=>planCost(p)>0);for(const p of act)if(!p.b||p.lo||p.sn)dropPlan(p);
+  let need=0;for(const p of act)need+=planCost(p);if(need>h){act.sort((a,b)=>a.ui/th(a)-b.ui/th(b));for(const p of act){if(need<=h)break;need-=planCost(p);dropPlan(p)}}S.hrs=Math.max(0,h-need)}
+function earlySigning(){const W=S.rw,u=S.u;let n=0,all=0;for(const p of S.pool)if(p.sn&&!p.sd&&p.cm!=null){p.sd=1;all++;if(p.cm===u)n++}W.esd=1;W.esdN=n;
+  rsum('e',null,`Early signing day: ${n} of your commits signed. ${all} signed across the country.`);news(`Early signing day: ${n?n+' recruit'+(n>1?'s':'')+' signed with '+tn(u):tn(u)+' signed nobody early'}.`)}
+function addSignee(p){const np=newPlayer(p.p,p.o,p.tp?p.y:1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;np.dt=p.dt;np.rid=p.i;if(p.tp)np.tr=1;if(typeof ensureP==='function')ensureP(np);
+  let ix=S.ros.findIndex(x=>x.wo&&x.p===p.p);if(ix<0&&S.ros.length>=ROSTER_MAX)ix=S.ros.findIndex(x=>x.wo&&S.ros.filter(y=>y.p===x.p).length>NEED[x.p]);if(ix>=0)S.ros.splice(ix,1);S.ros.push(np);p.en=1}
+// National signing day: everyone left makes his choice, your late signees and transfers join the roster,
+// and prospects nobody signed walk on.
+function nationalSigningDay(){const W=S.rw,os=W.os,u=S.u;if(!os||os.done)return;resolveVisits(null);const here=os.u0===u;
+  for(const p of S.pool){if(p.cm==null){const t=th(p),w=ranks(p).find(x=>x.id===u?(here&&p.of&&dbOK(p)&&x.v>=.6*t&&spotsLeft()>0&&(!p.tp||portalIn()<portalCap())):x.v>=.45*t&&(p.st>2||p.tp||(p.i%3)>0));if(w)p.cm=w.id}
+    if(p.cm!=null){p.sn=1;p.sg=4;if(!p.sd)p.sd=2}dropPlan(p);p.vw=0}
+  let late=0,walk=0;
+  if(here){for(const p of S.pool)if(p.cm===u&&!p.en){addSignee(p);late++}
+    const un=S.pool.filter(p=>p.cm==null&&!p.tp&&p.st<=3).sort((a,b)=>b.ui-a.ui||b.b-a.b||a.st-b.st);
+    for(const x of S.ros)if(x.wo){walk++;const ix=un.findIndex(p=>p.p===x.p);if(ix>=0){const p=un.splice(ix,1)[0];x.f=p.f;x.l=p.l;x.o=Math.min(p.o,62);x.pt=Math.max(x.o,Math.min(p.pt,84));x.st=Math.min(p.st,2);x.dt=p.dt;x.dv=p.dv;p.wk=1}}
+    calcUR()}
+  const cr=classRanks();W.cr=cr.slice(0,10);os.rank=cr.findIndex(x=>x.id===u)+1;os.late=late;os.walk=walk;os.done=1;W.sum=W.pend;W.pend=[];
+  if(S.off&&here){S.off.cls=commits().map(p=>({n:p.f+' '+p.l,p:p.p,st:p.st,o:p.o,dt:p.dt,tp:p.tp?1:0}));S.off.clsRank=os.rank;S.off.walk=walk;S.off.nsd=1}
+  news(`National signing day: ${tn(u)} sign the #${os.rank} class.`);}
+// endSeason calls this. Committed recruits are locked in and enroll; the rest are decided in the offseason weeks.
+function signingDay(){for(const p of S.pool)if(p.cm===S.u){p.sn=1;p.sg=4;dropPlan(p)}}
+on('endSeason',o=>{const W=S.rw,u=S.u;
+  for(const p of S.pool){p.vw=0;p.hw=0;if(p.cm!==u)continue;p.en=1;p.sn=1;p.sg=4;dropPlan(p);const np=S.ros.find(x=>x.i>W.pid0&&x.rid==null&&x.f===p.f&&x.l===p.l&&x.p===p.p);if(np){np.dt=p.dt;np.rid=p.i}}
+  for(const x of S.ros)if(x.i>W.pid0&&x.rid==null)x.wo=1;
+  genPortal();W.os={wk:0,done:0,u0:u};if(o)o.nsd=0;if(!W.esd){for(const p of S.pool)if(p.sn&&!p.sd&&p.cm!=null)p.sd=1;W.esd=1}
+  W.sum=[];W.pend=[];startWeek(true)});
+on('userGameDone',(gm,g,won)=>resolveVisits({gm,won}));
+on('newSeason',()=>{for(const x of S.ros)if(x.wo)delete x.wo});
+
+/* ----- assistants: a sensible plan for whatever hours are left (also the Auto-assign button) ----- */
+function autoRecruit(){const u=S.u,W=S.rw;if(!recOpen())return;const ps=teamPrestige(u),need=needMap(),hr=treg(T(u));
+  for(const p of S.pool)if(p.b&&(p.lo||(p.sn&&p.cm!==u)))boardDrop(p);
+  const val=p=>p.st*10*starGap(p)+(need[p.p]>0?12:0)+(fitOf(u,p)-60)*.3+(dbOK(p)?0:-25)+(p.rg===hr?5:0)-Math.max(0,p.st-ps-1)*14+(p.tp?6:0)+(p.fav?30:0);
+  if(boardN()<BOARD_MAX){const pok=portalIn()<portalCap(),av=S.pool.filter(p=>!p.b&&!p.lo&&p.cm==null&&!p.sn&&(!p.tp||pok)).map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0]);for(const [,p] of av){if(boardN()>=BOARD_MAX)break;p.b=1}}
+  const pri=p=>{const t=th(p),me=p.ui/t,rv=topRival(p).v/t;return val(p)+45*Math.min(1,me)-(p.cm!=null&&p.cm!==u?18:0)-(rv>.8&&me<rv-.3?40:0)};
+  const tg=S.pool.filter(p=>canWork(p)).map(p=>[pri(p),p]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  for(const p of tg){S.hrs+=planCost(p);const sw=p.sw;dropPlan(p);if(sw&&S.hrs>=RCOST.sway){p.sw=sw;S.hrs-=RCOST.sway}}
+  let no=0;for(const p of tg)if(!p.of&&p.cm==null&&spotsLeft()>0&&no<12&&S.hrs>hrsBase()*.5&&!doOffer(p))no++;
+  const mine=tg.filter(p=>p.cm===u),hunt=tg.filter(p=>p.cm!==u&&p.of);
+  for(const p of mine)setContact(p,'sm');
+  if(visitCtx().ok)for(const p of hunt)if(!p.v&&visitors().length<VISMAX)doVisit(p);
+  // go deep on the best battles first, then spread what is left
+  for(const p of hunt){if(S.hrs<RACT.fam.h)break;if(p.sc<2)doScout(p);
+    const k=p.mo.slice(0,knownMo(p)).find(k=>motOK(k,p));if(k)setSell(p,'soft',k);
+    for(const c of ['house','fam','dm'])if(!setPlan(p,{ac:c}))break}
+  for(const p of hunt){if(S.hrs<1)break;if(!p.ac)for(const c of ['dm','sm'])if(!setPlan(p,{ac:c}))break}}
+
+/* ----- upgrade: brings a v1 pool (mid-season or offseason) up to the v2 shape ----- */
+onUpgrade(S=>{const W=S.rw||(S.rw={});W.w??=1;W.sum??=[];W.pend??=[];W.esd??=0;W.auto??=0;W.rv??={};W.pid0??=S.pid;W.os??=null;
+  if(S.ph==='off'&&S.off&&S.off.nsd==null)S.off.nsd=1;
+  for(const p of S.pool||[]){
+    if(p.sg==null){const off=S.ph==='off';p.sc=p.sc?3:0;p.mo=(p.mo||[]).slice();for(const k of pickMo(p.st)){if(p.mo.length>=3)break;if(!p.mo.includes(k))p.mo.push(k)}
+      p.gb=(p.dv??1)-1;p.dt=p.dv===2?(R()<.3?3:2):p.dv===1?(R()<.35?1:0):0;p.ci=p.ci||{};
+      if(p.cm==null){for(const c of pickCands(p.st,p.rg,Math.max(0,6-Object.keys(p.ci).length),p.ci))p.ci[c.id]=rf(0,10);const t=50+p.st*22,top=Math.max(p.ui||0,...Object.values(p.ci),0);p.sg=top>=.7*t?2:top>=.4*t?1:0}
+      else{p.sg=off?4:3;p.sn=off?1:0;p.sd=off?2:0;p.en=off&&p.cm===S.u?1:0}
+      p.vw=p.vs?W.w:0;p.vs=0}
+    p.mo??=pickMo(p.st);p.db??=pickDb(p);p.dt??=0;p.dv??=dvOf(p.dt);p.gb??=0;p.pc??=+rf(.7,1.6).toFixed(2);p.fit??=1;p.ui??=0;p.ci??={};p.est??=p.o;p.rg??=0;
+    p.ar??=ri(0,PARCH[p.p].length-1);p.ht??=HTWT[p.p][0]+ri(-2,2);p.wt??=HTWT[p.p][1]+ri(-12,14);p.hn??=ri(0,TOWNS.length-1);
+    p.sg??=0;p.sn??=0;p.sd??=0;p.en??=0;p.lo??=0;p.fav??=0;p.ac??=0;p.sl??=0;p.sw??=0;p.hw??=0;p.vw??=0;p.cw??=W.w;p.mv??=0;p.lg??=0;p.nil??=0;p.sc??=0;p.b??=0;p.of??=0;p.v??=0}
+  if(!(S.hrs>=0))S.hrs=0});
 /* ---------- weekly events ---------- */
 function newEvent(){S.ev=null;const gm=uGame();if(!gm)return;const op=oth(gm,S.u);
   if(gm.rv){S.ev={k:'rival',op,tx:`Rivalry week. ${tm(op)} are coming for the ${esc(T(S.u).tr)}.`,o:['Fire up the locker room','Treat it like any other week']};return}
@@ -1572,7 +1900,7 @@ function endSeason(){
   let walk=0;for(const p of POS){let n=S.ros.filter(x=>x.p===p).length;while(n<NEED[p]){const w=newPlayer(p,ri(44,50)+T(u).pr*.12,1);w.st=1;S.ros.push(w);n++;walk++}}
   if(S.ros.length>64){S.ros.sort((a,b)=>b.o-a.o);const keep=[];const cnt={};for(const p of S.ros){cnt[p.p]=(cnt[p.p]||0)+1;if(keep.length<64||cnt[p.p]<=NEED[p.p])keep.push(p)}S.ros=keep}
   // class ranks and CPU teams
-  const cs={};for(const p of S.pool)if(p.cm!=null)cs[p.cm]=(cs[p.cm]||0)+p.st**1.4;const clsRank=S.T.map(t=>t.id).sort((a,b)=>(cs[b]||0)-(cs[a]||0)).indexOf(u)+1;
+  const cs={};for(const p of S.pool)if(p.cm!=null)cs[p.cm]=(cs[p.cm]||0)+p.st**1.4;const clsRank=classRank();
   for(const t of S.T){if(t.id===u)continue;const tgt=56+(t.pr-40)*.6+((cs[t.id]||0)-13)*.25;t.off=cl(Math.round(t.off*.62+tgt*.38+rf(-4,4)),45,96);t.def=cl(Math.round(t.def*.62+tgt*.38+rf(-4,4)),45,96)}
   calcUR();const ovrA=ovr(u);
   // jobs
@@ -1667,7 +1995,7 @@ function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
   const tile=(a,v,ic,val,l,sub)=>`<button class="tile" data-a="${a}" data-v="${v}"><span class="ti">${ico(ic,18)}</span><span class="arr">${ico('chev',16)}</span><span class="tv">${val}</span><span class="tl">${l}</span>${sub?`<span class="mu sm">${sub}</span>`:''}</button>`;
   const t1=tile('tab','recruit','recruit',S.ph==='off'?cu(cm):cu(S.hrs)+'<small>h</small>',S.ph==='off'?'Signed':'Recruiting hours',`${cm} commit${cm===1?'':'s'}`),t2=tile('tab','legacy','coin',cu(S.pts),'Program funds','Budget & upgrades');
   const tiles=`<div class="tiles">${t1}${t2}${L?'':tile('go','c'+t.cf,'list',ordn(cp),esc(cfs(t.cf)),`${rc[u].cw}-${rc[u].cl} in conference`)+tile('go','t25','rank',S.rk[u]<=25?'#'+S.rk[u]:'NR','Top 25','Preseason')}</div>`;
-  return `${top}${ev}${recap}${progHubCard(rc)}${tiles}<div class="card feedc"><div class="lab" style="margin-bottom:8px">Around the league</div><ul class="feed">${S.news.slice(0,5).map(n=>`<li>${n}</li>`).join('')}</ul></div>`}
+  return `${top}${ev}${recruitHubCard()}${recap}${progHubCard(rc)}${tiles}<div class="card feedc"><div class="lab" style="margin-bottom:8px">Around the league</div><ul class="feed">${S.news.slice(0,5).map(n=>`<li>${n}</li>`).join('')}</ul></div>`}
 /* Season tab (Workstream A): Schedule (any school) · Top 25 (Media / Coaches / Committee) · Standings · Bowls */
 function seasonView(rc){const seg=UI.seg||'sched';const segs=`<div class="seg">${[['sched','Schedule'],['t25','Top 25'],['conf','Standings'],['bowls','Bowls']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="seg" data-v="${k}">${n}</button>`).join('')}</div>`;
   if(seg==='sched')return segs+schedView(rc);if(seg==='bowls')return segs+bowlsView(rc);if(seg==='t25')UI.rk='t25';else if(UI.rk==='t25')UI.rk='c'+T(S.u).cf;return segs+pollView(rc)}
@@ -1702,31 +2030,6 @@ function bowlsView(rc){const sc=v=>v==null?'':v,real=isPost()||S.ph==='off';
   <h2>Projected playoff</h2><div class="list">${seedL}</div>
   <h2>Projected bowls</h2>${P.bowls.length?`<div class="list">${P.bowls.map(g=>`<div class="li ${hasU(g)?'me':''}" style="gap:8px;min-height:48px">${badge(g.a,26)}<div class="grow" style="min-width:0"><div class="lab">${esc(g.n)}</div><div class="t" style="font-size:16px">${tn(g.a)} <span class="mu">vs</span> ${tn(g.h)}</div></div>${badge(g.h,26)}</div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Too early to project bowls.</p></div>'}`}
 function sline(p){const s=p.s;if(p.p==='QB'&&s.pa)return `${s.pc||0}/${s.pa}, ${(s.py||0).toLocaleString()} yds, ${s.pt||0} TD, ${s.pi||0} INT`;if(p.p==='RB'&&s.ra)return `${s.ra} car, ${(s.ry||0).toLocaleString()} yds, ${s.rt||0} TD`;if((p.p==='WR'||p.p==='TE')&&s.rc)return `${s.rc} rec, ${(s.cy||0).toLocaleString()} yds, ${s.ct||0} TD`;if(s.sk||s.di)return `${s.sk||0} sacks, ${s.di||0} INT`;return ''}
-function recruitView(){const u=S.u,cm=commits(),nb=S.pool.filter(p=>p.b).length,hw=hrsWk(),ab=esc(T(u).ab);
-  const callable=S.pool.filter(p=>p.b&&p.of&&p.cm==null).length;
-  const head=`<div class="card hrs"><div><div class="lab">Hours this week</div><div class="big">${cu(S.hrs)}<span class="mu" style="font-size:18px"> / ${hw}</span></div></div><div style="text-align:right"><div class="lab">Commits</div><div class="big">${cm.length}<span class="mu" style="font-size:18px"> / ${openSpots()}</span></div></div><div class="meter y"><i style="width:${Math.min(100,S.hrs/hw*100).toFixed(0)}%"></i></div>${S.ph!=='off'&&callable&&S.hrs>=5?`<button class="btn sm qc" data-a="rcall">${ico('phone',16)} Call every offered recruit · 5h each</button>`:''}</div>
-  <div class="seg">${[['board','Board · '+nb],['find','Find'],['class','Class · '+cm.length]].map(([k,n])=>`<button class="${UI.rt===k?'on':''}" data-a="rt" data-v="${k}">${n}</button>`).join('')}</div>`;
-  if(S.ph==='off')return head+`<div class="card empty"><div class="ti">${ico('recruit',26)}</div><h3>Signing day is done</h3><p class="mu" style="margin:0">A new class of prospects arrives when next season starts.</p></div>`;
-  const gm=uGame(),homeWk=!!(gm&&gm.h===u),visN=S.pool.filter(p=>p.vs).length;
-  const pc=p=>{const rv=rival(p),t=th(p),mine=p.cm===u,gone=p.cm!=null&&!mine,sc=p.sc||mine,pw=p.pw===S.wkey,canP=(p.v||p.ui>=t*.35)&&!pw&&S.hrs>=10,me=Math.round(Math.min(100,p.ui/t*100)),them=Math.round(Math.min(100,rv.v/t*100)),rab=rv.id!=null?esc(T(rv.id).ab):'';
-    const status=mine?'<span class="tag g">Committed</span>':gone?`<span class="tag">To ${esc(T(p.cm).ab)}</span>`:p.vs?'<span class="tag y">Visiting</span>':p.of?'<span class="tag t">Offered</span>':'';
-    const dev=sc?`<span class="tag ${p.dv===2?'g':p.dv===0?'b':''}">${DEV[p.dv]}</span>`:'';
-    const lo=sc?p.o:p.est-6,hi=sc?p.o:p.est+6,px=v=>cl((v-40)/59*100,0,100).toFixed(1);
-    const band=`<div class="scb"><span class="lab">${sc?'Scouted':'Range'}</span><div class="sbar"><i class="${sc?'ex':''}" style="left:${px(lo)}%;width:${sc?2.4:Math.max(2.4,px(hi)-px(lo))}%"></i></div><b>${sc?p.o:lo+'-'+hi}</b></div>`;
-    const lead=me>=them,stg=me>=100&&lead?(p.of?'Ready to commit':'Offer to close'):lead?'You lead':'Trailing '+rab;
-    const race=`<div class="race"><div class="rl"><span class="stg ${lead?'W':'L'}">${stg}</span><span class="mu sm">${ab} <b class="num" style="font-size:16px;color:var(--ink)">${me}%</b> · ${rab} ${them}%</span></div><div class="rtrack"><i class="me" style="width:${me}%"></i>${rv.id!=null?`<i class="th" style="left:${them}%"></i>`:''}</div></div>`;
-    return `<div class="pc ${mine?'mine':''} ${gone?'gone':''}"><div class="hd"><div class="pos"><b>${p.p}</b><span>${'★'.repeat(p.st)}</span></div><div class="grow"><div class="nm">${esc(p.f+' '+p.l)}</div><div class="sub">${REG[p.rg]}${p.rg===T(u).cf?' (home)':''}${sc?' · pot '+grade(p.pt):''}</div></div><div class="stc">${status}${dev}</div></div>${p.cm==null?band:''}
-    ${sc&&p.cm==null?`<div class="wants">${p.mo.map(k=>{const g=LG(sg(k,p));return `<span class="tag">${MOT[k]}&nbsp;<b class="${lgc(g)}">${g}</b></span>`}).join('')}</div>`:''}
-    ${p.cm==null?`${race}
-    ${p.b?`<div class="acts">${sc?'':`<button class="btn sm" data-a="rsc" data-v="${p.i}" ${S.hrs<10?'disabled':''}>${ico('eye',16)} Scout 10h</button>`}<button class="btn sm" data-a="rc" data-v="${p.i}" ${S.hrs<5?'disabled':''}>${ico('phone',16)} Call 5h</button>${p.of?'':`<button class="btn sm pri" data-a="ro" data-v="${p.i}" ${offersOut()>=maxOffers()?'disabled':''}>${ico('pen',16)} Offer</button>`}${p.of&&!p.v?`<button class="btn sm" data-a="rv" data-v="${p.i}" ${!homeWk||visN>=2||S.hrs<15?'disabled':''}>${ico('home2',16)} Visit 15h</button>`:''}<button class="btn sm gh" data-a="rx" data-v="${p.i}" aria-label="Remove from board" style="flex:0 0 auto">${ico('x',16)}</button></div>
-    ${canP?`<div class="pitch"><div class="lab">Pitch · 10h · once a week</div><div class="acts">${pitches(p).map(k=>{const g=LG(sg(k,p));return `<button class="btn sm" data-a="rpi" data-v="${p.i}:${k}">${ico('megaphone',15)} ${MOT[k]} <b class="${lgc(g)}">${g}</b></button>`}).join('')}</div></div>`:pw?'<div class="mu sm" style="margin-top:8px">Pitched this week.</div>':''}`:`<div class="acts"><button class="btn sm pri" data-a="rb" data-v="${p.i}">${ico('plus',16)} Add to board</button></div>`}`:p.b?`<div class="acts"><button class="btn sm gh" data-a="rx" data-v="${p.i}">${ico('x',16)} Remove</button></div>`:''}</div>`};
-  if(UI.rt==='board'){const b=S.pool.filter(p=>p.b).sort((a,c)=>(a.cm!=null)-(c.cm!=null)||c.st-a.st);const how=`<details class="how" data-k="how" ${(UI.dk||{}).how?'open':''}><summary>How recruiting works</summary><ul><li>A recruit commits when your bar fills, you've offered, and you lead every rival.</li><li>Scout to see true ratings, gem or bust, and what he wants.</li><li>Pitches land best when they match what he wants and your grade is high.</li><li>Visits happen at home games, two a week, and count more after a win.</li><li>Offers out: ${offersOut()} of ${maxOffers()}.</li></ul></details>`;
-    const vis2=homeWk?`<div class="lab vbk">${ico('home2',14)} Home game · ${visN}/2 visits booked</div>`:gm?'<div class="lab vbk">Road game · no visits this week</div>':'';
-    return head+(b.length?vis2+b.map(pc).join('')+how:`<div class="card empty"><div class="ti">${ico('recruit',26)}</div><h3>Your board is empty</h3><p class="mu">Add up to 20 prospects, then spend your weekly hours on them.</p><button class="btn pri" data-a="rt" data-v="find">Find prospects</button></div>`)}
-  if(UI.rt==='class')return head+(cm.length?`<div class="list">${cm.map(p=>`<div class="li"><span class="ob" style="--o:${tier(p.o)}">${p.o}</span><div class="grow"><div class="t">${esc(p.f+' '+p.l)}</div><div class="s">${p.p} · <span class="stars">${stars(p.st)}</span> · pot ${grade(p.pt)}</div></div></div>`).join('')}</div>`:`<div class="card empty"><div class="ti">${ico('pen',26)}</div><h3>No commits yet</h3><p class="mu" style="margin:0">Offer and win the battle on your board.</p></div>`);
-  const f=S.pool.filter(p=>!p.b&&p.cm==null&&(UI.rp==='All'||p.p===UI.rp)&&(!UI.rs||p.st===UI.rs)).slice(0,30);
-  const need=POS.map(p=>({p,n:Math.max(0,NEED[p]-S.ros.filter(x=>x.p===p&&x.y<4).length)})).filter(x=>x.n);
-  return head+`<div class="lab" style="margin-bottom:8px">Biggest needs · tap to filter</div><div class="needs">${need.length?need.map(x=>`<button class="nd ${UI.rp===x.p?'on':''}" data-a="rp" data-v="${x.p}"><b>${x.p}</b><span>${x.n}</span></button>`).join(''):'<span class="tag">Deep everywhere</span>'}</div><div class="chips">${['All',...POS].map(p=>`<button class="chip ${UI.rp===p?'on':''}" data-a="rp" data-v="${p}">${p}</button>`).join('')}</div><div class="chips">${[0,5,4,3,2,1].map(s=>`<button class="chip ${UI.rs===s?'on':''}" data-a="rs" data-v="${s}">${s?s+'★':'Any'}</button>`).join('')}</div>${f.length?f.map(pc).join(''):'<p class="mu" style="text-align:center">Nobody left who fits that filter.</p>'}`}
 function legacyView(rc){const c=S.coach,t=T(UI.edit??S.u),recKeys={py:'Passing yards',pt:'Passing TDs',ry:'Rushing yards',cy:'Receiving yards',sk:'Sacks',w:'Wins'},R0=S.rec[S.u]||{},ini=esc(String(c.n||'C').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()),dk=UI.dk||{};
   return `<div class="card"><div class="coach"><div class="av">${ini}</div><div style="flex:1"><div class="lab">Head coach</div><h3 style="font-size:26px;margin:4px 0 2px">${esc(c.n)}</h3><div class="mu sm">${c.yrs} season${c.yrs===1?'':'s'} · ${c.po} playoff trip${c.po===1?'':'s'} · ${c.bw} bowl win${c.bw===1?'':'s'}</div></div></div>
   <div class="stats3"><div><b>${c.w}-${c.l}</b><span>Career</span></div><div><b class="Gd">${c.nt}</b><span>Natl titles</span></div><div><b>${c.cc}</b><span>Conf titles</span></div></div>
@@ -1784,6 +2087,136 @@ function sugOff(g){const fgd=g.ytg+17,u=S.u,lead=g.s[u]-g.s[oth(g,u)],late=(g.q=
 function sugDef(g){return g.dist<=3?'rs':g.dist>=8?'cv':g.down===3?'bz':'bl'}
 function introView(g,rc){return gdIntro(g,rc)}
 
+/* ---------- recruiting views & actions ---------- */
+const ftin=h=>Math.floor(h/12)+"'"+h%12+'"';
+const GBN={'-1':'Bust','0':'As advertised','1':'Gem'};
+function stChip(p){const u=S.u;if(p.cm===u)return `<em class="rstg ${p.sn?'s4':'s3'}">${p.sd?'Signed':p.sn?'Hard commit':'Verbal'}</em>`;if(p.cm!=null)return `<em class="rstg sx">${p.sn?'Signed':'Verbal'} ${esc(T(p.cm).ab)}</em>`;if(p.lo)return '<em class="rstg sx">Locked out</em>';return `<em class="rstg s${p.sg}">${RSTG[p.sg]}</em>`}
+const rtxt=p=>{const r=rRange(p);return r[0]===r[1]?''+r[0]:r[0]+'-'+r[1]};
+function prow(p,find){const u=S.u,rv=topRival(p),mine=p.cm===u,me=mine&&p.sn?100:pct(p.ui,p),them=pct(rv.v,p),h=hrsOn(p),need=UI.rneed&&UI.rneed[p.p]>0&&p.cm==null;
+  const tags=(need?'<i class="mk n">Need</i>':'')+(p.of&&p.cm==null?'<i class="mk">Offer</i>':'')+(p.vw&&p.vw===S.rw.w?'<i class="mk y">Visit</i>':'')+(p.tp?`<i class="mk">${YR[p.y]||'TR'} transfer</i>`:'');
+  const mv=p.b&&p.mv&&!p.sn?`<i class="dl ${p.mv>0?'up':'dn'}">${p.mv>0?'▲':'▼'}</i>`:'';
+  const right=find?`<button class="radd" data-a="rb" data-v="${p.i}" aria-label="Add to board">${ico('plus',22)}</button>`:`<span class="rhr ${h?'on':''}"><b>${h||'–'}</b><small>hrs</small></span>`;
+  return `<div class="prw ${mine?'mine':''} ${p.lo||(p.cm!=null&&!mine)?'gone':''}" role="button" tabindex="0" data-a="ropen" data-v="${p.i}"><span class="rpos"><b>${p.p}</b><i>${'★'.repeat(p.st)}</i></span><span class="rmid"><span class="rnm">${p.fav?'<u>★</u>':''}<span>${esc(p.f+' '+p.l)}</span>${mv}</span>
+  <span class="rtrack"><i class="me" style="width:${me}%"></i>${rv.id!=null&&!(mine&&p.sn)?`<i class="th" style="left:${them}%"></i>`:''}</span><span class="rsub">${stChip(p)}${tags}<span class="rvs">${mine&&p.sn?'Locked in':`${me}%${rv.id!=null?` · ${esc(T(rv.id).ab)} ${them}%`:''}`}</span></span></span>${right}</div>`}
+function rfilters(){const sel=(k,lab,opts)=>`<select class="rsel" data-rf="${k}" aria-label="${lab}">${opts.map(([v,n])=>`<option value="${v}" ${String(UI[k]??opts[0][0])===String(v)?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+  return `<div class="rfil">${sel('rp','Position',[['All','Position'],...POS.map(p=>[p,p])])}${sel('rs','Stars',[[0,'Stars'],[5,'5 star'],[4,'4 star'],[3,'3 star'],[2,'2 star'],[1,'1 star']])}${sel('rrg','Region',[[-1,'Region'],...REG.map((r,i)=>[i,r])])}${sel('rsg','Stage',[[-1,'Stage'],[0,'Open'],[1,'Top 5'],[2,'Top 3'],[3,'Committed'],[9,'Transfers']])}</div>`}
+function rpass(p){const sgf=UI.rsg==null?-1:+UI.rsg;return(!UI.rp||UI.rp==='All'||p.p===UI.rp)&&(!+UI.rs||p.st===+UI.rs)&&(UI.rrg==null||+UI.rrg<0||p.rg===+UI.rrg)&&(sgf<0||(sgf===9?!!p.tp:sgf===3?p.cm!=null:p.cm==null&&p.sg===sgf))}
+const rfiltered=()=>(UI.rp&&UI.rp!=='All')||+UI.rs||(UI.rrg!=null&&+UI.rrg>=0)||(UI.rsg!=null&&+UI.rsg>=0);
+function sumCard(max){const W=S.rw,L=W.sum||[];if(!L.length)return '';const ord={c:0,h:1,x:2,l:3,e:4,v:5,s:6,t:7},cls={c:'W',h:'W',x:'L',l:'L',e:'Gd',v:'',s:'Gd',t:''},ic={c:'✓',h:'🔒',x:'✕',l:'✕',e:'✎',v:'⌂',s:'↻',t:'▲'};
+  const all=UI.rsumAll||L.length<=max,items=L.slice().sort((a,b)=>ord[a.k]-ord[b.k]).slice(0,all?99:max);
+  return `<div class="card rsum"><div class="lab">Recruiting movement · last week</div><ul>${items.map(x=>`<li ${x.i?`data-a="ropen" data-v="${x.i}"`:''}><b class="${cls[x.k]||''}">${ic[x.k]==='🔒'?ico('pen',14):ic[x.k]}</b><span>${x.tx}</span></li>`).join('')}</ul>${all?'':`<button class="btn sm gh wide" data-a="rsumall">Show all ${L.length}</button>`}</div>`}
+function dtChip(p){return S.rw.rv[p.i]?`<span class="dtc d${p.dt}">${DTN[p.dt]}</span>`:'<span class="dtc q">?</span>'}
+function signeeCard(p){const rev=S.rw.rv[p.i],jr=UI.rjust===p.i;return `<button class="sgc ${rev?'rev d'+p.dt:''} ${jr?'flip':''}" data-a="rrev" data-v="${p.i}"><span class="ob" style="--o:${tier(p.o)}">${p.o}</span><span class="grow"><span class="t">${esc(p.f+' '+p.l)}</span><span class="s">${p.p} · <span class="stars">${'★'.repeat(p.st)}</span>${p.tp?' · '+(YR[p.y]||'')+' transfer':''}${p.gb>0?' · Gem':p.gb<0?' · Bust':''}</span></span>${rev?`<span class="dtc d${p.dt}">${DTN[p.dt]}</span>`:'<span class="dtc q">Tap to reveal</span>'}</button>`}
+function rankTable(list,n){const u=S.u,rows=list.slice(0,n),me=list.findIndex(x=>x.id===u);if(me>=n)rows.push(list[me]);
+  return `<div class="list">${rows.map(x=>{const r=list.indexOf(x)+1;return `<div class="li ${x.id===u?'me':''}" style="min-height:48px"><span class="num" style="width:30px">${r}</span>${badge(x.id,26)}<div class="grow"><div class="t">${tn(x.id)}</div></div><span class="mu sm">${x.n} commit${x.n===1?'':'s'}</span><span class="num" style="width:44px;text-align:right">${x.s.toFixed(0)}</span></div>`}).join('')}</div>`}
+function classView(){const u=S.u,cm=commits().sort((a,b)=>b.st-a.st||b.o-a.o),pend=cm.filter(p=>p.sd&&!S.rw.rv[p.i]),need=needMap(),nl=POS.filter(p=>need[p]>0);
+  const row=p=>p.sd?signeeCard(p):`<div class="sgc" data-a="ropen" data-v="${p.i}" role="button"><span class="ob" style="--o:${tier(rRange(p)[1])};${p.sc<3?'font-size:15px':''}">${rtxt(p)}</span><span class="grow"><span class="t">${esc(p.f+' '+p.l)}</span><span class="s">${p.p} · <span class="stars">${'★'.repeat(p.st)}</span>${p.tp?' · transfer':''}</span></span>${stChip(p)}</div>`;
+  return `${pend.length?`<div class="ev"><div class="lab">${ico('pen',16)} ${S.ph==='off'?'Signing day':'Early signing day'}</div><h3>${pend.length} signee${pend.length>1?'s':''} put pen to paper. See what you really got.</h3><div class="opts"><button class="btn" data-a="rrevall">Reveal every development trait</button></div></div>`:''}
+  <div class="card stats3" style="margin:10px 0"><div><b>${cm.length}</b><span>Commits</span></div><div><b class="Gd">#${classRank()}</b><span>Class rank</span></div><div><b>${Math.max(0,spotsLeft())}</b><span>Spots left</span></div></div>
+  ${cm.length?`<div class="sgl">${cm.map(row).join('')}</div>`:`<div class="card empty"><div class="ti">${ico('pen',26)}</div><h3>No commits yet</h3><p class="mu" style="margin:0">Offer prospects and win the battle on your board.</p></div>`}
+  ${nl.length?`<h2>Still need</h2><div class="needs">${nl.map(p=>`<button class="nd" data-a="rneed" data-v="${p}"><b>${p}</b><span>${need[p]}</span></button>`).join('')}</div>`:''}<h2>Class rankings</h2>${rankTable(classRanks(),10)}`}
+function recruitView(){const u=S.u,W=S.rw,open=recOpen(),cm=commits(),bd=S.pool.filter(p=>p.b),off=S.ph==='off';
+  if(!['board','find','class'].includes(UI.rt))UI.rt='board';
+  const plan=bd.reduce((s,p)=>s+planCost(p),0),spent=S.pool.reduce((s,p)=>s+(p.hw||0),0),tot=Math.max(off?hrsWk(true):hrsWk(),plan+spent+S.hrs,1),os=W.os;
+  const offBar=isOffRec()?`<div class="card rosb"><div class="grow"><div class="lab Gd">Offseason recruiting</div><b>${os.wk>=OFFWKS?'Signing day is here':'Week '+(os.wk+1)+' of '+OFFWKS}</b><div class="mu sm">Transfer portal is open</div></div>${os.wk>=OFFWKS?`<button class="btn pri" data-a="rnsd">Signing day ${ico('chev',18)}</button>`:`<button class="btn pri" data-a="rnext">${ico('ff',18)} Next week</button>`}</div>`:'';
+  const head=`<div class="card rqh"><div class="rh1"><div><div class="lab">Hours left</div><div class="big">${S.hrs}<span> / ${tot}</span></div></div><div style="text-align:right"><div class="lab">Class · #${classRank()}</div><div class="big">${cm.length}<span> / ${openSpots()}</span></div></div></div>
+  ${open?`<div class="hbar" role="img" aria-label="${plan} hours in the weekly plan, ${spent} spent, ${S.hrs} free"><i class="pl" style="width:${(plan/tot*100).toFixed(1)}%"></i><i class="sp" style="width:${(spent/tot*100).toFixed(1)}%"></i></div><div class="hleg"><span><i class="pl"></i>Weekly plan ${plan}h</span><span><i class="sp"></i>Spent ${spent}h</span><span><i></i>Free ${S.hrs}h</span></div>
+  <div class="acts"><button class="btn sm" data-a="rauto">${ico('bolt',16)} Auto-assign</button><button class="btn sm ${W.auto?'pri':''}" data-a="rasst" aria-pressed="${!!W.auto}">${ico('head',16)} Assistants ${W.auto?'on':'off'}</button></div>`:''}</div>${offBar}
+  <div class="seg">${[['board','Board · '+bd.length],['find','Find'],['class','Class · '+cm.length]].map(([k,n])=>`<button class="${UI.rt===k?'on':''}" data-a="rt" data-v="${k}">${n}</button>`).join('')}</div>`;
+  const sheet=UI.rpid!=null?prospectSheet(S.pool.find(p=>p.i===UI.rpid)):'';UI.rsIn=0;
+  if(UI.rt==='class')return head+classView()+sheet;
+  if(!open)return head+`<div class="card empty"><div class="ti">${ico('recruit',26)}</div><h3>Signing day is done</h3><p class="mu" style="margin:0">Your class is signed. A new class of prospects arrives when next season starts.</p><button class="btn pri" style="margin-top:12px" data-a="rt" data-v="class">See your class</button></div>`+sheet;
+  const need=needMap(),nl=POS.filter(p=>need[p]>0);UI.rneed=need;
+  const needs=`<div class="rneeds"><span class="lab">Needs</span>${nl.length?nl.map(p=>`<button class="ndc ${UI.rp===p?'on':''}" data-a="rneed" data-v="${p}"><b>${p}</b>${need[p]}</button>`).join(''):'<span class="mu sm">Deep everywhere</span>'}${rfiltered()?`<button class="ndc x" data-a="rfx">Clear</button>`:''}</div>`;
+  const vc=visitCtx(),vn=visitors().length,vbar=`<div class="rvb ${vc.ok?'ok':''}">${ico('home2',15)}<span>${vc.ok?`${esc(vc.lab)} · ${vn}/${VISMAX} visits booked${vc.m>1?' · high stakes':''}`:esc(vc.why)}</span></div>`;
+  if(UI.rt==='board'){const grp=p=>p.lo?5:p.cm===u?(p.sn?4:3):p.cm!=null?2:need[p.p]>0?0:1;
+    const b=bd.filter(rpass).sort((a,c)=>(c.fav-a.fav)||grp(a)-grp(c)||c.st-a.st||c.ui/th(c)-a.ui/th(a));
+    const how=`<details class="how" data-k="how" ${(UI.dk||{}).how?'open':''}><summary>How recruiting works</summary><ul><li>Set weekly actions on a prospect. They repeat every week until you change them, up to ${RCAP}h a week on each prospect.</li><li>He trims his list to a top 5, then a top 3. Fall below the cut and you are locked out.</li><li>Fill his bar with an offer out and he gives a verbal. Verbals can be flipped until he becomes a hard commit.</li><li>Scout to learn what he cares about and his dealbreaker. Sell him on topics he cares about where your grade is strong.</li><li>Official visits need an offer and a top 5 spot, at a home game or a bye. A win in a big game counts for more.</li><li>Offers out: ${offersOut()} of ${maxOffers()}.</li></ul></details>`;
+    return head+sumCard(4)+needs+rfilters()+vbar+(b.length?`<div class="rlist">${b.map(p=>prow(p)).join('')}</div>`:bd.length?'<p class="mu" style="text-align:center">Nobody on your board fits that filter.</p>':`<div class="card empty"><div class="ti">${ico('recruit',26)}</div><h3>Your board is empty</h3><p class="mu">Add up to ${BOARD_MAX} prospects, then set weekly hours on them. Or let your assistants build a board.</p><div class="acts"><button class="btn pri" data-a="rt" data-v="find">Find prospects</button><button class="btn" data-a="rauto">Auto-assign</button></div></div>`)+how+sheet}
+  const sgf=UI.rsg==null?-1:+UI.rsg,f=S.pool.filter(p=>!p.b&&!p.lo&&!p.sn&&(p.cm==null||sgf===3)&&rpass(p)).sort((a,b)=>b.st-a.st||b.est-a.est).slice(0,40);
+  return head+needs+rfilters()+`<div class="lab" style="margin:0 0 8px">${f.length} shown · board ${bd.length}/${BOARD_MAX}</div>`+(f.length?`<div class="rlist">${f.map(p=>prow(p,1)).join('')}</div>`:'<p class="mu" style="text-align:center">Nobody left who fits that filter.</p>')+sheet}
+function prospectSheet(p){if(!p)return '';const u=S.u,W=S.rw,t=th(p),a=ranks(p).slice(0,5),mine=p.cm===u,work=canWork(p),km=knownMo(p),r=rRange(p),ab=esc(T(u).ab),h=hrsOn(p),home=p.rg===treg(T(u));
+  const list=a.length?a.map((x,i)=>`<div class="rsch ${x.id===u?'me':''}"><span class="n">${i+1}</span>${badge(x.id,22)}<b>${tn(x.id)}${p.cm===x.id?' <i class="mk y">'+(p.sn?'Signed':'Verbal')+'</i>':''}</b><div class="meter"><i style="width:${pct(x.v,p)}%"></i></div><em>${pct(x.v,p)}%</em></div>`).join(''):'<p class="mu sm" style="margin:6px 0">Nobody is recruiting him yet.</p>';
+  const mo=p.mo.map((k,i)=>i<km?`<div class="mot"><b class="${motOK(k,p)?'W':'L'}">${motOK(k,p)?'✓':'✕'}</b><span>${GN[k]}</span><em>${ab} ${gradeLetter(gN(u,k,p))}</em></div>`:`<div class="mot q"><b>?</b><span>Unknown · scout to reveal</span></div>`).join('');
+  const db=p.db?(p.sc>=1||mine?`<div class="mot db ${dbOK(p)?'':'bad'}"><b class="${dbOK(p)?'W':'L'}">${dbOK(p)?'✓':'✕'}</b><span>Dealbreaker: ${GN[p.db.k]} ${gradeLetter(p.db.m)} or better</span><em>${ab} ${gradeLetter(gN(u,p.db.k,p))}</em></div>`:`<div class="mot q"><b>!</b><span>Dealbreaker unknown · scout to reveal</span></div>`):'';
+  let acts='';
+  if(work){const mode=UI.rsm||'soft',vc=visitCtx(),ve=visitErr(p),vOn=p.vw===W.w,syn=vOn?visitSyn(p,visitors()):0;
+    const one=`<div class="acts">${p.sc<3?`<button class="btn" data-a="rsc" data-v="${p.i}" ${S.hrs<RCOST.scout?'disabled':''}>${ico('eye',18)} Scout · ${RCOST.scout}h</button>`:''}${p.of?'':`<button class="btn pri" data-a="ro" data-v="${p.i}" ${S.hrs<RCOST.offer?'disabled':''}>${ico('pen',18)} Offer · ${RCOST.offer}h</button>`}</div>${p.sc<3?`<div class="mu sm hint">Next scouting report: ${['a tighter rating range, his top motivation and his dealbreaker','all three motivations','his exact rating and whether he is a gem or a bust'][p.sc]}.</div>`:''}`;
+    const con=`<div class="lab rsec">Weekly contact</div><div class="rgrid c4">${Object.keys(RACT).map(k=>`<button class="rb ${p.ac===k?'on':''}" data-a="rct" data-v="${p.i}:${k}"><b>${RACT[k].s}</b><span>${RACT[k].h}h</span></button>`).join('')}</div>`;
+    const tops=mode==='sway'?GRADES.map(g=>g.k).filter(k=>!p.mo.includes(k)).sort((x,y)=>gN(u,y,p)-gN(u,x,p)).slice(0,4):pitches(p);
+    const wk=p.mo[weakMo(p)],isOn=k=>mode==='sway'?(p.sw&&p.sw.k===k):(p.sl&&p.sl.t===mode&&p.sl.k===k);
+    const cur=(p.sl?`${RSELL[p.sl.t].n}: ${GN[p.sl.k]}`:'')+(p.sl&&p.sw?' · ':'')+(p.sw?`Sway to ${GN[p.sw.k]}`:'');
+    const sell=`<div class="lab rsec">Pitch${cur?` · <span class="W">${cur}</span>`:''}</div><div class="seg rseg">${[['soft','Soft sell',RSELL.soft.h],['hard','Hard sell',RSELL.hard.h],['sway','Sway',RCOST.sway]].map(([k,n,c])=>`<button class="${mode===k?'on':''}" data-a="rsm" data-v="${k}">${n} · ${c}h</button>`).join('')}</div>
+    <div class="mu sm hint">${mode==='soft'?'A safe weekly pitch. Lands best on a topic he cares about where your grade is strong.':mode==='hard'?'Twice the punch on a topic he cares about. Backfires if he does not. Needs his top 5.':`Talk him into caring about one of your strengths instead of ${km>=3?GN[wk].toLowerCase():'his worst fit'}. <b class="Gd">${swayOdds(p)}% chance each week.</b> Needs his top 5.`}</div>
+    <div class="rgrid c2">${tops.map(k=>`<button class="rb t ${isOn(k)?'on':''}" data-a="rsl" data-v="${p.i}:${k}"><b>${GN[k]}</b><span>${gradeLetter(gN(u,k,p))}${p.mo.slice(0,km).includes(k)?' · he cares':''}</span></button>`).join('')}</div>`;
+    const visit=`<div class="lab rsec">Official visit</div>${p.v?'<div class="mu sm hint">He has taken his official visit.</div>':`<button class="btn wide ${vOn?'pri':''}" data-a="rvis" data-v="${p.i}" ${!vOn&&ve?'disabled':''}>${ico('home2',18)} ${vOn?'Visit booked · tap to cancel':'Book visit · '+RCOST.visit+'h'}</button><div class="mu sm hint">${vOn?(syn>0?'Good mix with the other visitors (+'+Math.round(syn*100)+'%). ':syn<0?'Too many at his position this week ('+Math.round(syn*100)+'%). ':'')+(vc.gm?(vc.m>1?'Big game: a win counts for more, a loss hurts.':'Win and he will be wowed.'):'A steady boost from a quiet campus visit.'):ve?esc(ve):esc(vc.lab)+'. '+(vc.m>1?'Big game: a win counts for more, a loss hurts.':'')}</div>`}`;
+    const nil=typeof budget==='function'&&p.of?`<div class="lab rsec">NIL offer · expected ${NILX[p.st]} pts · budget ${budget().left}</div><div class="rgrid c3">${[1,1.5,2].map(x=>`<button class="rb ${p.nil===x?'on':''}" data-a="rnil" data-v="${p.i}:${x}" ${p.nil>=x?'disabled':''}><b>${x}x</b><span>${Math.round(NILX[p.st]*x)} pts</span></button>`).join('')}</div>`:'';
+    acts=one+con+sell+visit+nil}
+  else if(mine)acts=`<div class="card" style="margin-top:12px"><div class="lab W">${p.sd?'Signed':'Hard commit'}</div><p style="margin:6px 0 0">He is locked in with ${tn(u)}. ${p.sd?(W.rv[p.i]?'Development trait: <b>'+DTN[p.dt]+'</b>.':'Reveal his development trait on the Class tab.'):'His development trait is revealed when he signs.'}</p></div>`;
+  else if(p.lo)acts='<div class="card" style="margin-top:12px"><div class="lab L">Locked out</div><p style="margin:6px 0 0">He trimmed his list and you did not make the cut.</p></div>';
+  else if(p.sn)acts=`<div class="card" style="margin-top:12px"><div class="lab">Off the market</div><p style="margin:6px 0 0">He is locked in with ${tn(p.cm)}.</p></div>`;
+  else if(!recOpen())acts='';
+  else acts=`<button class="btn pri wide" style="margin-top:12px" data-a="rb" data-v="${p.i}">${ico('plus',18)} Add to board</button>`;
+  return `<div class="shade ${UI.rsIn?'':'still'}" data-a="rclose"></div><div class="psheet rsheet ${UI.rsIn?'':'still'}" role="dialog" aria-label="Prospect card"><div class="grab"></div>
+  <div class="pch" style="--o:${tier(r[1])}"><div class="pob ${r[0]===r[1]?'':'rng'}"><b>${rtxt(p)}</b><span>${r[0]===r[1]?'OVR':'EST'}</span></div><div class="grow"><div class="lab">${p.p} · ${PARCH[p.p][p.ar]||''} · <span class="stars">${'★'.repeat(p.st)}</span></div><div class="pnm" style="font-size:26px">${esc(p.f)} ${esc(p.l)}</div><div class="mu sm">${ftin(p.ht)} · ${p.wt} lb · ${esc(TOWNS[p.hn]||'')}, ${esc(REG[p.rg]||'')}${home?' (home region)':''}</div>
+  <div class="ptg">${stChip(p)}${p.of&&p.cm==null?'<span class="tag t">Offered</span>':''}${p.tp?`<span class="tag">${YR[p.y]||''} transfer</span>`:''}${p.sc>=3||p.en?`<span class="tag ${p.gb>0?'g':p.gb<0?'b':''}">${GBN[p.gb]}</span><span class="tag">Pot ${grade(p.pt)}</span>`:''}</div></div>
+  <button class="fav ${p.fav?'on':''}" data-a="rfav" data-v="${p.i}" aria-label="Favourite" aria-pressed="${!!p.fav}">★</button></div>
+  ${work?`<div class="rmeter"><span>Weekly plan <b>${planCost(p)}h</b> / ${RCAP}h${p.lg?` · last week <b class="${p.lg>0?'W':'L'}">${p.lg>0?'+':''}${p.lg}%</b>`:''}</span><span>Free <b>${S.hrs}h</b></span></div>`:''}
+  <div class="lab rsec">His list · ${RSTG[Math.min(p.sg,4)]}</div><div class="schs">${list}</div>
+  <div class="lab rsec">What matters to him</div><div class="mots">${mo}${db}</div>${acts}
+  <div class="acts" style="margin-top:14px">${p.b&&!p.sn?`<button class="btn gh" data-a="rx" data-v="${p.i}">${ico('x',16)} Remove</button>`:''}<button class="btn" data-a="rclose">Close</button></div></div>`}
+function recruitHubCard(){if(!S.rw||S.ph==='off')return '';const W=S.rw,vs=visitStakes(),L=W.sum||[];
+  if(vs)return `<button class="card rhub hot" data-a="tab" data-v="recruit"><div class="lab Gd">${ico('home2',15)} ${vs.vs.length} recruit${vs.vs.length>1?'s':''} on campus${vs.gm?' this game':''}</div><div class="who">${vs.vs.map(p=>`<span>${'★'.repeat(p.st)} ${p.p} ${esc(p.l)}</span>`).join('')}</div><div class="mu sm">${vs.tx}</div></button>`;
+  const top=L.filter(x=>'chxle'.includes(x.k)).slice(0,3);if(!top.length)return '';
+  return `<button class="card rhub" data-a="tab" data-v="recruit"><div class="lab">${ico('recruit',15)} Recruiting report</div><ul>${top.map(x=>`<li>${x.tx}</li>`).join('')}</ul></button>`}
+function visitStakesLine(){const vs=S.rw&&visitStakes();return vs&&vs.gm?`<div class="ivis lab">${vs.vs.length} recruit${vs.vs.length>1?'s':''} watching${vs.m>1?' · high stakes':''}</div>`:''}
+// Offseason walkthrough step: offseason recruiting weeks, then the national signing day reveal.
+function signingStep(o,nxBtn){const W=S.rw,os=W.os,u=S.u;
+  if(!os){return `<div class="card stats3" style="margin:0 0 12px"><div><b>${o.cls.length}</b><span>Signees</span></div><div><b class="Gd">#${o.clsRank}</b><span>Class rank</span></div><div><b>${o.walk}</b><span>Walk-ons</span></div></div><div class="list">${o.cls.slice().sort((a,b)=>b.st-a.st||b.o-a.o).map(p=>`<div class="li"><span class="ob" style="background:${tier(p.o)}">${p.o}</span><div class="grow"><div class="t">${esc(p.n)}</div><div class="s">${p.p} · <span class="stars">${stars(p.st)}</span></div></div></div>`).join('')||'<div class="li">No signees this year</div>'}</div>${nxBtn}`}
+  const cm=commits().sort((a,b)=>b.st-a.st||b.o-a.o);
+  if(!os.done){const tr=S.pool.filter(p=>p.tp&&p.cm==null).length,left=OFFWKS-os.wk,bd=S.pool.filter(p=>p.b&&!p.sn).length;
+    return `<div class="champ nsd"><div class="lab Gd">Offseason recruiting</div><h1>${left>0?left+' week'+(left>1?'s':'')+' to signing day':'Signing day is here'}</h1><p class="mu" style="margin:0">${cm.length} already locked in. Close out your class and work the transfer portal.</p></div>
+    <div class="card stats3" style="margin:10px 0"><div><b>${S.hrs}<small>h</small></b><span>Hours left</span></div><div><b>${Math.max(0,spotsLeft())}</b><span>Spots left</span></div><div><b>${tr}</b><span>In the portal</span></div></div>${sumCard(3)}
+    <button class="btn wide" data-a="tab" data-v="recruit">${ico('recruit',18)} Recruiting board · ${bd} target${bd===1?'':'s'}</button>
+    ${left>0?`<button class="btn pri go" style="margin-top:10px" data-a="rnext">${ico('ff',20)} Advance to week ${os.wk+2>OFFWKS?'signing day':os.wk+2}</button><button class="btn gh wide" style="margin-top:8px" data-a="rnsd">Skip ahead to signing day</button>`:`<button class="btn pri go" style="margin-top:10px" data-a="rnsd">${ico('pen',20)} National signing day</button>`}`}
+  const hid=cm.filter(p=>!W.rv[p.i]).length,el=cm.filter(p=>p.dt>=2&&W.rv[p.i]).length;
+  return `<div class="champ nsd"><div class="lab Gd">National signing day</div><h1>${cm.length} signed${cm.length?'':' · none'}</h1><p class="mu" style="margin:0">${hid?'The faxes are in. Tap a signee to reveal his development trait.':el?el+' future star'+(el>1?'s':'')+' in this class.':'A class of steady workers.'}</p></div>
+  <div class="card stats3" style="margin:10px 0"><div><b>${cm.length}</b><span>Signees</span></div><div><b class="Gd">#${os.rank}</b><span>Class rank</span></div><div><b>${os.walk||0}</b><span>Walk-ons</span></div></div>
+  ${hid>1?`<button class="btn wide" style="margin-bottom:10px" data-a="rrevall">Reveal all ${hid}</button>`:''}<div class="sgl">${cm.map(signeeCard).join('')||'<div class="card empty"><p class="mu" style="margin:0">Nobody signed. Walk-ons fill the roster.</p></div>'}</div>
+  <h2>Top classes</h2>${rankTable(classRanks(),5)}${nxBtn}`}
+if(typeof offStep==='function')offStep({k:'sign',n:'Signing day',at:30,v:(o,nx)=>signingStep(o,nx())});
+function rrender(){const q=typeof document!=='undefined'&&document.querySelector?document.querySelector('.rsheet'):null,y=q?q.scrollTop:0;render();if(y){const n=document.querySelector('.rsheet');if(n)n.scrollTop=y}}
+function recruitAct(a,v){
+  if(a==='tab'){UI.rpid=null;return false}
+  if(a[0]!=='r'||!S.rw)return false;
+  const ok=m=>{save();rrender();if(m)toast(m);return true},id=String(v??'').split(':'),p=S.pool.find(x=>x.i==id[0]),k=id[1];
+  const run=(e,m)=>e?(toast(e),true):ok(m);
+  switch(a){
+    case'rt':UI.rt=v;UI.rpid=null;UI.anim=1;render();return true;
+    case'ropen':if(!p)return true;UI.rpid=p.i;UI.rsIn=1;UI.rsm=UI.rsm||'soft';render();return true;
+    case'rclose':UI.rpid=null;render();return true;
+    case'rneed':UI.rp=UI.rp===v?'All':v;if(UI.rt==='class')UI.rt='find';render();return true;
+    case'rfx':UI.rp='All';UI.rs=0;UI.rrg=-1;UI.rsg=-1;render();return true;
+    case'rsumall':UI.rsumAll=1;render();return true;
+    case'rsm':UI.rsm=v;rrender();return true;
+    case'rb':return p?run(boardAdd(p),'Added to your board'):true;
+    case'rx':if(p){boardDrop(p);UI.rpid=null}return ok();
+    case'rfav':if(p){if(!p.b){const e=boardAdd(p);if(e)return run(e)}p.fav=p.fav?0:1}return ok();
+    case'rsc':if(!p)return true;{const e=doScout(p);return run(e,p.sc>=3?(p.gb>0?'Full report: he is a gem!':p.gb<0?'Full report: bust risk.':'Full report: he is as advertised.'):'Scouting report is in.')}
+    case'ro':return p?run(doOffer(p),'Scholarship offered'):true;
+    case'rct':return p?run(setContact(p,k)):true;
+    case'rsl':return p?run((UI.rsm||'soft')==='sway'?setSway(p,k):setSell(p,UI.rsm||'soft',k)):true;
+    case'rvis':if(!p)return true;if(p.vw===S.rw.w){cancelVisit(p);return ok('Visit cancelled')}return run(doVisit(p),'Visit booked');
+    case'rnil':return p?run(doNil(p,+k),'NIL offer made'):true;
+    case'rauto':if(!recOpen())return true;autoRecruit();return ok('Assistants set your board and hours');
+    case'rasst':S.rw.auto=S.rw.auto?0:1;return ok(S.rw.auto?'Assistants will recruit for you every week':'You are running recruiting yourself');
+    case'rnext':if(!isOffRec())return true;if(S.rw.os.wk>=OFFWKS)nationalSigningDay();else recruitWeek();UI.rsumAll=0;UI.anim=1;return ok();
+    case'rnsd':if(!isOffRec())return true;while(S.rw.os.wk<OFFWKS)recruitWeek();nationalSigningDay();UI.rpid=null;UI.tab='home';UI.anim=1;return ok();
+    case'rrev':if(p&&p.sd&&p.cm===S.u&&!S.rw.rv[p.i]){S.rw.rv[p.i]=1;UI.rjust=p.i;ok(p.dt>=2?`${DTN[p.dt]} development!`:'');UI.rjust=null}return true;
+    case'rrevall':for(const q of S.pool)if(q.cm===S.u&&q.sd)S.rw.rv[q.i]=1;return ok();
+  }
+  return false}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.rf;if(k&&S){UI[k]=e.target.value;render()}});
 /* ---------- program views (workstream B): setup flow, Program tab, hub card, AD review ---------- */
 const GAB={win:'Win',trad:'Trad',pro:'Pro',brand:'Brand',atm:'Atmos',fac:'Facil',aca:'Acad',camp:'Campus',conf:'Conf',cpres:'Coach',stab:'Stable'};
 const AIC={rec:'recruit',mot:'megaphone',tac:'list',mag:'eye',big:'rank',arc:'legacy'};
@@ -2019,14 +2452,16 @@ const gdPrecip=wx=>(wx.t<=34?'Snow ':'Rain ')+wx.p+'%';
 const gdNoiseName=cn=>cn>=.8?'Deafening':cn>=.6?'Roaring':cn>=.4?'Loud':'Lively';
 const gdOrd=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 const gdRkT=id=>(S.rk[id]||99)<=25?'#'+S.rk[id]+' ':'';
-const gdVisitors=()=>(S.pool||[]).filter(p=>p.vs).length;
+// recruits on campus for this game: workstream C's visitStakes() when present ({vs:[...],gm,m}), else the v1 p.vs flag
+const gdVisit=()=>{try{if(typeof visitStakes==='function'){const v=S.rw&&visitStakes();return v&&v.gm?{n:v.vs.length,hi:v.m>1}:{n:0}}}catch(e){}return{n:(S.pool||[]).filter(p=>p.vs).length}};
+const gdVisitors=()=>gdVisit().n;
 
 /* ----- hub: kickoff slot, weather report, stakes ----- */
 function gdStakes(gm){const u=S.u,op=gm.h===u?gm.a:gm.h,out=[],v=gdVisitors(),ru=S.rk[u]||99,ro=S.rk[op]||99;
   if(S.ph==='ccg')out.push(['y','Title on the line']);else if(gdPostseason())out.push(['y',gm.n||gm.b?'Bowl game':'Win or go home']);
   if(gm.rv)out.push(['y','Rivalry'+(T(gm.h).tr?' · '+esc(T(gm.h).tr):'')]);
   if(ru<=10&&ro<=10)out.push(['y','Top-10 showdown']);else if(ru<=25&&ro<=25)out.push(['y','Ranked matchup']);else if(ro<=25)out.push(['','Upset chance vs #'+ro]);else if(ru<=25&&ro>40)out.push(['','Trap game']);
-  if(v)out.push(['g',v+' recruit'+(v>1?'s':'')+' visiting']);
+  if(v)out.push(['g',v+' recruit'+(v>1?'s':'')+' visiting'+(gdVisit().hi?' · high stakes':'')]);
   return out}
 function gdHubStrip(gm){try{const m=gdMeta(gm,true),u=S.u,tier=gdTier(gm,m.ko),cn=gdNoise(gm,gm.h,tier,m.ko),wx={...m.wx,now:0},st=gdStakes(gm);
   if(cn>=.6&&gm.h!==u)st.push(['',gdNoiseName(cn)+' road crowd']);
@@ -2048,7 +2483,7 @@ function gdIntro(g,rc){gdFill(g);const A=T(g.a),H=T(g.h),u=S.u,tier=g.tier??1,ko
   let tape=row('Overall',ovr(g.a),ovr(g.h))+row('Offense',A.off,H.off)+row('Defense',A.def,H.def);
   if(gp(g.a)&&gp(g.h)){const pp=id=>rc[id].pf/gp(id),pa=id=>rc[id].pa/gp(id),s1=v=>cl(v/50*100,4,100);tape+=row('Points',pp(g.a),pp(g.h),{sc:s1,f:v=>v.toFixed(1)})+row('Allowed',pa(g.a),pa(g.h),{sc:s1,lo:1,f:v=>v.toFixed(1)})}
   const wxk=gdWxKey(g.wx,ko),chips=[`${gdIco(ko===2?'moon':'sun',14)} ${KO[ko][0]} · ${KO[ko][1]}`,`${gdIco(wxk,14)} ${g.wx.t}°F${g.wx.now?' · '+WXN[g.wx.now]:g.wx.w>=18?' · Windy':''}`];
-  if(g.cn>0)chips.push(`${gdIco('crowd',14)} ${gdNoiseName(g.cn)} crowd`);const v=gdVisitors();if(v)chips.push(`${v} recruit${v>1?'s':''} watching`);
+  if(g.cn>0)chips.push(`${gdIco('crowd',14)} ${gdNoiseName(g.cn)} crowd`);const v=gdVisitors();if(v)chips.push(`${v} recruit${v>1?'s':''} watching${gdVisit().hi?' · high stakes':''}`);
   const hc=esc(H.c1),h2=esc(lum(H.c2)>.12?H.c2:'#ffffff'),ht=txtOn(H.c1);
   const scene=tier?`<div class="isc"><div class="sky"></div><div class="beams"><i></i><i></i><i></i><i></i></div>${gdStadium(H,ko)}${g.wx.now?`<div class="wxo ${g.wx.now===3?'snow':'rain'}"></div>`:''}
     ${tier===2?`<div class="smoke"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyro"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bnr"><div class="bl"><span>${esc(H.ab)}</span></div><div class="br"><span>${esc(H.ab)}</span></div></div><div class="run">${badge(g.h,150)}</div><div class="islate"><span>${ko===2?'Under the lights':ko===1?'Afternoon showdown':'High noon'}</span><b>${tn(g.a)}</b><i>at</i><b>${tn(g.h)}</b><em>${esc((g.lab||'').split(' · ').pop())}</em></div>`:''}</div>`:'';
@@ -2321,6 +2756,7 @@ function act(a,v){
   if(a==='start'){const gv=id=>((document.getElementById(id)||{}).value||'').trim();const c1=gv('sc1'),c2=gv('sc2');newDynasty(gv('cname')||'Coach',UI.sel,{n:gv('sn'),m:gv('sm'),ab:gv('sab'),c1:/^#[0-9a-f]{6}$/i.test(c1)?c1:'',c2:/^#[0-9a-f]{6}$/i.test(c2)?c2:''});UI.tab='home';UI.anim=1;save();render();return}
   if(!S)return;
   if(gdAct(a,v))return; // game day: tempo, weekly show, options (94-gameday-ui.js)
+  if(recruitAct(a,v))return; // recruiting actions live in 91-recruit-views.js
   if(typeof rosterAct==='function'&&rosterAct(a,v))return;
   if(a==='seg'){UI.seg=v;UI.anim=1;render();return}
   if(a==='go'){UI.tab='season';UI.seg=v==='t25'?'t25':'conf';UI.rk=v;UI.anim=1;render();return}
@@ -2342,13 +2778,6 @@ function act(a,v){
   if(a==='pl'){UI.open=UI.open===+v?null:+v;render();return}
   const P=()=>S.pool.find(p=>p.i==v);
   if(a==='rt'){UI.rt=v;render();return}if(a==='rp'){UI.rp=v;render();return}if(a==='rs'){UI.rs=+v;render();return}
-  if(a==='rb'){if(S.pool.filter(p=>p.b).length>=20){toast('Your board is full (20). Remove someone first.');return}P().b=1;save();render();toast('Added to your board');return}
-  if(a==='rx'){const p=P();p.b=0;save();render();return}
-  if(a==='rc'){const p=P();if(S.hrs<5||p.cm!=null)return;S.hrs-=5;const g=rf(5,9)*rMult(p);p.ui+=g;save();render();toast(`Good call. Interest up ${Math.round(g/th(p)*100)}%`);return}
-  if(a==='rcall'){let n=0,gain=0;const L=S.pool.filter(p=>p.b&&p.of&&p.cm==null).sort((x,y)=>y.ui/th(y)-x.ui/th(x));for(const p of L){if(S.hrs<5)break;S.hrs-=5;const g=rf(5,9)*rMult(p);p.ui+=g;n++}save();render();toast(n?'Made '+n+' call'+(n===1?'':'s')+'. Interest is up across your board.':'No hours left for calls');return}
-  if(a==='rv'){const p=P(),gm=uGame();if(S.hrs<15||p.v||!p.of||p.cm!=null||!gm||gm.h!==S.u||S.pool.filter(x=>x.vs).length>=2)return;S.hrs-=15;p.v=1;p.vs=1;save();render();toast(`Visit booked for the ${tn(oth(gm,S.u))} game. Win it to wow him.`);return}
-  if(a==='rsc'){const p=P();if(S.hrs<10||p.sc)return;S.hrs-=10;p.sc=1;save();render();toast(p.dv===2?'Scouting report: he is a gem!':p.dv===0?'Scouting report: bust risk.':'Scouting report is in.');return}
-  if(a==='rpi'){const [id,k]=v.split(':');const p=S.pool.find(x=>x.i==id);if(!p||S.hrs<10||p.pw===S.wkey||p.cm!=null)return;S.hrs-=10;p.pw=S.wkey;const m=p.mo[0]===k?30:p.mo[1]===k?18:5,f=.5+sg(k,p)*.2,g=m*f*rMult(p)*rf(.85,1.15);p.ui+=g;save();render();toast(m>=18?`That pitch hit home. Interest up ${Math.round(g/th(p)*100)}%`:`He shrugged. Interest up ${Math.round(g/th(p)*100)}%`);return}
   if(a==='ev'){const r=resolveEvent(+v);save();render();if(r)toast(r.replace(/&#39;/g,"'").replace(/&amp;/g,'&'));return}
   if(a==='up'){const c=upCost(v),l=upLvl(v);if(S.pts<c||l>=UPG[v].max)return;S.pts-=c;if(v==='fac')T(S.u).fac++;else{S.up[v]++;if(v==='rec')S.hrs+=6}save();render();toast(`${UPG[v].n} upgraded`);return}
   if(a==='ro'){const p=P();if(p.of||offersOut()>=maxOffers())return;p.of=1;p.ui+=5*rMult(p);save();render();toast('Scholarship offered');return}
@@ -2369,7 +2798,7 @@ if(typeof document!=='undefined'){
   const start=d=>{S=(d&&okSave(d.S))?upgradeSave(d.S):loadLocal();if(S&&S.live)UI.prevX=null;render();cloudInit()};
   try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
   if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
-}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture}}
+}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture}}
 }
 </script>
 </body>

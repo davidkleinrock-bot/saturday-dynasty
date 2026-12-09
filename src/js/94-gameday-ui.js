@@ -9,14 +9,16 @@ const gdPrecip=wx=>(wx.t<=34?'Snow ':'Rain ')+wx.p+'%';
 const gdNoiseName=cn=>cn>=.8?'Deafening':cn>=.6?'Roaring':cn>=.4?'Loud':'Lively';
 const gdOrd=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 const gdRkT=id=>(S.rk[id]||99)<=25?'#'+S.rk[id]+' ':'';
-const gdVisitors=()=>(S.pool||[]).filter(p=>p.vs).length;
+// recruits on campus for this game: workstream C's visitStakes() when present ({vs:[...],gm,m}), else the v1 p.vs flag
+const gdVisit=()=>{try{if(typeof visitStakes==='function'){const v=S.rw&&visitStakes();return v&&v.gm?{n:v.vs.length,hi:v.m>1}:{n:0}}}catch(e){}return{n:(S.pool||[]).filter(p=>p.vs).length}};
+const gdVisitors=()=>gdVisit().n;
 
 /* ----- hub: kickoff slot, weather report, stakes ----- */
 function gdStakes(gm){const u=S.u,op=gm.h===u?gm.a:gm.h,out=[],v=gdVisitors(),ru=S.rk[u]||99,ro=S.rk[op]||99;
   if(S.ph==='ccg')out.push(['y','Title on the line']);else if(gdPostseason())out.push(['y',gm.n||gm.b?'Bowl game':'Win or go home']);
   if(gm.rv)out.push(['y','Rivalry'+(T(gm.h).tr?' · '+esc(T(gm.h).tr):'')]);
   if(ru<=10&&ro<=10)out.push(['y','Top-10 showdown']);else if(ru<=25&&ro<=25)out.push(['y','Ranked matchup']);else if(ro<=25)out.push(['','Upset chance vs #'+ro]);else if(ru<=25&&ro>40)out.push(['','Trap game']);
-  if(v)out.push(['g',v+' recruit'+(v>1?'s':'')+' visiting']);
+  if(v)out.push(['g',v+' recruit'+(v>1?'s':'')+' visiting'+(gdVisit().hi?' · high stakes':'')]);
   return out}
 function gdHubStrip(gm){try{const m=gdMeta(gm,true),u=S.u,tier=gdTier(gm,m.ko),cn=gdNoise(gm,gm.h,tier,m.ko),wx={...m.wx,now:0},st=gdStakes(gm);
   if(cn>=.6&&gm.h!==u)st.push(['',gdNoiseName(cn)+' road crowd']);
@@ -38,7 +40,7 @@ function gdIntro(g,rc){gdFill(g);const A=T(g.a),H=T(g.h),u=S.u,tier=g.tier??1,ko
   let tape=row('Overall',ovr(g.a),ovr(g.h))+row('Offense',A.off,H.off)+row('Defense',A.def,H.def);
   if(gp(g.a)&&gp(g.h)){const pp=id=>rc[id].pf/gp(id),pa=id=>rc[id].pa/gp(id),s1=v=>cl(v/50*100,4,100);tape+=row('Points',pp(g.a),pp(g.h),{sc:s1,f:v=>v.toFixed(1)})+row('Allowed',pa(g.a),pa(g.h),{sc:s1,lo:1,f:v=>v.toFixed(1)})}
   const wxk=gdWxKey(g.wx,ko),chips=[`${gdIco(ko===2?'moon':'sun',14)} ${KO[ko][0]} · ${KO[ko][1]}`,`${gdIco(wxk,14)} ${g.wx.t}°F${g.wx.now?' · '+WXN[g.wx.now]:g.wx.w>=18?' · Windy':''}`];
-  if(g.cn>0)chips.push(`${gdIco('crowd',14)} ${gdNoiseName(g.cn)} crowd`);const v=gdVisitors();if(v)chips.push(`${v} recruit${v>1?'s':''} watching`);
+  if(g.cn>0)chips.push(`${gdIco('crowd',14)} ${gdNoiseName(g.cn)} crowd`);const v=gdVisitors();if(v)chips.push(`${v} recruit${v>1?'s':''} watching${gdVisit().hi?' · high stakes':''}`);
   const hc=esc(H.c1),h2=esc(lum(H.c2)>.12?H.c2:'#ffffff'),ht=txtOn(H.c1);
   const scene=tier?`<div class="isc"><div class="sky"></div><div class="beams"><i></i><i></i><i></i><i></i></div>${gdStadium(H,ko)}${g.wx.now?`<div class="wxo ${g.wx.now===3?'snow':'rain'}"></div>`:''}
     ${tier===2?`<div class="smoke"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyro"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bnr"><div class="bl"><span>${esc(H.ab)}</span></div><div class="br"><span>${esc(H.ab)}</span></div></div><div class="run">${badge(g.h,150)}</div><div class="islate"><span>${ko===2?'Under the lights':ko===1?'Afternoon showdown':'High noon'}</span><b>${tn(g.a)}</b><i>at</i><b>${tn(g.h)}</b><em>${esc((g.lab||'').split(' · ').pop())}</em></div>`:''}</div>`:'';
