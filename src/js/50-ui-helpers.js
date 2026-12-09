@@ -21,7 +21,7 @@ function keepScroll(sel,fn){const o=document.querySelector?document.querySelecto
 function render(){keepScroll('#main,.gbody,.setup',render0)}
 function render0(){const app=document.getElementById('app');if(!S){app.innerHTML=setupView();UI.anim=0;return}setVars();
   if(S.live){app.innerHTML=gameView();animBall();UI.flash=null;UI.pop=null;return}
-  const rc=recs(),u=S.u,tab=normTab(),views={home:homeView,season:seasonView,recruit:recruitView,team:rosterView,legacy:legacyView},an=UI.anim;
+  const rc=recs(),u=S.u,tab=normTab(),views={home:homeView,season:seasonView,recruit:recruitView,team:rosterView,legacy:careerView},an=UI.anim;
   const off=S.ph==='off'&&tab==='home',body=off?offView():views[tab](rc),t=T(u);
   const sheet=tab==='team'&&UI.open!=null?playerSheet(UI.open):'';
   app.innerHTML=`<header class="top">${badge(u,44)}<div class="hdm"><div class="nm${t.n.length>15?' lg':''}">${tn(u)}</div><div class="hrow"><span class="hrec">${recStr(u,rc)}</span><span class="hrk">${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</span><span class="phc">${phaseChip()}</span></div></div><div class="yr">${S.yr}</div></header>

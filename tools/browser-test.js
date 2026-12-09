@@ -11,8 +11,9 @@ const shotsIx=process.argv.indexOf('--shots');const SHOTS=shotsIx>0?process.argv
   const tap=async(p,sel)=>{const e=await p.$(sel);if(e){await e.click().catch(()=>{});await p.waitForTimeout(150);return true}return false};
   const overflow=async(p,tag)=>{const w=await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);if(w>2)errs.push(tag+': horizontal overflow '+w+'px')};
   // fresh start
-  {const p=await page(null,'fresh');await shot(p,'00-setup');await tap(p,'[data-a="pick"]');await tap(p,'[data-a="start"]');await p.waitForTimeout(300);await shot(p,'01-home');await overflow(p,'fresh home');
+  {const p=await page(null,'fresh');await shot(p,'00-setup');await tap(p,'[data-a="pick"]');await tap(p,'[data-a="sarc"][data-v="tac"]');await overflow(p,'setup picked');await shot(p,'00-setup-picked');await tap(p,'[data-a="start"]');await p.waitForTimeout(300);await shot(p,'01-home');await overflow(p,'fresh home');
     for(const t of ['season','recruit','team','legacy','home']){await tap(p,`[data-a="tab"][data-v="${t}"]`);await overflow(p,'fresh '+t);await shot(p,'02-'+t)}
+    await tap(p,'[data-a="tab"][data-v="legacy"]');for(const g of ['coach','school','hist']){await tap(p,`[data-a="lseg"][data-v="${g}"]`);await overflow(p,'fresh legacy '+g);await shot(p,'02-legacy-'+g)}await tap(p,'[data-a="tab"][data-v="home"]');
     if(await tap(p,'[data-a="play"]')){await tap(p,'[data-a="skip"]');await shot(p,'03-game');for(let i=0;i<12;i++){if(!(await tap(p,'[data-a="oc"]')))await tap(p,'[data-a="dc"]')}await overflow(p,'fresh game');await shot(p,'04-game-mid');await tap(p,'[data-a="fin"]');await tap(p,'[data-a="done"]')}
     for(let i=0;i<14;i++){if(!(await tap(p,'[data-a="sim"]')))await tap(p,'[data-a="adv"]')}await shot(p,'05-late');await p.close()}
   const FX=path.join(__dirname,'..','tests','fixtures');

@@ -26,4 +26,5 @@ for(const f of fs.readdirSync(FX).filter(f=>f.endsWith('.json'))){const raw=JSON
   const T3=load(FILE,6);T3.__store[T3.KEY]=JSON.stringify(JSON.parse(fs.readFileSync(path.join(FX,f),'utf8')));const L=T3.loadLocal();ok(L&&L.v===T3.SAVE_V,f+' loadLocal migrates');
   if(S.ph==='off'){T.nextYear()}playSeason(T,f);playSeason(T,f+'#2');sanity(T,f+' after');}
 require('./test-league')(ok,load,FILE);
+require('./test-program')(ok,load,FILE);
 console.log(`${checks-fails}/${checks} checks passed`);process.exit(fails?1:0);

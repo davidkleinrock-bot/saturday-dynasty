@@ -17,5 +17,6 @@ function completeRound(){
   S.mod={off:0,def:0};S.wkey++;S.ev=null;
   rankAll();emit('ranked');
   advancePhase(); /* phase transitions live in 26-postseason.js */
+  emit('roundReady');
 }
 
