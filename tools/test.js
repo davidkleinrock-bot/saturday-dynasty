@@ -26,6 +26,7 @@ for(const f of fs.readdirSync(FX).filter(f=>f.endsWith('.json'))){const raw=JSON
   const T3=load(FILE,6);T3.__store[T3.KEY]=JSON.stringify(JSON.parse(fs.readFileSync(path.join(FX,f),'utf8')));const L=T3.loadLocal();ok(L&&L.v===T3.SAVE_V,f+' loadLocal migrates');
   if(S.ph==='off'){T.nextYear()}playSeason(T,f);playSeason(T,f+'#2');sanity(T,f+' after');}
 require('./test-league')(ok,load,FILE);
+require('./test-players')(ok,load,FILE);
 // 3) recruiting: a simple bot recruits for the user; check budgets, board cap, signing for user and CPU teams, v1 board migration.
 function bot(T){const S=T.S;if(S.ph==='off')return;const u=S.u,ps=Math.round((S.T[u].pr-46)/9);
   for(const p of T.board())if(p.lo||(p.cm!=null&&p.cm!==u&&!T.plist(p).some(x=>x.id===u)))T.rcRemove(p);

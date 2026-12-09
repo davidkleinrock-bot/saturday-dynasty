@@ -10,7 +10,7 @@ function tick(g,sec){if(g.ot||g.over)return;g.t-=sec;if(g.t>0)return;
   else if(g.q===4){if(g.s[g.h]===g.s[g.a]){g.ot=1;g.otn=0;g.t=0;setPos(g,R()<.5?g.h:g.a,25);lg(g,`Tied at the end of regulation. Overtime! ${T(g.pos).ab} ball at the 25.`)}else{g.over=true;g.t=0}}
   else{g.q++;g.t=900}}
 function roster(g,id){if(id!==S.u){if(!g.nm[id]){const n=()=>({n:pick(FN)+' '+pick(LN)});g.nm[id]={QB:n(),RB:[n(),n()],WR:[n(),n(),n()],TE:n(),D:[n(),n(),n(),n()]}}return g.nm[id]}
-  const one=p=>{const s=starters(p)[0];return s?{n:s.f+' '+s.l,id:s.i}:{n:'Walk-on'}};const many=(p,k)=>{const a=S.ros.filter(x=>x.p===p).sort((x,y)=>y.o-x.o).slice(0,k).map(s=>({n:s.f+' '+s.l,id:s.i}));while(a.length<k)a.push({n:'Walk-on'});return a};
+  const one=p=>{const s=starters(p)[0];return s?{n:s.f+' '+s.l,id:s.i}:{n:'Walk-on'}};const many=(p,k)=>{const a=plActive(p).slice(0,k).map(s=>({n:s.f+' '+s.l,id:s.i}));while(a.length<k)a.push({n:'Walk-on'});return a};
   return{QB:one('QB'),RB:many('RB',2),WR:many('WR',3),TE:one('TE'),D:[...many('CB',2),...many('S',1),...many('LB',1)],PR:[...many('DL',2),...many('LB',2)]}}
 function cr(g,who,k,v){if(who&&who.id){const o=g.ps[who.id]||(g.ps[who.id]={});o[k]=(o[k]||0)+v}}
 function wrRecv(g,id,oc){const r=roster(g,id),w=oc==='pd'?[40,30,18,8,4]:oc==='pa'?[30,24,16,18,12]:[28,22,15,18,17],pool=[r.WR[0],r.WR[1],r.WR[2],r.TE,r.RB[0]];let x=R()*100;for(let i=0;i<5;i++){x-=w[i];if(x<=0)return pool[i]}return pool[0]}
@@ -18,7 +18,7 @@ function spot(g){return g.ytg>50?T(g.pos).ab+' '+(100-g.ytg):g.ytg===50?'midfiel
 function play(g,oc,dc){
   if(g.over)return;const o=g.pos,d=oth(g,o),ro=roster(g,o),rd=roster(g,d);let e=(T(o).off-T(d).def)/10+(o===g.h?.15:-.15);
   if(hasU(g)){const id=S.idn&&S.idn.until>S.wk&&S.ph==='reg'?S.idn.k:null;if(o===S.u){e+=S.mod.off/10;if(id==='run'&&(oc==='ri'||oc==='ro'))e+=.25;if(id==='pass'&&(oc==='ps'||oc==='pd'||oc==='pa'))e+=.25}if(d===S.u){e-=S.mod.def/10;if(id==='def')e-=.2}}
-  let tx='',sec=ri(25,36),y=null;
+  e+=plEdge(g,oc,ro);let tx='',sec=ri(25,36),y=null;
   const late=(g.q===2||g.q===4)&&g.t<=150&&!g.ot;
   if(late&&g.s[o]<g.s[d])sec=ri(9,16);else if(g.q===4&&g.s[o]>g.s[d])sec=ri(34,42);
   if(oc==='punt'){const net=Math.round(rf(35,47)+(id=>id===S.u?(S.ur.p-70)/6:0)(o)),sp=g.ytg-net;tx=`Punt of ${Math.min(net,g.ytg)+ri(0,6)} yards.`;sec=8;
@@ -43,7 +43,7 @@ function play(g,oc,dc){
     if(!to){if(y>=g.ytg){g.s[o]+=6;const ok=R()<.97;if(ok)g.s[o]++;tx+=` TOUCHDOWN ${esc(T(o).n.toUpperCase())}!${ok?'':' The extra point is no good.'}`;give(g,d,75)}
       else if(g.ytg-y>=100){g.s[d]+=2;tx+=' Safety!';give(g,d,65)}
       else{g.ytg-=y;if(y>=g.dist&&!inc){g.down=1;g.dist=Math.min(10,g.ytg);if(y>0)tx+=' First down.'}else{g.down++;if(!inc)g.dist-=y;if(g.down>4){tx+=' Turnover on downs.';give(g,d,100-g.ytg)}}}}}
-  lg(g,tx);g.lastTx=tx;tick(g,sec);
+  plAfterPlay(g,o,oc,y,tx,ro);lg(g,tx);g.lastTx=tx;tick(g,sec);
   if(g.over)lg(g,`Final: ${T(g.a).ab} ${g.s[g.a]}, ${T(g.h).ab} ${g.s[g.h]}${g.ot?' (OT)':''}.`);
 }
 function autoOff(g){const o=g.pos,d=oth(g,o),lead=g.s[o]-g.s[d],fgd=g.ytg+17,late=g.q===4&&g.t<360&&!g.ot;

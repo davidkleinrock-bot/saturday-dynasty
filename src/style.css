@@ -596,3 +596,34 @@ details.rsum li b.mu{color:var(--mu)}
 .psheet.na,.shade.na{animation:none}
 .mrow2 .grow{flex:1;min-width:0}
 .pblk .mu.sm{margin-top:6px}
+/* players: wear marker, depth chart, practice, composure */
+.wd{flex:none;display:block;width:8px;height:26px;border-radius:4px;background:color-mix(in srgb,#ff4a3d var(--w,0%),#fff);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.li.pr .grow{min-width:0}
+.li.sel{box-shadow:inset 0 0 0 2px var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--pn))}
+.dslot{flex:none;width:44px;font:800 17px/1 var(--d);color:var(--mu);text-align:center}
+.li.me .dslot{color:var(--ink)}
+.tag.el{background:linear-gradient(180deg,#ffe07a,var(--gold));border-color:transparent;color:#1c1400}
+.plm{margin-top:0}
+.plm .mrow:first-child{margin-top:0}
+.plm .mrow{grid-template-columns:5em minmax(0,1fr) 2.6em}
+.prg{padding:12px}
+.prh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.prh h3{flex:1;margin:0}
+.prp{margin-top:8px}
+.plrem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:10px;min-height:64px}
+.plrem .grow{flex:1;min-width:0}
+.plrem b{display:block;font:800 20px/1.1 var(--d);text-transform:uppercase;margin-top:3px}
+.plrem .ti{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--pn3)}
+.plrem .mu{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cpc{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border-radius:14px;background:var(--pn);border:1px solid var(--ln);font:700 14px/1 var(--d);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;min-width:0;max-width:100%;flex:none}
+.cpl{flex:none;color:var(--mu)}.cpn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cpc.hot{border-color:#ff8a3c;color:#ffd9bd}.cpc.cold{border-color:#8fd3ff;color:#d6efff}
+.cpi{flex:none}
+.cpb{position:relative;flex:none;width:36px;height:6px;border-radius:3px;background:linear-gradient(90deg,#8fd3ff,rgba(255,255,255,.18) 35%,rgba(255,255,255,.18) 65%,#ff8a3c)}
+.cpb span{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#fff}
+.res.trn{min-width:48px}
+.plug{font:800 13px/1 var(--d);color:var(--win);margin-left:6px;vertical-align:3px}
+.btn.pv{flex:none;flex-direction:column;gap:3px;min-height:44px;padding:0 10px}
+.btn.pv b{font:inherit}
+.btn.pv span{font:600 11px/1 Barlow,sans-serif;text-transform:none;letter-spacing:0;color:var(--mu)}
