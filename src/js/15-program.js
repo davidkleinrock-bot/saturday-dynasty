@@ -79,7 +79,7 @@ function buyUpgrade(k){const u=BUD[k];if(!u)return false;const l=u.lv();if(l>=u.
 function budgetYear(){const al=schoolBudget(S.u),carry=Math.min(Math.max(0,S.pts||0),Math.round(al*.5));S.pts=carry+al;S.bud={y:S.yr,g:S.yr,al,carry,sp:0,by:{}}}
 /* ----- athletic director ----- */
 const expW=id=>cl(6+(T(id).pr-62)/6,2.5,11.5);
-function clsRankNow(){if(!S.pool)return S.T.length;const cs={};for(const p of S.pool)if(p.cm!=null)cs[p.cm]=(cs[p.cm]||0)+(p.st||1)**1.4;if(!cs[S.u])return S.T.length;return S.T.map(t=>t.id).sort((a,b)=>(cs[b]||0)-(cs[a]||0)).indexOf(S.u)+1}
+function clsRankNow(){if(!S.pool)return S.T.length;return classRank()}   // recruiting's ranking (CPU classes are rounded out to a full class)
 function newAD(mid){const u=S.u,t=T(u),tp=adtOf(u),pr=t.pr,ex=Math.round(expW(u)),N=S.T.length,rv=t.riv!=null&&S.sch.flat().some(g=>g.rv&&hasU(g));
   const fw=cl(ex-1+(tp===2?1:0),2,10),F=[{k:'win',n:fw}],X=[{k:'win',n:Math.min(12,fw+2)}];
   if(rv)(pr>=76?F:X).push({k:'riv'});
