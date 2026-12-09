@@ -42,7 +42,7 @@ function checkPost(S){
 function playSeason(tag){const S0=T.S,yr=S0.yr;let guard=0,maxMs=0,weeks=0,sawPost=false,userPO=0,userBowl=0;
   checkSchedule(T.S);
   while(T.S.yr===yr&&guard++<5000){const S=T.S;
-    if(S.ph==='off'){if(S.off.step<4)T.act('next');else T.act('stay');continue}
+    if(S.ph==='off'){if(S.off.step<T.offSteps().length-1)T.act('next');else T.act('stay');continue}
     if(S.ph==='p1'&&!sawPost){sawPost=true;checkPost(S);if(T.seedOf(S.u))userPO=1;if(T.uBowl())userBowl=1;for(const v of T.views())if(!/^(offView|gameView)$/.test(v.name))v(T.recs())}
     const reg=S.ph==='reg',t0=performance.now();
     const g=T.uGame();if(g)T.act('sim');else T.completeRound();
@@ -63,4 +63,5 @@ if(import.meta.url===`file://${process.argv[1]}`){
   const r=playSeason('stacked');ok(r.userPO,'stacked user team makes the 12-team playoff');
   ok(/National champions|Lost in the/.test(T.S.hist[0].post),'user played in the playoff: '+T.S.hist[0].post);
   console.log('OK');
+  await import('./test-program.mjs');
 }

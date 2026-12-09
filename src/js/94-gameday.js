@@ -78,7 +78,7 @@ function gdWxTick(g){const w=g.wx,was=w.now;
   if(!was){if(R()<w.p/100*.22)w.now=w.t<=34?3:R()<.3?2:1}
   else if(R()<(w.p<45?.4:.2))w.now=0;else if(was<3&&R()<.3)w.now=was===1?2:1;
   if(w.now!==was)lg(g,was&&!w.now?`The ${was===3?'snow':'rain'} has stopped.`:w.now===3?'Snow is starting to fall.':w.now===2?'The rain is coming down hard now.':was===2?'The rain is easing off.':'Rain is starting to fall.')}
-function gdPost(g,G,tx,sec,oc){const o=G.pos,d=oth(g,o),b=g.bx[o],dso=g.s[o]-G.so,dsd=g.s[d]-G.sd,P=PL[oc],qi=G.ot?4:G.q-1;
+function gdPost(g,G,tx,sec,oc){if(typeof clkMul==='function')sec=Math.round(sec*clkMul(g));const o=G.pos,d=oth(g,o),b=g.bx[o],dso=g.s[o]-G.so,dsd=g.s[d]-G.sd,P=PL[oc],qi=G.ot?4:G.q-1;
   if(dso)g.qs[o][qi]+=dso;if(dsd)g.qs[d][qi]+=dsd;
   b.top+=sec;const fd=tx.indexOf('First down')>=0;
   if(P){b.pl++;if(fd||(dso>=6&&G.ytg>10))b.fd++;if(G.down===3){b.d3a++;if(fd||dso>=6)b.d3c++}}

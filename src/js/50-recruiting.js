@@ -1,7 +1,7 @@
 /* ---------- recruiting ---------- */
 const th=p=>50+p.st*22;
-const hrsWk=()=>50+6*((S.up||{}).rec||0);
-function rMult(p){const t=T(S.u);return(.55+t.pr/100+(p.rg===(t.rg??t.cf)?.3:0)+S.coach.rep/300+(t.fac-3)*.05)*p.fit}
+const hrsWk=()=>50+6*((S.up||{}).rec||0)+Math.round(coachBonus('recruitHours'));
+function rMult(p){const t=T(S.u);return(.55+t.pr/100+(p.rg===(t.rg??t.cf)?.3:0)+S.coach.rep/300+(t.fac-3)*.05)*p.fit*(1+coachBonus('recruitPitch'))}
 function sg(k,p){const t=T(S.u);if(k==='fac')return t.fac;if(k==='aca')return t.aca;if(k==='home')return p&&p.rg===(t.rg??t.cf)?5:2;
   if(k==='win'){const r=S.rk[S.u];return r<=5?5:r<=12?4:r<=25?3:t.pr>=70?2:1}if(k==='pro')return cl(Math.round(((t.pr+S.coach.rep)/2-30)/12),1,5);
   if(k==='pt'){if(!p)return 3;const n=S.ros.filter(x=>x.p===p.p&&x.y<4&&x.o>=p.o-3).length;return cl(5-n,1,5)}return 3}

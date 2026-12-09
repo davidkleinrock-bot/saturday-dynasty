@@ -48,7 +48,8 @@ function gdIntro(g,rc){gdFill(g);const A=T(g.a),H=T(g.h),u=S.u,tier=g.tier??1,ko
   <div class="ifoot"><div class="iskip lab">Tap anywhere to kick off</div><button class="iopt" data-a="gdopt" data-v="skipIntro">Always skip intros</button></div></div>`}
 
 /* ----- big moments, drive cards, XP ----- */
-function gdXP(n,why){if(typeof addXP!=='function'||!S.live)return;try{addXP(n,why)}catch(e){return}const g=S.live;g.xp=(g.xp||0)+n;UI.xpPop=(UI.xpPop?UI.xpPop+' · ':'')+'+'+n+' XP '+why}
+// In-game XP is shown as it is earned and banked on the game; it is paid out once (one addXP call) when the game is closed.
+function gdXP(n,why){if(typeof addXP!=='function'||!S.live)return;const g=S.live;g.xp=(g.xp||0)+n;UI.xpPop=(UI.xpPop?UI.xpPop+' · ':'')+'+'+n+' XP '+why}
 function gdFlash(g,pre){const u=S.u,nw=[];for(const l of g.log){if(l===pre.top)break;nw.push(l)}const tx=nw.map(l=>l.tx).join(' '),mine=pre.pos===u,o=oth(g,u),du=g.s[u]-pre.s[u],dop=g.s[o]-pre.s[o],sc=du>dop?u:o,dfn=mine?o:u;let f=null;
   const W=(t,id,c,sub)=>({t,big:1,id,c,sub});
   if(/TOUCHDOWN/.test(tx))f=W('Touchdown',sc,sc===u?'good':'bad',T(sc).n);
@@ -169,7 +170,7 @@ const gdT25Delay=r=>r>10?(25-r)*.07:r>3?1.15+(10-r)*.26:r===3?3.15:r===2?3.7:4.5
 function gdShowView(){const sh=UI.show,u=S.u;sh.steps??=gdShowSteps(sh);const k=sh.steps[sh.step]||'res',rk0=(id,g)=>id===g.h?g.rh:g.ra,rt=(id,g)=>rk0(id,g)<=25?`<i>${rk0(id,g)}</i>`:'';let body='',title='';
   if(k==='res'){const ug=sh.gs.find(g=>g.h===u||g.a===u);title=sh.lab;
     const side=(id,g)=>{const sc=id===g.h?g.hs:g.as,w=sc>(id===g.h?g.as:g.hs);return `<div class="shs ${w?'w':''}" style="background:linear-gradient(180deg,${esc(T(id).c1)},color-mix(in srgb,${esc(T(id).c1)} 40%,#000))">${badge(id,64)}<div class="shn">${rt(id,g)}${tn(id)}</div><b>${sc}</b></div>`};
-    const top=ug?(()=>{const won=(ug.h===u?ug.hs>ug.as:ug.as>ug.hs);return `<div class="shr ${won?'W':'L'}"><div class="shf"><span class="res ${won?'W':'L'}">${won?'Win':'Loss'}</span><span class="lab">Final${ug.ot?' · OT':''}${ug.n?' · '+esc(ug.n):ug.rv?' · Rivalry':''}</span></div><div class="shg">${side(ug.a,ug)}${side(ug.h,ug)}</div></div>`})():`<div class="shr bye"><div class="shbye">${badge(u,64)}<div><b>${sh.ph==='reg'?'Bye week':'Watching from home'}</b><span>${sh.ph==='reg'?'Rested and ready. Here is what you missed.':'The games went on without you.'}</span></div></div></div>`;
+    const top=ug?(()=>{const won=(ug.h===u?ug.hs>ug.as:ug.as>ug.hs);return `<div class="shr ${won?'W':'L'}"><div class="shf"><span class="res ${won?'W':'L'}">${won?'Win':'Loss'}</span><span class="lab grow">Final${ug.ot?' · OT':''}${ug.n?' · '+esc(ug.n):ug.rv?' · Rivalry':''}</span>${S.lastRes&&S.lastRes.xp&&S.lastRes.op===(ug.h===u?ug.a:ug.h)?`<span class="tag y">+${S.lastRes.xp} XP</span>`:''}</div><div class="shg">${side(ug.a,ug)}${side(ug.h,ug)}</div></div>`})():`<div class="shr bye"><div class="shbye">${badge(u,64)}<div><b>${sh.ph==='reg'?'Bye week':'Watching from home'}</b><span>${sh.ph==='reg'?'Rested and ready. Here is what you missed.':'The games went on without you.'}</span></div></div></div>`;
     const oth2=sh.gs.filter(g=>g!==ug).sort((x,y)=>Math.min(x.rh,x.ra)-Math.min(y.rh,y.ra)).slice(0,ug?6:8);
     const sc=g=>{const hw=g.hs>g.as,r=(id,s,w)=>`<div class="${w?'w':''}">${badge(id,20)}<span>${rt(id,g)}${esc(T(id).ab)}</span><b>${s}</b></div>`;return `<div class="shc">${r(g.a,g.as,!hw)}${r(g.h,g.hs,hw)}${g.ot?'<em>OT</em>':''}</div>`};
     body=`${top}${oth2.length?`<div class="lab shl">Scores around the country</div><div class="shcs">${oth2.map(sc).join('')}</div>`:''}`}
@@ -201,6 +202,7 @@ function gdAct(a,v){
   if(a==='tempo'){g.tempo=cl(+v||0,0,2);save();render();return true}
   if(a==='gdinfo'){UI.info=(UI.info||0)+1;UI.infoT=1;render();return true}
   if(a==='gdhalf'){UI.half=0;UI.drv=null;render();return true}
+  if(a==='done'&&g.xp&&!g.xpd&&typeof addXP==='function'){g.xpd=1;try{addXP(g.xp,'Big moments on game day')}catch(e){}return false}
   if(a==='fin'||a==='drive'){if(a==='fin')g.tempo=0;UI.half=0;UI.drv=null;return false}
   if(a==='oc'||a==='dc'||a==='auto'){UI.infoT=0;if(UI.half)return true}
   return false}
