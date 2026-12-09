@@ -2066,7 +2066,7 @@ on('endSeason',off=>{const c=S.coach,it=[['Season complete',50]],u=S.u,ad=off.ad
   const w=coachFx('weight'),y=coachFx('youth');if(w||y){let n=0;for(const p of S.ros){if(p.y<2)continue;const b=p.o;if(w&&R()<w)p.o++;if(y&&p.y<=3)p.o+=y;p.o=Math.min(p.o,p.pt);if(p.o>b)n++}
     if(n){calcUR();off.ovrA=ovr(u);off.coDev=n}}});
 /* Film Room: young players improve during regular-season weeks */
-on('roundPlayed',()=>{if(!S||S.ph!=='reg')return;const n=coachFx('film');if(!n)return;const c=shuf(S.ros.filter(p=>p.y<=2&&p.o<p.pt)).slice(0,n);let k=0;for(const p of c)if(R()<.6){p.o++;k++}if(k)calcUR()});
+on('roundPlayed',()=>{if(!S||S.ph!=='reg')return;const n=coachFx('film');if(!n)return;const c=shuf(S.ros.filter(p=>p.y<=2&&p.o<p.pt)).slice(0,n);let k=0;for(const p of c)if(R()<.6){p.o++;p.ug=(p.ug|0)+1;k++}if(k)calcUR()});
 /* Game-day edge: abilities and coordinators add to S.mod once per round, for the user's next game. */
 function coGD(){if(!S||S.ph==='off')return;const k=S.yr*1000+S.wkey;if(S.gdm&&S.gdm.k===k)return;const gm=uGame();S.gdm={k,o:0,d:0,it:[]};if(!gm)return;
   const it=S.gdm.it,add=(n,o,d)=>{o=Math.round(o*10)/10;d=Math.round(d*10)/10;if(o||d){it.push([n,o,d]);S.gdm.o+=o;S.gdm.d+=d}},op=oth(gm,S.u),c=S.coach;
