@@ -25,7 +25,8 @@ function crHire(id){const t=T(id),rc=recs(),c=S.coach;
   else{t.hc=crNewHC(t.pr);crMove(id,'in',t.hc[0],pick(['Promoted coordinator','Coordinator hire','Small-school head coach','Former assistant']))}
   S.car.open=S.car.open.filter(x=>x!==id)}
 function crLeave(k,id){const c=S.coach,h=c[k];T(id).hc=[h[0],h[1],0];crMove(id,'in',h[0],`Your ${k==='oc'?'offensive':'defensive'} coordinator`);news(`${k==='oc'?'Offensive':'Defensive'} coordinator ${esc(h[0])} leaves to become head coach at ${tn(id)}.`);c[k]=null;S.car.open=S.car.open.filter(x=>x!==id);crCands()}
-const crOdds=id=>cl(.25+(S.coach.rep-(T(id).pr-25))/40,.05,.9);
+/* How attractive the user is to a school: reputation, or the standing of the current job, plus this season's record. */
+const crOdds=id=>{const r=recs()[S.u],gp=r.w+r.l,cred=Math.max(S.coach.rep,T(S.u).pr-12)+(gp?(r.w/gp-.5)*20:0);return cl(.25+(cred-(T(id).pr-25))/40,.05,.9)};
 /* A week of the carousel: schools decide on the user's interest, and some openings fill. */
 function crStep(fin){if(!S.car)return;for(const id of S.car.int)if(S.car.dec[id]==null&&(fin||R()<.6)){const ok=R()<crOdds(id);S.car.dec[id]=ok?1:0;if(ok){S.car.off.push(id);news(`${tn(id)} want ${esc(S.coach.n)} as their next head coach.`)}}
   for(const id of S.car.open.slice().sort((a,b)=>T(b).pr-T(a).pr)){if(S.car.dec[id]===1||(S.car.int.includes(id)&&S.car.dec[id]==null))continue;if(fin||R()<.45)crHire(id)}}

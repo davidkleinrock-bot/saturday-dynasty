@@ -20,7 +20,15 @@ Built from `docs/dynasty-play-report.md`. Status: [ ] planned, [~] in progress, 
 - [~] Recruiting: 35-player board, prestige-based weekly hours, scouting stages, gems/busts, three motivations + dealbreaker, funnel (Open/Top 5/Top 3/Verbal/Hard commit) with lockouts and flips, soft/hard sell, visits with position synergy, NIL, Early + National Signing Day
 
 ## Wave 2
-- [ ] Program & career: 14 school grades + prestige, athletic director (temperament + 3 goals), job security/hot seat, coach XP/levels/archetypes/abilities, coaching carousel and coordinators
+- [x] Program & career (`60-program`, `61-coach`, `62-carousel`, `63-view-program`, `tools/test-program.js`)
+  - [x] 14 school grades (D- to A+) for every school, Campus Lifestyle and Academic Prestige fixed, the rest moving with wins, ranked wins, titles, playoff, facilities, coach reputation/tenure; Team Prestige 0-5 stars; weekly and season arrows; `schoolGrade(id,key[,p])` (1..5) for recruiting
+  - [x] Athletic director per school (patient / balanced / impatient) with three goals a season (expectations + stretch: wins, rival, Top 25/10, conference title, playoff, postseason win, class rank, facilities); progress on the hub; review in the season recap
+  - [x] Job security moves weekly and at season end, hot seat states, firing scaled by temperament at season end with news; first-year head coaches cannot be fired
+  - [x] Coach archetypes (Recruiter, Motivator, Tactician + 4 unlockable), XP from games, goals and classes, levels and coach points, 15 abilities in 5 branches with 3 tiers, radar chart, XP summary on the hub
+  - [x] School picker shows grades, prestige and the director before you sign; archetype chosen at setup
+  - [x] Dynasty budget: season-end refresh (half carries over + prestige base + performance bonuses), five named facility tiers, staff upgrades on the School screen
+  - [x] Coaching carousel: contracts processed after title week, openings cascade through the postseason, interest in up to 3 jobs (lowers Coach Stability), offers by reputation, Staff Moves list; coordinators (OC/DC) with ratings, game-day boosts, poached for head jobs, replaced
+  - [ ] Later: contract length/salary, coordinator offers per week, CPU coach personalities, retirement
 - [ ] Players: development traits (Normal/Impact/Star/Elite), weekly practice plan, wear and injuries, redshirts, depth chart, players leaving (pro/transfer) and persuasion, transfer portal, training results, position changes
 
 ## Wave 3

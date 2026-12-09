@@ -1534,7 +1534,8 @@ function crHire(id){const t=T(id),rc=recs(),c=S.coach;
   else{t.hc=crNewHC(t.pr);crMove(id,'in',t.hc[0],pick(['Promoted coordinator','Coordinator hire','Small-school head coach','Former assistant']))}
   S.car.open=S.car.open.filter(x=>x!==id)}
 function crLeave(k,id){const c=S.coach,h=c[k];T(id).hc=[h[0],h[1],0];crMove(id,'in',h[0],`Your ${k==='oc'?'offensive':'defensive'} coordinator`);news(`${k==='oc'?'Offensive':'Defensive'} coordinator ${esc(h[0])} leaves to become head coach at ${tn(id)}.`);c[k]=null;S.car.open=S.car.open.filter(x=>x!==id);crCands()}
-const crOdds=id=>cl(.25+(S.coach.rep-(T(id).pr-25))/40,.05,.9);
+/* How attractive the user is to a school: reputation, or the standing of the current job, plus this season's record. */
+const crOdds=id=>{const r=recs()[S.u],gp=r.w+r.l,cred=Math.max(S.coach.rep,T(S.u).pr-12)+(gp?(r.w/gp-.5)*20:0);return cl(.25+(cred-(T(id).pr-25))/40,.05,.9)};
 /* A week of the carousel: schools decide on the user's interest, and some openings fill. */
 function crStep(fin){if(!S.car)return;for(const id of S.car.int)if(S.car.dec[id]==null&&(fin||R()<.6)){const ok=R()<crOdds(id);S.car.dec[id]=ok?1:0;if(ok){S.car.off.push(id);news(`${tn(id)} want ${esc(S.coach.n)} as their next head coach.`)}}
   for(const id of S.car.open.slice().sort((a,b)=>T(b).pr-T(a).pr)){if(S.car.dec[id]===1||(S.car.int.includes(id)&&S.car.dec[id]==null))continue;if(fin||R()<.45)crHire(id)}}
@@ -1589,7 +1590,7 @@ const pgArrow=(a,b)=>a>b?`<i class="dl up">▲</i>`:a<b?`<i class="dl dn">▼</i
 const pgGoalIc=st=>st>0?'<span class="pg-gi W">✓</span>':st<0?'<span class="pg-gi L">✕</span>':'<span class="pg-gi">•</span>';
 function pgGoals(sm){pgEnsure();const ad=S.ad,fin=S.ph==='off';const L=(fin&&ad.res)||ad.g;return L.map(g=>{const [p,st0]=pgGoalSt(g,false),st=fin&&ad.res?g.st:st0;
   return `<div class="pg-goal">${pgGoalIc(st)}<div class="grow"><div class="t">${pgGoalTxt(g)}</div>${sm?'':`<div class="s">${g.f?'Expectation':'Stretch goal'}</div>`}</div><span class="pg-gp ${st>0?'W':st<0?'L':''}">${esc(p)}</span></div>`}).join('')}
-function pgSecRow(){const s=Math.round(S.coach.sec),st=pgSecState(s);return `<div class="mrow"><span>Job security</span><div class="meter ${s<30?'r':s<45?'y':''}"><i style="width:${s}%"></i></div><b>${s}</b></div><div class="pg-ss"><span class="tag ${s<30?'b':s>=70?'g':''}">${st}</span>${S.coach.ten<1||(S.coach.ten<2&&S.ph==='off')?'<span class="mu sm">First-year coaches cannot be fired</span>':`<span class="mu sm">Fired below ${pgFireAt()}</span>`}</div>`}
+function pgSecRow(){const s=Math.round(S.coach.sec),st=pgSecState(s);return `<div class="mrow"><span>Security</span><div class="meter ${s<30?'r':s<45?'y':''}"><i style="width:${s}%"></i></div><b>${s}</b></div><div class="pg-ss"><span class="tag ${s<30?'b':s>=70?'g':''}">${st}</span>${S.coach.ten<1||(S.coach.ten<2&&S.ph==='off')?'<span class="mu sm">First-year coaches cannot be fired</span>':`<span class="mu sm">Fired below ${pgFireAt()}</span>`}</div>`}
 function schoolView(){pgEnsure();const u=S.u,t=T(u),G=schoolGrades(u),st=teamPrestige(u),g=S.gtr||{},ix=(s,i)=>s&&s.length>i?s.charCodeAt(i)-97:null,ad=t.ad??1;
   const rows=G.map((x,i)=>{const w=ix(g.w,i),y=ix(g.y,i);return `<div class="pg-gr"><div class="grow"><div class="t">${x.n}</div><div class="s">${x.fx?'Fixed':y!=null&&y!==x.v?`Season: ${PG_L[y]} → ${x.l}`:'Steady this season'}</div></div>${w!=null?pgArrow(x.v,w):''}<b class="pg-l ${pgGc(x.v)}">${x.l}</b></div>`}).join('');
   const fl=t.fac,fc=coUpCost('fac'),fm=fl>=UPG.fac.max;
@@ -1628,7 +1629,7 @@ addSlot('setup.coach',()=>{const a=CO_ARC[UI.arc]&&!CO_ARC[UI.arc].req?UI.arc:'m
 /* Offseason recap: the director's review, XP and the new budget. */
 addSlot('off.recap',o=>{const a=o.ad;if(!a)return '';const x=o.xp;
   return `<div class="card" style="margin-top:10px"><div class="lab">Athletic director review · ${a.met} of ${a.res.length} goals</div>${a.res.map(g=>`<div class="pg-goal">${pgGoalIc(g.st)}<div class="grow"><div class="t">${pgGoalTxt(g)}</div><div class="s">${g.f?'Expectation':'Stretch goal'}</div></div><span class="pg-gp ${g.st>0?'W':'L'}">${esc(g.txt)}</span></div>`).join('')}
-  <div class="mrow"><span>Job security</span><div class="meter ${a.secA<30?'r':''}"><i style="width:${a.secA}%"></i></div><b>${a.secA}</b></div><div class="mu sm" style="margin-top:2px">was ${a.secB} · ${a.state}${o.ten1?' · first-year coaches cannot be fired':''}</div></div>
+  <div class="mrow"><span>Security</span><div class="meter ${a.secA<30?'r':''}"><i style="width:${a.secA}%"></i></div><b>${a.secA}</b></div><div class="mu sm" style="margin-top:2px">was ${a.secB} · ${a.state}${o.ten1?' · first-year coaches cannot be fired':''}</div></div>
   ${x?`<div class="card" style="margin-top:10px"><div class="lab">Coach XP · level ${x.lv}</div><div class="pg-bud">${x.it.map(i=>`<div><span>${esc(i[0])}</span><b>+${i[1]}</b></div>`).join('')}<div class="tot"><span>Season XP</span><b>+${x.t}</b></div></div>${(o.arcNew||[]).map(k=>`<div class="tag y" style="margin-top:8px">Unlocked: ${esc(CO_ARC[k].n)}</div>`).join('')}</div>`:''}
   ${S.bud&&S.bud.y===S.yr?`<div class="card" style="margin-top:10px"><div class="lab">Dynasty budget for ${S.yr+1}</div>${pgBudRows(S.bud)}</div>`:''}`});
 Object.assign(TEST,{schoolView,careerView});
