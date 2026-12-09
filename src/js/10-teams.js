@@ -22,7 +22,7 @@ const tK=id=>id===S.u?S.ur.k:72;
 const CSZ=12;
 const confs=()=>[...new Set(S.T.map(t=>t.cf))].sort((a,b)=>a-b);
 const cfn=c=>CONF[c]||'Conference', cfs=c=>cfn(c).split(' ')[0];
-function schoolTeam(sk,id){const d=TD0[sk];return{id,sk,n:d[0],m:'',ab:d[2],c1:d[3],c2:d[4],cf:Math.floor(sk/CSZ),rg:d[6],pr:d[5],fac:cl(Math.round((d[5]-50)/9)+ri(-1,1),1,5),aca:ri(1,5),riv:null,tr:null,off:cl(d[5]+ri(-3,3),50,95),def:cl(d[5]+ri(-3,3),50,95)}}
+function schoolTeam(sk,id){const d=TD0[sk];return{id,sk,n:d[0],m:'',ab:d[2],c1:d[3],c2:d[4],cf:Math.floor(sk/CSZ),rg:d[6],pr:d[5],fac:cl(Math.round((d[5]-50)/9)+ri(-1,1),1,5),aca:ri(1,5),riv:null,tr:null,off:cl(Math.round(d[5]*.75+18)+ri(-3,3),50,95),def:cl(Math.round(d[5]*.75+18)+ri(-3,3),50,95)}}
 function setRivals(){const by={};for(const t of S.T)by[t.sk]=t;for(const t of S.T){const o=by[t.sk^1];if(o){t.riv=o.id;t.tr=TROPHY[t.sk>>1]}}}
 // Grows a 40-team v1 league to the full 72 (called from newSeason, between seasons only).
 function expandLeague(){const used=new Set(S.T.map(t=>t.sk));TD0.forEach((d,sk)=>{if(!used.has(sk))S.T.push(schoolTeam(sk,S.T.length))});
