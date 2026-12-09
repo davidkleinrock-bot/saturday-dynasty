@@ -1,6 +1,9 @@
 /* ---------- teams & players ---------- */
 const T=id=>S.T[id];
-const tn=id=>esc(T(id).n), tm=id=>esc(T(id).n+' '+T(id).m);
+/* Schools go by name only: tm() is kept for old call sites and is the same as tn(). */
+const tn=id=>esc(T(id).n), tm=tn;
+/* Home recruiting region (index into REG). Old saves used the conference index. */
+const teamRg=id=>{const t=T(id);return t.rg??t.cf};
 const ovr=id=>Math.round((T(id).off+T(id).def)/2);
 const pstar=pr=>cl(Math.round((pr-46)/9),1,5);
 const grade=v=>v>=92?'A+':v>=86?'A':v>=81?'B+':v>=76?'B':v>=71?'C+':v>=66?'C':'D';

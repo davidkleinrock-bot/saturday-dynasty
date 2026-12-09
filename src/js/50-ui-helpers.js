@@ -16,7 +16,7 @@ function pdiag(k){const X=(x,y)=>`M${x-3.5} ${y-3.5}L${x+3.5} ${y+3.5}M${x+3.5} 
   if(D[k])b+=ol+`<path d="${D[k].map(p=>X(p[0],p[1])).join('')}" stroke="var(--k)" stroke-width="2.4" stroke-linecap="round"/>`+(k==='bz'?'<path d="M48 18L54 30M72 18L66 30M34 18L42 30M86 18L78 30" stroke="var(--k)" stroke-width="1.6" stroke-dasharray="2 3"/>':'')+(k==='cv'?'<path d="M4 10H116" stroke="var(--k)" stroke-opacity=".4" stroke-width="1.5"/>':'');
   return `<svg viewBox="0 0 120 44" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${b}</svg>`}
 function normTab(){if(UI.tab==='sched'){UI.tab='season';UI.seg='sched'}if(UI.tab==='polls'){UI.tab='season';UI.seg='t25'}if(UI.tab==='roster')UI.tab='team';if(!['home','season','recruit','team','legacy'].includes(UI.tab))UI.tab='home';return UI.tab}
-const phShort=()=>S.ph==='off'?'Offseason':S.ph==='reg'?'Week '+(S.wk+1):S.ph==='ccg'?'Title week':['Quarterfinals','Semifinals','Title game'][+S.ph[2]-1];
+const phShort=()=>S.ph==='off'?'Offseason':S.ph==='reg'?'Week '+(S.wk+1):S.ph==='ccg'?'Title week':['First round','Quarterfinals','Semifinals','Title game'][+S.ph[2]];
 function keepScroll(sel,fn){const o=document.querySelector?document.querySelector(sel):null,y=o?o.scrollTop:0,anim=UI.anim;fn();const n=document.querySelector?document.querySelector(sel):null;if(n&&!anim&&y)n.scrollTop=y}
 function render(){keepScroll('#main,.gbody,.setup',render0)}
 function render0(){const app=document.getElementById('app');if(!S){app.innerHTML=setupView();UI.anim=0;return}setVars();
@@ -24,7 +24,7 @@ function render0(){const app=document.getElementById('app');if(!S){app.innerHTML
   const rc=recs(),u=S.u,tab=normTab(),views={home:homeView,season:seasonView,recruit:recruitView,team:rosterView,legacy:legacyView},an=UI.anim;
   const off=S.ph==='off'&&tab==='home',body=off?offView():views[tab](rc),t=T(u);
   const sheet=tab==='team'&&UI.open!=null?playerSheet(UI.open):'';
-  app.innerHTML=`<header class="top">${badge(u,44)}<div class="hdm"><div class="nm">${tn(u)} <span>${esc(t.m)}</span></div><div class="hrow"><span class="hrec">${recStr(u,rc)}</span><span class="hrk">${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</span><span class="phc">${phaseChip()}</span></div></div><div class="yr">${S.yr}</div></header>
+  app.innerHTML=`<header class="top">${badge(u,44)}<div class="hdm"><div class="nm${t.n.length>15?' lg':''}">${tn(u)}</div><div class="hrow"><span class="hrec">${recStr(u,rc)}</span><span class="hrk">${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</span><span class="phc">${phaseChip()}</span></div></div><div class="yr">${S.yr}</div></header>
   <main id="main" class="${an?'enter':''} ${tab==='home'&&!off?'has-cta':''}">${body}</main>${tab==='home'&&!off?ctaBar():''}
   <nav>${[['home','Hub'],['season','Season'],['recruit','Recruit'],['team','Team'],['legacy','Legacy']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}" aria-label="${n}">${ico(k==='home'?'home':k,24)}<span>${n}</span>${navDot(k,tab)}</button>`).join('')}</nav>${sheet}`;
   UI.anim=0;if(an)countUp()}
