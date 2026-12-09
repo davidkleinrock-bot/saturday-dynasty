@@ -19,8 +19,8 @@ function gdStakes(gm){const u=S.u,op=gm.h===u?gm.a:gm.h,out=[],v=gdVisitors(),ru
   if(v)out.push(['g',v+' recruit'+(v>1?'s':'')+' visiting']);
   return out}
 function gdHubStrip(gm){try{const m=gdMeta(gm,true),u=S.u,tier=gdTier(gm,m.ko),cn=gdNoise(gm,gm.h,tier,m.ko),wx={...m.wx,now:0},st=gdStakes(gm);
-  const crowd=cn>0?(gm.h===u?'Home crowd: '+gdNoiseName(cn).toLowerCase():gdNoiseName(cn)+' road crowd'):'Neutral site';
-  return `<div class="gdx"><div class="gdk"><div class="gk">${gdIco(m.ko===2?'moon':'sun',20)}<div><b>${KO[m.ko][0]} kickoff</b><span>${KO[m.ko][1]} · ${crowd}</span></div></div><div class="gk">${gdIco(gdWxKey(wx,m.ko),20)}<div><b>${wx.t}°F${wx.w>=18?' · Windy':''}</b><span>${gdPrecip(wx)} · Wind ${wx.w} mph</span></div></div></div>${st.length||tier===2?`<div class="gds">${tier===2?'<span class="tag epic">Big stage</span>':''}${st.map(([c,t])=>`<span class="tag ${c}">${t}</span>`).join('')}</div>`:''}</div>`}catch(e){return ''}}
+  if(cn>=.6&&gm.h!==u)st.push(['',gdNoiseName(cn)+' road crowd']);
+  return `<div class="gdx"><div class="gdk"><div class="gk">${gdIco(m.ko===2?'moon':'sun',20)}<div><b>${KO[m.ko][0]} kickoff</b><span>${KO[m.ko][1]} · ${gm.h===u?'Home':cn>0?'Road':'Neutral'}</span></div></div><div class="gk">${gdIco(gdWxKey(wx,m.ko),20)}<div><b>${wx.t}°F${wx.w>=18?' · Windy':''}</b><span>${gdPrecip(wx)} · ${wx.w} mph wind</span></div></div></div>${st.length||tier===2?`<div class="gds">${tier===2?'<span class="tag epic">Big stage</span>':''}${st.map(([c,t])=>`<span class="tag ${c}">${t}</span>`).join('')}</div>`:''}</div>`}catch(e){return ''}}
 
 /* ----- pre-game entrance ----- */
 const gdIntroMs=g=>S.opt&&S.opt.skipIntro?1:[3200,5600,8600][g&&g.tier!=null?g.tier:1];
@@ -41,7 +41,7 @@ function gdIntro(g,rc){gdFill(g);const A=T(g.a),H=T(g.h),u=S.u,tier=g.tier??1,ko
   if(g.cn>0)chips.push(`${gdIco('crowd',14)} ${gdNoiseName(g.cn)} crowd`);const v=gdVisitors();if(v)chips.push(`${v} recruit${v>1?'s':''} watching`);
   const hc=esc(H.c1),h2=esc(lum(H.c2)>.12?H.c2:'#ffffff'),ht=txtOn(H.c1);
   const scene=tier?`<div class="isc"><div class="sky"></div><div class="beams"><i></i><i></i><i></i><i></i></div>${gdStadium(H,ko)}${g.wx.now?`<div class="wxo ${g.wx.now===3?'snow':'rain'}"></div>`:''}
-    ${tier===2?`<div class="smoke"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyro"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bnr"><div class="bl"><span>${esc(H.ab)}</span></div><div class="br"><span>${esc(H.ab)}</span></div></div><div class="run">${badge(g.h,150)}</div>`:''}</div>`:'';
+    ${tier===2?`<div class="smoke"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyro"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bnr"><div class="bl"><span>${esc(H.ab)}</span></div><div class="br"><span>${esc(H.ab)}</span></div></div><div class="run">${badge(g.h,150)}</div><div class="islate"><span>${ko===2?'Under the lights':ko===1?'Afternoon showdown':'High noon'}</span><b>${tn(g.a)}</b><i>at</i><b>${tn(g.h)}</b><em>${esc((g.lab||'').split(' · ').pop())}</em></div>`:''}</div>`:'';
   return `<div class="intro t${tier} k${ko}" data-a="skip" style="--h1:${hc};--h2:${h2};--ht:${ht};--a1:${esc(A.c1)}">${scene}
   <div class="icard"><div class="ilab lab">${tier===2?'<span class="tag epic">Big stage</span> ':''}${esc(g.lab||'')}</div><div class="icols">${col(g.a,'a')}<div class="ivs">VS</div>${col(g.h,'h')}</div>
   <div class="ichips">${chips.map(c=>`<span>${c}</span>`).join('')}</div><div class="ibars"><div class="lab itt">Tale of the tape</div>${tape}</div></div>
@@ -72,7 +72,7 @@ const gdMMSS=s=>Math.floor(s/60)+':'+String(Math.round(s)%60).padStart(2,'0');
 function gdDriveRow(d){const t=T(d.o),good=d.pts>0;return `<div class="drv ${good?'sc':''}" style="--dc:${esc(vis(t))}"><span class="dab">${esc(t.ab)}</span><div class="dmid"><b>${esc(d.r||'Drive')}</b><span>${d.n} play${d.n===1?'':'s'} · ${d.yd} yd${d.yd===1?'':'s'} · ${gdMMSS(d.t)}</span></div><span class="dq">${d.q>4?'OT':'Q'+d.q}</span></div>`}
 
 /* ----- stat sheets (halftime and final) ----- */
-function gdLine(g){if(g.qsx||!g.qs)return '';const ot=g.ot||g.qs[g.h][4]||g.qs[g.a][4],nq=g.over?4:Math.min(4,g.q);const r=id=>`<tr class="${g.over&&g.s[id]>g.s[oth(g,id)]?'w':''}"><td>${badge(id,22)}<span>${esc(T(id).ab)}</span></td>${[0,1,2,3].map(i=>`<td>${i<nq?g.qs[id][i]:''}</td>`).join('')}${ot?`<td>${g.qs[id][4]}</td>`:''}<td class="tot">${g.s[id]}</td></tr>`;
+function gdLine(g){if(g.qsx||!g.qs)return '';const ot=g.ot||g.qs[g.h][4]||g.qs[g.a][4],nq=g.over?4:g.q>1&&g.t===900?g.q-1:Math.min(4,g.q);const r=id=>`<tr class="${g.over&&g.s[id]>g.s[oth(g,id)]?'w':''}"><td>${badge(id,22)}<span>${esc(T(id).ab)}</span></td>${[0,1,2,3].map(i=>`<td>${i<nq?g.qs[id][i]:''}</td>`).join('')}${ot?`<td>${g.qs[id][4]}</td>`:''}<td class="tot">${g.s[id]}</td></tr>`;
   return `<table class="lsc"><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th>${ot?'<th>OT</th>':''}<th>T</th></tr>${r(g.a)}${r(g.h)}</table>`}
 function gdSheet(g){const A=T(g.a),H=T(g.h),a=g.bx[g.a],h=g.bx[g.h];
   const row=(l,x,y,o)=>{o=o||{};const m=Math.max(x,y,1),la=o.lo?x<y:x>y,lh=o.lo?y<x:y>x,f=o.f||((v)=>v);return `<div class="tsr"><b class="${la?'lead':''}">${f(x,a)}</b><div class="bar rev"><i style="width:${(x/m*100).toFixed(0)}%;background:${vis(A)}"></i></div><span class="l">${l}</span><div class="bar"><i style="width:${(y/m*100).toFixed(0)}%;background:${vis(H)}"></i></div><b class="${lh?'lead':''}">${f(y,h)}</b></div>`};
@@ -92,8 +92,8 @@ const gdWxNote=g=>{const w=g.wx,n=w.now;return n===3?'Snow: slick ball, short ki
 
 /* ----- play-call screen ----- */
 function gdVision(g){const u=S.u,op=oth(g,u),uo=g.pos===u;
-  const chip=(l,mine,th,sub)=>{const d=mine-th,c=d>=2?'up':d<=-2?'dn':'ev',ar=d>=6?'▲▲':d>=2?'▲':d<=-6?'▼▼':d<=-2?'▼':'●';return `<div class="vc ${c}"><span class="vl">${l}</span><div class="vn"><b>${mine}</b><i>${ar}</i><b class="th">${th}</b></div><span class="vs2">${sub}</span></div>`};
-  return `<div class="vis" aria-label="Coach vision">${uo?chip('Your run game',gdUnit(u,'ro'),gdUnit(op,'rd'),'vs their front')+chip('Your passing',gdUnit(u,'po'),gdUnit(op,'pd'),'vs their coverage'):chip('Your run D',gdUnit(u,'rd'),gdUnit(op,'ro'),'vs their ground game')+chip('Your pass D',gdUnit(u,'pd'),gdUnit(op,'po'),'vs their passing')}</div>`}
+  const chip=(l,mine,th,sub)=>{const d=mine-th,c=d>=2?'adv':d<=-2?'dis':'ev',ar=d>=6?'▲▲':d>=2?'▲':d<=-6?'▼▼':d<=-2?'▼':'●';return `<div class="vc ${c}"><span class="vl">${l}<small>${sub}</small></span><div class="vn"><b>${mine}</b><i>${ar}</i><b class="th">${th}</b></div></div>`};
+  return `<div class="cvis" aria-label="Coach vision">${uo?chip('Run game',gdUnit(u,'ro'),gdUnit(op,'rd'),'vs their front')+chip('Passing',gdUnit(u,'po'),gdUnit(op,'pd'),'vs their coverage'):chip('Run defense',gdUnit(u,'rd'),gdUnit(op,'ro'),'vs their ground game')+chip('Pass defense',gdUnit(u,'pd'),gdUnit(op,'po'),'vs their passing')}</div>`}
 function gdInfoItems(g){const u=S.u,op=oth(g,u),uo=g.pos===u,it=[],bu=g.bx[u],bo=g.bx[op],ab=id=>esc(T(id).ab);
   if(g.fat>=.3)it.push(['heart','Heavy legs',`Tempo fatigue ${Math.round(g.fat*100)}%. Huddle up for a few snaps to get it back.`,g.fat>=.5]);
   if(uo&&g.dr&&g.dr.o===u&&g.dr.n>=2)it.push(['stat','This drive',`${g.dr.n} plays, ${g.dr.yd} yards, ${gdMMSS(g.dr.t)} off the clock.`]);
@@ -154,7 +154,7 @@ on('roundDone',()=>{try{if(!S||(S.opt&&S.opt.skipShow)){UI.show=null;return}
   UI.show=gs.length?{ph:S.ph,wk:S.wk,yr:S.yr,lab:typeof roundName==='function'?roundName():'Results',gs,step:0,t0:0,fast:0}:null}catch(e){UI.show=null}});
 // Which ranking to reveal: the Playoff Committee's once it is published (workstream A: S.cr / S.pcr), else the Media poll (S.rk / S.prk).
 function gdPoll(){const has=o=>o&&typeof o[S.u]==='number',cm=(typeof crPub==='function'?crPub():has(S.cr))&&has(S.cr)&&!isPost()&&S.ph!=='off'?S.cr:null;
-  return cm?{rk:cm,prk:has(S.pcr)?S.pcr:{},n:'Committee Top 25',cm}:{rk:S.rk,prk:S.prk||{},n:has(S.cp)?'Media Top 25':'Top 25',cm:null}}
+  return cm?{rk:cm,prk:has(S.pcr)?S.pcr:S.prk||{},n:'Committee Top 25',cm}:{rk:S.rk,prk:S.prk||{},n:has(S.cp)?'Media Top 25':'Top 25',cm:null}}
 function gdPicture(sh){try{if(S.ph==='off')return null;const rk=typeof selRank==='function'?selRank():S.rk,by=(a,b)=>(rk[a]||999)-(rk[b]||999);
   if(isPost())return sh.ph==='ccg'&&Array.isArray(S.seed)&&S.seed.length?{set:1,field:S.seed.slice(),champs:S.cch||[],out:[],byes:S.seed.length>8?4:0}:null;
   if(S.ph==='reg'&&S.wk<Math.floor(S.sch.length/2))return null;
@@ -174,16 +174,16 @@ function gdShowView(){const sh=UI.show,u=S.u;sh.steps??=gdShowSteps(sh);const k=
     const sc=g=>{const hw=g.hs>g.as,r=(id,s,w)=>`<div class="${w?'w':''}">${badge(id,20)}<span>${rt(id,g)}${esc(T(id).ab)}</span><b>${s}</b></div>`;return `<div class="shc">${r(g.a,g.as,!hw)}${r(g.h,g.hs,hw)}${g.ot?'<em>OT</em>':''}</div>`};
     body=`${top}${oth2.length?`<div class="lab shl">Scores around the country</div><div class="shcs">${oth2.map(sc).join('')}</div>`:''}`}
   else if(k==='ups'){title='Upset alert';body=`<div class="shu">${sh.ups.map((g,i)=>{const hw=g.hs>g.as,w=hw?g.h:g.a,l=hw?g.a:g.h,ws=Math.max(g.hs,g.as),ls=Math.min(g.hs,g.as),rw=rk0(w,g),rl=rk0(l,g);
-    return `<div class="up" style="--d:${(i*.22).toFixed(2)}s;--uc:${esc(T(w).c1)}">${badge(w,52)}<div class="grow"><div class="uh">${rw<=25?'#'+rw+' ':''}${tn(w)} <b>${ws}</b></div><div class="ul">#${rl} ${tn(l)} <b>${ls}</b>${g.ot?' · OT':''}</div><div class="ut">${rw>25?'Unranked '+esc(T(w).ab)+' stun':esc(T(w).ab)+' knock off'} the No. ${rl} team${w===g.a&&!g.n?' on the road':''}</div></div><span class="tag b">Upset</span></div>`}).join('')}</div>`}
+    return `<div class="upc" style="--dl:${(i*.22).toFixed(2)}s;--uc:${esc(T(w).c1)}">${badge(w,52)}<div class="grow"><div class="uh">${rw<=25?'#'+rw+' ':''}${tn(w)} <b>${ws}</b></div><div class="ul">#${rl} ${tn(l)} <b>${ls}</b>${g.ot?' · OT':''}</div><div class="ut">${rw>25?'Unranked '+esc(T(w).ab)+' stun':esc(T(w).ab)+' knock off'} the No. ${rl} team${w===g.a&&!g.n?' on the road':''}</div></div><span class="tag b">Upset</span></div>`}).join('')}</div>`}
   else if(k==='t25'){const P=gdPoll(),ids=S.T.map(t=>t.id).sort((a,b)=>(P.rk[a]||999)-(P.rk[b]||999)).slice(0,25),rc=recs();title=P.n;
-    if(!sh.t0)sh.t0=Date.now();const el=(Date.now()-sh.t0)/1000,an=r=>{const d=gdT25Delay(r)-el;return sh.fast||d<-.05?'':`style="--d:${Math.max(0,d).toFixed(2)}s" data-an="1"`};
-    const mv=id=>{const p=P.prk[id],r=P.rk[id];if(!p||p===r)return '<i class="mv">–</i>';if(p>25)return '<i class="mv new">New</i>';return p>r?`<i class="mv up">▲${p-r}</i>`:`<i class="mv dn">▼${r-p}</i>`};
-    const big=ids.slice(0,10).map((id,i)=>`<div class="tr ${id===u?'me':''} ${i===0?'one':''}" ${an(i+1)}><span class="rn">${i+1}</span>${badge(id,i===0?34:26)}<span class="tnm">${tn(id)}</span><span class="trc">${recStr(id,rc)}</span>${mv(id)}</div>`).join('');
-    const small=ids.slice(10).map((id,i)=>`<div class="tc ${id===u?'me':''}" ${an(i+11)}><span class="rn">${i+11}</span>${badge(id,18)}<span class="tnm">${esc(T(id).ab)}</span>${mv(id)}</div>`).join('');
+    if(!sh.t0)sh.t0=Date.now();const el=(Date.now()-sh.t0)/1000,an=r=>{const d=gdT25Delay(r)-el;return sh.fast||d<-.05?'':`style="--dl:${Math.max(0,d).toFixed(2)}s" data-an="1"`};
+    const mv=id=>{const p=P.prk[id],r=P.rk[id];if(!p||p===r)return '<i class="mvr">–</i>';if(p>25)return '<i class="mvr new">New</i>';return p>r?`<i class="mvr u">▲${p-r}</i>`:`<i class="mvr d">▼${r-p}</i>`};
+    const big=ids.slice(0,10).map((id,i)=>`<div class="t5r ${id===u?'me':''} ${i===0?'one':''}" ${an(i+1)}><span class="rn">${i+1}</span>${badge(id,i===0?34:26)}<span class="tnm">${tn(id)}</span><span class="trc">${recStr(id,rc)}</span>${mv(id)}</div>`).join('');
+    const small=ids.slice(10).map((id,i)=>`<div class="t5c ${id===u?'me':''}" ${an(i+11)}><span class="rn">${i+11}</span>${badge(id,18)}<span class="tnm">${esc(T(id).ab)}</span>${mv(id)}</div>`).join('');
     const ur=P.rk[u]||99,drop=sh.gs.length?S.T.map(t=>t.id).filter(id=>(P.prk[id]||99)<=25&&(P.rk[id]||99)>25):[];
     body=`<div class="t25r">${big}</div><div class="t25c">${small}</div><div class="t25f" ${an(1)}>${ur>25?`${badge(u,20)}<span>${tn(u)} sit ${gdOrd(ur)}${P.prk[u]&&P.prk[u]!==ur?(P.prk[u]>ur?', up '+(P.prk[u]-ur):', down '+(ur-P.prk[u])):''}</span>`:''}${drop.length?`<span class="mu">Dropped out: ${drop.slice(0,4).map(id=>esc(T(id).ab)).join(', ')}</span>`:''}</div>`}
   else{const p=sh.pic,P=gdPoll(),rk=P.cm||S.rk,inF=p.field.includes(u);title=p.set?'The playoff field':'Playoff picture';
-    const seed=(id,i)=>`<div class="sd ${id===u?'me':''} ${p.byes&&i<p.byes?'bye':''}" style="--d:${(i*.05).toFixed(2)}s"><span class="rn">${i+1}</span>${badge(id,22)}<span class="tnm">${tn(id)}</span>${p.champs.includes(id)?'<span class="tag y">'+(p.set?'Champ':'Leads conf')+'</span>':'<span class="tag">At-large</span>'}${p.byes&&i<p.byes?'<span class="tag g">Bye</span>':''}</div>`;
+    const seed=(id,i)=>`<div class="sd ${id===u?'me':''} ${p.byes&&i<p.byes?'bye':''}" style="--dl:${(i*.05).toFixed(2)}s"><span class="rn">${i+1}</span>${badge(id,22)}<span class="tnm">${tn(id)}</span>${p.champs.includes(id)?'<span class="tag y">'+(p.set?'Champ':'Leads conf')+'</span>':'<span class="tag">At-large</span>'}${p.byes&&i<p.byes?'<span class="tag g">Bye</span>':''}</div>`;
     body=`<div class="lab shl">${p.set?'Seeded and ready':'If the season ended today'}${p.cm?' · Committee ranking':''}</div><div class="sds ${p.field.length>8?'two':''}">${p.field.map(seed).join('')}</div>${p.out.length?`<div class="lab shl">First teams out</div><div class="sdo">${p.out.map(id=>`<span class="${id===u?'me':''}">${badge(id,18)}${esc(T(id).ab)}</span>`).join('')}</div>`:''}
     <div class="sdu ${inF?'in':''}">${badge(u,26)}<span>${inF?`${tn(u)} ${p.set?'are in':'would be in'} as the ${p.field.indexOf(u)+1} seed`:p.out.includes(u)?`${tn(u)} are on the bubble`:p.set?`${tn(u)} missed the field`:`${tn(u)} have work to do: ranked ${gdOrd(rk[u]||99)}`}</span></div>`}
   const last=sh.step>=sh.steps.length-1,run=k==='t25'&&!sh.fast&&(Date.now()-sh.t0)/1000<gdT25Delay(1)+.6;
