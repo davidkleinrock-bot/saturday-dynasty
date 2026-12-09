@@ -15,15 +15,14 @@ function endSeason(){
   for(const p of S.ros){const n=p.f+' '+p.l;if(chk('py',p.s.py||0,n))nr.push('passing yards');if(chk('pt',p.s.pt||0,n))nr.push('passing TDs');if(chk('ry',p.s.ry||0,n))nr.push('rushing yards');if(chk('cy',p.s.cy||0,n))nr.push('receiving yards');if(chk('sk',p.s.sk||0,n))nr.push('sacks')}
   if(chk('w',r.w,T(u).n))nr.push('wins');
   // departures
-  const deps=[];S.ros=S.ros.filter(p=>{if(p.y>=4){deps.push({n:p.f+' '+p.l,p:p.p,o:p.o,why:'Graduated'});return false}if(p.y===3&&p.o>=82&&R()<.5){deps.push({n:p.f+' '+p.l,p:p.p,o:p.o,why:'Left early for the pros'});return false}return true});
+  const deps=plDepart(r); /* redshirts, graduation, pro and transfer decisions: 36-players-off.js */
   // signing day
   signingDay();const cls=commits().map(p=>({n:p.f+' '+p.l,p:p.p,st:p.st,o:p.o}));const ovrB=ovr(u);
   // progression
-  const prog=[];for(const p of S.ros){const b=p.o,gain=Math.round((Math.max(0,p.pt-p.o)*.27*rf(.4,1.3)+rf(-1,2.5))*[.5,1,1.5][p.dv??1]*(1+.1*S.up.str));p.o=cl(p.o+gain,38,p.pt);p.y++;if(p.o-b>0)prog.push({n:p.f+' '+p.l,p:p.p,b,a:p.o})}
-  prog.sort((a,b)=>(b.a-b.b)-(a.a-a.b));
-  for(const p of commits()){const np=newPlayer(p.p,p.o,p.ty||1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;S.ros.push(np)}
+  const prog=plProgress();
+  for(const p of commits()){const np=newPlayer(p.p,p.o,p.ty||1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;np.dt=dtOf(p);S.ros.push(np)}
   let walk=0;for(const p of POS){let n=S.ros.filter(x=>x.p===p).length;while(n<NEED[p]){const w=newPlayer(p,ri(44,50)+T(u).pr*.12,1);w.st=1;S.ros.push(w);n++;walk++}}
-  if(S.ros.length>64){S.ros.sort((a,b)=>b.o-a.o);const keep=[];const cnt={};for(const p of S.ros){cnt[p.p]=(cnt[p.p]||0)+1;if(keep.length<64||cnt[p.p]<=NEED[p.p])keep.push(p)}S.ros=keep}
+  /* the roster limit is enforced by the cut step (plTrim) */
   // class ranks and CPU teams
   const cs={};for(const p of S.pool)if(p.cm!=null)cs[p.cm]=(cs[p.cm]||0)+p.st**1.4;const csAvg=Object.values(cs).reduce((a,b)=>a+b,0)/Math.max(1,S.T.length);const clsRank=S.T.map(t=>t.id).sort((a,b)=>(cs[b]||0)-(cs[a]||0)).indexOf(u)+1;
   for(const t of S.T){if(t.id===u)continue;const tgt=56+(t.pr-40)*.6+((cs[t.id]||0)-csAvg)*.25;t.off=cl(Math.round(t.off*.62+tgt*.38+rf(-4,4)),45,96);t.def=cl(Math.round(t.def*.62+tgt*.38+rf(-4,4)),45,96)}

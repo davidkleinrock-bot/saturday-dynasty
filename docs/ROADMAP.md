@@ -44,7 +44,18 @@ Built from `docs/dynasty-play-report.md`. Status: [ ] planned, [~] in progress, 
   - [x] Dynasty budget: season-end refresh (half carries over + prestige base + performance bonuses), five named facility tiers, staff upgrades on the School screen
   - [x] Coaching carousel: contracts processed after title week, openings cascade through the postseason, interest in up to 3 jobs (lowers Coach Stability), offers by reputation, Staff Moves list; coordinators (OC/DC) with ratings, game-day boosts, poached for head jobs, replaced
   - [ ] Later: contract length/salary, coordinator offers per week, CPU coach personalities, retirement
-- [ ] Players: development traits (Normal/Impact/Star/Elite), weekly practice plan, wear and injuries, redshirts, depth chart, players leaving (pro/transfer) and persuasion, transfer portal, training results, position changes
+- [x] Players (`33-players.js`, `34-practice.js`, `36-players-off.js`, `54-view-roster.js`, `60-view-players.js`, `tools/test-players.js`)
+  - [x] Development traits Normal / Impact / Star / Elite (`p.dt`, mapped from the old gem/bust flag; recruits keep the trait shown on signing day); traits set growth speed and can upgrade after a strong season
+  - [x] Depth chart per position (Team tab, tap two players to swap; default best overall), used by the game engine and team ratings through `starters()` / `plActive()`
+  - [x] Wear 0-100 from snaps, carries and catches in played or simmed games, white-to-red marker on roster rows, depth chart and player card; weekly recovery; wear raises injury risk
+  - [x] Injuries with weeks out, injury news, next man up automatically; CPU opponents are sometimes missing a starter (small edge, noted in the play-by-play)
+  - [x] Weekly practice plan per position group (Full / Limited / No practice) with risk, recovery, growth and hot/cold start preview; Week off for one player from his card; hub reminder card
+  - [x] Composure in user games: hot/cold state for the QB, backs, receivers and the defense, moved by big plays, sacks and turnovers (freshmen swing more), small effect on results, flame / snowflake chips above the play calls
+  - [x] In-season growth from practice and performance, green arrows on the roster, growth bar on the player card
+  - [x] Redshirts: freshmen with 4 or fewer games keep the year, planned redshirt toggle (only plays if needed), RS- class labels
+  - [x] Offseason steps (`OFFSEQ` in `57-view-offseason.js`): Players leaving (pro decisions with projected round, transfer risks, limited persuasion attempts), Training results (every player, trait upgrades), Position changes (3 moves), Roster cuts to the 64-man limit
+  - [x] v1 saves: players upgraded in place mid-season, mid-game and mid-offseason (old five-step offseason keeps its screen)
+  - [ ] Later: wear by body part, auto-sub styles, abilities and skill groups, roster NIL / broken dealbreakers as a transfer reason, in-game injuries, coach talk to calm a cold player, formation packages
 
 ## Wave 3
 - [ ] Presentation: weekly recap show, Top 25 reveal, selection show bracket reveal, game-day entrance sized to the game, crowd pulse + composure, weather, halftime "around the country", record celebrations, awards night (top award with 4 finalists)

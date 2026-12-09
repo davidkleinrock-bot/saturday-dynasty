@@ -675,6 +675,37 @@ details.rsum li b.mu{color:var(--mu)}
 .psheet.na,.shade.na{animation:none}
 .mrow2 .grow{flex:1;min-width:0}
 .pblk .mu.sm{margin-top:6px}
+/* players: wear marker, depth chart, practice, composure */
+.wd{flex:none;display:block;width:8px;height:26px;border-radius:4px;background:color-mix(in srgb,#ff4a3d var(--w,0%),#fff);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.li.pr .grow{min-width:0}
+.li.sel{box-shadow:inset 0 0 0 2px var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--pn))}
+.dslot{flex:none;width:44px;font:800 17px/1 var(--d);color:var(--mu);text-align:center}
+.li.me .dslot{color:var(--ink)}
+.tag.el{background:linear-gradient(180deg,#ffe07a,var(--gold));border-color:transparent;color:#1c1400}
+.plm{margin-top:0}
+.plm .mrow:first-child{margin-top:0}
+.plm .mrow{grid-template-columns:5em minmax(0,1fr) 2.6em}
+.prg{padding:12px}
+.prh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.prh h3{flex:1;margin:0}
+.prp{margin-top:8px}
+.plrem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:10px;min-height:64px}
+.plrem .grow{flex:1;min-width:0}
+.plrem b{display:block;font:800 20px/1.1 var(--d);text-transform:uppercase;margin-top:3px}
+.plrem .ti{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--pn3)}
+.plrem .mu{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cpc{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border-radius:14px;background:var(--pn);border:1px solid var(--ln);font:700 14px/1 var(--d);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;min-width:0;max-width:100%;flex:none}
+.cpl{flex:none;color:var(--mu)}.cpn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cpc.hot{border-color:#ff8a3c;color:#ffd9bd}.cpc.cold{border-color:#8fd3ff;color:#d6efff}
+.cpi{flex:none}
+.cpb{position:relative;flex:none;width:36px;height:6px;border-radius:3px;background:linear-gradient(90deg,#8fd3ff,rgba(255,255,255,.18) 35%,rgba(255,255,255,.18) 65%,#ff8a3c)}
+.cpb span{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#fff}
+.res.trn{min-width:48px}
+.plug{font:800 13px/1 var(--d);color:var(--win);margin-left:6px;vertical-align:3px}
+.btn.pv{flex:none;flex-direction:column;gap:3px;min-height:44px;padding:0 10px}
+.btn.pv b{font:inherit}
+.btn.pv span{font:600 11px/1 Barlow,sans-serif;text-transform:none;letter-spacing:0;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -751,7 +782,7 @@ const txtOn=h=>{try{return lum(h)>.38?'#0b130f':'#ffffff'}catch(e){return '#fff'
 function badge(id,sz){const t=T(id),fg=txtOn(t.c1),ab=esc(t.ab);const fs=ab.length>3?17:21,tl=t.ab.length>3?' textLength="44" lengthAdjust="spacingAndGlyphs"':'';return `<svg class="badge" width="${sz}" height="${Math.round(sz*1.15)}" viewBox="0 0 60 69" aria-hidden="true"><path d="M30 2 56 10v24c0 17-11 27-26 33C15 61 4 51 4 34V10Z" fill="${esc(t.c1)}" stroke="${esc(t.c2)}" stroke-width="4"/><path d="M30 8 50 14v20c0 13-8 21-20 26" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3"/><text x="30" y="${fs>18?42:41}" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="${fs}"${tl} fill="${fg}">${ab}</text></svg>`}
 function newPlayer(p,o,y){o=cl(Math.round(o),38,96);const x=R();return{i:++S.pid,f:pick(FN),l:pick(LN),p,y,o,pt:cl(o+ri(2,20),o,99),st:cl(Math.round((o-44)/8),1,5),dv:x<.15?0:x<.85?1:2,s:{},c:{}}}
 function genRoster(t){const r=[];for(const p of POS)for(let i=0;i<NEED[p];i++){const base=OW[p]?t.off:DW[p]?t.def:Math.max(60,t.off-4);const st=i<START[p];r.push(newPlayer(p,base+(st?rf(-5,5):rf(-17,-6)),ri(1,4)))}return r}
-function starters(p){return S.ros.filter(x=>x.p===p).sort((a,b)=>b.o-a.o).slice(0,START[p])}
+function starters(p){return plActive(p).slice(0,START[p])} /* depth chart, injuries and redshirts: 33-players.js */
 const avgO=a=>a.length?a.reduce((s,x)=>s+x.o,0)/a.length:40;
 function calcUR(){let off=0,def=0;for(const p in OW)off+=OW[p]*avgO(starters(p));for(const p in DW)def+=DW[p]*avgO(starters(p));S.ur={off:Math.round(off),def:Math.round(def),k:avgO(starters('K')),p:avgO(starters('P'))};T(S.u).off=S.ur.off;T(S.u).def=S.ur.def}
 const tK=id=>id===S.u?S.ur.k:72;
@@ -894,7 +925,7 @@ function tick(g,sec){if(g.ot||g.over)return;g.t-=sec;if(g.t>0)return;
   else if(g.q===4){if(g.s[g.h]===g.s[g.a]){g.ot=1;g.otn=0;g.t=0;setPos(g,R()<.5?g.h:g.a,25);lg(g,`Tied at the end of regulation. Overtime! ${T(g.pos).ab} ball at the 25.`)}else{g.over=true;g.t=0}}
   else{g.q++;g.t=900}}
 function roster(g,id){if(id!==S.u){if(!g.nm[id]){const n=()=>({n:pick(FN)+' '+pick(LN)});g.nm[id]={QB:n(),RB:[n(),n()],WR:[n(),n(),n()],TE:n(),D:[n(),n(),n(),n()]}}return g.nm[id]}
-  const one=p=>{const s=starters(p)[0];return s?{n:s.f+' '+s.l,id:s.i}:{n:'Walk-on'}};const many=(p,k)=>{const a=S.ros.filter(x=>x.p===p).sort((x,y)=>y.o-x.o).slice(0,k).map(s=>({n:s.f+' '+s.l,id:s.i}));while(a.length<k)a.push({n:'Walk-on'});return a};
+  const one=p=>{const s=starters(p)[0];return s?{n:s.f+' '+s.l,id:s.i}:{n:'Walk-on'}};const many=(p,k)=>{const a=plActive(p).slice(0,k).map(s=>({n:s.f+' '+s.l,id:s.i}));while(a.length<k)a.push({n:'Walk-on'});return a};
   return{QB:one('QB'),RB:many('RB',2),WR:many('WR',3),TE:one('TE'),D:[...many('CB',2),...many('S',1),...many('LB',1)],PR:[...many('DL',2),...many('LB',2)]}}
 function cr(g,who,k,v){if(who&&who.id){const o=g.ps[who.id]||(g.ps[who.id]={});o[k]=(o[k]||0)+v}}
 function wrRecv(g,id,oc){const r=roster(g,id),w=oc==='pd'?[40,30,18,8,4]:oc==='pa'?[30,24,16,18,12]:[28,22,15,18,17],pool=[r.WR[0],r.WR[1],r.WR[2],r.TE,r.RB[0]];let x=R()*100;for(let i=0;i<5;i++){x-=w[i];if(x<=0)return pool[i]}return pool[0]}
@@ -902,7 +933,7 @@ function spot(g){return g.ytg>50?T(g.pos).ab+' '+(100-g.ytg):g.ytg===50?'midfiel
 function play(g,oc,dc){
   if(g.over)return;const o=g.pos,d=oth(g,o),ro=roster(g,o),rd=roster(g,d);let e=(T(o).off-T(d).def)/10+(o===g.h?.15:-.15);
   if(hasU(g)){const id=S.idn&&S.idn.until>S.wk&&S.ph==='reg'?S.idn.k:null;if(o===S.u){e+=S.mod.off/10;if(id==='run'&&(oc==='ri'||oc==='ro'))e+=.25;if(id==='pass'&&(oc==='ps'||oc==='pd'||oc==='pa'))e+=.25}if(d===S.u){e-=S.mod.def/10;if(id==='def')e-=.2}}
-  let tx='',sec=ri(25,36),y=null;
+  e+=plEdge(g,oc,ro);let tx='',sec=ri(25,36),y=null;
   const late=(g.q===2||g.q===4)&&g.t<=150&&!g.ot;
   if(late&&g.s[o]<g.s[d])sec=ri(9,16);else if(g.q===4&&g.s[o]>g.s[d])sec=ri(34,42);
   if(oc==='punt'){const net=Math.round(rf(35,47)+(id=>id===S.u?(S.ur.p-70)/6:0)(o)),sp=g.ytg-net;tx=`Punt of ${Math.min(net,g.ytg)+ri(0,6)} yards.`;sec=8;
@@ -927,7 +958,7 @@ function play(g,oc,dc){
     if(!to){if(y>=g.ytg){g.s[o]+=6;const ok=R()<.97;if(ok)g.s[o]++;tx+=` TOUCHDOWN ${esc(T(o).n.toUpperCase())}!${ok?'':' The extra point is no good.'}`;give(g,d,75)}
       else if(g.ytg-y>=100){g.s[d]+=2;tx+=' Safety!';give(g,d,65)}
       else{g.ytg-=y;if(y>=g.dist&&!inc){g.down=1;g.dist=Math.min(10,g.ytg);if(y>0)tx+=' First down.'}else{g.down++;if(!inc)g.dist-=y;if(g.down>4){tx+=' Turnover on downs.';give(g,d,100-g.ytg)}}}}}
-  lg(g,tx);g.lastTx=tx;tick(g,sec);
+  plAfterPlay(g,o,oc,y,tx,ro);lg(g,tx);g.lastTx=tx;tick(g,sec);
   if(g.over)lg(g,`Final: ${T(g.a).ab} ${g.s[g.a]}, ${T(g.h).ab} ${g.s[g.h]}${g.ot?' (OT)':''}.`);
 }
 function autoOff(g){const o=g.pos,d=oth(g,o),lead=g.s[o]-g.s[d],fgd=g.ytg+17,late=g.q===4&&g.t<360&&!g.ot;
@@ -942,7 +973,7 @@ function simDrive(g){const p=g.pos,q=g.q;let n=0;while(!g.over&&g.pos===p&&n++<4
 function quickGame(gm){const g=simGame(newGame(gm.h,gm.a,true));gm.hs=g.s[gm.h];gm.as=g.s[gm.a];gm.ot=g.ot?1:0}
 
 /* ---------- weeks & postseason ---------- */
-function mergeStats(g){for(const id in g.ps){const p=S.ros.find(x=>x.i==id);if(!p)continue;for(const k in g.ps[id])p.s[k]=(p.s[k]||0)+g.ps[id][k]}for(const p of S.ros)p.gp=(p.gp||0)+1}
+function mergeStats(g){for(const id in g.ps){const p=S.ros.find(x=>x.i==id);if(!p)continue;for(const k in g.ps[id])p.s[k]=(p.s[k]||0)+g.ps[id][k]}plAfterGame(g)}
 function finishUser(g){const gm=uGame();if(!gm){S.live=null;return}gm.hs=g.s[gm.h];gm.as=g.s[gm.a];gm.ot=g.ot?1:0;mergeStats(g);
   const won=winner(gm)===S.u,op=oth(gm,S.u),us=g.s[S.u],them=g.s[op];const lab=gLabel(gm);
   let pts=won?10+(S.rk[op]<=25?6:0)+(gm.rv?8:0)+(S.ph==='po3'?40:S.ph[0]==='p'&&!gm.n?20:gm.n?15:S.ph==='ccg'?25:0):2;S.pts+=pts;
@@ -1243,6 +1274,99 @@ function openPortal(){if(!S.rcx||S.rcx.po)return;S.rcx.po=1;const n=Math.round(S
   summ('in',`The transfer portal is open: ${n+mine} players.${mine?` ${mine} of yours entered it.`:''}`);if(mine)news(`${mine} ${tn(S.u)} player${mine>1?'s':''} entered the transfer portal.`)}
 const portalOpen=()=>!!(S.rcx&&S.rcx.po&&!S.rcx.nsd&&S.ph!=='off');
 Object.assign(TEST,{openPortal,portalOpen});
+/* ---------- players: development traits, depth chart, wear, injuries, redshirts, composure ----------
+   Extra player fields (all optional, numbers only): dt 0-3 development trait (Normal/Impact/Star/Elite), wr wear 0-100,
+   inj games he will miss (30 = season), wo 1 = week off, rs 1 = redshirt planned, rd 1 = redshirt year used (RS- class label),
+   xp 0-99 progress to the next in-season point, ug points gained in season.
+   S.pl: {pr:[plan per practice group: 0 Full, 1 Limited, 2 None], dc:{POS:[player ids in depth order]}}.
+   Live game: g.cp {playerId|'D': composure -50..50}, g.av 1 when the CPU opponent is missing a starter. */
+const PL_MAX=64;
+const PL_DT=['Normal','Impact','Star','Elite'],PL_DTM=[.85,1,1.25,1.5],PL_DTC=['','g','y','el'];
+const PL_BK={QB:0,RB:1,WR:1,TE:1,OL:1,DL:2,LB:1,CB:1,S:1,K:0,P:0};
+const PL_BASE={QB:4,RB:3,WR:4,TE:5,OL:9,DL:10,LB:9,CB:8,S:8,K:0,P:0};
+const PL_GRP=[['QB',['QB']],['RB',['RB']],['WR/TE',['WR','TE']],['OL',['OL']],['DL',['DL']],['LB',['LB']],['DB',['CB','S']]];
+const PL_PLAN=['Full','Limited','No practice'],PL_PM=[1.4,1,.8],PL_REC=[0,6,14],PL_PXP=[10,6,0];
+const PL_HOT=25;
+const plSt=()=>S.pl||(S.pl={pr:[1,1,1,1,1,1,1],dc:{}});
+const plGrp=p=>PL_GRP.findIndex(g=>g[1].includes(p));
+const plPlan=p=>{const g=plGrp(p);return g<0?1:(plSt().pr[g]??1)};
+/* Old saves and generated rosters only have dv (0 Bust, 1 Solid, 2 Gem): map it once. Recruits get dt=dtOf(prospect) when they sign. */
+const plDtMap=x=>{const dv=x.dv??1,g=(x.pt||x.o)-x.o;return dv===2?(x.pt>=92||g>=16?3:2):dv===1?(g>=14||x.i%7===0?1:0):0};
+const plDt=x=>x.dt??(x.dt=plDtMap(x));
+const plYr=x=>(x.rd?'RS-':'')+YR[cl(x.y||1,1,4)];
+const plNm=x=>x.f+' '+x.l;
+const plWear=x=>cl(x.wr|0,0,100);
+const plOut=x=>(x.inj|0)>0||!!x.wo;
+const plInjTxt=x=>x.inj>=20?'Season':x.inj+(x.inj>1?' wks':' wk');
+/* Depth order at a position: the user's order first, everyone else by overall. */
+function plOrder(p){const d=plSt().dc[p],a=S.ros.filter(x=>x.p===p).sort((x,y)=>y.o-x.o||x.i-y.i);if(!d||!d.length)return a;const ix=x=>{const k=d.indexOf(x.i);return k<0?999:k};return a.sort((x,y)=>ix(x)-ix(y))}
+/* Who can play this week, in order: injured and week-off players are out, planned redshirts only fill in when needed. */
+function plActive(p){const a=plOrder(p).filter(x=>!plOut(x));return a.some(x=>x.rs)?[...a.filter(x=>!x.rs),...a.filter(x=>x.rs)]:a}
+const plIsSt=x=>plActive(x.p).slice(0,START[x.p]).includes(x);
+/* Chance of an injury in one game. */
+const plRisk=(x,plan)=>x.p==='K'||x.p==='P'?0:.008*(1+plWear(x)/50)*PL_PM[plan??plPlan(x.p)];
+const plImp=s=>(s.py||0)/22+(s.pt||0)*5-(s.pi||0)*4+(s.ry||0)/9+(s.rt||0)*6+(s.cy||0)/9+(s.ct||0)*6+(s.sk||0)*5+(s.di||0)*7+(s.ff||0)*5;
+/* In-season growth: XP fills a 100-point bar, each fill is +1 overall up to the ceiling. */
+function plXp(x,v){if(x.o>=x.pt||!(v>0))return;let n=(x.xp|0)+v*PL_DTM[plDt(x)]*cl((x.pt-x.o)/8,.3,1);while(n>=100&&x.o<x.pt){n-=100;x.o++;x.ug=(x.ug|0)+1}x.xp=Math.round(Math.min(n,99))}
+const PL_INJ=['ankle sprain','hamstring strain','shoulder sprain','knee sprain','concussion','wrist injury','back spasms','broken hand','high ankle sprain','torn knee ligament'];
+function plInjure(x,game){const r=R(),wk=r<.5?ri(1,2):r<.82?ri(3,5):r<.96?ri(6,9):30,ty=wk>=30?9:wk>=6?ri(7,8):ri(0,6),st=plIsSt(x);
+  x.inj=wk+(game&&wk<30?1:0);x.wo=0;
+  news(`Injury: ${st?'starting ':''}${x.p} ${esc(plNm(x))} (${PL_INJ[ty]}) is out ${wk>=30?'for the season':wk+' week'+(wk>1?'s':'')}.`);return wk}
+/* After a user game (played or simmed): games played, wear from snaps and touches, game XP, injuries. Called by mergeStats. */
+function plAfterGame(g){const blow=Math.abs(g.s[g.h]-g.s[g.a])>=24,hurt=[];
+  for(const pos of POS){const a=plActive(pos),ns=START[pos],nb=PL_BK[pos]+(blow?1:0);
+    a.forEach((x,k)=>{const ps=g.ps[x.i];if((k>=ns+nb||(k>=ns&&x.rs))&&!ps)return;const st=k<ns,s=ps||{};
+      x.gp=(x.gp||0)+1;
+      const use=(s.pa||0)*.15+(s.ra||0)*.6+(s.rc||0)+((s.sk||0)+(s.di||0)+(s.ff||0))*1.5,base=PL_BASE[pos];
+      if(base)x.wr=cl(Math.round(plWear(x)+(st?base:base*.45)+use+rf(-1,2)),0,100);
+      plXp(x,(st?6:3)+cl(plImp(s)/3,0,8));
+      if(R()<plRisk(x)*(st?1:.5))hurt.push(x)})}
+  for(const x of hurt)plInjure(x,1)}
+/* ---------- composure (user games) ---------- */
+function plCp(g){if(g.cp)return g.cp;const c=g.cp={D:0},r=roster(g,S.u);
+  for(const x of [r.QB,...r.RB,...r.WR,r.TE]){if(!x.id||c[x.id]!=null)continue;const p=S.ros.find(q=>q.i===x.id),pl=p?plPlan(p.p):1,z=R();c[x.id]=pl===0?(z<.3?32:0):pl===2?(z<.3?-32:0):z<.08?32:z<.16?-32:0}
+  return c}
+/* Small edge for the offense on this snap: composure of the man with the ball, his wear, and a short-handed CPU opponent. */
+function plEdge(g,oc,ro){if(!hasU(g)||!PL[oc])return 0;const c=plCp(g),u=S.u;
+  if(g.av==null){g.av=R()<.18?1:0;if(g.av)lg(g,`${T(oth(g,u)).ab} are missing a key starter today.`)}
+  if(g.pos!==u)return -(c.D||0)/120-(g.av?.2:0);
+  const pass=PL[oc].t==='p',k=pass?ro.QB:ro.RB[0],p=k.id&&S.ros.find(x=>x.i===k.id);let e=(c[k.id]||0)/100*(pass?1:.7)+(g.av?.2:0);
+  if(p&&plWear(p)>55)e-=(plWear(p)-55)/150;return e}
+function plAfterPlay(g,o,oc,y,tx,ro){if(!hasU(g)||!PL[oc])return;const c=plCp(g),u=S.u,int=/INTERCEPTED|picked off/.test(tx),td=!int&&/TOUCHDOWN/.test(tx),fum=/fumbles/.test(tx),sack=/sacked/.test(tx),inc=/incomplete/.test(tx);
+  if(o!==u){c.D=cl((c.D||0)+(int||fum?14:sack?8:td?-12:y>=20?-8:y!=null&&y<=0&&!inc?3:inc?2:y>=10?-3:0),-50,50);return}
+  const pass=PL[oc].t==='p',seen={};
+  for(const x of [ro.QB,...ro.RB,...ro.WR,ro.TE]){if(!x.id||seen[x.id]||!tx.includes(x.n))continue;seen[x.id]=1;const qb=x===ro.QB&&pass;
+    const v=int?(qb?-18:0):fum?-16:sack?(qb?-7:0):td?10:inc?(qb?-3:-1):y==null?0:pass?(y>=20?8:2):(y>=15?8:y>=5?3:y<=0?-3:1);if(!v)continue;
+    const p=S.ros.find(q=>q.i===x.id),m=p?[1.5,1.15,.95,.8][cl(p.y||1,1,4)-1]:1;c[x.id]=cl(Math.round((c[x.id]||0)+v*m),-50,50)}}
+const plHeat=v=>v>=PL_HOT?1:v<=-PL_HOT?-1:0;
+/* ---------- save migration: v1 players {i,f,l,p,y,o,pt,st,dv,s,c,gp} mid-season, mid-game or in the offseason ---------- */
+MIG.push(s=>{if(!s||!Array.isArray(s.ros))return;
+  if(!s.pl||typeof s.pl!=='object')s.pl={pr:[1,1,1,1,1,1,1],dc:{}};if(!Array.isArray(s.pl.pr)||s.pl.pr.length!==PL_GRP.length)s.pl.pr=PL_GRP.map(()=>1);if(!s.pl.dc||typeof s.pl.dc!=='object')s.pl.dc={};
+  for(const p of s.ros){if(p.dt==null||!(p.dt>=0&&p.dt<=3))p.dt=plDtMap(p);if(!p.s)p.s={};if(!p.c)p.c={}}
+  /* a save sitting in the old five-step offseason: keep its place in the longer sequence, nothing left to decide */
+  if(s.ph==='off'&&s.off&&!s.off.sq){const ix=OFFSEQ.findIndex(x=>x.k===s.off.step);s.off.step=ix<0?OFFSEQ.length-1:ix;s.off.sq=1;if(!s.off.lv)s.off.lv=[];s.off.lvd=1}});
+on('newSeason',()=>{const st=plSt();for(const p of S.ros){plDt(p);p.wr=0;p.inj=0;p.wo=0;p.rs=0;p.ug=0}
+  for(const k in st.dc){st.dc[k]=(st.dc[k]||[]).filter(i=>S.ros.some(x=>x.i===i&&x.p===k));if(!st.dc[k].length)delete st.dc[k]}calcUR()});
+Object.assign(TEST,{PL_MAX,PL_DT,plSt,plDt,plYr,plOrder,plActive,plIsSt,plRisk,plWear,plAfterGame,plInjure,plCp,plXp,plHeat,starters:p=>starters(p)});
+/* ---------- weekly practice plan, recovery and in-season growth ----------
+   One plan per position group (S.pl.pr): Full = most growth and a chance to start hot, no wear recovery, more injury risk;
+   Limited = some of each; No practice = strong recovery, no growth, may start cold. A single player can take the week off (p.wo). */
+/* Preview for a group under a plan: [avg game injury risk % of the starters, wear recovery, practice XP, avg wear, hot %, cold %]. */
+function plPreview(gi,plan){const st=PL_GRP[gi][1].flatMap(p=>plActive(p).slice(0,START[p]));const n=Math.max(1,st.length);
+  return{risk:st.reduce((s,x)=>s+plRisk(x,plan),0)/n*100,rec:PL_REC[plan],xp:PL_PXP[plan],wear:Math.round(st.reduce((s,x)=>s+plWear(x),0)/n),hot:[30,8,0][plan],cold:[0,8,30][plan]}}
+/* Runs once per round after the games: practice growth and knocks, wear recovery, injuries heal, week-off flags clear. */
+function plWeek(games){const had=(games||[]).some(hasU),back=[];
+  for(const pos of POS){const act=plActive(pos),deep=START[pos]+PL_BK[pos];
+    for(const x of S.ros){if(x.p!==pos)continue;const plan=plPlan(pos),hurt=(x.inj|0)>0;
+      if(!hurt&&!x.wo){plXp(x,PL_PXP[plan]*(act.indexOf(x)<deep?1:.6));
+        if(plan<2&&act.indexOf(x)<deep&&R()<[.004,.0015][plan]*(1+plWear(x)/50)&&pos!=='K'&&pos!=='P')plInjure(x,0)}
+      x.wr=cl(plWear(x)-(hurt?15:x.wo?25:PL_REC[plan])-(had?0:10),0,100);
+      if(hurt&&x.inj<20){x.inj--;if(!x.inj)back.push(x)}x.wo=0}}
+  if(back.length)news(`Back from injury: ${back.map(x=>x.p+' '+esc(plNm(x))).join(', ')}.`);
+  calcUR()}
+on('roundPlayed',games=>{if(S.ph!=='off')plWeek(games)});
+function plSetPlan(gi,v){const st=plSt();v=cl(v|0,0,2);if(gi<0)st.pr=PL_GRP.map(()=>v);else if(gi<PL_GRP.length)st.pr[gi]=v}
+Object.assign(TEST,{plPreview,plWeek,plSetPlan});
 /* ---------- weekly events ---------- */
 function newEvent(){S.ev=null;const gm=uGame();if(!gm)return;const op=oth(gm,S.u);
   if(gm.rv){S.ev={k:'rival',op,tx:`Rivalry week. ${tm(op)} are coming for the ${esc(T(S.u).tr)}.`,o:['Fire up the locker room','Treat it like any other week']};return}
@@ -1271,6 +1395,62 @@ const UPG={fac:{n:'Facilities',h:'Raises your facilities grade for pitches and v
 const upLvl=k=>k==='fac'?T(S.u).fac:S.up[k];
 const upCost=k=>k==='fac'?60*T(S.u).fac:50*(S.up[k]+1);
 
+/* ---------- players in the offseason: redshirts, players leaving, training results, position changes, cuts ----------
+   endSeason calls plDepart() then plProgress(). S.off gets: lv [{i,k,r,c,s}] players deciding (k 0 pro / 1 playing time / 2 wants to win,
+   r projected round, c persuade chance %, s 0 undecided / 1 staying / 2 gone), pa persuasion attempts left, lvd 1 once they are final,
+   tr [[id,before,after,flags]] training results (flag 1 trait upgrade, 2 redshirted), pm position moves made, sq 1 = new step sequence. */
+let plTmp=null;
+const plRound=o=>o>=91?1:o>=88?2:o>=85?3:o>=82?4:o>=80?5:o>=78?6:o>=76?7:0;
+function plDepart(rec){const deps=[],lv=[],rs={},rep=S.coach.rep||0;plTmp={lv,tr:[],rs};
+  for(const p of S.ros)if(!p.rd&&(p.gp||0)<=4&&(p.y===1||p.rs)){p.rd=1;rs[p.i]=1}
+  S.ros=S.ros.filter(p=>{if(p.y>=4&&!rs[p.i]){const r=plRound(p.o);deps.push({n:plNm(p),p:p.p,o:p.o,why:r?'Graduated · round '+r+' draft grade':'Graduated'});return false}return true});
+  const inPortal=p=>(S.pool||[]).some(q=>q.tr&&q.rid===p.i);
+  for(const p of S.ros){if(rs[p.i]||inPortal(p)||!(p.y===3||(p.y===2&&p.rd)))continue;const r=plRound(p.o);
+    if(r&&R()<[0,.85,.7,.5,.32,.22,.12,.06][r])lv.push({i:p.i,k:0,r,c:Math.round(cl([0,.12,.25,.4,.55,.62,.7,.75][r]+rep/500,.05,.9)*100),s:0})}
+  const has=p=>lv.some(e=>e.i===p.i),pc=p=>Math.round(cl(.6-(p.o-65)/80+rep/400,.1,.85)*100),stp=p=>plOrder(p.p).slice(0,START[p.p]).includes(p);
+  const bench=S.ros.filter(p=>p.y>=2&&p.y<=3&&!rs[p.i]&&!has(p)&&!inPortal(p)&&p.o>=62&&(p.gp||0)<=5&&!stp(p)&&R()<.14).sort((a,b)=>b.o-a.o).slice(0,3);
+  for(const p of bench)lv.push({i:p.i,k:1,r:0,c:pc(p),s:0});
+  if(rec&&rec.w<=4)for(const p of S.ros.filter(p=>p.y<=3&&!has(p)&&!inPortal(p)&&p.o>=76&&stp(p)&&R()<.1).slice(0,2))lv.push({i:p.i,k:2,r:0,c:pc(p),s:0});
+  return deps}
+/* A strong season can raise a development trait. */
+function plStrong(p){const gp=p.gp||0,s=p.s||{};if(gp<8)return false;if(['OL','K','P'].includes(p.p))return gp>=10&&p.o>=78&&R()<.25;
+  const v=plImp(s)/gp;return v>=(p.p==='QB'?15:OW[p.p]?7:1.6)}
+function plProgress(){const prog=[],tm=plTmp||(plTmp={lv:[],tr:[],rs:{}});
+  for(const p of S.ros){const b=p.o;let fl=0;if(plDt(p)<3&&plStrong(p)&&R()<.3){p.dt++;p.pt=cl(p.pt+ri(1,3),p.o,99);fl|=1}
+    const gain=Math.round((Math.max(0,p.pt-p.o)*.27*rf(.4,1.3)+rf(-1,2.5))*[.7,1,1.35,1.7][p.dt]*(1+.1*S.up.str));
+    p.o=cl(p.o+gain,38,p.pt);if(tm.rs[p.i])fl|=2;else p.y++;p.rs=0;p.inj=0;p.wo=0;p.wr=0;
+    tm.tr.push([p.i,b,p.o,fl]);if(p.o-b>0)prog.push({n:plNm(p),p:p.p,b,a:p.o})}
+  return prog.sort((a,b)=>(b.a-b.b)-(a.a-a.b))}
+on('endSeason',off=>{const tm=plTmp||{lv:[],tr:[]};plTmp=null;for(const p of S.ros)plDt(p);off.sq=1;off.lv=tm.lv.filter(e=>S.ros.some(p=>p.i===e.i));off.pa=2+Math.floor((S.coach.rep||0)/34);off.tr=tm.tr;off.pm=0;off.lvd=0});
+const plP=i=>S.ros.find(p=>p.i===+i);
+function plFill(){let n=0;for(const p of POS){let c=S.ros.filter(x=>x.p===p).length;while(c<NEED[p]){const w=newPlayer(p,ri(44,50)+T(S.u).pr*.12,1);w.st=1;w.dt=0;S.ros.push(w);c++;n++}}return n}
+/* One persuasion attempt: he stays or his mind is made up. Returns 1 stayed, 0 failed, -1 not possible. */
+function plPersuade(i){const o=S.off,e=o&&!o.lvd&&(o.lv||[]).find(x=>x.i===+i);if(!e||e.s||!(o.pa>0)||!plP(i))return -1;o.pa--;e.s=R()*100<e.c?1:2;return e.s===1?1:0}
+/* Everyone who was not talked into staying leaves. Idempotent. */
+function plOffLeave(){const o=S.off;if(!o||o.lvd)return;o.lvd=1;let n=0;
+  for(const e of o.lv||[]){if(e.s===1)continue;const ix=S.ros.findIndex(p=>p.i===e.i);e.s=2;if(ix<0)continue;const p=S.ros.splice(ix,1)[0];n++;
+    (o.deps||(o.deps=[])).push({n:plNm(p),p:p.p,o:p.o,why:e.k?'Transferred':'Turned pro · round '+e.r+' projection'})}
+  if(n){o.walk=(o.walk||0)+plFill();calcUR();o.ovrA=ovr(S.u)}}
+/* Position changes: backups who could help somewhere thinner. A move costs a few points now and can raise or lower the ceiling. */
+const PL_MV={QB:['WR'],RB:['WR','LB'],WR:['CB','TE','RB'],TE:['OL','WR'],OL:['DL','TE'],DL:['OL','LB'],LB:['S','DL'],CB:['S','WR'],S:['CB','LB']};
+const plHash=(a,b)=>{let h=(Math.imul(a|0,2654435761)^Math.imul(b|0,40503))>>>0;h^=h>>>13;h=Math.imul(h,1274126177)>>>0;return((h^(h>>>16))>>>0)/4294967296};
+function plMoves(){const out=[],cnt={};for(const p of S.ros)cnt[p.p]=(cnt[p.p]||0)+1;
+  for(const p of S.ros){if(!PL_MV[p.p]||p.y>3||plOrder(p.p).slice(0,START[p.p]).includes(p))continue;
+    const to=PL_MV[p.p].slice().sort((a,b)=>(cnt[a]||0)/NEED[a]-(cnt[b]||0)/NEED[b])[0],o=cl(p.o-1-Math.floor(plHash(p.i,S.yr)*5),38,99),ord=plOrder(to),rk=ord.filter(x=>x.o>o).length+1;
+    if(rk>START[to]+PL_BK[to]+1&&(cnt[to]||0)>=NEED[to])continue;if((cnt[p.p]||0)<=NEED[p.p]&&rk>START[to])continue;
+    out.push({p,to,o,rk,d:Math.round((plHash(p.i,S.yr+7)-.45)*8)})}
+  return out.sort((a,b)=>a.rk-b.rk||b.o-a.o).slice(0,6)}
+const PL_MVMAX=3;
+function plMove(i){const o=S.off,m=plMoves().find(x=>x.p.i===+i);if(!m||!o||(o.pm|0)>=PL_MVMAX)return null;const p=m.p,fr=p.p,st=plSt();
+  if(st.dc[fr])st.dc[fr]=st.dc[fr].filter(x=>x!==p.i);p.p=m.to;p.o=m.o;p.pt=cl(p.pt+m.d,p.o,99);o.pm=(o.pm|0)+1;(o.mv||(o.mv=[])).push([p.i,POS.indexOf(fr),m.d>0?1:m.d<0?2:0]);
+  o.walk=(o.walk||0)+plFill();calcUR();o.ovrA=ovr(S.u);return m}
+/* Roster limit. A player can be cut when his position keeps enough bodies. */
+const plOver=()=>Math.max(0,S.ros.length-PL_MAX);
+function plCuttable(){const cnt={};for(const p of S.ros)cnt[p.p]=(cnt[p.p]||0)+1;return S.ros.filter(p=>cnt[p.p]>NEED[p.p]).sort((a,b)=>a.o-b.o||b.y-a.y)}
+function plCut(i){const p=plP(i);if(!p||!plCuttable().includes(p))return false;S.ros.splice(S.ros.indexOf(p),1);const o=S.off;if(o)(o.deps||(o.deps=[])).push({n:plNm(p),p:p.p,o:p.o,why:'Cut'});return true}
+function plTrim(){let n=0;while(plOver()>0){const c=plCuttable()[0];if(!c||!plCut(c.i))break;n++}if(n){calcUR();if(S.off)S.off.ovrA=ovr(S.u)}return n}
+on('beforeNewYear',()=>{plOffLeave();plTrim();plFill();calcUR()});
+Object.assign(TEST,{plDepart,plProgress,plPersuade,plOffLeave,plMoves,plMove,plOver,plCuttable,plCut,plTrim,plFill,plRound});
 /* ---------- offseason ---------- */
 function endSeason(){
   const rc=recs(),u=S.u,r=rc[u],champ=winner(S.po[2][0]),c=S.coach;S.cch=S.cch||[];
@@ -1288,15 +1468,14 @@ function endSeason(){
   for(const p of S.ros){const n=p.f+' '+p.l;if(chk('py',p.s.py||0,n))nr.push('passing yards');if(chk('pt',p.s.pt||0,n))nr.push('passing TDs');if(chk('ry',p.s.ry||0,n))nr.push('rushing yards');if(chk('cy',p.s.cy||0,n))nr.push('receiving yards');if(chk('sk',p.s.sk||0,n))nr.push('sacks')}
   if(chk('w',r.w,T(u).n))nr.push('wins');
   // departures
-  const deps=[];S.ros=S.ros.filter(p=>{if(p.y>=4){deps.push({n:p.f+' '+p.l,p:p.p,o:p.o,why:'Graduated'});return false}if(p.y===3&&p.o>=82&&R()<.5){deps.push({n:p.f+' '+p.l,p:p.p,o:p.o,why:'Left early for the pros'});return false}return true});
+  const deps=plDepart(r); /* redshirts, graduation, pro and transfer decisions: 36-players-off.js */
   // signing day
   signingDay();const cls=commits().map(p=>({n:p.f+' '+p.l,p:p.p,st:p.st,o:p.o}));const ovrB=ovr(u);
   // progression
-  const prog=[];for(const p of S.ros){const b=p.o,gain=Math.round((Math.max(0,p.pt-p.o)*.27*rf(.4,1.3)+rf(-1,2.5))*[.5,1,1.5][p.dv??1]*(1+.1*S.up.str));p.o=cl(p.o+gain,38,p.pt);p.y++;if(p.o-b>0)prog.push({n:p.f+' '+p.l,p:p.p,b,a:p.o})}
-  prog.sort((a,b)=>(b.a-b.b)-(a.a-a.b));
-  for(const p of commits()){const np=newPlayer(p.p,p.o,p.ty||1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;S.ros.push(np)}
+  const prog=plProgress();
+  for(const p of commits()){const np=newPlayer(p.p,p.o,p.ty||1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;np.dt=dtOf(p);S.ros.push(np)}
   let walk=0;for(const p of POS){let n=S.ros.filter(x=>x.p===p).length;while(n<NEED[p]){const w=newPlayer(p,ri(44,50)+T(u).pr*.12,1);w.st=1;S.ros.push(w);n++;walk++}}
-  if(S.ros.length>64){S.ros.sort((a,b)=>b.o-a.o);const keep=[];const cnt={};for(const p of S.ros){cnt[p.p]=(cnt[p.p]||0)+1;if(keep.length<64||cnt[p.p]<=NEED[p.p])keep.push(p)}S.ros=keep}
+  /* the roster limit is enforced by the cut step (plTrim) */
   // class ranks and CPU teams
   const cs={};for(const p of S.pool)if(p.cm!=null)cs[p.cm]=(cs[p.cm]||0)+p.st**1.4;const csAvg=Object.values(cs).reduce((a,b)=>a+b,0)/Math.max(1,S.T.length);const clsRank=S.T.map(t=>t.id).sort((a,b)=>(cs[b]||0)-(cs[a]||0)).indexOf(u)+1;
   for(const t of S.T){if(t.id===u)continue;const tgt=56+(t.pr-40)*.6+((cs[t.id]||0)-csAvg)*.25;t.off=cl(Math.round(t.off*.62+tgt*.38+rf(-4,4)),45,96);t.def=cl(Math.round(t.def*.62+tgt*.38+rf(-4,4)),45,96)}
@@ -1396,7 +1575,7 @@ function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
   const tile=(a,v,ic,val,l,sub)=>`<button class="tile" data-a="${a}" data-v="${v}"><span class="ti">${ico(ic,18)}</span><span class="arr">${ico('chev',16)}</span><span class="tv">${val}</span><span class="tl">${l}</span>${sub?`<span class="mu sm">${sub}</span>`:''}</button>`;
   const t1=tile('tab','recruit','recruit',S.ph==='off'?cu(cm):cu(S.hrs)+'<small>h</small>',S.ph==='off'?'Signed':'Recruiting hours',`${cm} commit${cm===1?'':'s'}`),t2=tile('tab','legacy','coin',cu(S.pts),'Program points','Spend on upgrades');
   const tiles=`<div class="tiles">${t1}${t2}${L?'':tile('go','c'+t.cf,'list',ordn(cp),esc(cfS(t.cf)),`${rc[u].cw}-${rc[u].cl} in conference`)+tile('go','t25','rank',S.rk[u]<=25?'#'+S.rk[u]:'NR','Top 25','Preseason')}</div>`;
-  return `${top}${ev}${recap}${tiles}${slot('home.mid')}<div class="card feedc"><div class="lab" style="margin-bottom:8px">Around the league</div><ul class="feed">${S.news.slice(0,5).map(n=>`<li>${n}</li>`).join('')}</ul></div>`}
+  return `${top}${ev}${slot('home.mid')}${recap}${tiles}<div class="card feedc"><div class="lab" style="margin-bottom:8px">Around the league</div><ul class="feed">${S.news.slice(0,5).map(n=>`<li>${n}</li>`).join('')}</ul></div>`}
 function seasonView(rc){const seg=['sched','t25','conf','po'].includes(UI.seg)?UI.seg:'sched';const segs=`<div class="seg s4">${[['sched','Schedule'],['t25','Polls'],['conf','Standings'],['po','Playoff']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="seg" data-v="${k}">${n}</button>`).join('')}</div>`;
   if(seg==='sched')return segs+schedView(rc);if(seg==='po')return segs+bracketView(rc);if(seg==='t25')UI.rk='t25';else if(UI.rk==='t25'||!S.cfn[+String(UI.rk).slice(1)])UI.rk='c'+T(S.u).cf;return segs+pollView(rc)}
 function schedView(rc){const u=S.u,nx=uGame();const row=(g,lab,n)=>{const op=oth(g,u),done=g.hs!=null,w=done&&winner(g)===u,us=g.h===u?g.hs:g.as,th=g.h===u?g.as:g.hs;return `<div class="li ${g===nx?'me':''}"><div class="wk"><span class="lab">${lab}</span><b>${n}</b></div>${badge(op,34)}<div class="grow"><div class="t">${g.h===u?'vs':'@'} ${rkTag(op)}${tn(op)}</div><div class="s">${recStr(op,rc)}${g.rv?' · Rivalry':g.c?' · Conference':g.n?' · '+esc(g.n):g.bn?' · '+esc(g.bn):''}</div></div>${done?`<span class="res ${w?'W':'L'}">${w?'W':'L'} ${us}-${th}${g.ot?' OT':''}</span>`:g===nx?'<span class="tag t">Next</span>':''}</div>`};
@@ -1421,13 +1600,15 @@ function pollView(rc){if(UI.rk==='t25'){const P={m:['Media',S.rk,S.prk,'Media po
     return `<div class="chips">${Object.keys(P).filter(x=>P[x][1]).map(x=>`<button class="chip ${k===x?'on':''}" data-a="poll" data-v="${x}">${P[x][0]}</button>`).join('')}${S.cfp?'':'<span class="chip" style="opacity:.45;display:flex;align-items:center">Playoff · late season</span>'}</div><div class="thd"><span>#</span><span class="grow">Team</span><span>Record</span><span style="width:34px;text-align:right">Move</span></div><div class="list rv">${ids.map(id=>{const ch=prev?(prev[id]||99)-rk[id]:0;return `<div class="li ${id===S.u?'me':''} ${rk[id]<=4?'top4':''} ${k==='f'&&rk[id]===12?'cut':''}"><span class="rk">${rk[id]}</span>${badge(id,32)}<div class="grow"><div class="t">${tn(id)}</div><div class="s">${esc(cfS(T(id).cf))} · ${ovr(id)} ovr</div></div><span class="num" style="font-size:19px">${recStr(id,rc)}</span><span class="mv ${ch>0?'W':ch<0?'L':'mu'}">${ch>0?'▲'+ch:ch<0?'▼'+(-ch):'–'}</span></div>`}).join('')}</div><p class="mu sm" style="margin-top:10px;text-align:center">${note}${rk[S.u]>25?` ${tn(S.u)} are #${rk[S.u]} of ${S.T.length}.`:''}</p>`}
   const c=S.cfn[+UI.rk.slice(1)]?+UI.rk.slice(1):T(S.u).cf;return `<div class="chips">${S.cfn.map((x,i)=>`<button class="chip ${c===i?'on':''}" data-a="rk" data-v="c${i}">${esc(cfS(i))}</button>`).join('')}</div><div class="lab" style="margin:-2px 0 10px">${esc(cfN(c))}</div><div class="thd"><span>#</span><span class="grow">Team</span><span style="width:44px;text-align:center">Conf</span><span style="width:46px;text-align:right">Diff</span></div><div class="list rv">${standings(c).map((id,i)=>{const pd=rc[id].pf-rc[id].pa;return `<div class="li ${id===S.u?'me':''} ${i===1?'cut':''}"><span class="rk">${i+1}</span>${badge(id,32)}<div class="grow"><div class="t">${rkTag(id)}${tn(id)}</div><div class="s">${recStr(id,rc)} overall</div></div><span class="num" style="font-size:20px;width:44px;text-align:center">${rc[id].cw}-${rc[id].cl}</span><span class="pd ${pd>0?'W':pd<0?'L':'mu'}">${pd>0?'+':''}${pd}</span></div>`}).join('')}</div><p class="mu sm" style="margin-top:10px;text-align:center">Top two meet in the title game. The five best champions and seven at-large teams make the playoff.</p>`}
 function sline(p){const s=p.s;if(p.p==='QB'&&s.pa)return `${s.pc||0}/${s.pa}, ${(s.py||0).toLocaleString()} yds, ${s.pt||0} TD, ${s.pi||0} INT`;if(p.p==='RB'&&s.ra)return `${s.ra} car, ${(s.ry||0).toLocaleString()} yds, ${s.rt||0} TD`;if((p.p==='WR'||p.p==='TE')&&s.rc)return `${s.rc} rec, ${(s.cy||0).toLocaleString()} yds, ${s.ct||0} TD`;if(s.sk||s.di)return `${s.sk||0} sacks, ${s.di||0} INT`;return ''}
-function rosterView(){const r=S.ur,f=UI.rpos||'ST';const st=new Set(POS.flatMap(p=>starters(p).map(x=>x.i)));
-  const list=f==='ST'?POS.flatMap(p=>starters(p)):S.ros.filter(x=>x.p===f).sort((a,b)=>b.o-a.o);
-  return `<div class="card"><div class="gauges">${gauge(r.off,'Offense')}${gauge(r.def,'Defense')}${gauge(ovr(S.u),'Overall')}</div><div class="grades">${[['QB',['QB']],['RB',['RB']],['WR/TE',['WR','TE']],['OL',['OL']],['DL',['DL']],['LB',['LB']],['DB',['CB','S']],['K/P',['K','P']]].map(([n,ps])=>{const v=avgO(ps.flatMap(starters)),g=grade(v+8);return `<div><b class="${g[0]==='A'?'Gd':g[0]==='B'?'W':g[0]==='D'?'L':''}">${g}</b><span>${n}</span></div>`}).join('')}</div></div>
+/* Team tab: roster, depth chart and practice (the last two are drawn in 60-view-players.js). */
+function rosterView(){const tv=['ros','dep','prac'].includes(UI.tv)?UI.tv:'ros',segs=`<div class="seg">${[['ros','Roster'],['dep','Depth'],['prac','Practice']].map(([k,n])=>`<button class="${tv===k?'on':''}" data-a="tv" data-v="${k}">${n}</button>`).join('')}</div>`;
+  if(tv==='dep')return segs+plDepthView();if(tv==='prac')return segs+plPracView();
+  const r=S.ur,f=UI.rpos||'ST',list=f==='ST'?POS.flatMap(p=>starters(p)):plOrder(f),out=S.ros.filter(x=>x.inj>0).length;
+  return `${segs}<div class="card"><div class="gauges">${gauge(r.off,'Offense')}${gauge(r.def,'Defense')}${gauge(ovr(S.u),'Overall')}</div><div class="grades">${[['QB',['QB']],['RB',['RB']],['WR/TE',['WR','TE']],['OL',['OL']],['DL',['DL']],['LB',['LB']],['DB',['CB','S']],['K/P',['K','P']]].map(([n,ps])=>{const v=avgO(ps.flatMap(starters)),g=grade(v+8);return `<div><b class="${g[0]==='A'?'Gd':g[0]==='B'?'W':g[0]==='D'?'L':''}">${g}</b><span>${n}</span></div>`}).join('')}</div></div>
   <div class="chips" style="margin-top:14px">${['ST',...POS].map(p=>`<button class="chip ${f===p?'on':''}" data-a="rpos" data-v="${p}">${p==='ST'?'Starters':p}</button>`).join('')}</div>
-  <div class="thd"><span style="width:44px">Ovr</span><span class="grow">Player</span><span>Pot</span></div>
-  <div class="list">${list.map(x=>{const sl=sline(x);return `<button class="li pr" data-a="pl" data-v="${x.i}"><span class="ob" style="--o:${tier(x.o)}">${x.o}</span><div class="grow"><div class="t">${esc(x.f+' '+x.l)}</div><div class="s"><b class="pp">${x.p}</b> ${YR[Math.min(4,x.y)]}${sl?' · '+sl:''}</div></div>${x.dv===2?'<span class="tag g">Gem</span>':x.dv===0?'<span class="tag b">Bust</span>':''}${f!=='ST'&&st.has(x.i)?'<span class="tag t">Starter</span>':''}<span class="pg">${grade(x.pt)}</span></button>`}).join('')}</div>
-  <p class="mu sm" style="margin-top:10px;text-align:center">${S.ros.length} players. Tap a player for his card.</p>`}
+  <div class="thd"><span style="width:44px">Ovr</span><span class="grow">Player</span><span>Wear</span><span style="width:32px;text-align:center">Pot</span></div>
+  <div class="list">${list.map(x=>plRow(x,f!=='ST')).join('')}</div>
+  <p class="mu sm" style="margin-top:10px;text-align:center">${S.ros.length} of ${PL_MAX} players${out?' · '+out+' injured':''}. Tap a player for his card.</p>`}
 /* ---------- recruiting view ---------- */
 const stgChip=p=>{const u=S.u;if(p.lo)return '<span class="sc0 lo">Locked out</span>';if(p.cm!=null&&p.cm!==u)return `<span class="sc0 lost">${STG[p.stg]} · ${esc(T(p.cm).ab)}</span>`;return `<span class="sc0 s${p.stg}${p.cm===u?' me':''}">${STG[p.stg]}</span>`};
 const known=p=>p.sc>=3||(p.stg>=5&&p.cm===S.u);
@@ -1507,7 +1688,10 @@ function legacyView(rc){const c=S.coach,t=T(UI.edit??S.u),recKeys={py:'Passing y
   <div class="row3"><label class="field"><span>Short</span><input id="eab" maxlength="4" value="${esc(t.ab)}"></label><label class="field"><span>Main</span><input id="ec1" type="color" value="${esc(t.c1)}"></label><label class="field"><span>Trim</span><input id="ec2" type="color" value="${esc(t.c2)}"></label></div><button class="btn pri wide" data-a="saveTeam">Save school</button></div></details>
   ${slot('legacy.league')}<details class="set" data-k="save" ${dk.save?'open':''}><summary>Save file</summary><div><p class="mu sm">Your dynasty saves to your account after every game. A save code is a spare copy you can keep anywhere.</p><button class="btn sm" data-a="copy">Copy save code</button><label class="field" style="margin-top:12px"><span>Paste a save code</span><textarea id="code" spellcheck="false"></textarea></label><button class="btn sm" data-a="load">Load save code</button>
   <div style="border-top:1px solid var(--ln);margin-top:16px;padding-top:14px"><div class="lab" style="margin-bottom:8px">Start over</div><button class="btn sm" data-a="reset" style="${UI.reset?'background:#a4161a;color:#fff;border-color:#a4161a':''}">${UI.reset?'Tap again to erase':'Erase this dynasty'}</button></div></div></details>`}
-function offView(){const o=S.off,u=S.u,steps=['Season recap','Departures','Signing day','Progression','Coaching carousel'];const nx=l=>`<button class="btn pri go" style="margin-top:14px" data-a="next">${l} ${ico('chev',20)}</button>`;let b='';
+/* Offseason step sequence. k = the built-in step drawn below; f(off,nx) = a step drawn by another module (it may replace or splice entries). */
+const OFFSEQ=[{n:'Season recap',k:0},{n:'Departures',k:1},{n:'Signing day',k:2},{n:'Progression',k:3},{n:'Coaching carousel',k:4}];
+Object.assign(TEST,{offSteps:()=>OFFSEQ.length,OFFSEQ});
+function offView(){const o0=S.off,si=cl(o0.step|0,0,OFFSEQ.length-1),cur=OFFSEQ[si],o=Object.create(o0,{step:{value:cur.f?-1:cur.k}}),u=S.u,steps=OFFSEQ.map(x=>x.n);const nx=l=>`<button class="btn pri go" style="margin-top:14px" data-a="next">${esc((OFFSEQ[si+1]||{n:l}).n)} ${ico('chev',20)}</button>`;let b=cur.f?cur.f(o0,nx):'';
   if(o.step===0)b=`<div class="champ">${badge(o.champ,96)}<div class="lab Gd" style="margin-top:12px">${S.yr} national champions</div><h1>${tm(o.champ)}</h1></div>
     <div class="card" style="margin-top:10px"><div class="lab">Your season</div><div style="display:flex;align-items:baseline;gap:10px;margin:6px 0 4px"><span class="num" style="font-size:44px">${o.w}-${o.l}</span>${o.rk<=25?`<span class="tag t">#${o.rk}</span>`:''}${o.cc?'<span class="tag y">Conf champs</span>':''}</div><p style="margin:0 0 10px;font-weight:600">${esc(o.post)}</p>
     <div class="mrow"><span>Prestige</span><div class="meter"><i style="width:${o.prA}%"></i></div><b>${o.prA}</b></div><div class="mu sm" style="margin-top:2px">was ${o.prB}</div><div class="mrow"><span>Reputation</span><div class="meter"><i style="width:${o.repA}%"></i></div><b>${o.repA}</b></div><div class="mu sm" style="margin-top:2px">was ${o.repB}</div>${o.nr.length?`<div class="wants">${o.nr.map(x=>`<span class="tag y">Record: ${esc(x)}</span>`).join('')}</div>`:''}</div>${slot('off.recap',o)}${nx('Departures')}`;
@@ -1517,7 +1701,7 @@ function offView(){const o=S.off,u=S.u,steps=['Season recap','Departures','Signi
   if(o.step===4)b=`<div class="card"><div class="lab">${o.fired?'Fired':'Job security'}</div><h1 style="margin:6px 0 4px" class="${o.fired?'L':''}">${o.fired?"You've been let go":S.coach.sec+' / 100'}</h1><p class="mu" style="margin:0">${o.fired?'Pick a new school to keep your career going.':S.coach.sec<30?'The boosters are restless.':'The administration likes the direction.'}</p></div>
     ${o.offers.length?`<h2>${o.fired?'Schools interested':'Job offers'}</h2>${o.offers.map(id=>{const x=T(id);return `<div class="card" style="display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,color-mix(in srgb,${esc(x.c1)} 40%,var(--pn2)),var(--pn))">${badge(id,50)}<div style="flex:1"><h3>${tn(id)}</h3><div class="mu sm">${esc(cfS(x.cf))} · <span class="stars">${'★'.repeat(pstar(x.pr))}</span> · ${ovr(id)} ovr</div></div><button class="btn sm pri" data-a="job" data-v="${id}">Take job</button></div>`}).join('')}`:'<p class="mu" style="text-align:center;margin-top:12px">No other schools called this year.</p>'}
     ${slot('off.carousel',o)}${o.fired?'':`<button class="btn pri go" style="margin-top:14px" data-a="stay">Stay for ${S.yr+1} ${ico('chev',20)}</button>`}`;
-  return `<div class="steps">${steps.map((s,i)=>`<i class="${i===o.step?'on':i<o.step?'dn':''}"></i>`).join('')}</div><div class="lab" style="margin:8px 0 12px">Offseason · ${steps[o.step]}</div>${b}`}
+  return `<div class="steps">${steps.map((s,i)=>`<i class="${i===si?'on':i<si?'dn':''}"></i>`).join('')}</div><div class="lab" style="margin:8px 0 12px">Offseason · ${steps[si]}</div>${b}`}
 function fieldX(g){const u=S.u,yfl=g.pos===u?100-g.ytg:g.ytg;return 80+8.4*yfl}
 function fieldSVG(g){const u=S.u,op=oth(g,u),x=fieldX(g),dir=g.pos===u?1:-1,fd=cl(x+dir*8.4*g.dist,80,920),H=210;let L='';
   for(let i=1;i<20;i++){const xx=80+i*42;L+=`<line x1="${xx}" y1="0" x2="${xx}" y2="${H}" stroke="#fff" stroke-opacity="${i%2?.22:.75}" stroke-width="${i%2?1.5:3}"/>`;if(i%2===0){const n=i<=10?i*5:100-i*5;L+=`<text x="${xx}" y="42" fill="#fff" fill-opacity=".8" font-size="28" font-weight="800" text-anchor="middle" font-family="Saira Condensed,sans-serif">${n}</text><text x="${xx}" y="${H-22}" fill="#fff" fill-opacity=".8" font-size="28" font-weight="800" text-anchor="middle" font-family="Saira Condensed,sans-serif" transform="rotate(180 ${xx} ${H-31})">${n}</text>`}}
@@ -1573,7 +1757,7 @@ function gameView(){const g=S.live,u=S.u,uo=g.pos===u,pt=T(g.pos);
     const card=(a,k,nm,h,col,st)=>`<button class="call ${st?'st':''} ${k===sg2?'sg':''}" style="--k:${col}" data-a="${a}" data-v="${k}"><span class="ty">${TY[k]}</span>${k===sg2?'<span class="cl">Coach likes</span>':''}${pdiag(k)}<b>${nm}</b><span class="h">${h}</span></button>`;
     const sp=c4?card('oc','punt','Punt','Flip the field','#ffc940',1)+(fgd<=60?card('oc','fg','Field goal',fgd+' yards','#ffc940',1):''):'';
     const calls=uo?sp+Object.entries(PL).map(([k,p])=>card('oc',k,p.n,p.h,OK[k])).join(''):Object.entries(DC).map(([k,p])=>card('dc',k,p.n,p.h,DK[k])).join('');
-    body=`${tick}<div class="pbh"><span class="lab">${uo?'Offense · call a play':'Defense · call a front'}</span><span class="lab" style="color:var(--mu)">${g.ot?'OT':'Q'+g.q} · ${dn} &amp; ${ds}</span></div><div class="calls">${calls}</div>
+    body=`${tick}${slot('game.mid',g)}<div class="pbh"><span class="lab">${uo?'Offense · call a play':'Defense · call a front'}</span><span class="lab" style="color:var(--mu)">${g.ot?'OT':'Q'+g.q} · ${dn} &amp; ${ds}</span></div><div class="calls">${calls}</div>
     <div class="tools"><button class="btn" data-a="auto">${ico('head',18)}Coach's pick</button><button class="btn" data-a="drive">${ico('ff',18)}Sim drive</button><button class="btn" data-a="fin">${ico('end',18)}Sim to end</button></div>
     <details class="pbp" data-k="pbp" ${(UI.dk||{}).pbp?'open':''}><summary>Play by play</summary><div class="log">${g.log.slice(0,24).map(l=>`<div><em>${l.q} ${l.t}</em><span>${l.tx}</span></div>`).join('')}</div></details>`}
   const intro=UI.intro&&!g.over?introView(g,recs()):'';
@@ -1586,12 +1770,7 @@ function ctaBar(){const u=S.u,gm=uGame();if(gm){const op=oth(gm,u);return `<div 
 function countUp(){if(typeof document==='undefined'||!document.querySelectorAll||typeof requestAnimationFrame==='undefined')return;try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
   document.querySelectorAll('[data-cu]').forEach(el=>{const to=+el.dataset.cu;if(!(to>0)||to>99999)return;const t0=performance.now(),D=600;const f=n=>{const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e).toLocaleString();if(k<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f)})}
 const cu=n=>`<span data-cu="${n}">${typeof n==='number'?n.toLocaleString():n}</span>`;
-function playerSheet(id){const x=S.ros.find(p=>p.i===id);if(!x)return '';const CK={pa:'att',pc:'comp',py:'pass yds',pt:'pass TD',pi:'INT thrown',ra:'carries',ry:'rush yds',rt:'rush TD',rc:'catches',cy:'rec yds',ct:'rec TD',sk:'sacks',di:'INT',ff:'forced fumbles'};
-  const dep=S.ros.filter(p=>p.p===x.p).sort((a,b)=>b.o-a.o).findIndex(p=>p.i===x.i)+1,st=starters(x.p).some(p=>p.i===x.i),sl=sline(x),car=Object.entries(x.c).filter(([k])=>k!=='gp'),t=T(S.u);
-  return `<div class="shade" data-a="pl" data-v="${x.i}"></div><div class="psheet" role="dialog" aria-label="Player card"><div class="grab"></div><div class="pch" style="--o:${tier(x.o)}"><div class="pob"><b>${x.o}</b><span>OVR</span></div><div class="grow"><div class="lab">${x.p} · ${YR[Math.min(4,x.y)]} · ${esc(t.ab)}</div><div class="pnm">${esc(x.f)}<br>${esc(x.l)}</div><div class="ptg">${st?'<span class="tag t">Starter</span>':`<span class="tag">Depth #${dep}</span>`}${x.dv===2?'<span class="tag g">Gem</span>':x.dv===0?'<span class="tag b">Bust</span>':'<span class="tag">Solid</span>'}</div></div></div>
-  <div class="trio"><div><b>${grade(x.pt)}</b><span>Potential</span></div><div><b>${x.pt}</b><span>Ceiling</span></div><div><b class="stars" style="font-size:16px">${stars(x.st||1)}</b><span>Recruited</span></div></div>
-  <div class="pcs"><div class="lab">This season</div><p>${sl||'No stats yet this season.'}</p><div class="lab">Career</div><p>${car.length?car.map(([k,v])=>`${v.toLocaleString()} ${CK[k]||k}`).join(', '):'First season with the team.'}</p></div>
-  <button class="btn wide" data-a="pl" data-v="${x.i}">Close</button></div>`}
+/* playerSheet() lives in 60-view-players.js */
 function sugOff(g){const fgd=g.ytg+17,u=S.u,lead=g.s[u]-g.s[oth(g,u)],late=(g.q===2||g.q===4)&&g.t<=150&&lead<0;if(g.down===4){if(g.dist<=1&&g.ytg<=60&&g.ytg>3)return g.dist<=1?'ri':'ps';return fgd<=52?'fg':'punt'}if(late)return g.dist>=10?'pd':'ps';if(g.dist<=3)return 'ri';if(g.dist>=8)return 'ps';return g.down===1?'pa':'ro'}
 function sugDef(g){return g.dist<=3?'rs':g.dist>=8?'cv':g.down===3?'bz':'bl'}
 function introView(g,rc){const A=T(g.a),H=T(g.h),u=S.u,row=(l,a,h)=>{const m=Math.max(a,h);return `<div class="ibr"><b class="${a>=h?'lead':''}">${a}</b><div class="bar rev"><i style="width:${cl((a-40)/58*100,4,100).toFixed(0)}%;background:${vis(A)}"></i></div><span class="l">${l}</span><div class="bar"><i style="width:${cl((h-40)/58*100,4,100).toFixed(0)}%;background:${vis(H)}"></i></div><b class="${h>=a?'lead':''}">${h}</b></div>`};
@@ -1732,6 +1911,98 @@ MIG.push(s=>{if(!s||!Array.isArray(s.T))return;const nw=!(s.sch&&s.sch.length)&&
     if(t.ad==null)t.ad=pgAdT(t.id,t.bp??t.pr);if(t.cct==null)t.cct=0}
   if(s.ad===undefined)s.ad=null;if(s.gtr===undefined)s.gtr=null;if(s.bud===undefined)s.bud=null;if(s.coach&&typeof s.coach.sec!=='number')s.coach.sec=60});
 Object.assign(TEST,{schoolGrade,schoolGradeL,schoolGrades,teamPrestige,pgPreview,pgGoalSt,pgEnsure,pgSecState,PGR,PG_L,pgFireAt});
+/* ---------- player views: roster rows, player card, depth chart, practice, hub and game markers, offseason steps ---------- */
+const PL_FLAME='<svg class="cpi hot" viewBox="0 0 24 24" width="14" height="14" aria-label="Hot"><path d="M12.5 2c.6 3.6 5 5.7 5 11a5.5 5.5 0 0 1-11 0c0-2.2 1-3.7 2.2-4.8.1 2 .9 3.1 2 3.3C10.3 8.3 10.6 5 12.5 2z" fill="#ff8a3c"/><path d="M12 13c1.5 1.3 2.3 2.4 2.3 3.800a2.3 2.3 0 0 1-4.6 0c0-1.4.9-2.5 2.3-3.800z" fill="#ffd66b"/></svg>';
+const PL_SNOW='<svg class="cpi cold" viewBox="0 0 24 24" width="14" height="14" aria-label="Cold"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9.5 3.5 12 6l2.5-2.500M9.5 20.5 12 18l2.5 2.5" fill="none" stroke="#8fd3ff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const plWd=x=>`<i class="wd" style="--w:${plWear(x)}%" title="Wear ${plWear(x)}"></i>`;
+const plUg=x=>x.ug>0?`<span class="plug">▲${x.ug}</span>`:'';
+const plDtTag=(x,all)=>{const d=plDt(x);return d||all?`<span class="tag ${PL_DTC[d]}">${PL_DT[d]}</span>`:''};
+const plStatus=x=>x.inj>0?`<span class="tag b">Out ${plInjTxt(x)}</span>`:x.wo?'<span class="tag">Week off</span>':x.rs?'<span class="tag">Redshirt</span>':'';
+function plRow(x,dep){const sl=sline(x),k=dep?plOrder(x.p).indexOf(x)+1:0;
+  return `<button class="li pr${dep&&plIsSt(x)?' me':''}" data-a="pl" data-v="${x.i}"><span class="ob" style="--o:${tier(x.o)}">${x.o}</span><div class="grow"><div class="t">${esc(plNm(x))}${plUg(x)}</div><div class="s"><b class="pp">${x.p}${k||''}</b> ${plYr(x)}${sl?' · '+sl:''}</div></div>${plStatus(x)||plDtTag(x)}${plWd(x)}<span class="pg">${grade(x.pt)}</span></button>`}
+let plNoAnim=0;
+function playerSheet(id){const x=S.ros.find(p=>p.i===id);if(!x)return '';const CK={pa:'att',pc:'comp',py:'pass yds',pt:'pass TD',pi:'INT thrown',ra:'carries',ry:'rush yds',rt:'rush TD',rc:'catches',cy:'rec yds',ct:'rec TD',sk:'sacks',di:'INT',ff:'forced fumbles'};
+  const dep=plOrder(x.p).indexOf(x)+1,st=plIsSt(x),sl=sline(x),car=Object.entries(x.c).filter(([k])=>k!=='gp'),t=T(S.u),w=plWear(x),na=plNoAnim?' na':'',ssn=S.ph!=='off',gp=x.gp||0;plNoAnim=0;
+  const canRs=ssn&&!x.rd&&gp<=4&&!(x.inj>0),canWo=ssn&&!(x.inj>0)&&!!uGame();
+  return `<div class="shade${na}" data-a="pl" data-v="${x.i}"></div><div class="psheet${na}" role="dialog" aria-label="Player card"><div class="grab"></div><div class="pch" style="--o:${tier(x.o)}"><div class="pob"><b>${x.o}</b><span>OVR</span></div><div class="grow"><div class="lab">${x.p} · ${plYr(x)} · ${esc(t.ab)}</div><div class="pnm">${esc(x.f)}<br>${esc(x.l)}</div><div class="ptg">${st?'<span class="tag t">Starter</span>':`<span class="tag">Depth #${dep}</span>`}${plDtTag(x,1)}${plStatus(x)}</div></div></div>
+  <div class="trio"><div><b>${grade(x.pt)}</b><span>Potential</span></div><div><b>${x.pt}</b><span>Ceiling</span></div><div><b class="stars" style="font-size:16px">${stars(x.st||1)}</b><span>Recruited</span></div></div>
+  <div class="card plm"><div class="mrow"><span>Wear</span><div class="meter"><i style="width:${Math.max(3,w)}%;background:color-mix(in srgb,#ff4a3d ${w}%,#fff)"></i></div><b>${w}</b></div>
+  <div class="mrow"><span>Growth</span><div class="meter"><i style="width:${x.o>=x.pt?100:x.xp|0}%;background:var(--win)"></i></div><b class="W">${x.ug>0?'+'+x.ug:x.o>=x.pt?'Max':''}</b></div>
+  <p class="mu sm" style="margin:8px 0 0">${x.inj>0?`Injured: out ${x.inj>=20?'for the season':plInjTxt(x)}. `:''}${w>=60?'Heavy wear raises his injury risk. Ease off in practice or give him the week off. ':''}${PL_DT[plDt(x)]} development: ${['grows at a normal pace','grows a little faster','grows fast','grows fastest of all'][plDt(x)]}.${x.rd?' Redshirt year used.':ssn?` Played ${gp} game${gp===1?'':'s'}: ${gp<=4?(x.y===1?'keeps a redshirt at 4 or fewer.':'can redshirt at 4 or fewer.'):'no redshirt this year.'}`:''}</p></div>
+  ${canRs||canWo?`<div style="display:grid;grid-template-columns:repeat(${canRs&&canWo?2:1},minmax(0,1fr));gap:8px;margin-top:10px">${canRs?`<button class="btn sm ${x.rs?'on':''}" data-a="prs" data-v="${x.i}">${x.rs?'Redshirting':'Redshirt'}</button>`:''}${canWo?`<button class="btn sm ${x.wo?'on':''}" data-a="pwo" data-v="${x.i}">${x.wo?'Week off: on':'Week off'}</button>`:''}</div>`:''}
+  <div class="pcs" style="margin-top:12px"><div class="lab">This season</div><p>${sl||'No stats yet this season.'}</p><div class="lab">Career</div><p>${car.length?car.map(([k,v])=>`${v.toLocaleString()} ${CK[k]||k}`).join(', '):'First season with the team.'}</p></div>
+  <button class="btn wide" data-a="pl" data-v="${x.i}">Close</button></div>`}
+function plDepthView(){const f=POS.includes(UI.dpos)?UI.dpos:'QB',ord=plOrder(f),act=plActive(f).slice(0,START[f]),cust=!!(plSt().dc[f]||[]).length;
+  return `<div class="chips">${POS.map(p=>`<button class="chip ${f===p?'on':''}" data-a="dpos" data-v="${p}">${p}${(plSt().dc[p]||[]).length?' •':''}</button>`).join('')}</div>
+  <div class="thd"><span style="width:44px;text-align:center">Slot</span><span class="grow">${START[f]} start at ${f}</span><span>Wear</span><span style="width:44px;text-align:center">Ovr</span></div>
+  <div class="list">${ord.map((x,k)=>`<button class="li pr${act.includes(x)?' me':''}${UI.dsel===x.i?' sel':''}" data-a="dsw" data-v="${x.i}"><span class="dslot">${f}${k+1}</span><div class="grow"><div class="t">${esc(plNm(x))}${plUg(x)}</div><div class="s">${plYr(x)} · ${act.includes(x)?'Starter':plOut(x)?'Unavailable':'Backup'}</div></div>${plStatus(x)||plDtTag(x)}${plWd(x)}<span class="ob" style="--o:${tier(x.o)}">${x.o}</span></button>`).join('')}</div>
+  <p class="mu sm" style="margin:10px 0;text-align:center">${UI.dsel!=null&&ord.some(x=>x.i===UI.dsel)?'Now tap the player to swap him with.':'Tap a player, then tap another to swap them.'} Injured players are skipped and the next man steps in.</p>
+  ${cust?`<button class="btn wide" data-a="dauto" data-v="${f}">Reset ${f} to best overall</button>`:''}`}
+function plPracView(){if(S.ph==='off')return `<div class="card empty"><h3>No practice in the offseason</h3><p class="mu" style="margin:0">Players train on their own. Results show after the season ends, and practice plans return in week 1.</p></div>`;
+  const st=plSt(),inj=S.ros.filter(x=>x.inj>0).sort((a,b)=>b.o-a.o),worn=S.ros.filter(x=>plWear(x)>=45&&!(x.inj>0)).sort((a,b)=>plWear(b)-plWear(a)).slice(0,6),off=S.ros.filter(x=>x.wo),same=st.pr.every(v=>v===st.pr[0])?st.pr[0]:-1;
+  const opt=(gi,v,cur,sub)=>`<button class="opt ${cur===v?'on':''}" data-a="ppl" data-v="${gi}:${v}"><b>${PL_PLAN[v]}</b><span>${sub}</span></button>`;
+  const grp=PL_GRP.map((g,gi)=>{const cur=st.pr[gi],pv=[0,1,2].map(v=>plPreview(gi,v)),c=pv[cur];
+    return `<div class="card prg"><div class="prh"><h3>${g[0]}</h3><span class="mu sm">Starter wear ${c.wear}</span><i class="wd" style="--w:${c.wear}%"></i></div><div class="opts4 o3">${[0,1,2].map(v=>opt(gi,v,cur,pv[v].risk.toFixed(1)+'% risk')).join('')}</div>
+    <div class="mu sm prp">${c.xp?'Growth +'+c.xp:'No growth'} · ${c.rec?'Wear -'+c.rec:'No recovery'}${c.hot?' · '+c.hot+'% hot start':''}${c.cold?' · '+c.cold+'% cold start':''}</div></div>`}).join('');
+  const li=(x,tg)=>`<button class="li pr" data-a="pl" data-v="${x.i}"><span class="ob" style="--o:${tier(x.o)}">${x.o}</span><div class="grow"><div class="t">${esc(plNm(x))}</div><div class="s"><b class="pp">${x.p}</b> ${plYr(x)}</div></div>${tg}${plWd(x)}</button>`;
+  return `<div class="card"><div class="lab">Practice plan · ${esc(phShort())}</div><p class="mu sm" style="margin:6px 0 10px">Full practice grows players fastest and can start them hot, but they do not recover and get hurt more. No practice heals wear and can start them cold. Risk is each starter's chance of injury in the next game.</p>
+  <div class="opts4 o3">${[0,1,2].map(v=>`<button class="opt ${same===v?'on':''}" data-a="ppl" data-v="-1:${v}"><b>${PL_PLAN[v]}</b><span>All groups</span></button>`).join('')}</div></div>${grp}
+  ${inj.length?`<h2>Injury report</h2><div class="list">${inj.map(x=>li(x,plStatus(x))).join('')}</div>`:''}
+  ${off.length?`<h2>Week off</h2><div class="list">${off.map(x=>li(x,'')).join('')}</div>`:''}
+  ${worn.length?`<h2>Most worn</h2><div class="list">${worn.map(x=>li(x,`<span class="mu sm">${plWear(x)}</span>`)).join('')}</div>`:''}
+  <p class="mu sm" style="margin-top:10px;text-align:center">Tap a player to give him the week off or plan a redshirt.</p>`}
+/* hub reminder */
+addSlot('home.mid',()=>{if(S.ph==='off'||!uGame())return '';const st=plSt(),inj=S.ros.filter(x=>x.inj>0).length,sts=POS.flatMap(p=>starters(p)),worn=sts.filter(x=>plWear(x)>=60).sort((a,b)=>plWear(b)-plWear(a)),same=st.pr.every(v=>v===st.pr[0]);
+  const bits=[inj?inj+' injured':'',worn.length?`${worn[0].p} ${esc(worn[0].l)} worn down${worn.length>1?' +'+(worn.length-1):''}`:'',!inj&&!worn.length?'Everyone is fresh':''].filter(Boolean).join(' · ');
+  return `<button class="card plrem" data-a="tv" data-v="prac"><span class="ti">${ico('head',18)}</span><div class="grow"><div class="lab">Practice this week</div><b>${same?PL_PLAN[st.pr[0]]:'Mixed plan'}</b><div class="mu sm">${bits}</div></div>${worn.length?plWd(worn[0]):''}${ico('chev',16)}</button>`});
+/* composure markers in the live game */
+addSlot('game.mid',g=>{if(g.over||!hasU(g))return '';const c=plCp(g),r=roster(g,S.u),ic=v=>plHeat(v)>0?PL_FLAME:plHeat(v)<0?PL_SNOW:'',ln=n=>n.split(' ').slice(1).join(' ')||n;
+  const chip=(lab,n,v,bar)=>`<span class="cpc ${plHeat(v)>0?'hot':plHeat(v)<0?'cold':''}"><span class="cpl">${lab}</span>${n?`<span class="cpn">${esc(n)}</span>`:''}${ic(v)}${bar?`<span class="cpb"><span style="left:${cl(50+v,4,96)}%"></span></span>`:''}</span>`;
+  const out=[],seen={};if(r.QB.id)out.push(chip('QB',ln(r.QB.n),c[r.QB.id]||0,1));
+  for(const [lab,x] of [['RB',r.RB[0]],['WR',r.WR[0]],['WR',r.WR[1]],['WR',r.WR[2]],['TE',r.TE],['RB',r.RB[1]]])if(x.id&&!seen[x.id]&&plHeat(c[x.id]||0)&&out.length<3){seen[x.id]=1;out.push(chip(lab,ln(x.n),c[x.id]))}
+  if(plHeat(c.D||0)&&out.length<3)out.push(chip('DEF','',c.D));
+  return out.length?`<div class="cps">${out.join('')}</div>`:''});
+/* ---------- offseason steps ---------- */
+function plLeaveView(o,nx){const lv=(o.lv||[]).filter(e=>!o.lvd&&plP(e.i)),why=e=>e.k===0?`Pro draft · round ${e.r}`:e.k===1?'Wants to play more':'Wants to win',deps=(o.deps||[]).slice().sort((a,b)=>b.o-a.o);
+  return `<h1>${lv.length?lv.filter(e=>e.s!==1).length+' may leave':'Players leaving'}</h1>
+  ${lv.length?`<div class="card"><div class="lab">Persuasion attempts</div><div style="display:flex;align-items:center;gap:12px;margin-top:6px"><span class="num" style="font-size:36px">${o.pa|0}</span><span class="mu sm">left this offseason. A better coaching reputation earns more. Stars are harder to keep.</span></div></div>
+  <div class="list" style="margin-top:10px">${lv.map(e=>{const p=plP(e.i);return `<div class="li pr"><span class="ob" style="--o:${tier(p.o)}">${p.o}</span><div class="grow"><div class="t">${esc(plNm(p))}</div><div class="s"><b class="pp">${p.p}</b> ${why(e)}</div></div>${e.s===1?'<span class="tag g">Staying</span>':e.s===2?'<span class="tag b">Leaving</span>':`<button class="btn sm pv" data-a="plPers" data-v="${e.i}" ${o.pa>0?'':'disabled'}><b>Persuade</b><span>${e.c}% chance</span></button>`}</div>`}).join('')}</div>
+  <p class="mu sm" style="margin:10px 0 0;text-align:center">Anyone you do not talk into staying is gone when you continue.</p>`:`<div class="card empty"><p class="mu" style="margin:0">${o.lvd&&(o.lv||[]).length?'Decisions are final.':'Nobody else is thinking about leaving early.'}</p></div>`}
+  <h2>${deps.length} gone</h2><div class="list">${deps.map(d=>`<div class="li"><span class="ob" style="--o:${tier(d.o)}">${d.o}</span><div class="grow"><div class="t">${esc(d.n)}</div><div class="s">${d.p} · ${esc(d.why)}</div></div></div>`).join('')||'<div class="li">Nobody</div>'}</div>${nx('Signing day')}`}
+function plTrainView(o,nx){const rows=(o.tr||[]).map(t=>({p:plP(t[0]),b:t[1],a:t[2],f:t[3]})).filter(x=>x.p).sort((x,y)=>(y.a-y.b)-(x.a-x.b)||y.a-x.a),ups=rows.filter(x=>x.f&1).length,tot=rows.reduce((s,x)=>s+x.a-x.b,0);
+  const head=`<div class="card"><div class="gauges">${gauge(o.ovrB,'Before')}${gauge(o.ovrA,'Now')}${gauge(S.ur.off,'Offense')}</div></div>`;
+  if(!o.tr)return `${head}<h2>Biggest jumps</h2><div class="list">${(o.prog||[]).map(p=>`<div class="li"><span class="ob" style="--o:${tier(p.a)}">${p.a}</span><div class="grow"><div class="t">${esc(p.n)}</div><div class="s">${p.p} · was ${p.b}</div></div><span class="res W">+${p.a-p.b}</span></div>`).join('')||'<div class="li">No one improved much</div>'}</div>${nx('Next')}`;
+  return `${head}<div class="card stats3" style="margin:10px 0 12px"><div><b class="W">+${tot}</b><span>Total points</span></div><div><b>${rows.filter(x=>x.a>x.b).length}</b><span>Improved</span></div><div><b class="Gd">${ups}</b><span>Trait ups</span></div></div>
+  <div class="list">${rows.map(x=>{const d=x.a-x.b,p=x.p;return `<div class="li pr"><span class="ob" style="--o:${tier(x.a)}">${x.a}</span><div class="grow"><div class="t">${esc(plNm(p))}</div><div class="s"><b class="pp">${p.p}</b> ${plYr(p)} · was ${x.b}${x.f&2?' · redshirted':''}</div></div>${x.f&1?`<span class="tag ${PL_DTC[plDt(p)]}">▲ ${PL_DT[plDt(p)]}</span>`:plDtTag(p)}<span class="res ${d>0?'W':d<0?'L':'n'} trn">${d>0?'+':''}${d}</span></div>`}).join('')||'<div class="li">No returning players</div>'}</div>${nx('Next')}`}
+function plPosView(o,nx){const mv=plMoves(),left=PL_MVMAX-(o.pm|0),done=(o.mv||[]).map(m=>({p:plP(m[0]),fr:POS[m[1]],d:m[2]})).filter(x=>x.p);
+  return `<h1>Position changes</h1><div class="card"><p class="mu sm" style="margin:0">Move a backup to where the depth chart is thin. He loses a few points learning the spot, and the change can raise or lower his ceiling. <b class="pp">${left} move${left===1?'':'s'} left.</b></p></div>
+  ${done.length?`<h2>Moved</h2><div class="list">${done.map(x=>`<div class="li pr"><span class="ob" style="--o:${tier(x.p.o)}">${x.p.o}</span><div class="grow"><div class="t">${esc(plNm(x.p))}</div><div class="s"><b class="pp">${x.fr} to ${x.p.p}</b> · ceiling ${x.d===1?'rose':x.d===2?'fell':'held'} (${x.p.pt})</div></div><span class="tag ${x.d===1?'g':x.d===2?'b':''}">${x.d===1?'▲':x.d===2?'▼':'='}</span></div>`).join('')}</div>`:''}
+  <h2>Candidates</h2><div class="list">${mv.map(m=>`<div class="li pr"><span class="ob" style="--o:${tier(m.p.o)}">${m.p.o}</span><div class="grow"><div class="t">${esc(plNm(m.p))}</div><div class="s"><b class="pp">${m.p.p} to ${m.to}</b> · ${m.o} ovr, ${m.to}${m.rk}</div></div><button class="btn sm" data-a="plMv" data-v="${m.p.i}" ${left>0?'':'disabled'}>Move</button></div>`).join('')||'<div class="li">No one is a natural fit to move this year</div>'}</div>${nx('Next')}`}
+function plCutView(o,nx){const pend=o.lvd?0:(o.lv||[]).filter(e=>e.s!==1&&plP(e.i)).length,n=S.ros.length-pend,over=Math.max(0,n-PL_MAX),cut=over?plCuttable().slice(0,14):[];
+  return `<h1>${over?'Cut '+over+' to reach the limit':'Roster is set'}</h1><div class="card stats3" style="margin:0 0 12px"><div><b>${n}</b><span>Players</span></div><div><b>${PL_MAX}</b><span>Roster limit</span></div><div><b class="${over?'L':'W'}">${over}</b><span>Over</span></div></div>
+  ${over?`<div class="list">${cut.map(p=>`<div class="li pr"><span class="ob" style="--o:${tier(p.o)}">${p.o}</span><div class="grow"><div class="t">${esc(plNm(p))}</div><div class="s"><b class="pp">${p.p}</b> ${plYr(p)} · ${grade(p.pt)} potential</div></div>${plDtTag(p)}<button class="btn sm" data-a="plCt" data-v="${p.i}">Cut</button></div>`).join('')}</div><p class="mu sm" style="margin:10px 0 0;text-align:center">If you continue while over the limit, the staff cuts the lowest-rated players for you.</p>`:`<div class="card empty"><p class="mu" style="margin:0">You are at or under the ${PL_MAX}-man limit. Walk-ons fill any position that is short.</p></div>`}${nx('Next')}`}
+OFFSEQ[OFFSEQ.findIndex(x=>x.k===1)]={n:'Players leaving',k:1,id:'leave',f:plLeaveView};
+OFFSEQ[OFFSEQ.findIndex(x=>x.k===3)]={n:'Training results',k:3,id:'train',f:plTrainView};
+OFFSEQ.splice(OFFSEQ.findIndex(x=>x.k===3)+1,0,{n:'Position changes',id:'pos',f:plPosView},{n:'Roster cuts',id:'cuts',f:plCutView});
+/* ---------- actions ---------- */
+const plRe=()=>{save();render()};
+ACT.tv=v=>{UI.tab='team';UI.tv=v;UI.open=null;UI.dsel=null;UI.anim=1;render();const m=document.getElementById('main');if(m)m.scrollTop=0};
+ACT.dpos=v=>{UI.dpos=v;UI.dsel=null;render()};
+ACT.dsw=v=>{const id=+v,x=plP(id);if(!x)return;const a=UI.dsel!=null&&plP(UI.dsel);
+  if(!a||a.p!==x.p){UI.dsel=id;render();return}if(a===x){UI.dsel=null;render();return}
+  const ord=plOrder(x.p).map(p=>p.i),i=ord.indexOf(a.i),j=ord.indexOf(id);[ord[i],ord[j]]=[ord[j],ord[i]];plSt().dc[x.p]=ord;UI.dsel=null;calcUR();plRe()};
+ACT.dauto=v=>{delete plSt().dc[v];UI.dsel=null;calcUR();plRe()};
+ACT.ppl=v=>{const [g,p]=String(v).split(':').map(Number);plSetPlan(g,p);plRe()};
+ACT.prs=v=>{const x=plP(v);if(!x||x.rd)return;x.rs=x.rs?0:1;plNoAnim=1;calcUR();plRe()};
+ACT.pwo=v=>{const x=plP(v);if(!x||x.inj>0)return;x.wo=x.wo?0:1;plNoAnim=1;calcUR();plRe()};
+ACT.plPers=v=>{const r=plPersuade(v),p=plP(v);plRe();if(r>=0&&p)toast(r?`${p.f} ${p.l} is staying`:`${p.f} ${p.l} has made up his mind`)};
+ACT.plMv=v=>{const m=plMove(v);plRe();if(m)toast(`${m.p.l} moves to ${m.to}. Ceiling ${m.d>0?'rose':m.d<0?'fell':'held'}.`)};
+ACT.plCt=v=>{if(plCut(v)){calcUR();S.off.ovrA=ovr(S.u)}plRe()};
+/* Continue in the offseason: lock in who left once you pass that screen, trim to the limit when leaving the cut screen. */
+ACT.next=()=>{const o=S.off;if(!o)return;const cur=OFFSEQ[o.step]||{},li=OFFSEQ.findIndex(x=>x.id==='leave');if(li>=0&&o.step>=li)plOffLeave();
+  if(cur.id==='cuts'){const n=plTrim();if(n&&typeof document!=='undefined')toast(`Staff cut ${n} player${n>1?'s':''} to reach ${PL_MAX}`)}
+  o.step=Math.min(o.step+1,OFFSEQ.length-1);UI.anim=1;save();render();const m=typeof document!=='undefined'&&document.getElementById('main');if(m)m.scrollTop=0};
+Object.assign(TEST,{playerSheet,plDepthView,plPracView,plLeaveView,plTrainView,plPosView,plCutView});
 /* ---------- coach: archetypes, XP and levels, ability tree, game-day edge ----------
    S.coach adds: arc (archetype key, v1 saves default 'mot' = Motivator), xp, ab {abilityKey: tiers bought}, tc (top-10 classes), oc/dc (62-carousel).
    Public API: coachFx(k) value of ability k at its current tier (0 when not owned), e.g. coachFx('visit')=.3 means visits +30%;
