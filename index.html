@@ -990,7 +990,7 @@ function spend(p,h){if(S.hrs<h)return 'Not enough hours left this week.';if((p.h
 function rcScout(p){if(!p||p.sc>=3)return '';const e=spend(p,10);if(e)return e;p.sc++;return ''}
 function rcOffer(p){if(!canTalk(p)||p.of)return '';if(offersOut()>=maxOffers())return 'No scholarship offers left. Pull one or land a commit first.';const e=spend(p,5);if(e)return e;p.of=1;p.ui+=8*rMult(p);return ''}
 /* Weekly plan: contact type c (0..3) and pitch type s (0..2). Hours are reserved now and every following week. */
-function rcPlan(p,c,s){if(!canTalk(p))return 'He is not talking to you.';if(s&&p.stg<1)return 'You can pitch once you make his Top 5.';
+function rcPlan(p,c,s){if(!canTalk(p))return 'He is not talking to you.';if(!p.b&&(c||s)){const e=rcAdd(p);if(e)return e}if(s&&p.stg<1)return 'You can pitch once you make his Top 5.';
   const old=p.ac?planH(p):0,nw=CON[c].h+(s?PIT[s].h:0),d=nw-old;
   if(d>0&&S.hrs<d)return 'Not enough hours left this week.';if((p.hw|0)-old+nw>RCAP)return `Max ${RCAP} hours a week on one player.`;
   S.hrs-=d;p.hw=Math.max(0,(p.hw|0)+d);p.pc=c;p.pp=s;p.ac=nw?1:0;return ''}
