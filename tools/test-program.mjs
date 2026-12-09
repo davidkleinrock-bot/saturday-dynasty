@@ -37,6 +37,6 @@ const views=T=>{for(const s of ['coach','school','hist','set']){T.UI.pseg=s;T.vi
  for(const j of [mid,off]){const nu=boot('../index.html');nu.store['saturday-dynasty-v1']=j;const T=nu.T;T.S=T.loadLocal();const S=T.S;
   ok(S.coach.xp>=0&&S.coach.lvl>=1&&S.coach.ar&&S.set&&S.bud&&S.ad&&S.gh.length,'v1 upgrade fields '+JSON.stringify([S.coach,!!S.set,!!S.bud,!!S.ad,S.gh]));ok(S.ph==='off'?S.ad.g.length===0:S.ad.g.length===3,'v1 goals by phase');
   const again=JSON.stringify(S);T.upgradeSave(S);ok(JSON.stringify(S)===again,'upgrade idempotent');views(T);
-  for(let i=0;i<60;i++)step(T);ok(S.ad.g.length===3,'v1 save plays into a new season with goals');views(T)}
+  for(let i=0;i<60;i++)step(T);ok(S.ad.g.length===3&&S.T.every(t=>t.adt>=0),'v1 save plays into a new season with goals, every school has an AD');views(T)}
 }
 console.log('program tests OK');

@@ -97,7 +97,7 @@ function goalStat(g,F){const u=S.u,rc=recs()[u],gp=Math.max(1,rc.w+rc.l),fin=!!F
     case'win':tx=`Win ${g.n} games`;pr=`${rc.w}/${g.n}`;st=rc.w>=g.n?1:fin?-1:0;break;
     case'riv':{const r=T(u).riv;tx=`Beat ${r!=null?T(r).n:'your rival'}`;st=ad.rv||(fin?-1:0);pr=st>0?'Won':st<0?'Lost':'Pending';break}
     case'rk':tx=`Finish in the top ${g.n}`;pr=rk<=25?'#'+rk:'NR';st=fin?(rk<=g.n?1:-1):0;break;
-    case'conf':tx=`Win the ${CONF[T(u).cf]||'conference'}`;st=post?((S.cch||[]).includes(u)?1:-1):0;pr=st>0?'Champs':st<0?'Missed':'Pending';break;
+    case'conf':tx=`Win the ${cfn(T(u).cf)}`;st=post?((S.cch||[]).includes(u)?1:-1):0;pr=st>0?'Champs':st<0?'Missed':'Pending';break;
     case'po':tx='Make the playoff';st=post?((S.seed||[]).includes(u)?1:-1):0;pr=st>0?'In':st<0?'Out':'Pending';break;
     case'bowl':tx='Reach the postseason';st=post?(inPost()?1:-1):0;pr=st>0?'In':st<0?'Out':rc.w+' wins';break;
     case'cls':{const cr=F&&F.cls?F.cls:clsRankNow();tx=`Sign a top-${g.n} class`;pr='#'+cr;st=fin?(cr<=g.n?1:-1):0;break}
@@ -125,14 +125,14 @@ on('newSeason',()=>{const c=S.coach;c.sx=0;for(const t of S.T)t.adt??=adtFor(t);
   if(!S.bud||S.bud.g!==S.yr)budgetYear();if(!S.ad||S.ad.y!==S.yr||S.ad.sid!==S.u)S.ad=newAD();
   if(!S.gh.length)S.gh.push({y:S.yr-1,sid:S.u,v:gradeSnap(S.u)})});
 on('userGameDone',(gm,g,won)=>{const c=S.coach,op=oth(gm,S.u),rk=S.rk[op]||99,my=S.rk[S.u]||99,A=ADT[adtOf(S.u)]||ADT[1];let x,d;
-  if(won){x=30+(rk<=25?25:0)+(rk<=10?15:0)+(gm.rv?30:0)+(S.ph==='reg'?0:S.ph==='ccg'?60:gm.n?60:S.ph==='po3'?150:80);d=1+(rk<=25?1:0)+(gm.rv?2:0)}
+  if(won){x=30+(rk<=25?25:0)+(rk<=10?15:0)+(gm.rv?30:0)+(S.ph==='reg'?0:S.ph==='ccg'?60:S.ph==='po3'||S.ph==='p4'?150:gm.b||(S.ph==='po1'&&gm.n)?60:80);d=1+(rk<=25?1:0)+(gm.rv?2:0)}
   else{x=8;d=-((gm.rv?2:0)+(my<=25&&rk>25?1:0)+(A.loss>1?1:0))}
   if(gm.rv&&S.ad)S.ad.rv=won?1:-1;
   c.sec=cl(c.sec+d,0,100);const n=addXP(x,won?'Win vs '+T(op).n:'Loss vs '+T(op).n);if(S.lastRes)S.lastRes.xp=n;
   if(S.ad&&!S.ad.warn&&hotSeat()){S.ad.warn=1;news(`Hot seat: athletic director ${esc(adName(S.u))} is unhappy with the direction at ${tn(S.u)}.`)}});
 on('roundDone',()=>{const ad=S.ad;if(!ad)return;
   if(typeof commits==='function'){let x=0;for(const p of commits())if(!ad.cm.includes(p.i)){ad.cm.push(p.i);x+=8*(p.st||2)}if(x)addXP(x,'Recruiting commits')}
-  if(S.ph==='reg'&&S.wk===5&&!ad.mid&&ad.sid===S.u){ad.mid=1;const gs=adGoals(),ok=gs.filter(x=>x.st>=0).length;news(`Midseason check-in: AD ${esc(adName(S.u))} is ${S.coach.sec>=60?'pleased':S.coach.sec>=35?'watching closely':'losing patience'}. ${ok}/${gs.length} goals on track.`)}});
+  if(S.ph==='reg'&&S.wk===6&&!ad.mid&&ad.sid===S.u){ad.mid=1;const gs=adGoals(),ok=gs.filter(x=>x.st>=0).length;news(`Midseason check-in: AD ${esc(adName(S.u))} is ${S.coach.sec>=60?'pleased':S.coach.sec>=35?'watching closely':'losing patience'}. ${ok}/${gs.length} goals on track.`)}});
 on('endSeason',o=>{const c=S.coach;
   if(o.cc)addXP(120,'Conference title');if(o.champ===S.u)addXP(250,'National title');
   if(o.clsRank<=5)addXP(140,'Top-5 recruiting class');else if(o.clsRank<=10)addXP(90,'Top-10 recruiting class');else if(o.clsRank<=25)addXP(45,'Top-25 recruiting class');
