@@ -2,10 +2,10 @@
 const GAB={win:'Win',trad:'Trad',pro:'Pro',brand:'Brand',atm:'Atmos',fac:'Facil',aca:'Acad',camp:'Campus',conf:'Conf',cpres:'Coach',stab:'Stable'};
 const AIC={rec:'recruit',mot:'megaphone',tac:'list',mag:'eye',big:'rank',arc:'legacy'};
 const FXA={recruitHours:0,visit:0,recruitPitch:0,growth:1,growthYoung:1,injury:1,gameOff:2,gameRun:2,gamePass:2,gameDef:3,gameDefRun:3,gameDefPass:3,composure:4,rivalry:4,post:4,budget:5,security:5,xp:5};
-const gcol=v=>v>=81?'#5be38f':v>=71?'#7fd3ff':v>=60?'#c3d0c9':'#ff9b8f';
+const gcol=v=>({A:'#5be38f',B:'#7fd3ff',C:'#c3d0c9',D:'#ff9b8f'})[gradeLetter(v)[0]];
 const adTag=tp=>`<span class="tag ${tp===2?'b':tp===0?'g':''}">${(ADT[tp]||ADT[1]).n}</span>`;
 function setRows(st,a){const row=(k,lab,h,opts)=>`<div class="srow"><div class="lab">${lab}</div><div class="seg">${opts.map(([v,n])=>`<button class="${st[k]===v?'on':''}" data-a="${a}" data-v="${k}:${v}">${n}</button>`).join('')}</div><p class="mu sm">${h}</p></div>`;
-  return row('diff','Difficulty',(DIFF[st.diff]||DIFF[1]).h,DIFF.map((d,i)=>[i,d.n]))+row('clk','Quarter length','Live games only. Shorter quarters run the clock faster.',CLK.map((c,i)=>[i,c.n]))
+  return row('diff','Difficulty',(DIFF[st.diff]||DIFF[1]).h,DIFF.map((d,i)=>[i,d.n]))+row('clk','Quarter length','Live games only. Quick and Rapid run an accelerated clock, so games take fewer plays.',CLK.map((c,i)=>[i,c.n]))
    +row('fire','Coach firing',st.fire?'Miss the AD\'s firm goals and you can be let go (never after year one).':'Your job is safe no matter what.',[[1,'On'],[0,'Off']])
    +row('portal','Transfer portal cap','Most incoming transfers a school can add each offseason.',PORT)+row('prog','Coach progression','How fast your coach earns XP.',PSPD)}
 function goalRows(gs){return gs.length?`<div class="goals">${gs.map(g=>`<div class="gl ${g.st>0?'ok':g.st<0?'no':''}"><i>${g.st>0?'✓':g.st<0?'✕':''}</i><span class="grow"><b>${esc(g.tx)}</b><span class="${g.f?'':'Gd'}">${g.f?'Firm':'Stretch'}</span></span><em>${esc(g.pr)}</em></div>`).join('')}</div>`:'<p class="mu sm" style="margin:8px 0 0">New goals arrive with the new season.</p>'}
@@ -48,10 +48,10 @@ function radarSVG(){const ab=S.coach.ab||{},n=AX.length,cx=160,cy=124,R=80,ar=(A
   <polygon points="${poly(i=>R*av[i])}" fill="none" stroke="var(--gold)" stroke-dasharray="4 3" stroke-opacity=".7"/>
   <polygon points="${poly(i=>R*Math.max(.05,hv[i][0]/hv[i][1]))}" style="fill:var(--tc);fill-opacity:.5;stroke:var(--tc2);stroke-width:2"/>
   ${AX.map((a,i)=>{const [x,y]=pt(i,R+24);return `<text x="${x}" y="${y-2}" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="12" letter-spacing=".5" fill="#f2f6f3">${a.toUpperCase()}</text><text x="${x}" y="${y+11}" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="11" fill="#97aba1">${hv[i][0]}/${hv[i][1]}</text>`}).join('')}</svg>`}
-function coachSeg(){const c=S.coach,l=c.lvl||1,a=xpAt(l),b=xpAt(l+1),pc=cl((c.xp-a)/(b-a)*100,0,100),A=ARCH[c.ar]||ARCH.mot,ini=esc(String(c.n||'C').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()),ab=c.ab||{};
+function coachSeg(rc){const c=S.coach,l=c.lvl||1,a=xpAt(l),b=xpAt(l+1),pc=cl((c.xp-a)/(b-a)*100,0,100),A=ARCH[c.ar]||ARCH.mot,ini=esc(String(c.n||'C').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()),ab=c.ab||{};
   return `<div class="card"><div class="coach"><div class="av">${ini}</div><div style="flex:1;min-width:0"><div class="lab">Head coach · ${esc(REG[c.rg]||'')}</div><h3 style="font-size:26px;margin:4px 0 6px">${esc(c.n)}</h3><span class="tag t">${A.n}</span> <span class="tag">Level ${l}</span></div></div>
   <div class="mrow"><span>XP</span><div class="meter y"><i style="width:${pc}%"></i></div><b>${l+1}</b></div><div class="mu sm" style="margin-top:4px">${(c.xp-a).toLocaleString()} / ${(b-a).toLocaleString()} XP to level ${l+1}${c.sx?` · +${c.sx} this season`:''}</div>
-  <div class="stats3"><div><b>${c.w}-${c.l}</b><span>Career</span></div><div><b class="Gd">${c.nt}</b><span>Natl titles</span></div><div><b>${c.cc}</b><span>Conf titles</span></div></div>
+  <div class="stats3"><div><b>${c.w+(S.ph!=='off'?rc[S.u].w:0)}-${c.l+(S.ph!=='off'?rc[S.u].l:0)}</b><span>Career</span></div><div><b class="Gd">${c.nt}</b><span>Natl titles</span></div><div><b>${c.cc}</b><span>Conf titles</span></div></div>
   <div class="mrow"><span>Reputation</span><div class="meter"><i style="width:${c.rep}%"></i></div><b>${c.rep}</b></div><div class="mrow"><span>Job security</span><div class="meter ${c.sec<30?'r':''}"><i style="width:${c.sec}%"></i></div><b>${c.sec}</b></div></div>
   <h2>Ability tree <span class="tag ${c.cp>0?'y':''}" style="margin-left:auto">${c.cp} coach pt${c.cp===1?'':'s'}</span></h2><div class="card">${radarSVG()}<p class="mu sm" style="margin:4px 0 0;text-align:center">Filled: your abilities. Dashed: your archetype's strengths. Earn a point each level.</p></div>
   ${AX.map((x,i)=>`<div class="abg"><div class="lab">${x}</div>${ABIL.filter(z=>z.c===i).map(z=>{const t=ab[z.k]||0,mx=t>=z.max,can=!mx&&c.cp>0;return `<div class="abr"><div class="grow"><div class="t">${z.n}</div><div class="s">${z.h} per tier</div><div class="pips">${Array.from({length:z.max},(_,j)=>`<i class="${j<t?'on':''}"></i>`).join('')}</div></div><button class="btn sm ${can?'pri':''}" data-a="ab" data-v="${z.k}" ${can?'':'disabled'} aria-label="Upgrade ${z.n}">${mx?'Max':ico('plus',18)}</button></div>`}).join('')}</div>`).join('')}
@@ -118,7 +118,7 @@ const PCSS=`.sus{display:flex;gap:6px;margin:14px 0 0}.sus button{flex:1;min-hei
 .pk{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:14px;background:linear-gradient(110deg,color-mix(in srgb,var(--c) 32%,var(--pn2)),var(--pn) 65%);border:1px solid var(--ln);text-align:left;min-height:64px}
 .pk:active{transform:scale(.98)}.pk.on{border-color:#fff;box-shadow:0 0 0 2px #fff}.pk .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .pk .t{font:800 19px/1 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pk .pg{display:flex;gap:8px;font:700 11px/1 var(--d);text-transform:uppercase;letter-spacing:.05em;color:var(--mu);white-space:nowrap}.pk .pg b{font-size:14px}
+.pk .pg{display:flex;gap:8px;font:700 11px/1 var(--d);text-transform:uppercase;letter-spacing:.05em;color:var(--mu);white-space:nowrap}.pk .pg b{font-size:14px}.pk .pg>span{flex:none}
 .pk .pr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font:700 10px/1 var(--d);text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}.pk .pr b{font:800 22px/1 var(--d);color:var(--ink)}
 #pkd{margin:0}#pkd .grades{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:4px}
 .sheet.two{display:flex;gap:8px}.sheet.two>.btn:first-child{flex:none;min-height:60px}

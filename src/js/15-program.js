@@ -38,7 +38,7 @@ const ABIL=[
   {k:'pol',c:5,n:'Politician',h:'The AD forgives 10% more of a bad year',max:3,fx:{security:.1}},
   {k:'media',c:5,n:'Media Darling',h:'+5% coach XP',max:4,fx:{xp:.05}}];
 const DIFF=[{n:'Rookie',h:'Your team plays a bit above its ratings',e:3},{n:'Starter',h:'A fair fight every week',e:0},{n:'All-League',h:'Opponents play up to you',e:-2.5},{n:'Legend',h:'Every Saturday is a war',e:-5}];
-const CLK=[{n:'15 min',m:1},{n:'10 min',m:1.5},{n:'6 min',m:2.5}];
+const CLK=[{n:'Full',m:1},{n:'Quick',m:1.5},{n:'Rapid',m:2.5}];
 const PORT=[[0,'Off'],[3,'3'],[6,'6'],[10,'10'],[99,'No cap']],PSPD=[[1,'Normal'],[1.25,'1.25x'],[1.5,'1.5x']];
 const SET0={diff:1,clk:0,fire:1,portal:6,prog:1};
 const ADT=[{n:'Patient',h:'Gives a rebuild time',thr:10,loss:1},{n:'Balanced',h:'Wants steady progress',thr:15,loss:1.5},{n:'Impatient',h:'Wants to win now',thr:22,loss:2.1}];
@@ -101,8 +101,8 @@ function goalStat(g,F){const u=S.u,rc=recs()[u],gp=Math.max(1,rc.w+rc.l),fin=!!F
     case'po':tx='Make the playoff';st=post?((S.seed||[]).includes(u)?1:-1):0;pr=st>0?'In':st<0?'Out':'Pending';break;
     case'bowl':tx='Reach the postseason';st=post?(inPost()?1:-1):0;pr=st>0?'In':st<0?'Out':rc.w+' wins';break;
     case'cls':{const cr=F&&F.cls?F.cls:clsRankNow();tx=`Sign a top-${g.n} class`;pr='#'+cr;st=fin?(cr<=g.n?1:-1):0;break}
-    case'ppg':tx=`Score ${g.n}+ points a game`;pr=(rc.pf/gp).toFixed(1);st=fin?(rc.pf/gp>=g.n?1:-1):0;break;
-    case'pa':tx=`Allow under ${g.n} points a game`;pr=(rc.pa/gp).toFixed(1);st=fin?(rc.pa/gp<g.n?1:-1):0;break;
+    case'ppg':tx=`Score ${g.n}+ points a game`;pr=rc.w+rc.l?(rc.pf/gp).toFixed(1):'–';st=fin?(rc.pf/gp>=g.n?1:-1):0;break;
+    case'pa':tx=`Allow under ${g.n} points a game`;pr=rc.w+rc.l?(rc.pa/gp).toFixed(1):'–';st=fin?(rc.pa/gp<g.n?1:-1):0;break;
     case'fac':tx='Upgrade the facilities';st=S.bud&&S.bud.by.fac?1:fin?-1:0;pr=st>0?'Done':'Open';break}
   if(g.r!=null&&!F)st=g.r;
   return{k:g.k,f:g.f,tx,pr,st}}
