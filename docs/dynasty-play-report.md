@@ -402,3 +402,33 @@ Missouri State to Tennessee (CFB 26, GamingTrend). Started as Missouri State's o
 What these share: players write their own story on top of the game. They rename players after legends, set house rules, invent media coverage, and remember specific scores years later.","complete":true},"frame":{"slug":"614e3523-e255-4b2e-a31c-1ddb8d8207bc","url":"https://claude.ai/artifact/D1uopnBmDwG2YbDmbcKhSs","artifactUrl":"https://claude.ai/artifact/D1uopnBmDwG2YbDmbcKhSs"}}
 
 This doc takes suggestions. Rewording what is already here ("tighten", "improve", "review", "clean up", "this is clunky") → lay the changes in the doc as suggestions: guide( items = ["topic.index", "topic.suggestions"] ) first. Small fixes met on the way (a typo) go in as suggestions with them. The same when asked to suggest, propose or mark up, when the person wants to look before it goes in, and for a question that invites changes ("Any suggestions?", "What would you change?"): suggestions in the doc on this reply, not a list in chat and not comments. An ask for only an exact fix (a typo, a stated fact), new content, a delete or a move → save the edit as usual; the same in a doc you made in this chat, for a rewrite of the whole doc, when told to edit directly, and on an unattended run. While the person is in Suggesting mode, lay it as a suggestion. The person tells you in chat to go ahead with suggestions you laid on an earlier reply ("go ahead", "do the second one") → accept the ones they mean (topic.suggestions), rather than write the change again. Any other question about the doc → answer in chat.
+
+Why people keep playing, and what makes them stop
+The hooks: the climb (coordinator at a small school, then a small head job, then a power program); recruiting as a slow payoff (a year-one class starts in year three); turnover (rosters churn every year); a real rebuild (NIL budgets and facilities mean a small school can't be turned around in three or four seasons); rivalries and history (rivalry trophies, a Trophy Room, records); small touches (helmet stickers piling up, shadows lengthening through the season, a top-award ceremony for your player, renaming a freshman after a legend); friends.
+What players add themselves: house rules when it gets too easy (caps on recruits by stars, a quota of five- and four-stars per class, no hard sell, a locked board after preseason, a net limit of four transfers, skipping the recruiting skill tree).
+What makes them stop: sim results that feel random; rankings that don't reward big wins; bugs (polls that don't drop losing teams, a "#0" team in the ticker, wrong names, a star vanishing because of hidden wear); odd behavior at a powerhouse (every QB transferring over playing time); going stale (no year-to-year career stats, playbooks that play alike, dull coordinators, repeated commentary); a season cap; hidden traps (position changes silently changing ceilings); talent imbalance; slow menus and too many recap screens between weeks.
+
+What this means for Saturday Dynasty
+Saturday Dynasty is an original 2D phone game, so it can't match console graphics, licensed audio or real schools. But most of what makes console Dynasty feel the way it does is structure and moments, not graphics, and those can be built in our own way. Any build stays original: no EA or "College Football" names, no school nicknames, logos or marks, and our own screens and art.
+The loop to match:
+1. A weekly hub where the next game, the weather, your record and rank and any to-do badges are in one place.
+2. A short pre-week step: set practice intensity for tired players, spend recruiting hours.
+3. The game itself, with atmosphere scaled to how big it is.
+4. A run of results: XP, polls, school grades, recruiting movement.
+5. A real offseason in order: carousel, players leaving, portal, signing day, training results.
+Features worth building, roughly in order of impact:
+- Recruiting funnel with stages: Open, Top 5, Top 3, Verbal, Committed, with lockouts and flips. Hidden motivations and a dealbreaker per recruit, revealed by scouting. Gems and busts, with the development trait revealed on signing day.
+- Visits tied to home games, where a win or loss swings the recruit, and pairs at matching positions help each other.
+- School grades that move with results, rolling up into a star prestige that sets recruiting hours.
+- Wear and practice: a simple wear meter per key player and a Full, Limited or Rest choice each week.
+- Composure: players start hot or cold, swing during games, and a crowd meter rattles road teams.
+- Rivalry weeks with a trophy, a trophy room and series history.
+- Athletic director goals with job security and a hot seat, and a coaching carousel to climb.
+- Postseason as an event: a weekly Top 25 reveal and a bracket reveal, the two things console players ask for most and still don't have.
+- A Training Results screen after the offseason and an awards night.
+- Records and history: season and career records, a coach legacy page.
+Things to avoid:
+- Too many recap screens between weeks; combine them into one swipeable recap.
+- Sim results and rankings that feel random; keep them tied to ratings and results.
+- Paid or timer-gated progression.
+- Ratings ceilings that change silently.
