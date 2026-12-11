@@ -24,7 +24,7 @@ export function balance(T,N,chk){const S=T.S,ids=S.T.map(t=>t.id).filter(i=>i!==
   // 6. composure: it moves during a game, and a big sustained swing is worth a few points, not the game
   {const run=(pin)=>{let m=0,n=0,abs=0,rat=0,pl=0,ext=0;const M=Math.round(N/5);
       for(let i=0;i<M;i++){const op=ids[i%ids.length],so=save(op);set(u,76,76);set(op,76,76);const home=i%2,g=T.newGame(home?u:op,home?op:u,true);let c=0;
-        while(!g.over&&c++<900){if(pin){g.cmp={[u]:pin,[op]:-pin}}T.play(g,T.autoOff(g),T.autoDef(g));if(!pin&&g.cmp){abs+=Math.abs(g.cmp[u]);if(g.cmp[u]<=-35||g.cmp[op]<=-35)rat++;ext=Math.max(ext,Math.abs(g.cmp[u]),Math.abs(g.cmp[op]));pl++}}
+        while(!g.over&&c++<900){if(pin){g.cmp={[u]:pin,[op]:-pin}}T.play(g,T.autoOff(g),T.autoDef(g));if(!pin&&g.cmp){abs+=Math.abs(g.cmp[u]);if(g.cmp[u]<=-40||g.cmp[op]<=-40)rat++;ext=Math.max(ext,Math.abs(g.cmp[u]),Math.abs(g.cmp[op]));pl++}}
         set(op,so.off,so.def);m+=g.s[u]-g.s[op];n++}
       return{m:m/n,abs:abs/Math.max(1,pl),rat:rat/Math.max(1,pl),ext}};
     const base=run(0),hi=run(45),lo=run(-45),swing=(hi.m-lo.m)/2;

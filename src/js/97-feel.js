@@ -23,7 +23,7 @@ function flFill(g){if(g.cmp)return g;g.cmp={[g.h]:0,[g.a]:0};
   try{if(hasU(g)&&!g.bx[g.h].pl&&!g.bx[g.a].pl&&S.ros){let s=0;for(const p of['QB','RB','WR','OL','DL','LB','CB','S'])for(const x of starters(p))s+=x.hc||0;g.cmp[S.u]=cl(s*2,-12,12)}}catch(e){}
   return g}
 function flShift(g,id,v){if(!g.cmp||!v)return;const ep=g.tier===2?1.35:1,cn=g.cn||0;
-  if(v<0){if(id!==g.h&&cn>0)v*=1+.6*cn*ep;if(id===S.u)v*=1-flSteady()}else if(id===g.h&&cn>0)v*=1+.25*cn*ep;
+  if(v<0){if(id!==g.h&&cn>0)v*=1+.45*cn*ep;if(id===S.u)v*=1-flSteady()}else if(id===g.h&&cn>0)v*=1+.25*cn*ep;
   g.cmp[id]=Math.round(cl(g.cmp[id]+v,-100,100)*10)/10}
 const flFs=(g,o)=>{if(!g.cmp||!hasU(g))return 1;const c=g.cmp[o]/100;return 1+Math.max(0,-c)*.8-Math.max(0,c)*.3};
 function flPre(g,o,d,oc,G){const fo=flGT(g,o),fd=flGT(g,d);
@@ -53,32 +53,35 @@ function flPost(g,G,x){if(!hasU(g))return;flFill(g);const o=G.pos,d=oth(g,o),C=g
   g.mom=Math.round(cl((C[g.h]-C[g.a])/2,-100,100));
   if(g.quiet||g.over)return;
   for(const[id,was]of[[o,w0],[d,w1]]){const now=C[id];
-    if(was>-35&&now<=-35)lg(g,`${T(id).ab} look rattled${id!==g.h&&g.cn>=.55?'. The crowd smells it':''}.`);
-    else if(was<35&&now>=35)lg(g,`${T(id).ab} are playing with real confidence now.`);
-    else if(was<=-35&&now>-20)lg(g,`${T(id).ab} have settled down.`)}}
-const flWord=c=>c<=-60?'Shaken':c<=-35?'Rattled':c<=-15?'Tight':c<15?'Steady':c<35?'Confident':c<60?'Locked in':'Rolling';
+    if(was>-40&&now<=-40)lg(g,`${T(id).ab} look rattled${id!==g.h&&g.cn>=.55?'. The crowd smells it':''}.`);
+    else if(was<40&&now>=40)lg(g,`${T(id).ab} are playing with real confidence now.`);
+    else if(was<=-40&&now>-22)lg(g,`${T(id).ab} have settled down.`)}}
+const flWord=c=>c<=-60?'Shaken':c<=-40?'Rattled':c<=-15?'Tight':c<15?'Steady':c<40?'Confident':c<60?'Locked in':'Rolling';
 // The scorebug meter: one tug-of-war bar, home side right. Replaces the old display-only momentum bar.
 function flMeter(g){flFill(g);const C=g.cmp,h=C[g.h],a=C[g.a],m=cl((h-a)/2,-100,100),mt=T(m>=0?g.h:g.a),mw=Math.min(50,Math.abs(m)/1.1).toFixed(1);
-  const lo=h<a?g.h:g.a,hi=h<a?g.a:g.h,ab=id=>esc(T(id).ab),rat=C[lo]<=-35,hot=rat||C[hi]>=35;
-  const who=rat?ab(lo)+' '+flWord(C[lo]).toLowerCase():C[hi]>=35?ab(hi)+' '+flWord(C[hi]).toLowerCase():Math.abs(m)>=8?ab(m>0?g.h:g.a)+' steadier':'Even';
+  const lo=h<a?g.h:g.a,hi=h<a?g.a:g.h,ab=id=>esc(T(id).ab),rat=C[lo]<=-40,hot=rat||C[hi]>=40;
+  const who=rat?ab(lo)+' '+flWord(C[lo]).toLowerCase():C[hi]>=40?ab(hi)+' '+flWord(C[hi]).toLowerCase():Math.abs(m)>=8?ab(m>0?g.h:g.a)+' steadier':'Even';
   return `<div class="momb fl-cmp ${hot?'roll':''} ${rat?'fl-rat':''}" aria-label="Composure: ${ab(g.a)} ${flWord(a)}, ${ab(g.h)} ${flWord(h)}"><span class="mlab">Composure</span><div class="mtr" style="color:${esc(vis(mt))}"><i style="${m>=0?'left:50%;transform-origin:left':'right:50%;transform-origin:right'};width:${mw}%;background:currentColor"></i><em></em></div><span class="mwho">${who}</span></div>`}
 // Coaching notes for the rotating info card on the play-call screen.
 function flInfo(g){const u=S.u,op=oth(g,u),out=[];flFill(g);const cu=g.cmp[u],co=g.cmp[op],ab=id=>esc(T(id).ab),road=g.h!==u&&g.cn>0;
   if(flGT(g,u)>0)out.push(['heart','Starters resting','Up big, so the second string is in. Keep it on the ground, run the clock and get everyone home healthy.']);
   else if(flGT(g,op)>0)out.push(['heart','Their backups are in',`${ab(op)} have pulled starters and are running the clock. Yards come easier now.`]);
-  if(cu<=-35)out.push(['flame','Composure: '+flWord(cu).toLowerCase(),`Your players are pressing${road&&g.cn>=.55?' and the crowd is on them':''}: more drops, flags and forced throws. Safe calls and first downs settle them.`,1]);
-  else if(co<=-35)out.push(['flame',ab(op)+' are '+flWord(co).toLowerCase(),'They are making mistakes. Keep the pressure on before they settle.']);
-  else if(cu>=35)out.push(['flame','Composure: '+flWord(cu).toLowerCase(),'Your team is playing loose and sharp. Execution is up across the board.']);
+  if(cu<=-40)out.push(['flame','Composure: '+flWord(cu).toLowerCase(),`Your players are pressing${road&&g.cn>=.55?' and the crowd is on them':''}: more drops, flags and forced throws. Safe calls and first downs settle them.`,1]);
+  else if(co<=-40)out.push(['flame',ab(op)+' are '+flWord(co).toLowerCase(),'They are making mistakes. Keep the pressure on before they settle.']);
+  else if(cu>=40)out.push(['flame','Composure: '+flWord(cu).toLowerCase(),'Your team is playing loose and sharp. Execution is up across the board.']);
   else if(Math.abs(cu)>=15||Math.abs(co)>=15)out.push(['flame','Composure',`${ab(u)} ${flWord(cu).toLowerCase()} · ${ab(op)} ${flWord(co).toLowerCase()}. Big plays, turnovers and fourth downs swing it${g.cn>0?'; the crowd leans on the visitors':''}.`]);
   return out}
 
 /* ===== 3. one swipeable weekly recap ===== */
 function flGradeWeek(){const F=S.fl;if(!F)return null;if(F.gw&&F.gw.v&&F.gw.wk===S.wkey&&F.gw.sid===S.u)return F.gw.d||[];
   let v;try{v=gradeSnap(S.u)}catch(e){return null}
-  const p=F.gw&&F.gw.sid===S.u&&F.gw.v?F.gw.v:null,d=[];
-  if(p)for(const k in v){const a=p[k],b=v[k];if(a==null||b==null||gradeLetter(a)===gradeLetter(b))continue;d.push({k,a,b})}
+  // base = the grades as last reported; a grade is news once its letter has moved two notches from there
+  // (or one notch across a letter, B+ to A-), so slow drift still shows up but weekly wobble does not
+  const base=F.gw&&F.gw.sid===S.u&&F.gw.v?F.gw.v:null,d=[];
+  if(base)for(const k in v){const a=base[k],b=v[k];if(a==null){base[k]=b;continue}const la=gradeLetter(a),lb=gradeLetter(b),df=Math.abs(b-a);
+    if(la!==lb&&(df>=8||(la[0]!==lb[0]&&df>=4))){d.push({k,a,b});base[k]=b}}
   d.sort((x,y)=>Math.abs(y.b-y.a)-Math.abs(x.b-x.a));if(d.length>6)d.length=6;
-  F.gw={wk:S.wkey,sid:S.u,v,d};return d}
+  F.gw={wk:S.wkey,sid:S.u,v:base||v,d};return d}
 on('roundDone',()=>{if(!S.fl||!S.coach)return;if(UI.show)UI.show.xp0=S.fl.xp0;S.fl.xp0=S.coach.xp||0});
 function flShowSteps(sh,st){try{const c=S.coach,add=[];
   if(c&&S.fl){const from=sh.xp0??S.fl.xp0??(c.xp||0),gain=(c.xp||0)-from;S.fl.xp0=c.xp||0;

@@ -934,7 +934,7 @@ span.upb{background:none;border:0}
 /* feel (round 2): composure meter, swipeable weekly recap */
 .fl-cmp .mwho{min-width:64px;white-space:nowrap}
 .fl-cmp.fl-rat .mwho{color:#ff8f7a}
-.show{touch-action:pan-y}
+.show,.show .shtop,.show .shb,.show .shft{touch-action:pan-y}
 .show .shb{will-change:transform}
 .show.fl-fwd .shb{animation:flInR .3s var(--ease) both}
 .show.fl-back .shb{animation:flInL .3s var(--ease) both}
@@ -955,6 +955,7 @@ span.upb{background:none;border:0}
 .fl-gh span{display:block;margin-top:4px;font-size:14px;line-height:1.3;color:var(--mu)}
 .fl-grs{display:grid;gap:8px}
 .fl-gr{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 12px;border-radius:14px;background:var(--pn);border:1px solid var(--ln2);animation:up .4s var(--dl,0s) var(--ease) both}
+.fl-gr .grow{flex:1;min-width:0}
 .fl-gr b{display:block;font:800 18px/1.1 var(--d);text-transform:uppercase;letter-spacing:.02em}
 .fl-gr .grow span{display:block;margin-top:2px;font-size:12.5px;line-height:1.25;color:var(--mu)}
 .fl-ga{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px}
