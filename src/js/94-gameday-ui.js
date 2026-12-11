@@ -107,7 +107,7 @@ function gdInfoItems(g){const u=S.u,op=oth(g,u),uo=g.pos===u,it=[],bu=g.bx[u],bo
   if(g.cn>0)it.push(['crowd',gdNoiseName(g.cn)+' crowd',g.h===u?'Your crowd is in their ears: more false starts and hurried throws for the visitors.':'Hostile house. False starts are likelier, most of all on third down.']);
   if(typeof effOvr==='function'){try{const w=[];for(const p of['QB','RB','WR','OL','DL','LB','CB'])for(const x of starters(p)){const e=Math.round(effOvr(x));if(x.wear&&x.o-e>=1)w.push([x.o-e,x,e])}w.sort((a,b)=>b[0]-a[0]);
     it.push(['heart','Wear check',w.length?w.slice(0,2).map(([d,x,e])=>`${x.p} ${esc(x.l)} is playing at ${e} (${x.o} fresh)`).join(' · ')+'.':'Your starters are fresh.'])}catch(e){}}
-  if(Math.abs(g.mom||0)>=35)it.push(['flame','Momentum',`${ab(g.mom>0?g.h:g.a)} ${Math.abs(g.mom)>=65?'are rolling':'have the edge'}. ${(g.mom>0?g.h:g.a)===u?'Keep the foot down.':'A stop or a score swings it back.'}`]);
+  it.push(...flInfo(g)); // composure, starters resting (97-feel.js)
   return it}
 function gdInfoCard(g){const it=gdInfoItems(g),hot=it.find(x=>x[3]),n=g.bx[g.h].pl+g.bx[g.a].pl,i=((UI.info||0)+Math.floor(n/2))%it.length,x=hot&&!UI.infoT?hot:it[i];
   return `<button class="inf ${x[3]?'warn':''}" data-a="gdinfo" aria-label="Next coaching note"><span class="ii">${gdIco(x[0],20)}</span><span class="it"><b>${x[1]}</b><span>${x[2]}</span></span><span class="idots">${it.map((y,j)=>`<i class="${y===x?'on':''}"></i>`).join('')}</span></button>`}
@@ -120,8 +120,7 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
   const dn=['1st','2nd','3rd','4th'][g.down-1]||'4th',ds=g.ytg<=g.dist?'Goal':g.dist,F=UI.flash,half=UI.half&&!g.over;
   const wxc=`<div class="wxc">${gdIco(gdWxKey(g.wx,g.ko),15)}<span>${g.wx.t}°</span></div>`;
   const strip=g.over?`<div class="dd"><div class="dn"><span>Final</span></div><div class="sp">${esc(g.lab||'')}</div>${wxc}</div>`:half?`<div class="dd"><div class="dn"><span>Halftime</span></div><div class="sp">${esc(g.lab||'')}</div>${wxc}</div>`:`<div class="dd" style="--pc:${esc(vis(pt))}"><div class="dn"><span>${dn} &amp; ${ds}</span></div><div class="sp">${uo?'Your ball':esc(pt.ab)+' ball'} · ${esc(spot(g))}</div>${wxc}</div>`;
-  const m=g.mom||0,mt=T(m>0?g.h:g.a),mw=Math.min(50,Math.abs(m)/2).toFixed(1),hot=Math.abs(m)>=60;
-  const momb=`<div class="momb ${hot?'roll':''}" aria-label="Momentum"><span class="mlab">Momentum</span><div class="mtr" style="color:${esc(vis(mt))}"><i style="${m>=0?'left:50%;transform-origin:left':'right:50%;transform-origin:right'};width:${mw}%;background:currentColor"></i><em></em></div><span class="mwho">${Math.abs(m)>=18?esc(mt.ab)+(hot?' rolling':''):'Even'}</span></div>`;
+  const momb=flMeter(g); // composure meter (97-feel.js)
   const xs=F&&!F.big?`<div class="xs ${F.c}"><b>${F.t}</b>${UI.gain!=null&&UI.gain!==0&&F.t!=='Incomplete'&&F.t!=='Punt'?`<span>${UI.gain>0?'+':''}${UI.gain} yds</span>`:''}</div>`:'';
   const wipe=F&&F.big?`<div class="wipe ${F.c}" style="--w:${esc(T(F.id).c1)};--wt:${txtOn(T(F.id).c1)};--w2:${esc(T(F.id).c2)}"><div class="wi"><b>${F.t}</b><span>${esc(F.sub||'')}</span></div></div>`:'';
   const xpp=UI.xpPop?`<div class="xpp">${esc(UI.xpPop)}</div>`:'';UI.xpPop=null;
@@ -167,15 +166,16 @@ function gdPicture(sh){try{if(S.ph==='off')return null;const rk=typeof selRank==
   const out=S.T.map(t=>t.id).filter(id=>!field.includes(id)).sort(by).slice(0,4);
   return{field,champs,out,byes:field.length>8?4:0,cm:typeof crPub==='function'&&crPub()}}catch(e){return null}}
 function gdShowSteps(sh){const st=['res'];const ups=sh.gs.filter(g=>{const w=g.hs>g.as,rw=w?g.rh:g.ra,rl=w?g.ra:g.rh;return rl<=25&&rw>rl+5}).sort((x,y)=>Math.min(x.rh,x.ra)-Math.min(y.rh,y.ra)).slice(0,4);
-  sh.ups=ups;if(ups.length)st.push('ups');st.push('t25');sh.pic=gdPicture(sh);if(sh.pic)st.push('pic');return st}
+  sh.ups=ups;if(ups.length)st.push('ups');st.push('t25');sh.pic=gdPicture(sh);if(sh.pic)st.push('pic');return flShowSteps(sh,st)}
 const gdT25Delay=r=>r>10?(25-r)*.07:r>3?1.15+(10-r)*.26:r===3?3.15:r===2?3.7:4.5; // seconds before rank r appears
-function gdShowView(){const sh=UI.show,u=S.u;sh.steps??=gdShowSteps(sh);const k=sh.steps[sh.step]||'res',rk0=(id,g)=>id===g.h?g.rh:g.ra,rt=(id,g)=>rk0(id,g)<=25?`<i>${rk0(id,g)}</i>`:'';let body='',title='';
-  if(k==='res'){const ug=sh.gs.find(g=>g.h===u||g.a===u);title=sh.lab;
+function gdShowView(){const sh=UI.show,u=S.u;sh.steps??=gdShowSteps(sh);const k=sh.steps[sh.step]||'res',rk0=(id,g)=>id===g.h?g.rh:g.ra,rt=(id,g)=>rk0(id,g)<=25?`<i>${rk0(id,g)}</i>`:'';let body='',title='';const fb=flShowBody(k,sh);
+  if(fb){title=fb.title;body=fb.body}
+  else if(k==='res'){const ug=sh.gs.find(g=>g.h===u||g.a===u);title=sh.lab;
     const side=(id,g)=>{const sc=id===g.h?g.hs:g.as,w=sc>(id===g.h?g.as:g.hs);return `<div class="shs ${w?'w':''}" style="background:linear-gradient(180deg,${esc(T(id).c1)},color-mix(in srgb,${esc(T(id).c1)} 40%,#000))">${badge(id,64)}<div class="shn">${rt(id,g)}${tn(id)}</div><b>${sc}</b></div>`};
-    const top=ug?(()=>{const won=(ug.h===u?ug.hs>ug.as:ug.as>ug.hs);return `<div class="shr ${won?'W':'L'}"><div class="shf"><span class="res ${won?'W':'L'}">${won?'Win':'Loss'}</span><span class="lab grow">Final${ug.ot?' · OT':''}${ug.n?' · '+esc(ug.n):ug.rv?' · Rivalry':''}</span>${S.lastRes&&S.lastRes.xp&&S.lastRes.op===(ug.h===u?ug.a:ug.h)?`<span class="tag y">+${S.lastRes.xp} XP</span>`:''}</div><div class="shg">${side(ug.a,ug)}${side(ug.h,ug)}</div></div>`})():`<div class="shr bye"><div class="shbye">${badge(u,64)}<div><b>${sh.ph==='reg'?'Bye week':'Watching from home'}</b><span>${sh.ph==='reg'?'Rested and ready. Here is what you missed.':'The games went on without you.'}</span></div></div></div>`;
+    const top=ug?(()=>{const won=(ug.h===u?ug.hs>ug.as:ug.as>ug.hs);return `<div class="shr ${won?'W':'L'}"><div class="shf"><span class="res ${won?'W':'L'}">${won?'Win':'Loss'}</span><span class="lab grow">Final${ug.ot?' · OT':''}${ug.n?' · '+esc(ug.n):ug.rv?' · Rivalry':''}</span></div><div class="shg">${side(ug.a,ug)}${side(ug.h,ug)}</div></div>`})():`<div class="shr bye"><div class="shbye">${badge(u,64)}<div><b>${sh.ph==='reg'?'Bye week':'Watching from home'}</b><span>${sh.ph==='reg'?'Rested and ready. Here is what you missed.':'The games went on without you.'}</span></div></div></div>`;
     const oth2=sh.gs.filter(g=>g!==ug).sort((x,y)=>Math.min(x.rh,x.ra)-Math.min(y.rh,y.ra)).slice(0,ug?6:8);
     const sc=g=>{const hw=g.hs>g.as,r=(id,s,w)=>`<div class="${w?'w':''}">${badge(id,20)}<span>${rt(id,g)}${esc(T(id).ab)}</span><b>${s}</b></div>`;return `<div class="shc">${r(g.a,g.as,!hw)}${r(g.h,g.hs,hw)}${g.ot?'<em>OT</em>':''}</div>`};
-    body=`${top}${oth2.length?`<div class="lab shl">Scores around the country</div><div class="shcs">${oth2.map(sc).join('')}</div>`:''}`}
+    body=`${top}${flXpStrip(sh)}${oth2.length?`<div class="lab shl">Scores around the country</div><div class="shcs">${oth2.map(sc).join('')}</div>`:''}`}
   else if(k==='ups'){title='Upset alert';body=`<div class="shu">${sh.ups.map((g,i)=>{const hw=g.hs>g.as,w=hw?g.h:g.a,l=hw?g.a:g.h,ws=Math.max(g.hs,g.as),ls=Math.min(g.hs,g.as),rw=rk0(w,g),rl=rk0(l,g);
     return `<div class="upc" style="--dl:${(i*.22).toFixed(2)}s;--uc:${esc(T(w).c1)}">${badge(w,52)}<div class="grow"><div class="uh">${rw<=25?'#'+rw+' ':''}${tn(w)} <b>${ws}</b></div><div class="ul">#${rl} ${tn(l)} <b>${ls}</b>${g.ot?' · OT':''}</div><div class="ut">${rw>25?'Unranked '+esc(T(w).ab)+' stun':esc(T(w).ab)+' knock off'} the No. ${rl} team${w===g.a&&!g.n?' on the road':''}</div></div><span class="tag b">Upset</span></div>`}).join('')}</div>`}
   else if(k==='t25'){const P=gdPoll(),ids=S.T.map(t=>t.id).sort((a,b)=>(P.rk[a]||999)-(P.rk[b]||999)).slice(0,25),rc=recs();title=P.n;
@@ -190,10 +190,10 @@ function gdShowView(){const sh=UI.show,u=S.u;sh.steps??=gdShowSteps(sh);const k=
     body=`<div class="lab shl">${p.set?'Seeded and ready':'If the season ended today'}${p.cm?' · Committee ranking':''}</div><div class="sds ${p.field.length>8?'two':''}">${p.field.map(seed).join('')}</div>${p.out.length?`<div class="lab shl">First teams out</div><div class="sdo">${p.out.map(id=>`<span class="${id===u?'me':''}">${badge(id,18)}${esc(T(id).ab)}</span>`).join('')}</div>`:''}
     <div class="sdu ${inF?'in':''}">${badge(u,26)}<span>${inF?`${tn(u)} ${p.set?'are in':'would be in'} as the ${p.field.indexOf(u)+1} seed`:p.out.includes(u)?`${tn(u)} are on the bubble`:p.set?`${tn(u)} missed the field`:`${tn(u)} have work to do: ranked ${gdOrd(rk[u]||99)}`}</span></div>`}
   const last=sh.step>=sh.steps.length-1,run=k==='t25'&&!sh.fast&&(Date.now()-sh.t0)/1000<gdT25Delay(1)+.6;
-  return `<div class="show s-${k} ${sh.fast?'fast':''}" data-a="shnext" role="dialog" aria-label="Weekly results show"><div class="shbg"></div><div class="shtop"><div class="shdots">${sh.steps.map((s,i)=>`<i class="${i<sh.step?'done':i===sh.step?'on':''}"></i>`).join('')}</div><div class="shhd"><span class="shlive">Saturday Scoreboard</span><button class="shx" data-a="shskip">Skip</button></div><h2 class="sht">${esc(title)}</h2></div>
-  <div class="shb">${body}</div><div class="shft"><button class="btn pri go" data-a="shnext">${run?'Skip to #1':last?'Done':'Next'} ${ico('chev',20)}</button></div></div>`}
+  return `<div class="show s-${k} ${sh.fast?'fast':''} ${flShowDir(sh)}" data-a="shnext" role="dialog" aria-label="Weekly results show"><div class="shbg"></div><div class="shtop"><div class="shdots">${sh.steps.map((s,i)=>`<i class="${i<sh.step?'done':i===sh.step?'on':''}"></i>`).join('')}</div><div class="shhd"><span class="shlive">Saturday Scoreboard</span><button class="shx" data-a="shskip">Skip</button></div><h2 class="sht">${esc(title)}</h2></div>
+  <div class="shb">${body}</div>${flShowFoot(sh,run?'Skip to #1':last?'Done':'Next')}</div>`}
 function gdAfterRender(app){if(!S){UI.show=null;return}if(S.live||!UI.show||!app||!app.insertAdjacentHTML)return;try{app.insertAdjacentHTML('beforeend',gdShowView());
-  const sh=UI.show;if(sh.steps[sh.step]==='t25'&&!sh.fast&&typeof setTimeout!=='undefined'){clearTimeout(UI.shT);const left=(gdT25Delay(1)+.7)*1000-(Date.now()-sh.t0);if(left>0)UI.shT=setTimeout(()=>{const b=document.querySelector('.show .shft .btn');if(b&&UI.show===sh&&sh.steps[sh.step]==='t25')b.firstChild.textContent=(sh.step>=sh.steps.length-1?'Done':'Next')+' '},left)}}catch(e){UI.show=null}}
+  const sh=UI.show;if(sh.steps[sh.step]==='t25'&&!sh.fast&&typeof setTimeout!=='undefined'){clearTimeout(UI.shT);const left=(gdT25Delay(1)+.7)*1000-(Date.now()-sh.t0);if(left>0)UI.shT=setTimeout(()=>{const b=document.querySelector('.show .shft .btn.pri');if(b&&UI.show===sh&&sh.steps[sh.step]==='t25')b.firstChild.textContent=(sh.step>=sh.steps.length-1?'Done':'Next')+' '},left)}}catch(e){UI.show=null}}
 
 /* ----- actions ----- */
 function gdAct(a,v){
