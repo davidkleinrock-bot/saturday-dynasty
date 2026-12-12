@@ -46,6 +46,8 @@ function g3Outside(){const r=g3Rnd(G3.home*53+19),n=G3.Q.trees,dm=new THREE.Obje
     G3.sc.add(new THREE.Points(pg,g3Mat('PointsMaterial',{size:G3.night?4.5:3,sizeAttenuation:true,vertexColors:true,map:g3Dot('pt',[[0,'rgba(255,255,255,1)'],[.4,'rgba(255,255,255,.5)'],[1,'rgba(255,255,255,0)']],32),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:G3.night?.95:.5})))}}
 
 /* ----- turf ----- */
+function g3SnowTex(){const cv=g3Cv(256,256),x=cv.getContext('2d'),r=g3Rnd(41);x.fillStyle='#8a8a8a';x.fillRect(0,0,256,256);
+  for(let i=0;i<150;i++){const px=r()*256,py=r()*256,rd=10+r()*30,v=r()<.5?255:30;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const X=px+a*256,Y=py+b*256;if(X<-rd||Y<-rd||X>256+rd||Y>256+rd)continue;const gr=x.createRadialGradient(X,Y,0,X,Y,rd);gr.addColorStop(0,`rgba(${v},${v},${v},.55)`);gr.addColorStop(1,`rgba(${v},${v},${v},0)`);x.fillStyle=gr;x.fillRect(X-rd,Y-rd,rd*2,rd*2)}}return cv}
 function g3Noise(sz,seed,a0,a1){const cv=g3Cv(sz,sz),x=cv.getContext('2d'),im=x.createImageData(sz,sz),r=g3Rnd(seed),d=im.data;for(let i=0;i<d.length;i+=4){const v=r();d[i]=d[i+1]=d[i+2]=v<.5?0:255;d[i+3]=a0+r()*(a1-a0)}x.putImageData(im,0,0);return cv}
 function g3FieldPaint(cv,g){const x=cv.getContext('2d'),W=cv.width,H=cv.height,s=W/140,H1=T(g.h),c1=H1.c1,c2=lum(H1.c2)>.1&&H1.c2.toLowerCase()!==c1.toLowerCase()?H1.c2:'#ffffff',FW=G3D.FW;
   x.setTransform(1,0,0,1,0,0);x.fillStyle='#235f33';x.fillRect(0,0,W,H);x.setTransform(s,0,0,s,W/2,H/2);
@@ -111,7 +113,7 @@ function g3Stadium(g){const sc=G3.sc,q=G3.Q,D=G3D,H=T(g.h),A=T(g.a);G3.kits=g3Ki
   const fld=new THREE.Mesh(g3Keep(new THREE.PlaneGeometry(140,72)),fm);fld.rotation.x=-Math.PI/2;fld.receiveShadow=true;sc.add(fld);
   const apron=new THREE.Mesh(g3Keep(new THREE.PlaneGeometry(230,150)),g3Mat('MeshStandardMaterial',{color:g3Col('#1b2321'),roughness:.9}));apron.rotation.x=-Math.PI/2;apron.position.y=-.05;apron.receiveShadow=true;sc.add(apron);G3.apron=apron.material;
   // snow dusting (shown only when it snows)
-  const sn=new THREE.Mesh(fld.geometry,g3Mat('MeshLambertMaterial',{color:0xffffff,alphaMap:g3Tex(g3Noise(64,77,0,255),{srgb:false,rep:[5,3]}),transparent:true,opacity:0,depthWrite:false}));sn.rotation.x=-Math.PI/2;sn.position.y=.03;sn.visible=false;sn.receiveShadow=true;sc.add(sn);G3.snow=sn;
+  const sn=new THREE.Mesh(fld.geometry,g3Mat('MeshLambertMaterial',{color:0xffffff,alphaMap:g3Tex(g3SnowTex(),{srgb:false,rep:[3,2]}),transparent:true,opacity:0,depthWrite:false}));sn.rotation.x=-Math.PI/2;sn.position.y=.03;sn.visible=false;sn.receiveShadow=true;sc.add(sn);G3.snow=sn;
   // line of scrimmage and line to gain
   const lg=g3Keep(new THREE.PlaneGeometry(.34,D.FW*2));lg.rotateX(-Math.PI/2);
   const mk=c=>{const m=new THREE.Mesh(lg,g3Mat('MeshBasicMaterial',{color:g3Col(c),transparent:true,opacity:.78,depthWrite:false}));m.position.y=.045;m.renderOrder=2;sc.add(m);return m};G3.los=mk('#2f8dff');G3.ltg=mk('#ffd927');

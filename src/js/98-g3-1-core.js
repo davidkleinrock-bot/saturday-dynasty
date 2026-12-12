@@ -8,7 +8,7 @@
    Files: 1 core (loader, renderer, loop) · 2 stadium · 3 players · 4 plays · 5 camera, weather, entrance. */
 const G3_URLS=['https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 const G3={st:0,can:null,R:null,raf:0,t:0,anim:null,intro:null,dyn:1,ms:0,msN:0,stat:{},dead:0};
-const G3Q={high:{dpr:2,sh:2048,fans:15000,tex:4096,rain:1400,aniso:8,trees:260},low:{dpr:1.25,sh:0,fans:5200,tex:2048,rain:500,aniso:2,trees:90}};
+const G3Q={high:{dpr:2,sh:2048,fans:15000,tex:4096,rain:2600,aniso:8,trees:260},low:{dpr:1.25,sh:0,fans:5200,tex:2048,rain:500,aniso:2,trees:90}};
 let THREE=null;
 onUpgrade(S=>{S.opt??={};if(!['high','low','2d'].includes(S.opt.gfx))S.opt.gfx='high'});
 const g3Mode=()=>(S&&S.opt&&S.opt.gfx)||'high';
@@ -56,7 +56,7 @@ function g3Dot(key,stops,sz){const c=G3.dots[key];if(c)return c;const cv=g3Cv(sz
 /* ----- lifecycle ----- */
 function g3Dispose(){if(G3.raf){cancelAnimationFrame(G3.raf);G3.raf=0}G3.anim=null;G3.intro=null;g3Unbusy();
   for(const d of G3.disp||[]){try{d.dispose()}catch(e){}}G3.disp=[];G3.dots={};
-  if(G3.R){try{G3.R.dispose();if(G3.R.forceContextLoss)G3.R.forceContextLoss()}catch(e){}}
+  const R0=G3.R;G3.R=null;if(R0){try{R0.dispose();if(R0.forceContextLoss)R0.forceContextLoss()}catch(e){}}
   if(G3.cv&&G3.cv.parentNode)G3.cv.parentNode.removeChild(G3.cv);
   G3.R=G3.cv=G3.sc=G3.cam=G3.key=null;G3.P=null;G3.W=null;G3.post=null}
 function g3Fail(e){try{if(typeof console!=='undefined'&&console.warn)console.warn('3D view off: '+(e&&e.stack||e))}catch(x){}
@@ -67,7 +67,7 @@ function g3Build(g){g3Dispose();const q=Object.assign({},G3Q[g3Mode()]||G3Q.high
   if(G3.rev>=152)R.outputColorSpace=THREE.SRGBColorSpace;else R.outputEncoding=THREE.sRGBEncoding;
   R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1;
   if(q.sh){R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap}
-  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();g3Fail('context lost')});
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(G3.cv===cv&&G3.R)g3Fail('context lost')});
   G3.sc=new THREE.Scene();G3.cam=new THREE.PerspectiveCamera(24,1.6,1,5200);
   G3.u=S.u;G3.home=g.h;G3.away=g.a;G3.ko=g.ko??1;G3.tier=g.tier??1;G3.night=G3.ko===2;
   G3.maxAniso=Math.min(q.aniso,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);
@@ -93,7 +93,7 @@ function g3Tick(now){G3.raf=0;if(!G3.R||G3.pause)return;
   try{g3Frame(busy?dt:Math.min(.1,dt*1))}catch(e){g3Fail(e);return}
   const ms=performance.now()-now;G3.stat.cpu=G3.stat.cpu?G3.stat.cpu*.95+ms*.05:ms;
   if(busy){G3.ms+=dt*1000;if(++G3.msN>=50){const av=G3.ms/G3.msN;G3.stat.frame=av;G3.ms=0;G3.msN=0;
-    if(!G3.noAdapt&&av>(G3.q==='high'?21:36)&&G3.dyn>.62){G3.dyn=Math.max(.6,G3.dyn*.86);if(G3.cv.parentNode)g3Resize(G3.cv.parentNode)}}}
+    if(!G3.noAdapt&&av>(G3.q==='high'?21:36)&&G3.dyn>.62){G3.dyn=Math.max(.6,G3.dyn*.86);if(G3.cv.parentNode)g3Resize(G3.cv.parentNode)}else if(!G3.noAdapt&&av>34&&G3.post){G3.post=null;G3.stat.post=0}}}
   G3.raf=requestAnimationFrame(g3Tick)}
 function g3Frame(dt){const R=G3.R;G3.t+=dt;
   if(G3.intro)g3IntroStep(dt);else if(G3.anim)g3PlayStep(dt);

@@ -21,7 +21,7 @@ function g3Fx(g){const sc=G3.sc,q=G3.Q,n=q.rain,r=g3Rnd(77),H=T(g.h);G3.hy=[.1,.
   const rg=g3Keep(new THREE.BufferGeometry());rg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3).setUsage(THREE.DynamicDrawUsage));
   const rain=new THREE.LineSegments(rg,g3Mat('LineBasicMaterial',{color:g3Col(G3.night?'#cfe0ff':'#dfe8f2'),transparent:true,opacity:.34,depthWrite:false}));rain.frustumCulled=false;rain.visible=false;sc.add(rain);
   const sg=g3Keep(new THREE.BufferGeometry());sg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));
-  const snow=new THREE.Points(sg,g3Mat('PointsMaterial',{size:.55,sizeAttenuation:true,map:g3Dot('pt',[[0,'rgba(255,255,255,1)'],[.4,'rgba(255,255,255,.5)'],[1,'rgba(255,255,255,0)']],32),transparent:true,depthWrite:false,opacity:.9,color:0xffffff}));snow.frustumCulled=false;snow.visible=false;sc.add(snow);
+  const snow=new THREE.Points(sg,g3Mat('PointsMaterial',{size:.42,sizeAttenuation:true,map:g3Dot('pt',[[0,'rgba(255,255,255,1)'],[.4,'rgba(255,255,255,.5)'],[1,'rgba(255,255,255,0)']],32),transparent:true,depthWrite:false,opacity:.9,color:0xffffff}));snow.frustumCulled=false;snow.visible=false;sc.add(snow);
   // pyro sparks
   const m=420,pg=g3Keep(new THREE.BufferGeometry());pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(m*3),3).setUsage(THREE.DynamicDrawUsage));pg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(m*3),3).setUsage(THREE.DynamicDrawUsage));
   const py=new THREE.Points(pg,g3Mat('PointsMaterial',{size:1.5,sizeAttenuation:true,map:g3Dot('pt'),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));py.frustumCulled=false;py.visible=false;sc.add(py);
@@ -34,15 +34,15 @@ function g3Weather(now){if(now===G3.wx||!G3.W)return;G3.wx=now;const e=G3.env,W=
   G3.sc.fog.density=e.fd*[1,1.9,2.9,2.5][now];if(ov&&!G3.night)G3.sc.fog.color.copy(g3Col(now===3?'#c9d1d8':G3.ko===1?'#8d8f98':'#9aa5b0'));else G3.sc.fog.color.copy(g3Col(e.fog));
   G3.R.toneMappingExposure=e.ex*(ov&&!G3.night?1.08:1);
   const t=G3.turf;t.roughness=now===3?.85:now?(now===2?.3:.42):.93;t.metalness=now&&now<3?.12:0;t.color.setScalar(now===3?1:now?.78:1);t.normalScale.setScalar(now&&now<3?.9:.5);
-  W.rain.visible=now===1||now===2;W.rain.geometry.setDrawRange(0,(now===2?W.n:Math.round(W.n*.5))*2);W.rain.material.opacity=now===2?.4:.3;
+  W.rain.visible=now===1||now===2;W.rain.geometry.setDrawRange(0,(now===2?W.n:Math.round(W.n*.5))*2);W.rain.material.opacity=now===2?.5:.38;
   W.snow.visible=now===3;G3.snow.visible=now===3;G3.snow.material.opacity=now===3?.62:0;g3Lamps()}
 function g3Pyro(side,at){const W=G3.W;if(!W)return;const x=side*63.5;W.emit={t:at?1.1:1.5,pts:at||[[x,0,-22],[x,0,-8],[x,0,8],[x,0,22],[side*52,0,-30],[side*52,0,30]]}}
 function g3FxStep(dt){const W=G3.W;if(!W)return;const t=G3.t,u=G3.uCrowd,hy=G3.hy,hT=G3.hyT,f=G3.camF||{x:0,z:0};
   for(let i=0;i<2;i++){hy[i]+=(hT[i]-hy[i])*Math.min(1,dt*3.2);hT[i]=Math.max(.14,hT[i]-dt*.16)}u.uT.value=t;u.uH.value.set(hy[0],hy[1]);
   let liveN=hy[0]>.3||hy[1]>.3?1:0;
-  if(W.rain.visible){const P=W.rain.geometry.attributes.position.array,B=W.base,n=W.rain.geometry.drawRange.count/2,hard=G3.wx===2,sp=hard?58:46,len=hard?2.6:1.9;
-    for(let i=0;i<n;i++){const x=f.x-52+B[i*3]*104,z=-46+B[i*3+2]*112,y=44-((B[i*3+1]*44+t*sp)%44),o=i*6;P[o]=x;P[o+1]=y;P[o+2]=z;P[o+3]=x+len*.16;P[o+4]=y+len;P[o+5]=z+len*.05}W.rain.geometry.attributes.position.needsUpdate=true;liveN=1}
-  if(W.snow.visible){const P=W.snow.geometry.attributes.position.array,B=W.base,n=W.n;for(let i=0;i<n;i++){const y=40-((B[i*3+1]*40+t*(3.2+B[i*3]*2))%40);P[i*3]=f.x-50+B[i*3]*100+Math.sin(t*.8+i)*1.2;P[i*3+1]=y;P[i*3+2]=-44+B[i*3+2]*108+Math.cos(t*.6+i*1.7)*1.2}W.snow.geometry.attributes.position.needsUpdate=true;liveN=1}
+  if(W.rain.visible){const P=W.rain.geometry.attributes.position.array,B=W.base,n=W.rain.geometry.drawRange.count/2,hard=G3.wx===2,sp=hard?58:46,len=hard?1.5:1.1;
+    for(let i=0;i<n;i++){const x=f.x-36+B[i*3]*72,z=-30+B[i*3+2]*82,y=26-((B[i*3+1]*26+t*sp)%26),o=i*6;P[o]=x;P[o+1]=y;P[o+2]=z;P[o+3]=x+len*.16;P[o+4]=y+len;P[o+5]=z+len*.05}W.rain.geometry.attributes.position.needsUpdate=true;liveN=1}
+  if(W.snow.visible){const P=W.snow.geometry.attributes.position.array,B=W.base,n=W.n;for(let i=0;i<n;i++){const y=24-((B[i*3+1]*24+t*(3.2+B[i*3]*2))%24);P[i*3]=f.x-36+B[i*3]*72+Math.sin(t*.8+i)*1.2;P[i*3+1]=y;P[i*3+2]=-30+B[i*3+2]*82+Math.cos(t*.6+i*1.7)*1.2}W.snow.geometry.attributes.position.needsUpdate=true;liveN=1}
   // sparks
   const P=W.py.geometry.attributes.position.array,C=W.py.geometry.attributes.color.array,V=W.pv,Lf=W.pl,m=W.pm;let any=0;
   if(W.emit){const e=W.emit;e.t-=dt;let k=Math.round(dt*260)+1;while(k-->0){const i=W.pi=(W.pi+1)%m,s=e.pts[Math.floor(Math.random()*e.pts.length)];P[i*3]=s[0];P[i*3+1]=s[1]+.5;P[i*3+2]=s[2];V[i*3]=(Math.random()-.5)*3.4;V[i*3+1]=15+Math.random()*10;V[i*3+2]=(Math.random()-.5)*3.4;Lf[i]=1}if(e.t<=0)W.emit=null}
