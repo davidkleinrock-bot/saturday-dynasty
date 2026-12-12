@@ -14,9 +14,9 @@ function g3Env(g){const sc=G3.sc,e=G3.env={...G3ENV[G3.ko]},LI=G3.LI;
   G3.L={hemi,sun,fill,dir:new THREE.Vector3(e.sun[0],e.sun[1],e.sun[2]).normalize()};
   // sky dome
   const cv=g3Cv(1024,512);G3.skyCv=cv;g3SkyPaint(0);const tx=g3Tex(cv);G3.skyTx=tx;
-  const dome=new THREE.Mesh(g3Keep(new THREE.SphereGeometry(4200,32,20)),g3Mat('MeshBasicMaterial',{map:tx,side:THREE.BackSide,fog:false,depthWrite:false,toneMapped:false}));dome.renderOrder=-10;dome.rotation.y=2.1;sc.add(dome);G3.dome=dome;
+  const dome=new THREE.Mesh(g3Keep(new THREE.SphereGeometry(4200,32,20)),g3Mat('MeshBasicMaterial',{map:tx,side:THREE.BackSide,fog:false,depthWrite:false}));dome.renderOrder=-10;dome.rotation.y=2.1;sc.add(dome);G3.dome=dome;
   // sun or moon disc
-  const d=G3.L.dir,sp=new THREE.Sprite(g3Mat('SpriteMaterial',{map:g3Dot('sun',[[0,'rgba(255,255,255,1)'],[.12,'rgba(255,250,225,.95)'],[.3,'rgba(255,225,170,.32)'],[1,'rgba(255,200,120,0)']],256),blending:THREE.AdditiveBlending,depthWrite:false,fog:false,transparent:true,toneMapped:false}));
+  const d=G3.L.dir,sp=new THREE.Sprite(g3Mat('SpriteMaterial',{map:g3Dot('sun',[[0,'rgba(255,255,255,1)'],[.12,'rgba(255,250,225,.95)'],[.3,'rgba(255,225,170,.32)'],[1,'rgba(255,200,120,0)']],256),blending:THREE.AdditiveBlending,depthWrite:false,fog:false,transparent:true}));
   sp.position.set(d.x*3600,Math.max(260,d.y*3600),d.z*3600);sp.scale.setScalar(G3.night?260:G3.ko===1?1500:1000);if(G3.night)sp.position.set(-2300,1700,-2500);sc.add(sp);G3.sunSp=sp;
   // land around the stadium
   const gr=new THREE.Mesh(g3Keep(new THREE.CircleGeometry(4200,48)),g3Mat('MeshLambertMaterial',{color:g3Col(G3.night?'#0b100e':G3.ko===1?'#4a4a34':'#46603c')}));gr.rotation.x=-Math.PI/2;gr.position.y=-.4;sc.add(gr);

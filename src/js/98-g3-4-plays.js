@@ -64,8 +64,8 @@ function g3PlayStart(g,pd){const P=G3.P,dir=pd.dir,x0=pd.x0,spec=pd.k==='punt'||
       p.wp.push([ta,w[1]+(gx-w[1])*f,w[2]+(gz-w[2])*f]);st(p,ta+.25,score?'dej':'stand')});return tk};
   const route=(p,pts,v,tStart,cap)=>{let t=tStart,w=last(p),L=0;const xs=pts.map(([a,l])=>[X(a),Z(l)]);let px=w[1],pz=w[2];for(const q of xs){L+=Math.hypot(q[0]-px,q[1]-pz);px=q[0];pz=q[1]}
     if(cap&&L/v>cap)v=L/cap;px=w[1];pz=w[2];for(const q of xs){t+=Math.hypot(q[0]-px,q[1]-pz)/v;p.wp.push([t,q[0],q[1]]);px=q[0];pz=q[1]}return t};
-  const score=(p,t)=>{st(p,t,'cele');const mates=O.filter(m=>m!==p).map(m=>({m,d:Math.hypot(last(m)[1]-last(p)[1],last(m)[2]-last(p)[2])})).sort((a,b)=>a.d-b.d).slice(0,4);
-    mates.forEach(({m},i)=>{hold(m,t);const w=last(p);st(m,t,'run');m.wp.push([t+.9+i*.15,w[1]-dir*(1.6+i*.5),w[2]+(i-1.5)*1.7]);st(m,t+.9+i*.15,'cele')});
+  const score=(p,t)=>{st(p,t,'cele',{look:{x:last(p)[1]+dir*40,z:last(p)[2]+26}});const mates=O.filter(m=>m!==p).map(m=>({m,d:Math.hypot(last(m)[1]-last(p)[1],last(m)[2]-last(p)[2])})).sort((a,b)=>a.d-b.d).slice(0,4);
+    mates.forEach(({m},i)=>{hold(m,t);const w=last(p);st(m,t,'run');m.wp.push([t+.9+i*.15,w[1]-dir*(1.6+i*.5),w[2]+(i-1.5)*1.7]);st(m,t+.9+i*.15,'cele',{look:{x:w[1]+dir*40,z:w[2]+26}})});
     for(const q of D)if(q.state!=='down')st(q,t+.3,'dej');A.cam.push([Math.max(0,t-.45),'hero',{p}]);A.hy.push([t-.2,pd.home?1:.05,pd.home?.05:1]);if(G3.tier===2&&pd.home)A.fx.push([t,'pyro']);A.T=t+2.3};
   const lineUp=(run,sd)=>{for(const p of OL){const[a,l]=AL(p);st(p,tS,'block');if(run){mv(p,tS+.5,.25,l+sd*.8);hold(p,tS+.6)}else{mv(p,tS+.55,-2.1,l*1.05)}}
     for(const p of DL){const[a,l]=AL(p);st(p,tS,'rush');if(run){mv(p,tS+.42,1.25,l+sd*.5);st(p,tS+.42,'block')}else{mv(p,tS+.5,-.95,l);st(p,tS+.5,'block')}}};

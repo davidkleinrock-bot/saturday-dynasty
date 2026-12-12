@@ -3,7 +3,7 @@
    opening and mask, pads, hips, arms, hands, thighs, socks, cleats) posed each frame by a small analytic rig.
    A pose is 16 numbers (radians unless noted):
    0 lean · 1 thighL 2 kneeL 3 thighR 4 kneeR · 5 splay · 6-8 armL pitch/abduct/elbow · 9-11 armR · 12 jump (m) · 13 fall 0..1 · 14 head · 15 twist */
-const G3P={PS:1.3,UA:.29,FA:.27,TH:.45,SH:.45,FT:.24,HIP:.1,SHW:.215,TOR:.5};
+const G3P={PS:1.3,UA:.29,FA:.27,TH:.44,SH:.44,FT:.25,HIP:.105,SHW:.235,TOR:.5};
 const G3POSE={
   stand:[.06,.06,.12,-.04,.1,.09,.1,.14,.3,.05,.14,.3,0,0,0,0],
   set2:[.34,.62,.95,.22,.72,.1,.55,.2,1.15,.5,.2,1.2,0,0,-.05,0],
@@ -35,11 +35,11 @@ function g3Players(g){const sc=G3.sc,q=G3.Q,lowq=G3.q==='low',kits=G3.kits||g3Ki
   {const b=new THREE.BoxGeometry(.016,.075,.016);b.translate(0,-.064,.172);bars.push(b);for(const s of[-1,1]){const c=new THREE.BoxGeometry(.014,.06,.014);c.translate(s*.062,-.064,.158);bars.push(c)}}
   const face=new THREE.SphereGeometry(.112,10,8);face.translate(0,-.02,.022);const neck=new THREE.CylinderGeometry(.058,.066,.12,8);neck.translate(0,-.16,-.005);
   const stripe=new THREE.TorusGeometry(.147,.012,4,12,Math.PI*.96);stripe.rotateY(Math.PI/2);stripe.rotateX(-.5);stripe.scale(2.2,1.02,1.12);
-  const pads=new THREE.SphereGeometry(1,14,8);pads.scale(.285,.11,.195);pads.translate(0,.45,0);const hips=new THREE.SphereGeometry(1,10,8);hips.scale(.175,.14,.135);hips.translate(0,.02,0);
-  const foot=new THREE.BoxGeometry(.1,1,.085);foot.translate(0,-.5,-.012);
+  const pads=new THREE.SphereGeometry(1,14,8);pads.scale(.305,.12,.21);pads.translate(0,.45,0);const hips=new THREE.SphereGeometry(1,10,8);hips.scale(.19,.15,.15);hips.translate(0,.02,0);
+  const foot=new THREE.BoxGeometry(.115,1,.095);foot.translate(0,-.5,-.012);
   inst('hips',g3Keep(hips),cloth,22);inst('pads',g3Keep(pads),cloth,22);inst('hel',hel,gloss,22);inst('str',g3Keep(stripe),gloss,22);inst('mask',g3Merge(bars),mk,22);inst('face',g3Merge([face,neck]),skin,22);
-  inst('ua',limb(.067,.055),skin,44);inst('fa',limb(.055,.042),skin,44);inst('hand',g3Keep(new THREE.SphereGeometry(.052,8,6)),cloth,44);inst('th',limb(.102,.072),cloth,44);inst('sh',limb(.068,.045),cloth,44);inst('ft',g3Keep(foot),cloth,44);
-  const tg=new THREE.CylinderGeometry(.192,.152,G3P.TOR,14,1);tg.translate(0,G3P.TOR/2-.01,0);tg.scale(1,1,.7);g3Keep(tg);
+  inst('ua',limb(.079,.064),skin,44);inst('fa',limb(.064,.047),skin,44);inst('hand',g3Keep(new THREE.SphereGeometry(.062,8,6)),cloth,44);inst('th',limb(.124,.086),cloth,44);inst('sh',limb(.083,.054),cloth,44);inst('ft',g3Keep(foot),cloth,44);
+  const tg=new THREE.CylinderGeometry(.215,.165,G3P.TOR,14,1);tg.translate(0,G3P.TOR/2-.01,0);tg.scale(1,1,.7);g3Keep(tg);
   // contact shadows
   const bg=new THREE.PlaneGeometry(1,1);bg.rotateX(-Math.PI/2);const blob=new THREE.InstancedMesh(g3Keep(bg),g3Mat('MeshBasicMaterial',{map:g3Dot('blob',[[0,'rgba(0,0,0,.62)'],[.45,'rgba(0,0,0,.32)'],[1,'rgba(0,0,0,0)']],64),transparent:true,depthWrite:false,opacity:q.sh?(G3.night?.5:.34):.8}),23);blob.frustumCulled=false;blob.renderOrder=3;sc.add(blob);P.blob=blob;G3.disp.push(blob);
   const tones=['#f0c8a0','#dba57a','#b98157','#8a5a3a','#6a4129','#4b2e1e'],C=h=>g3Col(h),used=[{},{}];
@@ -57,7 +57,7 @@ function g3Players(g){const sc=G3.sc,q=G3.Q,lowq=G3.q==='low',kits=G3.kits||g3Ki
   const bgm=new THREE.SphereGeometry(.17,12,8);bgm.scale(1.75,1,1);const bcv=g3Cv(64,32),bx=bcv.getContext('2d');bx.fillStyle='#7a4420';bx.fillRect(0,0,64,32);bx.fillStyle='#f4f1e8';bx.fillRect(7,0,3,32);bx.fillRect(54,0,3,32);bx.fillRect(24,14,16,2);for(let i=0;i<5;i++)bx.fillRect(25+i*3.4,11,1.4,8);
   const ball=new THREE.Mesh(g3Keep(bgm),g3Mat('MeshStandardMaterial',{map:g3Tex(bcv),roughness:.6}));ball.castShadow=!!q.sh;ball.scale.setScalar(1.5);sc.add(ball);G3.ball=ball;G3.bs={k:'rest',x:0,y:.2,z:0,spin:0}}
 const g3Rig=i=>G3.P.rigs[i];
-function g3SetState(p,s,o){if(p.state===s&&!o)return;p.state=s;p.st0=G3.t;if(o&&o.fdir!=null)p.fdir=o.fdir}
+function g3SetState(p,s,o){if(p.state===s&&!o)return;p.state=s;p.st0=G3.t;if(o&&o.fdir!=null)p.fdir=o.fdir;if(o&&o.look)p.look=o.look}
 // target pose for the rig's current state
 function g3PoseOf(p,Q){const s=p.state,t=G3.t-p.st0,sp=p.sp,ph=p.ph;let base=G3POSE[s];
   const run=(amp,back)=>{const A=cl(.22+sp*.085,0,.95)*amp,sn=Math.sin(ph),k=x=>.14+A*1.85*Math.pow(Math.max(0,Math.cos(x+.35)),1.4);

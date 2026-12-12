@@ -58,10 +58,10 @@ function g3Dispose(){if(G3.raf){cancelAnimationFrame(G3.raf);G3.raf=0}G3.anim=nu
   for(const d of G3.disp||[]){try{d.dispose()}catch(e){}}G3.disp=[];G3.dots={};
   if(G3.R){try{G3.R.dispose();if(G3.R.forceContextLoss)G3.R.forceContextLoss()}catch(e){}}
   if(G3.cv&&G3.cv.parentNode)G3.cv.parentNode.removeChild(G3.cv);
-  G3.R=G3.cv=G3.sc=G3.cam=G3.key=null;G3.P=null;G3.W=null}
+  G3.R=G3.cv=G3.sc=G3.cam=G3.key=null;G3.P=null;G3.W=null;G3.post=null}
 function g3Fail(e){try{if(typeof console!=='undefined'&&console.warn)console.warn('3D view off: '+(e&&e.stack||e))}catch(x){}
   G3.dead=1;try{g3Dispose()}catch(x){}setTimeout(()=>{try{render()}catch(x){}},0)}
-function g3Build(g){g3Dispose();const q=G3Q[g3Mode()]||G3Q.high,cv=document.createElement('canvas');cv.className='g3-cv';
+function g3Build(g){g3Dispose();const q=Object.assign({},G3Q[g3Mode()]||G3Q.high,G3.dbgQ),cv=document.createElement('canvas');cv.className='g3-cv';
   const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false,powerPreference:'high-performance',stencil:false});
   G3.R=R;G3.cv=cv;G3.Q=q;G3.q=g3Mode();G3.disp=[];G3.dots={};G3.LI=G3.rev>=155?Math.PI:1;G3.dyn=1;G3.ms=0;G3.msN=0;
   if(G3.rev>=152)R.outputColorSpace=THREE.SRGBColorSpace;else R.outputEncoding=THREE.sRGBEncoding;
@@ -71,7 +71,7 @@ function g3Build(g){g3Dispose();const q=G3Q[g3Mode()]||G3Q.high,cv=document.crea
   G3.sc=new THREE.Scene();G3.cam=new THREE.PerspectiveCamera(24,1.6,1,5200);
   G3.u=S.u;G3.home=g.h;G3.away=g.a;G3.ko=g.ko??1;G3.tier=g.tier??1;G3.night=G3.ko===2;
   G3.maxAniso=Math.min(q.aniso,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);
-  g3Env(g);g3Stadium(g);g3Players(g);g3Fx(g);
+  R.info.autoReset=false;g3Env(g);g3Stadium(g);g3Players(g);g3Fx(g);g3PostInit();
   G3.key=g3Key(g);G3.w=G3.h=0;G3.wx=-1;G3.shot=null;G3.idle0=performance.now();G3.seen=null;G3.kicked=0}
 const g3Key=g=>[g.h,g.a,g.ko,g.tier,g3Mode(),S.u,T(g.h).c1,T(g.h).c2,T(g.a).c1,T(g.h).ab].join('|');
 function g3Resize(host){const w=host.clientWidth||390,h=host.clientHeight||240,pr=Math.min(window.devicePixelRatio||1,G3.Q.dpr)*G3.dyn;
@@ -89,7 +89,7 @@ function g3Tick(now){G3.raf=0;if(!G3.R||G3.pause)return;
   if(!G3.cv.isConnected||document.hidden){G3.last=0;return}
   const busy=!!(G3.anim||G3.intro||G3.camMove>0||G3.fxLive>0),idle=(now-G3.idle0)/1000;
   if(!busy){if(g3Reduced()||idle>40)return;const gap=idle<10?40:100;if(now-(G3.drawn||0)<gap){G3.raf=requestAnimationFrame(g3Tick);return}}
-  const dt=G3.last?Math.min(.05,(now-G3.last)/1000):.016;G3.last=now;G3.drawn=now;
+  const dt=G3.last?Math.min(G3.maxDt||.05,(now-G3.last)/1000):.016;G3.last=now;G3.drawn=now;
   try{g3Frame(busy?dt:Math.min(.1,dt*1))}catch(e){g3Fail(e);return}
   const ms=performance.now()-now;G3.stat.cpu=G3.stat.cpu?G3.stat.cpu*.95+ms*.05:ms;
   if(busy){G3.ms+=dt*1000;if(++G3.msN>=50){const av=G3.ms/G3.msN;G3.stat.frame=av;G3.ms=0;G3.msN=0;
@@ -98,7 +98,7 @@ function g3Tick(now){G3.raf=0;if(!G3.R||G3.pause)return;
 function g3Frame(dt){const R=G3.R;G3.t+=dt;
   if(G3.intro)g3IntroStep(dt);else if(G3.anim)g3PlayStep(dt);
   g3PlayersStep(dt);g3CamStep(dt);g3FxStep(dt);
-  R.render(G3.sc,G3.cam);const i=R.info.render;G3.stat.calls=i.calls;G3.stat.tris=i.triangles;G3.frames=(G3.frames||0)+1}
+  R.info.reset();g3Render();const i=R.info.render;G3.stat.calls=i.calls;G3.stat.tris=i.triangles;G3.stat.post=G3.post?1:0;G3.frames=(G3.frames||0)+1}
 if(typeof document!=='undefined'&&document.addEventListener){document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G3.R){G3.last=0;g3Wake()}});
   if(typeof window!=='undefined'){window.addEventListener('resize',()=>{if(G3.R&&G3.cv.parentNode){try{g3Resize(G3.cv.parentNode);g3Wake()}catch(e){}}});window.__G3=G3;G3.dbg={frame:dt=>g3Frame(dt),play:pd=>g3PlayStart(S.live,pd),place:()=>g3Place(S.live),cam:(m,o)=>g3Cam(m,o),wx:n=>g3Weather(n),end:()=>g3End(1),rigs:()=>G3.P.rigs,live:()=>S.live,state:(p,s)=>g3SetState(p,s)}}
   document.addEventListener('pointerdown',e=>{if(!G3.R)return;if(G3.anim&&G3.anim.lock){if(e.target&&e.target.closest&&e.target.closest('.gm')){e.preventDefault();e.stopPropagation();G3.eat=performance.now();g3Skip()}}else g3Wake()},true);
