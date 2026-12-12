@@ -42,9 +42,9 @@ function gdIntro(g,rc){gdFill(g);const A=T(g.a),H=T(g.h),u=S.u,tier=g.tier??1,ko
   const wxk=gdWxKey(g.wx,ko),chips=[`${gdIco(ko===2?'moon':'sun',14)} ${KO[ko][0]} · ${KO[ko][1]}`,`${gdIco(wxk,14)} ${g.wx.t}°F${g.wx.now?' · '+WXN[g.wx.now]:g.wx.w>=18?' · Windy':''}`];
   if(g.cn>0)chips.push(`${gdIco('crowd',14)} ${gdNoiseName(g.cn)} crowd`);const v=gdVisitors();if(v)chips.push(`${v} recruit${v>1?'s':''} watching${gdVisit().hi?' · high stakes':''}`);
   const hc=esc(H.c1),h2=esc(lum(H.c2)>.12?H.c2:'#ffffff'),ht=txtOn(H.c1);
-  const scene=tier?`<div class="isc"><div class="sky"></div><div class="beams"><i></i><i></i><i></i><i></i></div>${gdStadium(H,ko)}${g.wx.now?`<div class="wxo ${g.wx.now===3?'snow':'rain'}"></div>`:''}
+  const g3=g3IntroHost(g),scene=g3?g3+(tier===2?`<div class="isc g3-isc"><div class="islate"><span>${ko===2?'Under the lights':ko===1?'Afternoon showdown':'High noon'}</span><b>${tn(g.a)}</b><i>at</i><b>${tn(g.h)}</b><em>${esc((g.lab||'').split(' · ').pop())}</em></div></div>`:''):tier?`<div class="isc"><div class="sky"></div><div class="beams"><i></i><i></i><i></i><i></i></div>${gdStadium(H,ko)}${g.wx.now?`<div class="wxo ${g.wx.now===3?'snow':'rain'}"></div>`:''}
     ${tier===2?`<div class="smoke"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyro"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bnr"><div class="bl"><span>${esc(H.ab)}</span></div><div class="br"><span>${esc(H.ab)}</span></div></div><div class="run">${badge(g.h,150)}</div><div class="islate"><span>${ko===2?'Under the lights':ko===1?'Afternoon showdown':'High noon'}</span><b>${tn(g.a)}</b><i>at</i><b>${tn(g.h)}</b><em>${esc((g.lab||'').split(' · ').pop())}</em></div>`:''}</div>`:'';
-  return `<div class="intro t${tier} k${ko}" data-a="skip" style="--h1:${hc};--h2:${h2};--ht:${ht};--a1:${esc(A.c1)}">${scene}
+  return `<div class="intro t${tier} k${ko} ${g3?'g3-in':''}" data-a="skip" style="--h1:${hc};--h2:${h2};--ht:${ht};--a1:${esc(A.c1)}">${scene}
   <div class="icard"><div class="ilab lab">${tier===2?'<span class="tag epic">Big stage</span> ':''}${esc(g.lab||'')}</div><div class="icols">${col(g.a,'a')}<div class="ivs">VS</div>${col(g.h,'h')}</div>
   ${g.rv??T(g.h).riv===g.a?`<div class="aw-rvl">${esc(rivalryLine(u,oth(g,u)))}</div>`:''}<div class="ichips">${chips.map(c=>`<span>${c}</span>`).join('')}</div><div class="ibars"><div class="lab itt">Tale of the tape</div>${tape}</div></div>
   <div class="ifoot"><div class="iskip lab">Tap anywhere to kick off</div><button class="iopt" data-a="gdopt" data-v="skipIntro">Always skip intros</button></div></div>`}
@@ -90,7 +90,7 @@ function gdLeaders(g){const st=Object.entries(g.ps).map(([id,s])=>({p:S.ros.find
   return{pog:st.slice().sort((a,b)=>imp(b.s)-imp(a.s))[0],line,rows}}
 const gdDet=(k,title,inner,open)=>`<details class="pbp" data-k="${k}" ${(UI.dk||{})[k]??open?'open':''}><summary>${title}</summary>${inner}</details>`;
 const gdDrives=g=>g.drv&&g.drv.length?gdDet('drv','Drive chart',`<div class="drvs">${g.drv.slice().reverse().map(gdDriveRow).join('')}</div>`):'';
-const gdOpts=()=>{const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;return gdDet('gopt','Game day options',`<div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly show','No results recap after each week')}</div>`)};
+const gdOpts=()=>{const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;return gdDet('gopt','Game day options',`<div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly show','No results recap after each week')}</div>${g3OptRow()}`)};
 const gdWxNote=g=>{const w=g.wx,n=w.now;return n===3?'Snow: slick ball, short kicks, deep shots suffer':n===2?'Downpour: fumbles up, passing and kicking down':n===1?'Rain: wet ball, kicks a touch shorter':w.w>=18?'Gusty: long kicks and deep balls are risky':w.t<=25?'Bitter cold: kicks carry a little less':'Good football weather'};
 
 /* ----- play-call screen ----- */
@@ -146,9 +146,9 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
     <div class="pbh"><span class="lab">${uo?'Offense · call a play':'Defense · call a front'}</span><span class="lab" style="color:var(--mu)">${g.ot?'OT':'Q'+g.q} · ${dn} &amp; ${ds}</span></div>${uo?gdTempoBar(g):''}<div class="calls ${uo?'o3':''}">${calls}</div>
     <div class="tools"><button class="btn" data-a="auto">${ico('head',18)}Coach's pick</button><button class="btn" data-a="drive">${ico('ff',18)}Sim drive</button><button class="btn" data-a="fin">${ico('end',18)}Sim to end</button></div>
     ${gdDrives(g)}${gdDet('pbp','Play by play',`<div class="log">${g.log.slice(0,24).map(l=>`<div><em>${l.q} ${l.t}</em><span>${l.tx}</span></div>`).join('')}</div>`)}${gdOpts()}`}
-  const intro=UI.intro&&!g.over?gdIntro(g,recs()):'';
+  const intro=UI.intro&&!g.over?gdIntro(g,recs()):'',g3=g3Field(g); // 3D field host, or '' for the flat one (98-g3-1-core.js)
   const fx=(g.wx.now?`<div class="wxo ${g.wx.now===3?'snow':'rain'} ${g.wx.now===2?'hard':''}"></div>`:'')+(g.ko===2?'<div class="ngt"></div>':'');
-  return `<div class="gm"><div class="bug"><div class="sb">${tb(g.a,false)}${scr(g.a)}<div class="clk">${g.over?'FINAL':g.ot?'OT':clock(g.t)}<small>${g.over?(g.ot?'OT':''):g.ot?'Overtime':'Q'+g.q}</small></div>${scr(g.h)}${tb(g.h,true)}</div>${momb}${strip}${xs}</div><div class="fldw ${F&&F.shake?'shake':''}">${fieldSVG(g)}${fx}${wipe}${xpp}</div><div class="gbody">${body}</div>${intro}</div>`}
+  return `<div class="gm"><div class="bug"><div class="sb">${tb(g.a,false)}${scr(g.a)}<div class="clk">${g.over?'FINAL':g.ot?'OT':clock(g.t)}<small>${g.over?(g.ot?'OT':''):g.ot?'Overtime':'Q'+g.q}</small></div>${scr(g.h)}${tb(g.h,true)}</div>${momb}${strip}${xs}</div><div class="fldw ${g3?'g3-on':''} ${F&&F.shake?'shake':''}">${g3||fieldSVG(g)+fx}${wipe}${xpp}</div><div class="gbody">${body}</div>${intro}</div>`}
 
 /* ----- weekly results show ----- */
 on('roundDone',()=>{try{if(!S||(S.opt&&S.opt.skipShow)){UI.show=null;return}

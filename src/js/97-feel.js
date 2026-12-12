@@ -114,7 +114,7 @@ function flHubRecruit(){const full=recruitHubCard();try{flGradeWeek()}catch(e){}
 
 /* ===== 4. settings ===== */
 function flSetOpts(){const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;
-  return `<h2>Game day</h2><div class="card fl-set"><div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly recap','No results show after each week')}</div></div>`}
+  return `<h2>Game day</h2><div class="card fl-set"><div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly recap','No results show after each week')}</div>${g3OptRow()}</div>`}
 
 /* ===== actions, swipe ===== */
 function flAct(a,v){const sh=UI.show;

@@ -14,6 +14,13 @@ An original college football coaching game in one HTML page, built for phones fi
 - `tools/test-v1-save.mjs` loads saves made by the original build (`original/index.v1.html`, never edit it)
   and plays on. It must keep passing.
 
+- `src/js/98-g3-*.js`: the 3D game-day view (WebGL stadium, crowd, 22 procedural players, play choreography,
+  broadcast camera, weather, entrance, bloom). Three.js is fetched from a CDN the first time a game is opened;
+  without it, without WebGL, or with `S.opt.gfx==='2d'`, the game keeps the flat SVG field. The engine emits
+  `emit('play',g,{o,d,oc,dc,ytg,down,y,tx})` after every non-quiet snap; the 3D layer only draws that result.
+  All of it is inert in Node (no `requestAnimationFrame`/WebGL), so the headless tests never touch it.
+  Phone check: `window.__G3.stat` has draw calls, triangles and frame time; `__G3.dbg` can stage plays.
+
 ## Rules that every change follows
 1. **Old saves must keep loading.** Saves live in localStorage key `saturday-dynasty-v1` (never change the key)
    and in the artifact's cloud store. Any new state goes in through `onUpgrade(S=>{...})` in your own file:
