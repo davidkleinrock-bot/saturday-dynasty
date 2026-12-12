@@ -18,7 +18,7 @@ function pdiag(k){const X=(x,y)=>`M${x-3.5} ${y-3.5}L${x+3.5} ${y+3.5}M${x+3.5} 
 function normTab(){if(UI.tab==='sched'){UI.tab='season';UI.seg='sched'}if(UI.tab==='polls'){UI.tab='season';UI.seg='t25'}if(UI.tab==='roster')UI.tab='team';if(!['home','season','recruit','team','legacy'].includes(UI.tab))UI.tab='home';return UI.tab}
 const phShort=()=>S.ph==='off'?'Offseason':S.ph==='reg'?wkLab(S.wk):S.ph==='ccg'?'Title week':S.ph[1]==='o'?['Quarterfinals','Semifinals','Title game'][+S.ph[2]-1]:['Bowls & first round','Quarterfinals','Semifinals','Title game'][+S.ph[1]-1];
 function keepScroll(sel,fn){const o=document.querySelector?document.querySelector(sel):null,y=o?o.scrollTop:0,anim=UI.anim;fn();const n=document.querySelector?document.querySelector(sel):null;if(n&&!anim&&y)n.scrollTop=y}
-function render(){keepScroll('#main,.gbody,.setup',render0)}
+function render(){keepScroll('#main,.gbody,.setup',render0);g3AfterRender()} // g3AfterRender: the 3D field's canvas moves into this render (98-g3-1-core.js)
 function render0(){const app=document.getElementById('app');if(!S){app.innerHTML=progSetupView();UI.anim=0;return}setVars();
   if(S.live){app.innerHTML=gameView();animBall();UI.flash=null;UI.pop=null;return}
   const rc=recs(),u=S.u,tab=normTab(),views={home:homeView,season:seasonView,recruit:recruitView,team:rosterView,legacy:programView},an=UI.anim;
