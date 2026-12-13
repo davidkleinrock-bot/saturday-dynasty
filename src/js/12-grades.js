@@ -10,19 +10,29 @@
    Features may add inputs to a grade with gradeMods[k].push((id,ctx)=>delta). */
 const GRADES=[
   {k:'pt',n:'Playing time',h:'Chance to start early at his position'},
-  {k:'win',n:'Title contender',h:'Ranking and recent results'},
-  {k:'trad',n:'Program tradition',h:'Prestige built over years'},
-  {k:'pro',n:'Pro potential',h:'Track record of developing pros'},
-  {k:'brand',n:'Brand exposure',h:'TV games, rankings and buzz'},
-  {k:'atm',n:'Stadium atmosphere',h:'Crowd, rivalry and home record'},
+  {k:'win',n:'Winning now',h:'Ranking and recent results'},
+  {k:'trad',n:'Tradition',h:'Prestige built over years'},
+  {k:'pro',n:'Path to the pros',h:'Track record of developing pros'},
+  {k:'brand',n:'TV spotlight',h:'TV games, rankings and buzz'},
+  {k:'atm',n:'Game-day crowd',h:'Crowd, rivalry and home record'},
   {k:'fac',n:'Facilities',h:'Training, locker room and stadium upgrades'},
   {k:'aca',n:'Academics',h:'Fixed for each school',fixed:1},
   {k:'camp',n:'Campus life',h:'Fixed for each school',fixed:1},
-  {k:'conf',n:'Conference prestige',h:'Strength of the league'},
-  {k:'cpres',n:'Coach prestige',h:'Your reputation'},
-  {k:'stab',n:'Coach stability',h:'Job security and tenure'},
+  {k:'conf',n:'League strength',h:'Strength of the league'},
+  {k:'cpres',n:'Coach reputation',h:'Your reputation'},
+  {k:'stab',n:'Staff stability',h:'Job security and tenure'},
   {k:'home',n:'Close to home',h:'Same region as the recruit'},
 ];
+/* Four pillars: how the game groups the grades on screen. Keys and gradeNum() are unchanged, so saves and
+   features that read single grades are unaffected. pillarNum averages a pillar's school-wide grades
+   (playing time and close to home only count when a person is given). */
+const PILLARS=[{k:'win',n:'Win',h:'Results, tradition and league',ks:['win','trad','conf']},
+  {k:'grow',n:'Grow',h:'Snaps, the pro path and facilities',ks:['pt','pro','fac']},
+  {k:'shine',n:'Shine',h:'Spotlight, crowd and coach',ks:['brand','atm','cpres']},
+  {k:'belong',n:'Belong',h:'Classes, campus, home and stability',ks:['aca','camp','home','stab']}];
+const pillarOf=k=>PILLARS.find(p=>p.ks.includes(k))||PILLARS[0];
+const pillarKs=(pk,ctx)=>pk.ks.filter(k=>ctx||(k!=='pt'&&k!=='home'));
+function pillarNum(id,pk,ctx){const ks=pillarKs(pk,ctx);return Math.round(ks.reduce((s,k)=>s+gradeNum(id,k,ctx),0)/ks.length)}
 const gradeMods={};
 function gradeLetter(v){const L=['D-','D','D+','C-','C','C+','B-','B','B+','A-','A','A+'];return L[cl(Math.floor((cl(v,0,100)-40)/5.2),0,11)]}
 function gradeNum(id,k,ctx){const t=T(id),u=id===S.u,rk=(S.rk&&S.rk[id])||99,c=S.coach||{};let v=60;

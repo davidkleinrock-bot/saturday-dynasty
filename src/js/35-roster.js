@@ -106,6 +106,7 @@ function progressRoster(){const prog=[],tr={ups:[],gains:[],rs:S._rs||0},gm=grow
     p.hist.push({yr:S.yr,y:Math.max(1,p.y),o:s0,a:p.o,gp:p.gp||0,gs:p.gs||0,ln:typeof sline==='function'?sline(p):''});if(p.hist.length>6)p.hist.shift();
     p.y++;const n=p.f+' '+p.l;if(p.o-b>0)prog.push({n,p:p.p,b,a:p.o});
     if(p.o>s0||p.dt>d0)tr.gains.push({i:p.i,n,p:p.p,b:s0,a:p.o,sg:p.sg||0,og:p.o-b,dt:p.dt,up:p.dt>d0?1:0});if(p.dt>d0)tr.ups.push({n,p:p.p,f:d0,t:p.dt,o:p.o})}
+  tr.avg=S.ros.length?+(S.ros.reduce((s,p)=>s+(p.hist.length&&p.hist[p.hist.length-1].yr===S.yr?p.o-p.hist[p.hist.length-1].o:0),0)/S.ros.length).toFixed(1):0;
   tr.gains.sort((a,b)=>b.up-a.up||(b.a-b.b)-(a.a-a.b));tr.gains=tr.gains.slice(0,30);S._tr=tr;return prog}
 on('endSeason',o=>{ensureAll();if(S._tro){o.deps.push(...S._tro);o.tro=S._tro.length}if(S._tr)o.tr={...S._tr,ovrB:o.ovrB};delete S._tro;delete S._tr;delete S._rs;
   for(const p of S.ros){p.tro=0;p.brk=0;p.nil=null;p.wr=0;p.wf=0;p.inj=0;p.ijn=null;p.hc=0;p.pp=null;p.rsx=0}S.dc={};calcUR();o.ovrA=ovr(S.u);if(o.tr)o.tr.ovrA=o.ovrA});
@@ -121,6 +122,7 @@ function movePos(id,to){const p=S.ros.find(x=>x.i===id);if(!p||!PMV[p.p]||!PMV[p
 /* ----- actions (called first from act()) ----- */
 function rosterAct(a,v){ensureAll();const P=()=>S.ros.find(x=>x.i===+v);const done=m=>{calcUR();save();render();if(m)toast(m);return true};
   if((a==='play'||a==='sim')&&!S.live&&uGame()){prepWeek();return false}
+  if(a==='trall'){UI.trAll=1;render();return true}
   if(a==='rseg'){UI.rseg=v;UI.open=null;UI.anim=1;render();return true}
   if(a==='rgrp'){UI.rgrp=v;UI.rseg='ros';render();return true}
   if(a==='dpos'){UI.dpos=v;render();return true}
