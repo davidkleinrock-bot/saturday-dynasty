@@ -99,7 +99,7 @@ p{margin:0 0 10px}
 .seg button.on{background:var(--tc);color:var(--tct);box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .chips{display:flex;gap:6px;margin:0 -14px 12px;padding:0 14px 2px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--ln2);background:var(--pn);font:800 15px/1 var(--d);text-transform:uppercase;letter-spacing:.04em;color:var(--mu);transition:background .2s,color .2s}
+.chip{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--ln2);background:var(--pn);font:800 15px/1 var(--d);text-transform:uppercase;letter-spacing:.04em;color:var(--mu);transition:background .2s,color .2s}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 /* hub */
@@ -454,7 +454,7 @@ button.li:active{background:var(--pn3)}
 .rneeds{display:flex;align-items:center;gap:6px;overflow-x:auto;margin:0 -14px 8px;padding:0 14px 2px;scrollbar-width:none}
 .rneeds::-webkit-scrollbar{display:none}
 .rneeds .lab{flex:none}
-.ndc{flex:none;min-height:40px;padding:0 10px;border-radius:10px;background:color-mix(in srgb,var(--gold) 12%,var(--pn2));border:1px solid color-mix(in srgb,var(--gold) 40%,var(--ln));font:800 14px/1 var(--d);color:var(--gold);display:inline-flex;align-items:center;gap:5px}
+.ndc{flex:none;min-height:44px;padding:0 10px;border-radius:10px;background:color-mix(in srgb,var(--gold) 12%,var(--pn2));border:1px solid color-mix(in srgb,var(--gold) 40%,var(--ln));font:800 14px/1 var(--d);color:var(--gold);display:inline-flex;align-items:center;gap:5px}
 .ndc b{color:var(--ink);font-size:15px}
 .ndc.on{background:var(--gold);color:#1a1200}.ndc.on b{color:#1a1200}
 .ndc.x{background:transparent;border-color:var(--ln2);color:var(--mu);text-transform:uppercase}

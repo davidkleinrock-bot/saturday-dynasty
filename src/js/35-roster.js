@@ -122,6 +122,7 @@ function movePos(id,to){const p=S.ros.find(x=>x.i===id);if(!p||!PMV[p.p]||!PMV[p
 /* ----- actions (called first from act()) ----- */
 function rosterAct(a,v){ensureAll();const P=()=>S.ros.find(x=>x.i===+v);const done=m=>{calcUR();save();render();if(m)toast(m);return true};
   if((a==='play'||a==='sim')&&!S.live&&uGame()){prepWeek();return false}
+  if(a==='trall'){UI.trAll=1;render();return true}
   if(a==='rseg'){UI.rseg=v;UI.open=null;UI.anim=1;render();return true}
   if(a==='rgrp'){UI.rgrp=v;UI.rseg='ros';render();return true}
   if(a==='dpos'){UI.dpos=v;render();return true}
