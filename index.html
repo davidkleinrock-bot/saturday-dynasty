@@ -6,6 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#070b0a">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Saturday">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <title>Saturday Dynasty</title>
 <meta name="claude:search" content="Saturday Dynasty is an original college football coaching game built for phones, with a dynasty mode that never ends. You pick a school named for a state or place, recruit prospects through scouting, visits and signing day, set practice, call plays on a live field and chase a conference title and a twelve-team playoff, then run the offseason. Broadcast-style scorebug, pre-game entrances, weekly Top 25 countdown and awards night, in school colours throughout. A gridiron sports management and play-calling game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2158,6 +2163,128 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
   if(snap&&snap.exists){const d=snap.data();if(d&&d.j){const rs=JSON.parse(d.j);if(okSave(rs)&&(!S||(rs.at||0)>(S.at||0))){S=upgradeSave(rs);try{localStorage.setItem(KEY,d.j)}catch(e){}UI.prevX=null;render();toast('Dynasty loaded from your account')}}}
   cloudOK=true;if(S&&(!snap||!snap.exists||(S.at||0)>((snap.data()||{}).at||0)))cloudPush()}catch(e){}}
 
+/* ---------- offline: service worker, "update ready" toast, iPhone home-screen hint ----------
+   sw.js (repo root) caches the page, icons, assets/*, Three.js and the fonts so the game opens with no network.
+   It is only registered on https (or localhost), top-level, never inside the claude.ai artifact (a sandboxed,
+   opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
+   SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
+   The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
+const SD_BUILD='77bd188b6fbd',OFF_HINT='sd-a2hs-hint';
+function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
+  if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
+  if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
+  if(window.isSecureContext===false)return false;const h=location.hostname;
+  if(/(^|\.)(claude\.ai|claudeusercontent\.com|anthropic\.com)$/.test(h))return false;
+  return location.protocol==='https:'||h==='localhost'||h==='127.0.0.1'||h==='[::1]'}catch(e){return false}}
+function offCss(id,css){try{if(document.getElementById(id))return;const s=document.createElement('style');s.id=id;s.textContent=css;document.head.appendChild(s)}catch(e){}}
+const OFF_CSS=`.sd-fl{position:fixed;left:50%;transform:translateX(-50%);width:min(92vw,480px);z-index:30;font:600 15px/1.35 Barlow,system-ui,sans-serif;box-shadow:0 14px 34px rgba(0,0,0,.55);animation:sdIn .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sdIn{from{opacity:0;transform:translateX(-50%) translateY(12px)}}
+#sd-upd{top:calc(env(safe-area-inset-top,0px) + 10px);display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 18px;border:0;border-radius:14px;background:#ffc940;color:#08100c;font:800 17px/1 'Saira Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+#sd-hint{bottom:calc(92px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;padding:10px 6px 10px 14px;border-radius:16px;background:linear-gradient(180deg,#1f2c27,#111917);border:1px solid #33463e;color:#f2f6f3}
+#sd-hint svg{flex:none;color:#ffc940}#sd-hint p{margin:0;flex:1}#sd-hint b{font-weight:700}
+#sd-hint button{flex:none;min-width:44px;min-height:44px;border:0;background:none;color:#97aba1;font:700 24px/1 Barlow,sans-serif;border-radius:12px}`;
+function offUpdateToast(){if(document.getElementById('sd-upd'))return;offCss('sd-off-css',OFF_CSS);
+  const b=document.createElement('button');b.id='sd-upd';b.className='sd-fl';b.type='button';b.textContent='Update ready — tap to reload';
+  b.addEventListener('click',()=>{try{location.reload()}catch(e){}});document.body.appendChild(b)}
+function offIsIOSSafari(){try{const u=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(u)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  return ios&&/Safari/.test(u)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(u)}catch(e){return false}}
+function offStandalone(){try{return navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)}catch(e){return false}}
+function offHint(){try{if(!offIsIOSSafari()||offStandalone()||localStorage.getItem(OFF_HINT))return;
+  if(typeof S!=='undefined'&&S&&S.live){setTimeout(offHint,20000);return} // never over a live game
+  if(document.getElementById('sd-hint'))return;offCss('sd-off-css',OFF_CSS);
+  const d=document.createElement('div');d.id='sd-hint';d.className='sd-fl';d.setAttribute('role','note');
+  d.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg><p><b>Play offline:</b> tap Share, then Add to Home Screen</p><button type="button" aria-label="Dismiss">×</button>';
+  d.querySelector('button').addEventListener('click',()=>{try{localStorage.setItem(OFF_HINT,String(Date.now()))}catch(e){}d.remove()});document.body.appendChild(d)}catch(e){}}
+function offSWVersion(w){return new Promise(res=>{try{const ch=new MessageChannel();ch.port1.onmessage=e=>res((e.data||{}).version||'');w.postMessage({type:'version'},[ch.port2]);setTimeout(()=>res(''),3000)}catch(e){res('')}})}
+function offInit(){if(!offCanSW())return;
+  try{const sw=navigator.serviceWorker;let had=!!sw.controller,shown=false;
+    sw.addEventListener('controllerchange',async()=>{if(!had){had=true;return} // first install: nothing to announce
+      const v=sw.controller?await offSWVersion(sw.controller):'';if(!shown&&v&&v!=='sd-'+SD_BUILD){shown=true;offUpdateToast()}});
+    const go=()=>{sw.register('sw.js',{scope:'./'}).then(reg=>{
+        document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{})};
+    if(document.readyState==='complete')setTimeout(go,0);else window.addEventListener('load',()=>setTimeout(go,0),{once:true});
+    setTimeout(offHint,3500)}catch(e){}}
+if(typeof document!=='undefined')offInit();
+/* ---------- save transfer: export / import a dynasty as a code or a .sdsave file ----------
+   Code format: 'SD1g.' + base64url(gzip(JSON)) when the browser has CompressionStream, else 'SD1j.' + base64url(JSON).
+   Import also takes the older plain save code (Program > Settings > Save file) and raw JSON. An imported save goes
+   through okSave() and upgradeSave(), asks before replacing a dynasty, then saves the normal way (localStorage key
+   unchanged, plus the cloud save). UI: a card in Program > Settings (xferCard) and a button on the title screen
+   (xferStart); both open one import sheet that lives outside #app. Buttons use data-xf (own click listener),
+   so act() is untouched. Node: encode/decode are exported as globalThis.__XF for tools/test-transfer.mjs. */
+const XF_B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const xfU8=b=>{const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)&255;return u};
+const xfBin=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return s};
+function xfEnc64(u){let o='',i=0;for(;i+2<u.length;i+=3){const n=u[i]<<16|u[i+1]<<8|u[i+2];o+=XF_B64[n>>18&63]+XF_B64[n>>12&63]+XF_B64[n>>6&63]+XF_B64[n&63]}
+  const r=u.length-i;if(r===1){const n=u[i]<<16;o+=XF_B64[n>>18&63]+XF_B64[n>>12&63]}else if(r===2){const n=u[i]<<16|u[i+1]<<8;o+=XF_B64[n>>18&63]+XF_B64[n>>12&63]+XF_B64[n>>6&63]}return o}
+function xfDec64(s){s=s.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');if(/[^A-Za-z0-9_-]/.test(s))throw new Error('bad');const L=s.length,out=new Uint8Array(Math.floor(L*3/4));let j=0,acc=0,bits=0;
+  for(let i=0;i<L;i++){acc=acc<<6|XF_B64.indexOf(s[i]);bits+=6;if(bits>=8){bits-=8;out[j++]=acc>>bits&255}}return out.subarray(0,j)}
+const xfGzOK=()=>typeof CompressionStream==='function'&&typeof DecompressionStream==='function';
+async function xfPipe(u8,stream){const w=stream.writable.getWriter();w.write(u8).catch(()=>{});w.close().catch(()=>{});const rd=stream.readable.getReader(),parts=[];let n=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length}const out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out}
+async function encodeSave(s){const raw=xfU8(unescape(encodeURIComponent(JSON.stringify(s))));
+  if(xfGzOK()){try{return 'SD1g.'+xfEnc64(await xfPipe(raw,new CompressionStream('gzip')))}catch(e){}}return 'SD1j.'+xfEnc64(raw)}
+// text -> parsed save object (not yet checked). Throws an Error with a message fit for a toast.
+async function decodeSave(text){const t=String(text||'').trim();if(!t)throw new Error('Paste a save code first');
+  if(t[0]==='{'){try{return JSON.parse(t)}catch(e){throw new Error("That save file couldn't be read")}}
+  const c=t.replace(/\s+/g,''),m=/^SD1([gj])\.(.+)$/.exec(c);let bin;
+  try{if(m){let u=xfDec64(m[2]);if(m[1]==='g'){if(!xfGzOK())throw new Error('old');u=await xfPipe(u,new DecompressionStream('gzip'))}bin=xfBin(u)}
+    else bin=xfBin(xfDec64(c)); // the older save code: base64 of the UTF-8 JSON
+    return JSON.parse(decodeURIComponent(escape(bin)))}
+  catch(e){if(e&&e.message==='old')throw new Error('This code needs a newer browser to open');throw new Error("That code didn't work. Check it was copied in full")}}
+// a parsed save -> an upgraded copy ready to play, or null
+function xfCheck(o){try{if(!okSave(o)||!Array.isArray(o.T)||o.T.length<40)return null;return upgradeSave(JSON.parse(JSON.stringify(o)))}catch(e){return null}}
+if(typeof document==='undefined')globalThis.__XF={encodeSave,decodeSave,xfCheck};
+/* ----- UI ----- */
+const XF={code:'',at:-1,busy:0,pend:null};
+const xfSum=s=>{try{const t=s.T[s.u];return esc(t.n)+' · '+esc(String(s.yr))+(s.coach&&s.coach.n?' · '+esc(s.coach.n):'')}catch(e){return 'A dynasty'}};
+const XF_CSS=`.xf p{margin:0 0 12px}.xf-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}.xf-b .btn{min-height:46px;padding:0 10px}.xf-b .full{grid-column:1/-1}
+.xf textarea,#xf-sheet textarea{width:100%;min-height:96px;resize:vertical;font:13px/1.35 ui-monospace,Menlo,monospace;color:#f2f6f3;background:#0c1210;border:1px solid #33463e;border-radius:12px;padding:10px;word-break:break-all}
+.xf-start{margin:16px 0 4px;padding:12px 14px;border:1px dashed #33463e;border-radius:16px;display:flex;align-items:center;gap:12px}.xf-start p{margin:0;flex:1}.xf-start .btn{flex:none}
+#xf-sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,5,4,.72)}
+#xf-sheet .in{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#18231f,#111917);border:1px solid #33463e;border-bottom:0;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));color:#f2f6f3;font:15px/1.4 Barlow,system-ui,sans-serif}
+#xf-sheet h3{margin:0 0 6px;font:800 24px/1 'Saira Condensed','Arial Narrow',sans-serif;text-transform:uppercase}#xf-sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#xf-sheet .btn{width:100%}#xf-sheet .msg{min-height:20px;margin:8px 0 0;color:#ff7a6b;font-weight:600}#xf-sheet .who{margin:10px 0;padding:10px 12px;border-radius:12px;background:#0c1210;border:1px solid #26352f}
+#xf-sheet .who span{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#97aba1}#xf-sheet .danger{background:#a4161a;border-color:#a4161a;color:#fff}
+.xf-file{position:relative;overflow:hidden}.xf-file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}`;
+const xfStyle=()=>{if(typeof document!=='undefined')offCss('xf-css',XF_CSS)};
+function xfPrep(){if(!S||XF.at===S.at||XF.busy)return;const at=S.at;XF.busy=1;encodeSave(S).then(c=>{XF.code=c;XF.at=at}).catch(()=>{}).finally(()=>{XF.busy=0})}
+// Program > Settings card (one hook line in setSeg, 92-program-views.js)
+function xferCard(){if(!S)return '';xfStyle();if(typeof setTimeout!=='undefined'&&typeof document!=='undefined')setTimeout(xfPrep,0);const sh=typeof navigator!=='undefined'&&typeof navigator.share==='function';
+  return `<h2>Move your dynasty</h2><div class="card xf"><p class="mu sm">Take ${esc(T(S.u).n)} to another phone or browser, or keep a spare copy. The code or file holds your whole dynasty.</p>
+  <div class="xf-b">${sh?'<button class="btn" data-xf="share">Share save</button>':''}<button class="btn" data-xf="copy">Copy code</button><button class="btn ${sh?'full':''}" data-xf="dl">Download file</button><button class="btn full" data-xf="open">Import a save</button></div>
+  <textarea id="xf-out" readonly spellcheck="false" aria-label="Save code" style="display:none;margin-top:10px"></textarea></div>`}
+// title screen entry (one hook line in setupBody, 92-program-views.js)
+function xferStart(){xfStyle();return `<div class="xf-start"><p class="mu sm">Moving from another phone? Bring your dynasty with you.</p><button class="btn" data-xf="open">Import a save</button></div>`}
+async function xfCode(){if(S&&XF.at===S.at&&XF.code)return XF.code;const c=await encodeSave(S);XF.code=c;XF.at=S.at;return c}
+const xfName=()=>{const t=T(S.u);return (String(t.n||'dynasty').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'dynasty')+'-'+S.yr+'.sdsave'};
+function xfShowCode(c){const ta=document.getElementById('xf-out');if(!ta)return;ta.style.display='block';ta.value=c;try{ta.focus();ta.select()}catch(e){}}
+function xfCopy(c){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(c).then(()=>toast('Save code copied'),()=>{xfShowCode(c);toast('Select the code below and copy it')});return}}catch(e){}
+  xfShowCode(c);toast('Select the code below and copy it')}
+async function xfExport(k){if(!S)return;const c=await xfCode().catch(()=>null);if(!c){toast("Couldn't make a save code");return}
+  if(k==='copy')return xfCopy(c);
+  if(k==='share'){try{await navigator.share({title:'Saturday Dynasty save',text:c})}catch(e){if(!e||e.name!=='AbortError')xfCopy(c)}return}
+  if(k==='dl'){try{const u=URL.createObjectURL(new Blob([c],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=xfName();a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Save file downloaded')}catch(e){xfCopy(c)}}}
+function xfSheet(html){xfStyle();let d=document.getElementById('xf-sheet');if(!d){d=document.createElement('div');d.id='xf-sheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+    d.addEventListener('click',e=>{if(e.target===d)xfClose()});document.body.appendChild(d)}d.innerHTML=`<div class="in">${html}</div>`;return d}
+function xfClose(){const d=document.getElementById('xf-sheet');if(d)d.remove();XF.pend=null}
+function xfOpen(msg){xfSheet(`<h3>Import a save</h3><p class="mu sm" style="margin:0 0 10px">Paste a save code, or choose a .sdsave file you exported.</p>
+  <textarea id="xf-code" spellcheck="false" autocomplete="off" placeholder="Paste a save code" aria-label="Save code"></textarea><p class="msg" id="xf-msg">${esc(msg||'')}</p>
+  <button class="btn pri" data-xf="imp">Import code</button><div class="row"><label class="btn xf-file">Choose file<input type="file" id="xf-file" accept=".sdsave,.txt,.json,text/plain,application/json,application/octet-stream"></label><button class="btn" data-xf="close">Cancel</button></div>`)}
+const xfMsg=m=>{const e=document.getElementById('xf-msg');if(e)e.textContent=m;else toast(m)};
+async function xfImport(text){let o;try{o=await decodeSave(text)}catch(e){xfMsg(e.message);return}
+  const s=xfCheck(o);if(!s){xfMsg("That isn't a Saturday Dynasty save");return}
+  if(!S){xfApply(s);return}
+  XF.pend=s;xfSheet(`<h3>Replace your current dynasty?</h3><p class="mu sm" style="margin:0">Your current dynasty will be overwritten on this device. Export it first if you want to keep it.</p>
+  <div class="who"><span>Current</span>${xfSum(S)}</div><div class="who"><span>Importing</span>${xfSum(s)}</div><div class="row"><button class="btn" data-xf="close">Keep mine</button><button class="btn danger" data-xf="yes">Replace</button></div>`)}
+function xfApply(s){xfClose();S=s;UI.tab='home';UI.open=null;UI.sid=null;UI.edit=null;UI.reset=0;UI.prevX=null;UI.anim=1;if(S.live)UI.intro=0;XF.at=-1;save();render();toast('Dynasty imported: '+T(S.u).n)}
+function xfAct(k){if(k==='open')return xfOpen();if(k==='close')return xfClose();
+  if(k==='imp'){const t=document.getElementById('xf-code');return xfImport(t?t.value:'')}
+  if(k==='yes'){if(XF.pend)xfApply(XF.pend);return}
+  return xfExport(k)}
+if(typeof document!=='undefined'){
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xf]');if(!b)return;e.preventDefault();xfAct(b.dataset.xf)});
+  document.addEventListener('change',e=>{const f=e.target;if(!f||f.id!=='xf-file'||!f.files||!f.files[0])return;const r=new FileReader();r.onload=()=>xfImport(String(r.result||''));r.onerror=()=>xfMsg("That file couldn't be read");r.readAsText(f.files[0])})}
 /* ---------- views ---------- */
 let toastT=null;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 function setVars(){const t=T(S.u),r=document.documentElement.style;r.setProperty('--tc',t.c1);r.setProperty('--tc2',lum(t.c2)>.12?t.c2:'#ffffff');r.setProperty('--tct',txtOn(t.c1))}
@@ -2467,6 +2594,7 @@ function setupBody(su,D){const sel=UI.sel!=null&&D.T[UI.sel]?UI.sel:null,t=sel!=
     <div class="lab" style="margin:4px 0 8px">Home region</div><div class="chips">${REG.map((r,i)=>`<button class="chip ${su.rg===i?'on':''}" data-a="su" data-v="rg:${i}">${esc(r)}</button>`).join('')}</div>
     <div class="lab" style="margin:4px 0 8px">Archetype</div>${['rec','mot','tac'].map(k=>`<button class="arc ${su.ar===k?'on':''}" data-a="su" data-v="ar:${k}"><span class="ai">${ico(AIC[k],22)}</span><span class="grow"><b>${ARCH[k].n}</b><span>${ARCH[k].h}</span></span></button>`).join('')}
     <p class="mu sm">Recruits from your home region warm to you faster. Big careers unlock more archetypes: ${['mag','big','arc'].map(k=>ARCH[k].n).join(', ')}.</p>`;
+    if(typeof xferStart==='function')body+=xferStart(); // import a save on a fresh install (82-transfer.js)
     sheet=`<div class="sheet"><button class="btn pri go" data-a="su" data-v="st:1">Choose a school ${ico('chev',20)}</button></div>`}
   if(st===1){const L=D.T.filter(x=>x.cf===cf).map(x=>({x,P:teamPrestige(x.id)})).sort((a,b)=>b.P-a.P||b.x.pr-a.x.pr);
     body=`<div class="stp"><span>2</span>Choose your program</div><div class="chips">${CONF.map((c,i)=>`<button class="chip ${cf===i?'on':''}" data-a="su" data-v="cf:${i}">${esc(cfs(i))}</button>`).join('')}</div>
@@ -2527,6 +2655,7 @@ function histSeg(){const c=S.coach,R0=S.rec[S.u]||{},rk={py:'Passing yards',pt:'
   <h2>Champions</h2>${S.champs.length?`<div class="list">${S.champs.slice(0,20).map(x=>`<div class="li ${x.id===S.u?'me':''}"><span class="rk" style="width:44px">${x.y}</span>${badge(x.id,28)}<div class="grow t">${esc(T(x.id)?T(x.id).n:x.n)}</div></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Crowned after the first playoff.</p></div>'}`}
 function setSeg(){const t=T(UI.edit??S.u),dk=UI.dk||{};
   return `<h2>League settings</h2><div class="card">${setRows(S.set,'set')}</div>${flSetOpts()}
+  ${typeof xferCard==='function'?xferCard():''}
   <details class="set" data-k="edit" ${dk.edit||UI.edit!=null?'open':''}><summary>Edit a school</summary><div><label class="field"><span>School to edit</span><select id="eid">${S.T.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(x.n+(x.m?' '+x.m:''))}${x.id===S.u?' (yours)':''}</option>`).join('')}</select></label><div class="row2"><label class="field"><span>School</span><input id="en" maxlength="22" value="${esc(t.n)}"></label><label class="field"><span>Mascot</span><input id="em" maxlength="18" value="${esc(t.m)}"></label></div>
   <div class="row3"><label class="field"><span>Short</span><input id="eab" maxlength="4" value="${esc(t.ab)}"></label><label class="field"><span>Main</span><input id="ec1" type="color" value="${esc(t.c1)}"></label><label class="field"><span>Trim</span><input id="ec2" type="color" value="${esc(t.c2)}"></label></div><button class="btn pri wide" data-a="saveTeam">Save school</button></div></details>
   <details class="set" data-k="save" ${dk.save?'open':''}><summary>Save file</summary><div><p class="mu sm">Your dynasty saves to your account after every game. A save code is a spare copy you can keep anywhere.</p><button class="btn sm" data-a="copy">Copy save code</button><label class="field" style="margin-top:12px"><span>Paste a save code</span><textarea id="code" spellcheck="false"></textarea></label><button class="btn sm" data-a="load">Load save code</button>
