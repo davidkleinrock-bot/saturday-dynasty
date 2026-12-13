@@ -1,6 +1,7 @@
 /* ---------- actions ---------- */
 function act(a,v){
   if(slAct(a,v))return; // Dynasty menu and League layer (90b-layers.js)
+  if(mnAct(a,v))return; // sections, section homes and sub pages (90c-menus.js)
   if(progAct(a,v))return;
   if(a==='pick'){UI.sel=+v;const nm=document.getElementById('cname');const keep=nm?nm.value:'';render();const n2=document.getElementById('cname');if(n2)n2.value=keep;const cu=document.getElementById('custom');if(cu&&cu.scrollIntoView)cu.scrollIntoView({behavior:'smooth',block:'nearest'});return}
   if(a==='scf'){UI.scf=+v;render();return}

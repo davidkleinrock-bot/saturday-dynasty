@@ -56,15 +56,16 @@ function lgAwards(){if(!S.aw)return '<div class="card empty"><p class="mu" style
 function lgRecords(){if(!S.rb||typeof rbView!=='function')return '<div class="card empty"><p class="mu" style="margin:0">The league record book opens after the first games.</p></div>';const h=UI.hseg;UI.hseg='rbl';try{return rbView()}finally{UI.hseg=h}}
 function leagueView(rc){let seg=UI.lseg||'news';if(seg==='sched'&&UI.sid==null)seg='news';
   const bar=`<div class="lg-seg" role="tablist" aria-label="The League">${LSEG.map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="lseg" data-v="${k}" role="tab" aria-selected="${seg===k}">${n}</button>`).join('')}</div>`;
-  let body='';
-  if(seg==='sched')body=`<button class="btn sm lg-bk" data-a="lseg" data-v="${esc(UI.lsegB||'t25')}">${ico('chev',16)}Back</button>`+schedView(rc);
+  return bar+lgBody(seg,rc)}
+function lgBody(seg,rc){  let body='';
+  if(seg==='sched'&&UI.sid!=null)body=schedView(rc);else if(seg==='sched')body=lgNews(rc);
   else if(seg==='news')body=lgNews(rc);
   else if(seg==='scores'){const now=roundGames();body=lgGames(now,roundName(),now.some(g=>g.hs==null)?'This week, around the country.':'')+lgGames(prevRound(),prevName())||'<div class="card empty"><p class="mu" style="margin:0">No games yet.</p></div>'}
   else if(seg==='post')body=bowlsView(rc);
   else if(seg==='awards')body=lgAwards();
   else if(seg==='records')body=lgRecords();
   else{if(seg==='t25')UI.rk='t25';else if(UI.rk==='t25')UI.rk='c'+T(S.u).cf;body=pollView(rc)}
-  return bar+body}
+  return body}
 // keep the chosen League segment in view in the scrolling chip bar
 function lgAfter(app){const bar=app.querySelector&&app.querySelector('.lg-seg'),o=bar&&bar.querySelector('.on');if(o&&o.offsetLeft!=null)bar.scrollLeft=Math.max(0,o.offsetLeft-(bar.clientWidth-o.offsetWidth)/2)}
 /* ----- what the hub keeps ----- */

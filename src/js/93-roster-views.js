@@ -10,11 +10,12 @@ function stChips(p,o){o=o||{};const a=[];if(p.inj>0)a.push(xc('Out '+p.inj+'w','
 const wbar=w=>`<span class="wbar" title="Wear ${w}"><i style="width:${cl(w,0,100)}%;background:${w>=60?'var(--loss)':w>=35?'var(--gold)':'var(--win)'}"></i></span>`;
 function obx(p){const e=effOvr(p);return `<span class="ob rob" style="--o:${tier(e)}">${e}${e!==p.o?`<small>${p.o}</small>`:''}</span>`}
 const arrow=p=>p.sg>0?`<i class="dl up">▲${p.sg}</i>`:'';
-function rosterView(){ensureAll();const seg=UI.rseg||'ros',r=S.ur,inj=S.ros.filter(p=>p.inj>0).length,tg=teamGP();
+function rosterView(bare){ensureAll();const seg=UI.rseg||'ros',r=S.ur,inj=S.ros.filter(p=>p.inj>0).length,tg=teamGP();
   const act=S.ros.filter(p=>!p.inj),aw=Math.round(act.reduce((s,p)=>s+(p.wr||0),0)/Math.max(1,act.length)),risky=S.ros.filter(p=>riskOf(p,tg).v>=25).length;
   const head=`<div class="card"><div class="gauges">${gauge(r.off,'Offense')}${gauge(r.def,'Defense')}${gauge(ovr(S.u),'Overall')}</div>
     <div class="hstrip"><button data-a="rgrp" data-v="INJ"><b class="${inj?'L':''}">${inj}</b><span>Injured</span></button><div><b class="${aw>=40?'Gd':''}">${aw}</b><span>Avg wear</span></div><button data-a="rgrp" data-v="RISK"><b class="${risky?'Gd':''}">${risky}</b><span>High risk</span></button></div></div>`;
   const segs=`<div class="seg" style="margin-top:14px">${[['ros','Roster'],['dep','Depth'],['prac','Practice'],['sch','Schedule']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="rseg" data-v="${k}">${n}</button>`).join('')}</div>`;
+  if(bare===true)return (seg==='ros'?head:'')+(seg==='sch'?(UI.sid=null,schedView(recs())):seg==='dep'?depthView():seg==='prac'?pracView():rosList(tg)); // a Team sub page (90c-menus.js)
   return head+segs+(seg==='sch'?(UI.sid=null,schedView(recs())):seg==='dep'?depthView():seg==='prac'?pracView():rosList(tg))}
 const RGRPS=[['STR','Starters'],['QB','QB'],['RB','RB'],['REC','WR/TE'],['OL','OL'],['DL','DL'],['LB','LB'],['DB','DB'],['SP','K/P'],['RISK','At risk'],['INJ','Injured'],['RS','Redshirt']];
 function rosList(tg){const f=UI.rgrp||'STR',pos=PGRP[f]||POS;let L;

@@ -51,7 +51,7 @@ T.S.rw.auto=1;{const yr=T.S.yr;let g=0;while(T.S.yr===yr&&g++<400){if(T.S.ph==='
   if(process.argv[3])writeFileSync(process.argv[3],j);
   const nu=boot('../index.html');nu.store['saturday-dynasty-v1']=j;const N=nu.T;N.S=N.loadLocal();ok(N.S&&N.S.rw,'v1 save upgraded with recruiting state');
   for(const [i,of,ui,cm] of was){const p=N.S.pool.find(x=>x.i===i);ok(p&&p.b===1&&p.of===of&&p.ui===ui&&p.cm===cm,'v1 board entry kept');ok(p.mo.length===3&&p.db&&p.dt!=null&&p.sg!=null,'v1 prospect upgraded')}
-  ok(N.S.hrs>=0,'v1 hours');const rv=N.views().find(v=>v.name==='recruitView');ok(/prw/.test(rv()),'v1 board renders');const p0=N.S.pool.find(x=>x.b&&x.cm==null);ok(/Weekly contact/.test(N.prospectSheet(p0)),'v1 prospect sheet');
+  ok(N.S.hrs>=0,'v1 hours');N.UI.pg='recruit';N.UI.rt='board';const rv=N.views().find(v=>v.name==='recruitView');ok(/prw/.test(rv()),'v1 board renders');const p0=N.S.pool.find(x=>x.b&&x.cm==null);ok(/Weekly contact/.test(N.prospectSheet(p0)),'v1 prospect sheet');
   N.act('rct',p0.i+':dm');ok(p0.ac==='dm','v1 prospect takes a weekly action');
   const yr=N.S.yr;let g=0;while(N.S.yr===yr&&g++<300){if(N.S.ph==='off'){if(N.isOffRec()){N.autoRecruit();N.act('rnext');if(N.S.rw.os.wk>=4)N.act('rnsd');continue}if(N.S.off.step<N.offSteps().length-1)N.act('next');else N.act('stay');continue}
     N.autoRecruit();rv();if(N.uGame())N.act('sim');else N.completeRound();ok(N.S.hrs>=0,'v1 hours never negative')}

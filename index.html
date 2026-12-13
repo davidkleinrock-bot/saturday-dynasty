@@ -3222,7 +3222,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='d019ced5556e',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='25883bedd90c',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -3472,7 +3472,7 @@ function pdiag(k){const X=(x,y)=>`M${x-3.5} ${y-3.5}L${x+3.5} ${y+3.5}M${x+3.5} 
   if(R[k])b+=ol+`<path d="${R[k]}" fill="none" stroke="var(--k)" stroke-width="3" stroke-linecap="round"/>`+(k==='pa'?'<path d="M60 38L44 32" stroke="var(--k)" stroke-width="2" stroke-dasharray="3 3"/>':'')+(k==='fg'?'<path d="M96 40V22M86 22H106M86 22V4M106 22V4" stroke="#fff" stroke-width="2" fill="none"/>':'');
   if(D[k])b+=ol+`<path d="${D[k].map(p=>X(p[0],p[1])).join('')}" stroke="var(--k)" stroke-width="2.4" stroke-linecap="round"/>`+(k==='bz'?'<path d="M48 18L54 30M72 18L66 30M34 18L42 30M86 18L78 30" stroke="var(--k)" stroke-width="1.6" stroke-dasharray="2 3"/>':'')+(k==='cv'?'<path d="M4 10H116" stroke="var(--k)" stroke-opacity=".4" stroke-width="1.5"/>':'');
   return `<svg viewBox="0 0 120 44" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${b}</svg>`}
-function normTab(){if(UI.tab==='sched'){UI.tab='team';UI.rseg='sch'}if(UI.tab==='polls'){UI.tab='league';UI.lseg='t25'}if(UI.tab==='season'){UI.tab='league';UI.lseg=({t25:'t25',conf:'conf',bowls:'post'})[UI.seg]||UI.lseg}if(UI.tab==='roster')UI.tab='team';if(!['home','league','recruit','team','legacy'].includes(UI.tab))UI.tab='home';return UI.tab}
+function normTab(){if(UI.tab==='sched'){UI.tab='team';UI.rseg='sch'}if(UI.tab==='polls'){UI.tab='league';UI.lseg='t25'}if(UI.tab==='season'){UI.tab='league';UI.lseg=({t25:'t25',conf:'conf',bowls:'post'})[UI.seg]||UI.lseg}if(UI.tab==='roster')UI.tab='team';if(!['home','league','recruit','team','legacy','records'].includes(UI.tab))UI.tab='home';return UI.tab}
 const phShort=()=>S.ph==='off'?'Offseason':S.ph==='reg'?wkLab(S.wk):S.ph==='ccg'?'Title week':S.ph[1]==='o'?['Quarterfinals','Semifinals','Title game'][+S.ph[2]-1]:['Bowls & first round','Quarterfinals','Semifinals','Title game'][+S.ph[1]-1];
 function keepScroll(sel,fn){const o=document.querySelector?document.querySelector(sel):null,y=o?o.scrollTop:0,anim=UI.anim;fn();const n=document.querySelector?document.querySelector(sel):null;if(n&&!anim&&y)n.scrollTop=y}
 function render(){keepScroll('#main,.gbody,.setup',render0);g3AfterRender()} // g3AfterRender: the 3D field's canvas moves into this render (98-g3-1-core.js)
@@ -3480,13 +3480,13 @@ function render0(){const app=document.getElementById('app'),cls=(k,on)=>{if(app.
   if(UI.menu){app.innerHTML=menuView();UI.anim=0;return}
   if(!S){app.innerHTML=(slIx().L.length?`<button class="dm-back" data-a="dmback">${ico('chev',18)}Dynasties</button>`:'')+progSetupView();UI.anim=0;return}setVars();
   if(S.live){app.innerHTML=gameView();animBall();UI.flash=null;UI.pop=null;const gb=app.querySelector&&app.querySelector('.gbody');if(gb&&gb.insertAdjacentHTML)gb.insertAdjacentHTML('beforeend',`<button class="lv-exit" data-a="menu">${ico('layers',18)}Dynasty menu · this game stays saved</button>`);return}
-  const rc=recs(),u=S.u,tab=normTab(),views={home:homeView,league:leagueView,recruit:recruitView,team:rosterView,legacy:programView},an=UI.anim;
-  const off=S.ph==='off'&&tab==='home',body=off?offView():views[tab](rc),t=T(u);
+  const rc=recs(),u=S.u,tab=normTab(),an=UI.anim; // sections, section homes, sub pages and the status strip: 90c-menus.js
+  const off=S.ph==='off'&&tab==='home',body=off?offView():mnBody(tab,rc),t=T(u),cta=tab==='home'&&!off&&(!mnSubOpen(tab)||['game','ev'].includes(UI.hk||'game'));
   const sheet=tab==='team'&&UI.open!=null?playerSheet(UI.open):'';
   cls('lgl',tab==='league');
   app.innerHTML=`${tab==='league'?lgHead(rc):`<header class="top">${mnBtn()}${badge(u,44)}<div class="hdm"><div class="nm">${tn(u)}</div><div class="hrow"><span class="hrec">${recStr(u,rc)}</span><span class="hrk">${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</span><span class="phc">${phaseChip()}</span></div></div><div class="yr">${S.yr}</div></header>`}
-  <main id="main" class="${an?'enter':''} ${tab==='home'&&!off?'has-cta':''}">${body}</main>${tab==='home'&&!off?ctaBar():''}
-  <nav>${[['home','Hub'],['recruit','Recruit'],['team','Team'],['legacy','Program'],['league','League']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''} ${k==='league'?'lgn':''}" aria-label="${n}">${ico(k==='home'?'home':k==='league'?'globe':k,24)}<span>${n}</span>${navDot(k,tab)}</button>`).join('')}</nav>${sheet}`;
+  ${mnBar(tab)}${off?'':mnSubHead(tab)}<main id="main" class="${an?'enter':''} mn-main">${body}</main><div class="mn-foot">${cta?ctaBar():''}${mnStrip(tab)}</div>${sheet}`;
+  mnAfter(app,tab);
   if(tab==='league')lgAfter(app);
   gdAfterRender(app); // weekly results show (94-gameday-ui.js)
   if(typeof awAfterRender==='function')awAfterRender(app,tab,off);
@@ -3507,7 +3507,7 @@ function setupView(){const sel=UI.sel,cf=UI.scf||0,d=sel!=null?TD0[sel]:null;
   <label class="field"><span>School</span><input id="sn" maxlength="22" value="${esc(d[0])}"></label>
   <div class="row3"><label class="field"><span>Short</span><input id="sab" maxlength="4" value="${esc(d[2])}"></label><label class="field"><span>Main</span><input id="sc1" type="color" value="${d[3]}"></label><label class="field"><span>Trim</span><input id="sc2" type="color" value="${d[4]}"></label></div></div>`:''}</div>
   <div class="sheet"><button class="btn pri go" data-a="start" ${d?'':'disabled'}>${d?ico('play',22)+' Start dynasty':'Pick a school'}</button></div></div>`}
-function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
+function hubTop(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
   if(gm){const A=T(gm.a),H=T(gm.h),w=v=>cl((v-40)/58*100,4,100).toFixed(0);const cmp=(k,l)=>{const a=A[k],h=H[k];return `<div class="cmp"><b class="${a>h?'lead':''}">${a}</b><div class="bar rev"><i style="width:${w(a)}%;background:${vis(A)}"></i></div><span class="l">${l}</span><div class="bar"><i style="width:${w(h)}%;background:${vis(H)}"></i></div><b class="${h>a?'lead':''}" style="text-align:right">${h}</b></div>`};
     const side=id=>`<div class="side">${badge(id,84)}<div class="tn">${tn(id)}</div><div class="tr">${S.rk[id]<=25?'<b>#'+S.rk[id]+'</b> · ':''}${recStr(id,rc)}</div></div>`;
     const tags=[gm.rv?`<span class="tag y">${esc(H.tr)}</span>`:'',S.ph!=='reg'?`<span class="tag y">${esc(gLabel(gm))}</span>`:gm.c?'<span class="tag">Conference</span>':'<span class="tag">Non-conference</span>'].join('');
@@ -3517,18 +3517,13 @@ function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
     <div class="mu-v">${side(gm.a)}<div class="vs">${isNeu(gm)?'vs':'@'}</div>${side(gm.h)}</div><div class="cmps">${cmp('off','Offense')}${cmp('def','Defense')}</div>${gdHubStrip(gm)}${idn}</div>`}
   else{const g=roundGames();top=`<div class="gd"><div class="bgA" style="background:var(--tc)"></div><div class="lights"></div><div class="kick"><span class="lab">${esc(roundName())}</span></div><div class="empty" style="padding-bottom:6px"><h1 style="margin:6px 0 4px">${esc(uIdle().t)}</h1><p class="mu" style="margin:0">${uIdle().s}</p></div>
     </div>${g.length?lyTeaser():''}`}
-  const ev=S.ev&&gm?`<div class="ev"><div class="lab">${ico('bolt',16)} Decision this week</div><h3>${S.ev.tx}</h3><div class="opts">${S.ev.o.map((o,i)=>`<button class="btn" data-a="ev" data-v="${i}">${esc(o)}</button>`).join('')}</div></div>`:'';
-  const cm=commits().length,cp=standings(t.cf).indexOf(u)+1,ch=(S.prk[u]||99)-S.rk[u],L=S.lastRes;
+  return top}
+function hubEv(){const gm=uGame();return S.ev&&gm?`<div class="ev"><div class="lab">${ico('bolt',16)} Decision this week</div><h3>${S.ev.tx}</h3><div class="opts">${S.ev.o.map((o,i)=>`<button class="btn" data-a="ev" data-v="${i}">${esc(o)}</button>`).join('')}</div></div>`:''}
+function hubRecap(rc){const u=S.u,t=T(u);const cm=commits().length,cp=standings(t.cf).indexOf(u)+1,ch=(S.prk[u]||99)-S.rk[u],L=S.lastRes;
   const dl=ch>0&&S.prk[u]?`<i class="dl up">▲${ch}</i>`:ch<0?`<i class="dl dn">▼${-ch}</i>`:'';
   const recap=L?`<button class="card recap" data-a="go" data-v="t25"><div class="rhd"><span class="res ${L.won?'W':'L'}">${L.won?'W':'L'} ${L.us}-${L.them}</span><div class="grow"><div class="rt">vs ${tn(L.op)}${L.ot?' · OT':''}</div><div class="mu sm">${esc(L.lab)}${L.pts?' · +'+L.pts+' program pts':''}</div></div></div>${celRecap(L)}
     <div class="rst"><div><b>${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</b>${dl}<span>Top 25</span></div><div><b>${ordn(cp)}</b><span>${esc(cfs(t.cf))}</span></div><div><b>${recStr(u,rc)}</b><span>Record</span></div></div></button>`:'';
-  const tile=(a,v,ic,val,l,sub)=>`<button class="tile" data-a="${a}" data-v="${v}"><span class="ti">${ico(ic,18)}</span><span class="arr">${ico('chev',16)}</span><span class="tv">${val}</span><span class="tl">${l}</span>${sub?`<span class="mu sm">${sub}</span>`:''}</button>`;
-  const t1=tile('tab','recruit','recruit',S.ph==='off'?cu(cm):cu(S.hrs)+'<small>h</small>',S.ph==='off'?'Signed':'Recruiting hours',`${cm} commit${cm===1?'':'s'}`),t2=tile('tab','legacy','coin',cu(S.pts),'Program funds','Budget & upgrades');
-  const left=S.ph==='reg'?S.sch.slice(S.wk).filter(w=>w.some(hasU)).length:0;
-  const t3=tile('team','me','season',recStr(u,rc),'Your schedule',S.ph==='reg'?`${left} game${left===1?'':'s'} left`:'Season results'),t4=L?tile('tab','team','team',ovr(u),'Team overall','Roster, depth, practice'):tile('go','c'+t.cf,'list',ordn(cp),esc(cfs(t.cf)),`${rc[u].cw}-${rc[u].cl} in conference`);
-  const tiles=`<div class="tiles">${t1}${t2}${t3}${t4}</div>`;
-  // the hub is about your program; the league lives one layer out (League tab), with one teaser line here
-  return `${top}${ev}${typeof ccHubCard==='function'?ccHubCard():''}${flHubRecruit()}${recap}${lyHubStory()}${progHubCard(rc)}${tiles}${gm||!roundGames().length?lyTeaser():''}`}
+  return recap}
 /* Season tab (Workstream A): Schedule (any school) · Top 25 (Media / Coaches / Committee) · Standings · Bowls */
 function seasonView(rc){const seg=UI.seg||'sched';const segs=`<div class="seg">${[['sched','Schedule'],['t25','Top 25'],['conf','Standings'],['bowls','Bowls']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="seg" data-v="${k}">${n}</button>`).join('')}</div>`;
   if(seg==='sched')return segs+schedView(rc);if(seg==='bowls')return segs+bowlsView(rc);if(seg==='t25')UI.rk='t25';else if(UI.rk==='t25')UI.rk='c'+T(S.u).cf;return segs+pollView(rc)}
@@ -3691,15 +3686,16 @@ function lgAwards(){if(!S.aw)return '<div class="card empty"><p class="mu" style
 function lgRecords(){if(!S.rb||typeof rbView!=='function')return '<div class="card empty"><p class="mu" style="margin:0">The league record book opens after the first games.</p></div>';const h=UI.hseg;UI.hseg='rbl';try{return rbView()}finally{UI.hseg=h}}
 function leagueView(rc){let seg=UI.lseg||'news';if(seg==='sched'&&UI.sid==null)seg='news';
   const bar=`<div class="lg-seg" role="tablist" aria-label="The League">${LSEG.map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="lseg" data-v="${k}" role="tab" aria-selected="${seg===k}">${n}</button>`).join('')}</div>`;
-  let body='';
-  if(seg==='sched')body=`<button class="btn sm lg-bk" data-a="lseg" data-v="${esc(UI.lsegB||'t25')}">${ico('chev',16)}Back</button>`+schedView(rc);
+  return bar+lgBody(seg,rc)}
+function lgBody(seg,rc){  let body='';
+  if(seg==='sched'&&UI.sid!=null)body=schedView(rc);else if(seg==='sched')body=lgNews(rc);
   else if(seg==='news')body=lgNews(rc);
   else if(seg==='scores'){const now=roundGames();body=lgGames(now,roundName(),now.some(g=>g.hs==null)?'This week, around the country.':'')+lgGames(prevRound(),prevName())||'<div class="card empty"><p class="mu" style="margin:0">No games yet.</p></div>'}
   else if(seg==='post')body=bowlsView(rc);
   else if(seg==='awards')body=lgAwards();
   else if(seg==='records')body=lgRecords();
   else{if(seg==='t25')UI.rk='t25';else if(UI.rk==='t25')UI.rk='c'+T(S.u).cf;body=pollView(rc)}
-  return bar+body}
+  return body}
 // keep the chosen League segment in view in the scrolling chip bar
 function lgAfter(app){const bar=app.querySelector&&app.querySelector('.lg-seg'),o=bar&&bar.querySelector('.on');if(o&&o.offsetLeft!=null)bar.scrollLeft=Math.max(0,o.offsetLeft-(bar.clientWidth-o.offsetWidth)/2)}
 /* ----- what the hub keeps ----- */
@@ -3782,6 +3778,281 @@ nav .lgn{box-shadow:inset 1px 0 0 var(--ln)}#app.lgl nav{background:rgba(10,14,2
 .lv-exit{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:1px dashed var(--ln2);color:var(--mu);font:800 14px/1 var(--d);text-transform:uppercase;letter-spacing:.06em}
 @media (prefers-reduced-motion:reduce){.dm-cf{animation:none}}`;
 if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=LYCSS;document.head.appendChild(st)}
+/* ---------- sections: the top section bar, section homes, sub pages and the status strip ----------
+   Every dynasty screen is: header · section bar · (sub page title) · main · footer (Play/Sim bar on Coach Central,
+   then the status strip). A section home is ONE rotating feature card plus a short list of big menu rows, each
+   opening its own sub page with a back control, so no screen is an endless scroll.
+   Sections (UI.tab): home Coach Central · recruit Recruiting · team Team · legacy Program · league League · records Records.
+   Screen state only, nothing saved: UI.pg (the section whose sub page is open, else null), UI.hk (Coach Central page),
+   UI.fc (feature card index per section). The sub pages reuse the existing segment views (UI.rseg, UI.pseg, UI.lseg,
+   UI.hseg, UI.rt), so every deep link that sets one of those still lands on the right page. */
+Object.assign(IC,{arrowL:'<path d="m15 6-6 6 6 6"/>',whistle:'<circle cx="9" cy="14" r="5"/><path d="M13 11 21 7v4l-6 2M9 14h.01"/>',star2:IC.recruit});
+const MNS=[['home','Coach Central','home'],['recruit','Recruiting','recruit'],['team','Team','team'],['legacy','Program','head'],['league','League','globe'],['records','Records','legacy']];
+const mnName=k=>(MNS.find(x=>x[0]===k)||MNS[0])[1];
+const mnTx=h=>String(h==null?'':h).replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim(); // plain text of a stored html line (already escaped)
+function mnSafe(f,d){try{return f()}catch(e){if(typeof console!=='undefined'&&console.error)console.error('menus:',e&&e.message);return d}}
+const mnSubOpen=tab=>UI.pg===tab||(tab==='recruit'&&UI.rpid!=null&&!!S.pool.find(p=>p.i===UI.rpid));
+const reducedMo=()=>{try{return typeof window!=='undefined'&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+
+/* ----- the section bar ----- */
+function mnBar(tab){const i=Math.max(0,MNS.findIndex(x=>x[0]===tab)),N=MNS.length,pv=MNS[(i+N-1)%N],nx=MNS[(i+1)%N];
+  return `<nav class="secbar" aria-label="Sections"><button class="sb-ar pv" data-a="tab" data-v="${pv[0]}" aria-label="Previous section: ${pv[1]}">${ico('arrowL',22)}</button>
+  <div class="sb-tabs" role="tablist">${MNS.map(([k,n,ic])=>`<button role="tab" aria-selected="${k===tab}" class="sb-t ${k===tab?'on':''}" data-a="tab" data-v="${k}">${ico(ic,17)}<span>${n}</span>${navDot(k,tab)}</button>`).join('')}</div>
+  <button class="sb-ar nx" data-a="tab" data-v="${nx[0]}" aria-label="Next section: ${nx[1]}">${ico('chev',22)}</button></nav>`}
+
+/* ----- shared pieces: feature card and menu rows ----- */
+// items: {k kicker html, t title html, s line html, vis html, a/v action, bg colour, cls}
+function mnFeat(tab,items){items=items.filter(Boolean);if(!items.length)return '';const n=items.length,i=(((UI.fc||{})[tab]|0)%n+n)%n;
+  return `<div class="mn-fc" data-fc="${tab}" data-n="${n}" data-i="${i}" role="region" aria-roledescription="carousel" aria-label="Featured">
+  <div class="mn-ft" style="transform:translateX(${-i*100}%)">${items.map((x,j)=>`<button class="mn-fs ${x.cls||''}" data-a="${x.a}" data-v="${esc(String(x.v??''))}" ${j===i?'':'tabindex="-1" aria-hidden="true"'} style="--fb:${esc(x.bg||'var(--tc)')}"><span class="mn-fv">${x.vis||''}</span><span class="mn-fx"><span class="lab">${x.k||''}</span><b>${x.t||''}</b><span class="mn-fd">${x.s||''}</span></span><span class="mn-fm">More${ico('chev',14)}</span></button>`).join('')}</div>
+  ${n>1?`<div class="mn-dots">${items.map((_,j)=>`<button data-a="mnfc" data-v="${tab}:${j}" class="${j===i?'on':''}" aria-label="Story ${j+1} of ${n}"><i></i></button>`).join('')}</div>`:''}</div>`}
+// rows: {n name, s status line (html), v 'tab:key' for a sub page, or a/v for any action, ic icon, tag, tt tag tone, hot}
+const mnRow=r=>`<button class="mn-row ${r.hot?'hot':''}" data-a="${r.a||'mnrow'}" data-v="${esc(String(r.v))}"><span class="mn-ri">${ico(r.ic||'list',20)}</span><span class="grow"><b>${r.n}</b><small>${r.s||''}</small></span>${r.tag!=null&&r.tag!==''?`<span class="mn-rt ${r.tt||''}">${r.tag}</span>`:''}${ico('chev',18)}</button>`;
+const mnRows=L=>`<div class="mn-rows">${L.filter(Boolean).map(mnRow).join('')}</div>`;
+const mnBig=(v,c)=>`<span class="mn-big ${c||''}">${v}</span>`;
+const mnVs=(a,b)=>`<span class="mn-vs">${badge(a,40)}<i>vs</i>${badge(b,40)}</span>`;
+
+/* ----- body: section home or sub page ----- */
+function mnBody(tab,rc){if(tab==='recruit')return recruitView(); // recruiting draws its own home, lists and prospect page (91-recruit-views.js)
+  return mnSubOpen(tab)?mnPage(tab,rc):mnHome(tab,rc)}
+function mnHome(tab,rc){const H={home:hubHome,team:teamHome,legacy:progHome,league:lgHome,records:recHome}[tab]||hubHome;return H(rc)}
+const HUBP={game:'Game week',ev:'Decision',report:'Weekly report',sched:'Schedule'},TEAMP={ros:'Roster',dep:'Depth chart',prac:'Practice',sch:'Schedule'},
+  PROGP={coach:'Coach',staff:'Staff',school:'School & budget',set:'Settings'},RECP={hist:'Trophy room',rb:'School records',rbl:'League records'};
+function mnTitle(tab){switch(tab){
+  case'home':return HUBP[UI.hk]||'Game week';case'team':return TEAMP[UI.rseg]||'Roster';case'legacy':return PROGP[UI.pseg]||'Coach';
+  case'league':if(UI.lseg==='sched'&&UI.sid!=null)return tn(UI.sid);return esc((LSEG.find(x=>x[0]===UI.lseg)||LSEG[0])[1]);
+  case'records':return RECP[UI.hseg]||'Trophy room';case'recruit':return UI.rpid!=null?'Prospect':recTitle()}return ''}
+function mnSubHead(tab){if(!mnSubOpen(tab))return '';const back=tab==='recruit'&&UI.rpid!=null&&UI.pg==='recruit'?'Board':tab==='league'&&UI.lseg==='sched'&&UI.lgRet==='sub'?'Back':mnName(tab);
+  return `<div class="mn-sh"><button class="mn-bk" data-a="mnback" aria-label="Back to ${esc(back)}">${ico('arrowL',20)}<span>${esc(back)}</span></button><h1>${mnTitle(tab)}</h1></div>`}
+function mnPage(tab,rc){
+  if(tab==='home'){const k=UI.hk||'game';
+    if(k==='ev')return hubEv()||`<div class="card empty"><p class="mu" style="margin:0">No decision is waiting this week.</p></div>`;
+    if(k==='report')return hubReport(rc);
+    if(k==='sched'){UI.sid=null;return schedView(rc)}
+    return hubTop(rc)+hubEv()}
+  if(tab==='team')return rosterView(true);
+  if(tab==='legacy'){const sg=UI.pseg||'coach';return({staff:staffSeg,school:schoolSeg,set:setSeg}[sg]||coachSeg)(rc)}
+  if(tab==='league')return lgBody(UI.lseg||'news',rc);
+  if(tab==='records'){const h=UI.hseg||'hist';if(S.rb&&(h==='rb'||h==='rbl'))return rbView();UI.hseg='hist';return S.rb?histSeg().replace(rbTabs(),''):histSeg()}
+  return ''}
+
+/* ----- Coach Central ----- */
+function hubReport(rc){const parts=[hubRecap(rc),typeof ccHubCard==='function'?ccHubCard():'',flHubRecruit(),lyHubStory(),progHubCard(rc),typeof awHubCard==='function'?awHubCard():''].filter(Boolean).join('');
+  return parts||`<div class="card empty"><p class="mu" style="margin:0">Nothing to report yet. Play your first game.</p></div>`}
+function hubFeat(rc){const u=S.u,gm=uGame(),L=S.lastRes,F=[];
+  if(gm){const op=oth(gm,u),A=T(u),O=T(op);F.push({k:`${S.ph==='reg'?wkLab(S.wk):esc(gLabel(gm))} · ${gm.h===u?'Home':isNeu(gm)?'Neutral':'Road'}${gm.rv?' · Rivalry':''}`,t:`${vsAt(gm)} ${tagOf(op)}${tn(op)}`,
+    s:`${recStr(op,rc)} · Offense ${A.off} v ${O.off} · Defense ${A.def} v ${O.def}`,vis:mnVs(u,op),a:'mnrow',v:'home:game',bg:O.c1})}
+  else{const I=uIdle();F.push({k:esc(roundName()),t:esc(I.t),s:I.s,vis:badge(u,58),a:'mnrow',v:'home:game'})}
+  if(S.ev&&gm)F.push({k:`${ico('bolt',14)} Decision this week`,t:S.ev.tx,s:'Choose before kickoff.',vis:`<span class="mn-ico">${ico('bolt',40)}</span>`,a:'mnrow',v:'home:ev',bg:'#8a6a12',cls:'gold'});
+  if(L)F.push({k:'Last result',t:`${L.won?'Win':'Loss'} ${L.us}-${L.them} vs ${tn(L.op)}`,s:`${esc(L.lab)} · ${S.rk[u]<=25?'Now #'+S.rk[u]:'Unranked'}, ${recStr(u,rc)}`,vis:mnBig(L.won?'W':'L',L.won?'W':'L'),a:'mnrow',v:'home:report',bg:T(L.op).c1});
+  mnSafe(()=>{const C=S.cc2,I=C&&C.int;if(I&&I.y===S.yr&&S.ph!=='off'){const s=I.s.find(x=>x.st==='p');if(s)F.push({k:`${ico('phone',14)} Phone call`,t:`${tn(s.id)} want to talk`,s:'A bigger school is calling. Listen or turn them down.',vis:badge(s.id,56),a:'mnrow',v:'home:report',bg:T(s.id).c1})}});
+  mnSafe(()=>{stSync();const st=S.st,A=st&&(st.a||[]).filter(a=>a.ln&&(a.t===u||a.k==='rec'||a.k==='bub')).sort((x,y)=>y.lw-x.lw);if(A&&A.length&&S.ph!=='off')F.push({k:`${ico('megaphone',14)} Story`,t:esc(STK[A[0].k]||'Storyline'),s:A[0].ln,vis:badge(A[0].t!=null&&S.T[A[0].t]?A[0].t:u,56),a:'mnrow',v:'home:report'})});
+  mnSafe(()=>{if(!S.rw||S.ph==='off')return;const vs=visitStakes();if(vs){F.push({k:`${ico('home2',14)} Recruits on campus`,t:`${vs.vs.length} official visit${vs.vs.length>1?'s':''} this week`,s:vs.tx,vis:mnBig(vs.vs.length),a:'tab',v:'recruit'});return}
+    const x=(S.rw.sum||[]).find(x=>'chx'.includes(x.k));if(x)F.push({k:`${ico('recruit',14)} Recruiting`,t:x.k==='c'||x.k==='h'?'A new commitment':'Board news',s:x.tx,vis:mnBig(commits().length,'sm'),a:'tab',v:'recruit'})});
+  return F.slice(0,6)}
+function homeView(rc){return hubHome(rc)} // Coach Central home (the old long hub is now its sub pages)
+function hubHome(rc){const u=S.u,gm=uGame(),L=S.lastRes,left=S.ph==='reg'?S.sch.slice(S.wk).filter(w=>w.some(hasU)).length:0,cc=mnSafe(()=>/cc-call/.test(ccHubCard()),false);
+  const news=S.news[0]?mnTx(S.news[0]):'Scores, polls, standings and the playoff picture.';
+  const rows=[{v:'home:game',ic:'play',n:'Game week',s:gm?`${vsAt(gm)} ${tagOf(oth(gm,u))}${tn(oth(gm,u))} · ${S.ph==='reg'?wkLab(S.wk):esc(gLabel(gm))}`:esc(uIdle().t)},
+    S.ev&&gm?{v:'home:ev',ic:'bolt',n:'Decision',s:'One choice for the staff before kickoff',tag:'1',tt:'y',hot:1}:null,
+    {v:'home:report',ic:'megaphone',n:'Weekly report',s:cc?'A school is calling about you':L?`${L.won?'W':'L'} ${L.us}-${L.them} vs ${esc(T(L.op).ab)} · stories, goals, awards`:'Stories, goals and awards',hot:cc,tag:cc?'Call':'',tt:'y'},
+    {v:'home:sched',ic:'season',n:'Schedule',s:`${recStr(u,rc)}${S.ph==='reg'?` · ${left} game${left===1?'':'s'} left`:' · season results'}`},
+    {a:'tab',v:'league',ic:'globe',n:'The League',s:esc(news)}];
+  return mnFeat('home',hubFeat(rc))+mnRows(rows)}
+
+/* ----- Team ----- */
+function teamHome(rc){ensureAll();const u=S.u,r=S.ur,inj=S.ros.filter(p=>p.inj>0),tg=teamGP(),risky=mnSafe(()=>S.ros.filter(p=>riskOf(p,tg).v>=25).length,0),gm=uGame();
+  const st=POS.flatMap(p=>starters(p)),best=st.slice().sort((a,b)=>b.o-a.o)[0],left=S.ph==='reg'?S.sch.slice(S.wk).filter(w=>w.some(hasU)).length:0;
+  const F=[{k:'Team overall',t:`${ovr(u)} overall`,s:`Offense ${r.off} · Defense ${r.def} · ${S.ros.length} players`,vis:mnBig(ovr(u)),a:'mnrow',v:'team:ros'}];
+  if(best)F.push({k:'Best player',t:`${esc(best.f+' '+best.l)}`,s:`${best.p} · ${yrl(best)} · ${best.o} overall`,vis:mnBig(best.o),a:'pl',v:best.i});
+  if(inj.length)F.push({k:'Injuries',t:`${inj.length} player${inj.length>1?'s':''} out`,s:inj.slice(0,3).map(p=>`${p.p} ${esc(p.l)} (${p.inj} wk)`).join(' · '),vis:mnBig(inj.length,'L'),a:'rgrp',v:'INJ'});
+  if(risky)F.push({k:'Retention',t:`${risky} at risk of leaving`,s:'Talk to them before the season ends.',vis:mnBig(risky,'Gd'),a:'rgrp',v:'RISK'});
+  mnSafe(()=>{const rp=S.prac&&S.prac.rep;if(rp&&S.ph!=='off')F.push({k:'Practice report',t:'This week in practice',s:'Who stood out and who wore down.',vis:`<span class="mn-ico">${ico('whistle',40)}</span>`,a:'mnrow',v:'team:prac'})});
+  const rows=[{v:'team:ros',ic:'team',n:'Roster',s:`${S.ros.length} players · ${inj.length} injured`},{v:'team:dep',ic:'list',n:'Depth chart',s:best?`QB1 ${esc((starters('QB')[0]||best).l)} · starters and backups`:'Starters and backups'},
+    {v:'team:prac',ic:'whistle',n:'Practice',s:'Practice plan and game-day rotation'},{v:'team:sch',ic:'season',n:'Schedule',s:`${recStr(u,rc)}${S.ph==='reg'?` · ${left} left${gm?` · next ${vsAt(gm)} ${esc(T(oth(gm,u)).ab)}`:''}`:''}`},
+    {a:'rgrp',v:'INJ',ic:'x',n:'Injuries',s:inj.length?`${inj.length} out this week`:'Nobody hurt',tag:inj.length||'',tt:'L'},{a:'rgrp',v:'RISK',ic:'eye',n:'At risk',s:risky?`${risky} could leave · retention talks`:'Nobody likely to leave',tag:risky||'',tt:'y'}];
+  return mnFeat('team',F)+mnRows(rows)}
+
+/* ----- Program ----- */
+function progHome(rc){const c=S.coach,l=c.lvl||1,a=xpAt(l),b=xpAt(l+1),B=budget(),st=S.staff||{},hot=hotSeat(),gl=mnSafe(()=>adGoals(),[])||[];
+  const aff=Object.values(BUD).some(x=>{const v=x.lv();return v<x.max&&B.left>=x.cost(v)});
+  const F=[{k:'Head coach',t:`${esc(c.n)} · level ${l}`,s:`${(c.xp-a).toLocaleString()} / ${(b-a).toLocaleString()} XP to level ${l+1}${c.cp>0?` · ${c.cp} coach point${c.cp>1?'s':''} to spend`:''}`,vis:mnBig(l),a:'mnrow',v:'legacy:coach'},
+    {k:'Job security',t:`${c.sec} / 100${hot?' · hot seat':''}`,s:`${gl.length} goal${gl.length===1?'':'s'} from the athletic director this season.`,vis:mnBig(c.sec,c.sec<30?'L':''),a:'mnrow',v:'legacy:school'},
+    {k:'Budget',t:`${B.left} available`,s:aff?'You can afford an upgrade.':`Yearly budget ${B.yearly}.`,vis:`<span class="mn-ico">${ico('coin',40)}</span>`,a:'mnrow',v:'legacy:school'}];
+  if(st.oc&&st.dc)F.push({k:'Coordinators',t:`${esc(st.oc.n)} · ${esc(st.dc.n)}`,s:`Offense level ${st.oc.lv||st.oc.l||1} · Defense level ${st.dc.lv||st.dc.l||1}`,vis:`<span class="mn-ico">${ico('head',40)}</span>`,a:'mnrow',v:'legacy:staff'});
+  const rows=[{v:'legacy:coach',ic:'head',n:'Coach',s:`Level ${l} · abilities and archetype`,tag:c.cp>0?c.cp+' pt'+(c.cp>1?'s':''):'',tt:'y',hot:c.cp>0},
+    {v:'legacy:staff',ic:'whistle',n:'Staff',s:st.oc&&st.dc?`OC ${esc(st.oc.n)} · DC ${esc(st.dc.n)}`:'Your coordinators'},
+    {v:'legacy:school',ic:'coin',n:'School & budget',s:`Job security ${c.sec} · ${B.left} to spend`,tag:aff&&!(S.bud&&S.bud.seen)?'New':'',tt:'y',hot:hot},
+    {v:'legacy:set',ic:'gear',n:'Settings',s:'League sliders, sound, save file, edit a school'},
+    {a:'tab',v:'records',ic:'legacy',n:'Records',s:'Trophy room and record books'}];
+  return mnFeat('legacy',F)+mnRows(rows)}
+
+/* ----- League ----- */
+function lgHome(rc){const u=S.u,one=S.T.map(t=>t.id).sort((a,b)=>S.rk[a]-S.rk[b])[0],cf=T(u).cf,cp=standings(cf).indexOf(u)+1,F=[];
+  mnSafe(()=>{stSync();const st=S.st,A=st&&(st.a||[]).filter(a=>a.ln&&!(a.t===u||a.k==='rec'||a.k==='bub')).sort((x,y)=>y.lw-x.lw).slice(0,4);
+    for(const a of A||[])F.push({k:'Top story',t:esc(STK[a.k]||'Storyline'),s:a.ln,vis:badge(a.t!=null&&S.T[a.t]?a.t:one,56),a:'mnrow',v:'league:news',bg:S.T[a.t]?T(a.t).c1:'#4f6884'})});
+  F.unshift({k:'Number one',t:`#1 ${tn(one)}`,s:`${recStr(one,rc)} · ${esc(cfs(T(one).cf))} · Media poll`,vis:badge(one,58),a:'mnrow',v:'league:t25',bg:T(one).c1});
+  for(const n of S.news.slice(0,6-F.length))F.push({k:'Around the league',t:esc(mnTx(n).slice(0,90)),s:'',vis:`<span class="mn-ico">${ico('globe',40)}</span>`,a:'mnrow',v:'league:news',bg:'#4f6884'});
+  const now=roundGames(),pend=now.filter(g=>g.hs==null).length,P=mnSafe(()=>postProj(),null),us=P?P.field.indexOf(u)+1:0,ub=P&&P.bowls.find(hasU),wl=(S.aw&&S.aw.wl)||[];
+  const st={news:esc(S.news[0]?mnTx(S.news[0]):'Quiet so far'),scores:now.length?`${esc(roundName())} · ${now.length} game${now.length>1?'s':''}${pend?'':' · final'}`:'Last round results',
+    t25:`#1 ${tn(one)} · you ${S.rk[u]<=25?'#'+S.rk[u]:'unranked'}`,conf:`${tn(u)} ${ordn(cp)} in ${esc(cfs(cf))}`,
+    post:isPost()||S.ph==='off'?'Bracket and bowl results':us?`Projected #${us} seed`:ub?`Projected: ${esc(ub.n)}`:'Outside the picture for now',
+    awards:wl[0]?`${esc(wl[0].n)} leads the ${esc(awardName('top'))} race`:'Award watch',records:'League record book'};
+  const ic={news:'megaphone',scores:'list',t25:'rank',conf:'list',post:'legacy',awards:'star2',records:'pen'};
+  return mnFeat('league',F.slice(0,6))+mnRows(LSEG.map(([k,n])=>({v:'league:'+k,ic:ic[k],n:esc(n==='Playoff'?'Playoff & bowls':n),s:st[k]})))}
+
+/* ----- Records ----- */
+function recHome(rc){const c=S.coach,u=S.u,t=T(u),ch=S.champs[0],F=[];
+  F.push({k:'Trophy case',t:`${c.nt} national title${c.nt===1?'':'s'} · ${c.cc} conference`,s:`${c.yrs} season${c.yrs===1?'':'s'} · ${c.bw} bowl win${c.bw===1?'':'s'} · ${c.po} playoff trip${c.po===1?'':'s'}`,vis:mnBig(c.nt,'Gd'),a:'mnrow',v:'records:hist'});
+  if(ch)F.push({k:`${ch.y} champions`,t:esc(T(ch.id)?T(ch.id).n:ch.n),s:'Last season’s national champions.',vis:badge(ch.id,58),a:'mnrow',v:'records:hist',bg:T(ch.id).c1});
+  if(t.tr&&t.riv!=null)F.push({k:'Rivalry',t:esc(t.tr),s:`vs ${tn(t.riv)} · your record ${c.rw}-${c.rl}`,vis:mnVs(u,t.riv),a:'mnrow',v:'records:hist',bg:T(t.riv).c1});
+  const R0=S.rec[u]||{},rk=Object.keys(R0)[0];if(rk&&R0[rk])F.push({k:'School record',t:`${R0[rk].v.toLocaleString()} · ${esc(R0[rk].n)}`,s:`${R0[rk].y}`,vis:`<span class="mn-ico">${ico('pen',40)}</span>`,a:'mnrow',v:S.rb?'records:rb':'records:hist'});
+  const rows=[{v:'records:hist',ic:'legacy',n:'Trophy room',s:`Titles, rivalry, awards, season by season, champions`},
+    S.rb?{v:'records:rb',ic:'pen',n:'School records',s:'Single game, season and career marks · coach milestones'}:null,
+    S.rb?{v:'records:rbl',ic:'globe',n:'League records',s:'The best marks across every school'}:null,
+    {a:'mnrow',v:'league:awards',ic:'star2',n:'Award watch',s:'This season’s races'}];
+  return mnFeat('records',F)+mnRows(rows)}
+
+/* ----- the status strip: what needs doing, what remains ----- */
+function mnStrip(tab){if(!S||!S.coach)return '';const c=S.coach,l=c.lvl||1,a=xpAt(l),b=xpAt(l+1),pc=cl((c.xp-a)/(b-a)*100,0,100),gm=uGame(),C=[];
+  const cell=(a,v,val,lab,cls,lbl)=>`<button class="ms-c ${cls||''}" data-a="${a}" data-v="${esc(String(v))}" aria-label="${esc(lbl||mnTx(lab))}"><b>${val}</b><span>${lab}</span></button>`;
+  if(S.ev&&gm)C.push(cell('mnhub','ev',ico('bolt',18),'Decision','hot','Decision waiting: choose before kickoff'));
+  if(S.rw&&(S.ph!=='off'||isOffRec())&&recOpen())C.push(S.rw.auto?cell('tab','recruit',ico('head',18),'Assistants','','Recruiting: assistants are on'):cell('tab','recruit',`${S.hrs}<small>h</small>`,'Recruit left',S.hrs>=5?'y':'',`${S.hrs} recruiting hours left this week`));
+  if(gm&&!(tab==='home'&&S.ph!=='off'&&(!mnSubOpen('home')||['game','ev'].includes(UI.hk||'game'))))C.push(cell('mnhub','game',`${badge(oth(gm,S.u),20)}<em>${vsAt(gm)} ${esc(T(oth(gm,S.u)).ab)}</em>`,S.ph==='reg'?wkLab(S.wk):'Next game','ng',`Next game ${vsAt(gm)} ${T(oth(gm,S.u)).n}`));
+  if(c.cp>0)C.push(cell('pgo','coach',c.cp,`Coach pt${c.cp>1?'s':''}`,'y',`${c.cp} unspent coach points`));
+  else if(progDot())C.push(cell('pgo','school',ico('coin',18),'Upgrade','y','Funds cover an upgrade'));
+  const xp=`<button class="ms-c ms-xp" data-a="pgo" data-v="coach" aria-label="Coach level ${l}, ${(c.xp-a).toLocaleString()} of ${(b-a).toLocaleString()} XP"><b>Lv ${l}</b><span class="ms-bar"><i style="width:${pc.toFixed(0)}%"></i></span><span>${(c.xp-a).toLocaleString()}/${(b-a).toLocaleString()} XP</span></button>`;
+  return `<div class="mstrip" role="group" aria-label="This week">${C.slice(0,3).join('')}${xp}</div>`}
+
+/* ----- after render: centre the active section tab, wire the feature card ----- */
+let MNT=null;
+function mnFcGo(el,i){const n=+el.dataset.n;i=((i%n)+n)%n;el.dataset.i=i;(UI.fc||(UI.fc={}))[el.dataset.fc]=i;const tr=el.querySelector('.mn-ft');if(tr)tr.style.transform=`translateX(${-i*100}%)`;
+  el.querySelectorAll('.mn-dots button').forEach((d,j)=>d.classList.toggle('on',j===i));
+  el.querySelectorAll('.mn-fs').forEach((s,j)=>{if(j===i){s.removeAttribute('tabindex');s.removeAttribute('aria-hidden')}else{s.setAttribute('tabindex','-1');s.setAttribute('aria-hidden','true')}})}
+function mnAfter(app,tab){if(typeof document==='undefined'||!app.querySelector)return;
+  const bar=app.querySelector('.sb-tabs'),o=bar&&bar.querySelector('.on');if(o&&o.offsetLeft!=null)bar.scrollLeft=Math.max(0,o.offsetLeft-(bar.clientWidth-o.offsetWidth)/2);
+  if(MNT){clearInterval(MNT);MNT=null}const el=app.querySelector('.mn-fc');if(!el||+el.dataset.n<2||!el.addEventListener)return;
+  el._p=0;let x0=null,y0=0,dx=0,drag=0;const tr=el.querySelector('.mn-ft'),W=()=>el.clientWidth||1;
+  el.addEventListener('pointerdown',e=>{el._p=Date.now();x0=e.clientX;y0=e.clientY;dx=0;drag=0},{passive:true});
+  el.addEventListener('pointermove',e=>{if(x0==null)return;dx=e.clientX-x0;if(!drag&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(e.clientY-y0))drag=1;if(drag&&tr){tr.style.transition='none';tr.style.transform=`translateX(calc(${-(+el.dataset.i)*100}% + ${dx}px))`}},{passive:true});
+  const end=()=>{if(x0==null)return;if(tr)tr.style.transition='';if(drag){if(Math.abs(dx)>W()*.18)mnFcGo(el,+el.dataset.i+(dx<0?1:-1));else mnFcGo(el,+el.dataset.i);el._sw=Date.now()}x0=null;el._p=Date.now()};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('pointerleave',end);
+  el.addEventListener('click',e=>{if(el._sw&&Date.now()-el._sw<350){e.stopPropagation();e.preventDefault()}},true); // a swipe is not a tap
+  el.addEventListener('focusin',()=>{el._p=Date.now()});
+  if(reducedMo())return; // no auto-advance with reduced motion
+  MNT=setInterval(()=>{if(!el.isConnected){clearInterval(MNT);MNT=null;return}if(document.hidden||Date.now()-(el._p||0)<9000||(el.contains&&el.contains(document.activeElement)&&document.activeElement!==document.body))return;mnFcGo(el,+el.dataset.i+1)},6000)}
+
+/* ----- actions (checked early in act) ----- */
+function mnScroll0(){const m=typeof document!=='undefined'&&document.getElementById&&document.getElementById('main');if(m)m.scrollTop=0}
+function mnAct(a,v){if(!S||UI.menu||S.live)return false;
+  if(a==='tab'){if(v==='hist'){v='records'}UI.pg=null;UI.rpid=null;if(v==='records'&&UI.hseg!=='rb'&&UI.hseg!=='rbl')UI.hseg='hist';if(v!=='league'&&UI.lseg==='sched'){UI.lseg=UI.lsegB||'news';UI.sid=null}return false} // the 'tab' handler in act does the rest
+  if(a==='mnfc'){const [t,i]=String(v).split(':');const el=typeof document!=='undefined'&&document.querySelector&&document.querySelector(`.mn-fc[data-fc="${t}"]`);(UI.fc||(UI.fc={}))[t]=+i;if(el){el._p=Date.now();mnFcGo(el,+i)}else render();return true}
+  if(a==='mnrow'){const [t,k]=String(v).split(':');UI.tab=t;UI.pg=t;UI.open=null;
+    if(t==='home')UI.hk=k;else if(t==='team'){UI.rseg=k;if(k==='ros')UI.rgrp=UI.rgrp==='INJ'||UI.rgrp==='RISK'?'STR':UI.rgrp}else if(t==='legacy')UI.pseg=k;else if(t==='league'){UI.lseg=k;UI.sid=null}else if(t==='records')UI.hseg=k;else if(t==='recruit'){UI.rt=k;UI.rpid=null}
+    if(t==='legacy'&&k==='school'&&S.bud)S.bud.seen=1;UI.anim=1;render();mnScroll0();return true}
+  if(a==='mnhub'){UI.tab='home';UI.pg='home';UI.hk=v;UI.rpid=null;UI.anim=1;render();mnScroll0();return true}
+  if(a==='mnback'){const tab=normTab();
+    if(tab==='recruit'&&UI.rpid!=null){UI.rpid=null;UI.anim=1;render();const m=document.getElementById&&document.getElementById('main');if(m&&UI.rsy)m.scrollTop=UI.rsy;return true}
+    if(tab==='league'&&UI.lseg==='sched'){UI.sid=null;UI.lseg=UI.lsegB||'news';if(UI.lgRet!=='sub')UI.pg=null;UI.lgRet=null;UI.anim=1;render();mnScroll0();return true}
+    UI.pg=null;UI.anim=1;render();mnScroll0();return true}
+  // deep links that set a segment open that section's sub page; their own handlers do the rest
+  if(a==='pgo'){if(v==='hist'){UI.tab='records';UI.pg='records';UI.hseg='hist';UI.anim=1;render();mnScroll0();return true}UI.pg='legacy';return false}
+  if(a==='rportal'){UI.pg='recruit';return false}
+  if(a==='ropen'){if(normTab()!=='recruit'){UI.tab='recruit'}const m=typeof document!=='undefined'&&document.getElementById&&document.getElementById('main');UI.rsy=m?m.scrollTop:0;return false}
+  if(a==='go'){UI.pg='league';return false}
+  if(a==='team'){if(v==='me'||+v===S.u)UI.pg='team';else{UI.lgRet=normTab()==='league'&&mnSubOpen('league')&&UI.lseg!=='sched'?'sub':UI.lgRet==='sub'&&UI.lseg==='sched'?'sub':'home';UI.pg='league'}return false}
+  if(a==='rgrp'){UI.pg='team';UI.tab='team';return false}
+  if(['lseg','rseg','pseg','hseg'].includes(a)){UI.pg=normTab();return false}
+  return false}
+
+const MNCSS=`
+nav.secbar{flex:none;display:flex;align-items:stretch;gap:0;padding:0;background:linear-gradient(180deg,#0d1411,#0a100e);border-top:0;border-bottom:1px solid var(--ln);backdrop-filter:none;grid-template-columns:none}
+nav.secbar .sb-ar{flex:none;width:44px;min-height:50px;display:grid;place-items:center;color:var(--ink);background:rgba(255,255,255,.04);border-right:1px solid var(--ln)}
+nav.secbar .sb-ar.nx{border-right:0;border-left:1px solid var(--ln)}nav.secbar .sb-ar:active{background:rgba(255,255,255,.12)}
+nav.secbar .sb-ar svg{width:22px;height:22px;transform:none}
+.sb-tabs{flex:1;display:flex;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;-webkit-mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.sb-tabs::-webkit-scrollbar{display:none}
+nav.secbar .sb-t{flex:none;flex-direction:row;gap:7px;min-height:50px;padding:0 14px;color:var(--mu);font:800 16px/1 var(--d);letter-spacing:.05em;white-space:nowrap}
+nav.secbar .sb-t svg{width:17px;height:17px;transform:none;opacity:.8}
+nav.secbar .sb-t.on{color:var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 55%,transparent),color-mix(in srgb,var(--tc) 22%,transparent))}
+nav.secbar .sb-t.on svg{color:var(--tc2);transform:none;opacity:1}
+nav.secbar .sb-t.on::before{top:auto;bottom:0;left:10px;right:10px;height:3px;border-radius:3px 3px 0 0;background:var(--tc2)}
+nav.secbar .dot{position:static;margin-left:-3px;align-self:flex-start;margin-top:12px;box-shadow:none}
+#app.lgl nav.secbar{background:linear-gradient(180deg,#0e141b,#0a0f15)}#app.lgl nav.secbar .sb-t.on{background:linear-gradient(180deg,rgba(207,219,231,.22),rgba(207,219,231,.06))}#app.lgl nav.secbar .sb-t.on::before{background:#cfdbe7}
+.mn-sh{flex:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:4px max(10px,env(safe-area-inset-right,0px)) 4px max(8px,env(safe-area-inset-left,0px));background:var(--bg2);border-bottom:1px solid var(--ln)}
+.mn-bk{flex:none;display:flex;align-items:center;gap:2px;min-height:44px;min-width:44px;padding:0 12px 0 6px;border-radius:22px;background:var(--pn2);border:1px solid var(--ln2);font:800 14px/1 var(--d);text-transform:uppercase;letter-spacing:.06em;color:var(--ink)}
+.mn-bk:active{background:var(--pn3)}.mn-bk span{max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn-sh h1{margin:0;flex:1;min-width:0;font:800 22px/1 var(--d);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main.mn-main{padding-bottom:18px}
+.mn-foot{flex:none;position:relative;z-index:6;background:rgba(8,12,11,.97);border-top:1px solid var(--ln);padding:0 0 env(safe-area-inset-bottom,0px)}
+.mn-foot .cta{position:relative;left:auto;right:auto;bottom:auto;margin:8px max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px));box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.mstrip{display:flex;gap:6px;padding:7px max(10px,env(safe-area-inset-right,0px)) 7px max(10px,env(safe-area-inset-left,0px))}
+.ms-c{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 4px;border-radius:12px;background:var(--pn);border:1px solid var(--ln);color:var(--ink)}
+.ms-c:active{background:var(--pn3)}
+.ms-c b{display:flex;align-items:center;gap:5px;font:800 18px/1 var(--d);text-transform:uppercase;white-space:nowrap}.ms-c b small{font-size:12px;margin-left:1px;opacity:.8}
+.ms-c b em{font-style:normal;font-size:16px}.ms-c b svg{width:18px;height:18px}
+.ms-c>span{font:700 10.5px/1 var(--d);text-transform:uppercase;letter-spacing:.08em;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ms-c.y{border-color:color-mix(in srgb,var(--gold) 45%,var(--ln))}.ms-c.y b{color:var(--gold)}
+.ms-c.hot{background:color-mix(in srgb,var(--gold) 18%,var(--pn));border-color:var(--gold)}.ms-c.hot b{color:var(--gold)}
+.ms-xp{flex:1.25 1 0}.ms-bar{display:block;width:80%;height:5px;border-radius:3px;background:var(--pn3);overflow:hidden}.ms-bar i{display:block;height:100%;background:var(--gold);border-radius:3px}
+.mn-fc{position:relative;border-radius:18px;overflow:hidden;background:var(--pn);border:1px solid var(--ln2);touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.mn-ft{display:flex;transition:transform .45s var(--ease)}
+.mn-fs{flex:0 0 100%;position:relative;display:flex;align-items:center;gap:14px;min-height:146px;padding:14px 16px 30px;text-align:left;color:var(--ink);background:linear-gradient(115deg,color-mix(in srgb,var(--fb) 62%,#000) 0%,color-mix(in srgb,var(--fb) 26%,var(--pn)) 55%,var(--pn) 100%)}
+.mn-fs::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.04) 22px 24px);pointer-events:none}
+.mn-fs>*{position:relative}
+.mn-fv{flex:none;width:92px;display:grid;place-items:center}.mn-fv .badge{filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.mn-fx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.mn-fx .lab{display:flex;align-items:center;gap:5px;color:color-mix(in srgb,var(--tc2) 70%,#fff)}.mn-fx .lab svg{width:14px;height:14px}
+.mn-fx b{font:800 23px/1.02 var(--d);text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mn-fd{font-size:13.5px;line-height:1.3;color:#cfdad4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mn-fm{position:absolute;right:12px;bottom:9px;display:flex;align-items:center;gap:2px;font:800 12px/1 var(--d);text-transform:uppercase;letter-spacing:.1em;color:var(--mu)}.mn-fm svg{width:14px;height:14px}
+.mn-fs.gold .lab{color:var(--gold)}
+.mn-dots{position:absolute;left:8px;bottom:0;display:flex}
+.mn-dots button{width:26px;height:30px;display:grid;place-items:center}.mn-dots i{display:block;width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.3);transition:width .25s,background .25s}
+.mn-dots button.on i{width:20px;background:var(--tc2)}
+.mn-vs{display:flex;align-items:center;gap:2px}.mn-vs i{font:800 13px/1 var(--d);text-transform:uppercase;color:var(--gold);font-style:normal}.mn-vs .badge{width:40px}
+.mn-big{display:grid;place-items:center;min-width:76px;height:76px;padding:0 8px;border-radius:18px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.2);font:800 42px/1 var(--d);color:#fff}
+.mn-big.W{color:var(--win);border-color:color-mix(in srgb,var(--win) 50%,transparent)}.mn-big.L{color:var(--loss);border-color:color-mix(in srgb,var(--loss) 50%,transparent)}.mn-big.Gd{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 50%,transparent)}.mn-big.sm{font-size:34px}
+.mn-ico{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.3);color:var(--tc2);box-shadow:0 0 0 2px rgba(255,255,255,.18) inset}.mn-fs.gold .mn-ico{color:var(--gold)}
+.mn-rows{display:grid;gap:6px;margin-top:12px}
+.mn-row{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:7px 10px 7px 8px;text-align:left;border-radius:14px;background:linear-gradient(180deg,var(--pn2),var(--pn));border:1px solid var(--ln);color:var(--ink)}
+.mn-row:active{background:var(--pn3);transform:scale(.99)}
+.mn-row>svg.ic:last-child{flex:none;color:var(--mu2)}
+.mn-ri{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 30%,var(--pn3));color:var(--tc2)}
+.mn-row b{display:block;font:800 19px/1 var(--d);text-transform:uppercase;letter-spacing:.02em}
+.mn-row small{display:block;margin-top:4px;font-size:13px;line-height:1.2;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn-row.hot{border-color:color-mix(in srgb,var(--gold) 55%,var(--ln));background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 12%,var(--pn2)),var(--pn))}.mn-row.hot .mn-ri{background:color-mix(in srgb,var(--gold) 25%,var(--pn3));color:var(--gold)}
+.mn-rt{flex:none;min-width:26px;padding:5px 8px;border-radius:9px;background:var(--pn3);font:800 14px/1 var(--d);text-transform:uppercase;text-align:center}.mn-rt.y{background:var(--gold);color:#1a1200}.mn-rt.L{background:var(--loss);color:#2a0600}
+#app.lgl .mn-ri{background:#1d2733;color:#cfdbe7}#app.lgl .mn-dots button.on i{background:#cfdbe7}#app.lgl .mn-fx .lab{color:#cfdbe7}
+.rwk{margin-top:12px;padding:12px 12px 10px}
+.rwh{display:flex;justify-content:space-between;align-items:center;gap:8px}.rwh .mu{color:var(--mu2)}
+.rwhr{display:flex;align-items:center;gap:12px;margin:8px 0 10px}.rwhr .big{flex:none;font:800 34px/1 var(--d);font-variant-numeric:tabular-nums}.rwhr .big span{font-size:14px;color:var(--mu);margin-left:4px;letter-spacing:.04em;text-transform:uppercase}.rwhr .hbar{flex:1;margin:0}
+.rwg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rwc{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:64px;padding:7px 2px;border-radius:12px;background:var(--pn2);border:1px solid var(--ln2);color:var(--ink)}
+.rwc:active{background:var(--pn3)}.rwc b{font:800 21px/1 var(--d)}.rwc span{font:800 12px/1 var(--d);text-transform:uppercase;letter-spacing:.06em}.rwc small{font-size:11px;line-height:1.1;color:var(--mu);text-align:center}
+.rwc.y{border-color:color-mix(in srgb,var(--gold) 50%,var(--ln2))}.rwc.y b{color:var(--gold)}
+.rwm{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:8px;padding:6px 10px;border-radius:12px;text-align:left;background:color-mix(in srgb,var(--gold) 10%,var(--pn2));border:1px solid color-mix(in srgb,var(--gold) 40%,var(--ln));color:var(--ink)}
+.rwm .grow{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rwm b{flex:none;font:800 14px/1 var(--d);text-transform:uppercase;color:var(--gold)}
+.rwk .acts{margin-top:8px}
+.chips.rch{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px 10px;padding:0 14px}.chips.rch::-webkit-scrollbar{display:none}.chips.rch .chip{flex:none;min-height:44px}.chips.rch .chip b{margin-left:4px;opacity:.75}
+.ndc.fx{margin-left:auto;display:flex;align-items:center;gap:4px}.ndc.fx svg{width:15px;height:15px}
+.rnote{margin:0 0 8px}
+.rneeds{flex-wrap:nowrap}.rneeds{overflow-x:auto;scrollbar-width:none;margin-left:-14px;margin-right:-14px;padding:2px 14px}.rneeds::-webkit-scrollbar{display:none}.rneeds>*{flex:none}
+.rpl{margin:10px 0 0;font-size:12.5px}.chips.rch .chip{padding:0 13px;font-size:15px}
+.rpage{padding-bottom:6px}.rpage .pch{position:relative}
+.rpi{margin:12px 0 4px;padding:10px 12px 12px;border-radius:14px;background:var(--pn);border:1px solid var(--ln)}
+.rpil{display:flex;justify-content:space-between;margin-bottom:8px;font:700 14px/1 var(--d);text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}.rpil b{color:var(--ink)}
+.rpas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.rpa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:8px 4px;border-radius:16px;background:linear-gradient(180deg,var(--pn3),var(--pn2));border:1px solid var(--ln2);color:var(--ink)}
+.rpa svg{color:var(--tc2)}.rpa b{font:800 20px/1 var(--d);text-transform:uppercase}.rpa span{font:700 12px/1.1 var(--d);text-transform:uppercase;letter-spacing:.05em;color:var(--mu);text-align:center}
+.rpa:active{transform:scale(.97)}.rpa.on{background:linear-gradient(180deg,var(--tc),color-mix(in srgb,var(--tc) 60%,#000));border-color:var(--tc2);color:var(--tct)}.rpa.on svg,.rpa.on span{color:inherit}
+.rpa:disabled{opacity:.42}.rpa.on:disabled{opacity:.8}
+.rpw{margin:8px 2px 0;font-size:13px;line-height:1.3;color:var(--mu)}.rpw p{margin:3px 0}.rpw b{font:800 12px/1 var(--d);text-transform:uppercase;letter-spacing:.06em;color:var(--ink);margin-right:4px}
+.seg.rpt{margin-top:14px}.seg.rpt button{font-size:14px;padding:0 4px}
+.how-l{margin:0;padding-left:18px;font-size:14px;line-height:1.4}.how-l li{margin:6px 0}
+@media (prefers-reduced-motion:reduce){.mn-ft,.mn-dots i{transition:none}.sb-tabs{scroll-behavior:auto}}
+@media (max-height:700px){.mn-fs{min-height:122px}.mn-row{min-height:52px}}`;
+if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=MNCSS;document.head.appendChild(st)}
 /* ---------- recruiting views & actions ---------- */
 const ftin=h=>Math.floor(h/12)+"'"+h%12+'"';
 const GBN={'-1':'Bust','0':'As advertised','1':'Gem'};
@@ -3810,57 +4081,101 @@ function classView(){const u=S.u,cm=commits().sort((a,b)=>b.st-a.st||b.o-a.o),pe
   <div class="card stats3" style="margin:10px 0"><div><b>${cm.length}</b><span>Commits</span></div><div><b class="Gd">#${classRank()}</b><span>Class rank</span></div><div><b>${Math.max(0,spotsLeft())}</b><span>Spots left</span></div></div>
   ${cm.length?`<div class="sgl">${cm.map(row).join('')}</div>`:`<div class="card empty"><div class="ti">${ico('pen',26)}</div><h3>No commits yet</h3><p class="mu" style="margin:0">Offer prospects and win the battle on your board.</p></div>`}
   ${nl.length?`<h2>Still need</h2><div class="needs">${nl.map(p=>`<button class="nd" data-a="rneed" data-v="${p}"><b>${p}</b><span>${need[p]}</span></button>`).join('')}</div>`:''}<h2>Class rankings</h2>${rankTable(classRanks(),10)}`}
-function recruitView(){const u=S.u,W=S.rw,open=recOpen(),cm=commits(),bd=S.pool.filter(p=>p.b),off=S.ph==='off';
-  if(!['board','find','class'].includes(UI.rt))UI.rt='board';
-  const plan=bd.reduce((s,p)=>s+planCost(p),0),spent=S.pool.reduce((s,p)=>s+(p.hw||0),0),tot=Math.max(off?hrsWk(true):hrsWk(),plan+spent+S.hrs,1),os=W.os;
-  const offBar=isOffRec()?`<div class="card rosb"><div class="grow"><div class="lab Gd">Offseason recruiting</div><b>${os.wk>=OFFWKS?'Signing day is here':'Week '+(os.wk+1)+' of '+OFFWKS}</b><div class="mu sm">Transfer portal is open</div></div>${os.wk>=OFFWKS?`<button class="btn pri" data-a="rnsd">Signing day ${ico('chev',18)}</button>`:`<button class="btn pri" data-a="rnext">${ico('ff',18)} Next week</button>`}</div>`:'';
-  const head=`<div class="card rqh"><div class="rh1"><div><div class="lab">Hours left</div><div class="big">${S.hrs}<span> / ${tot}</span></div></div><div style="text-align:right"><div class="lab">Class · #${classRank()}</div><div class="big">${cm.length}<span> / ${openSpots()}</span></div></div></div>
-  ${open?`<div class="hbar" role="img" aria-label="${plan} hours in the weekly plan, ${spent} spent, ${S.hrs} free"><i class="pl" style="width:${(plan/tot*100).toFixed(1)}%"></i><i class="sp" style="width:${(spent/tot*100).toFixed(1)}%"></i></div><div class="hleg"><span><i class="pl"></i>Weekly plan ${plan}h</span><span><i class="sp"></i>Spent ${spent}h</span><span><i></i>Free ${S.hrs}h</span></div>
-  <div class="acts"><button class="btn sm" data-a="rauto">${ico('bolt',16)} Auto-assign</button><button class="btn sm ${W.auto?'pri':''}" data-a="rasst" aria-pressed="${!!W.auto}">${ico('head',16)} Assistants ${W.auto?'on':'off'}</button></div>`:''}</div>${offBar}
-  <div class="seg">${[['board','Board · '+bd.length],['find','Find'],['class','Class · '+cm.length]].map(([k,n])=>`<button class="${UI.rt===k?'on':''}" data-a="rt" data-v="${k}">${n}</button>`).join('')}</div>`;
-  const sheet=UI.rpid!=null?prospectSheet(S.pool.find(p=>p.i===UI.rpid)):'';UI.rsIn=0;
-  if(UI.rt==='class')return head+classView()+sheet;
-  if(!open)return head+`<div class="card empty"><div class="ti">${ico('recruit',26)}</div><h3>Signing day is done</h3><p class="mu" style="margin:0">Your class is signed. A new class of prospects arrives when next season starts.</p><button class="btn pri" style="margin-top:12px" data-a="rt" data-v="class">See your class</button></div>`+sheet;
-  const need=needMap(),nl=POS.filter(p=>need[p]>0);UI.rneed=need;
-  const needs=`<div class="rneeds"><span class="lab">Needs</span>${nl.length?nl.map(p=>`<button class="ndc ${UI.rp===p?'on':''}" data-a="rneed" data-v="${p}"><b>${p}</b>${need[p]}</button>`).join(''):'<span class="mu sm">Deep everywhere</span>'}${rfiltered()?`<button class="ndc x" data-a="rfx">Clear</button>`:''}</div>`;
-  const vc=visitCtx(),vn=visitors().length,vbar=`<div class="rvb ${vc.ok?'ok':''}">${ico('home2',15)}<span>${vc.ok?`${esc(vc.lab)} · ${vn}/${VISMAX} visits booked${vc.m>1?' · high stakes':''}`:esc(vc.why)}</span></div>`;
-  if(UI.rt==='board'){const grp=p=>p.lo?5:p.cm===u?(p.sn?4:3):p.cm!=null?2:need[p.p]>0?0:1;
-    const b=bd.filter(rpass).sort((a,c)=>(c.fav-a.fav)||grp(a)-grp(c)||c.st-a.st||c.ui/th(c)-a.ui/th(a));
-    const how=`<details class="how" data-k="how" ${(UI.dk||{}).how?'open':''}><summary>How recruiting works</summary><ul><li>Set weekly actions on a prospect. They repeat every week until you change them, up to ${RCAP}h a week on each prospect.</li><li>He trims his list to a top 5, then a top 3. Fall below the cut and you are locked out.</li><li>Fill his bar with an offer out and he gives a verbal. Verbals can be flipped until he becomes a hard commit.</li><li>Scout to learn what he cares about and his dealbreaker. Sell him on topics he cares about where your grade is strong.</li><li>Official visits need an offer and a top 5 spot, at a home game or a bye. A win in a big game counts for more.</li><li>Offers out: ${offersOut()} of ${maxOffers()}.</li></ul></details>`;
-    return head+sumCard(4)+needs+rfilters()+vbar+(b.length?`<div class="rlist">${b.map(p=>prow(p)).join('')}</div>`:bd.length?'<p class="mu" style="text-align:center">Nobody on your board fits that filter.</p>':`<div class="card empty"><div class="ti">${ico('recruit',26)}</div><h3>Your board is empty</h3><p class="mu">Add up to ${BOARD_MAX} prospects, then set weekly hours on them. Or let your assistants build a board.</p><div class="acts"><button class="btn pri" data-a="rt" data-v="find">Find prospects</button><button class="btn" data-a="rauto">Auto-assign</button></div></div>`)+how+sheet}
-  const sgf=UI.rsg==null?-1:+UI.rsg,f=S.pool.filter(p=>!p.b&&!p.lo&&!p.sn&&(p.cm==null||sgf===3)&&rpass(p)).sort((a,b)=>b.st-a.st||b.est-a.est).slice(0,40);
-  return head+needs+rfilters()+`<div class="lab" style="margin:0 0 8px">${f.length} shown · board ${bd.length}/${BOARD_MAX}</div>`+(f.length?`<div class="rlist">${f.map(p=>prow(p,1)).join('')}</div>`:'<p class="mu" style="text-align:center">Nobody left who fits that filter.</p>')+sheet}
-function prospectSheet(p){if(!p)return '';const u=S.u,W=S.rw,t=th(p),a=ranks(p).slice(0,5),mine=p.cm===u,work=canWork(p),km=knownMo(p),r=rRange(p),ab=esc(T(u).ab),h=hrsOn(p),home=p.rg===treg(T(u));
+/* Recruiting, rebuilt around "what to do, what remains, what you can do" (see 90c-menus.js for the frame):
+   home      feature card (last week's movement) · This week panel (hours, calls, visits, offers, scouting, Three moves,
+             assistants) · menu rows (Board, Class, Search pool, Portal, Movement, How it works)
+   lists     UI.rt board|offers|visits|class|find, one compact row per prospect, filter chips on top
+   prospect  UI.rpid: his own page, the actions as big buttons with their hour costs, disabled with the reason */
+const RCH=[['board','Board'],['offers','Offers'],['visits','Visits'],['class','Committed'],['find','Search pool']];
+const RSUBT={moves:'Three moves',sum:'Last week',how:'How recruiting works'};
+function recTitle(){return RSUBT[UI.rt]||'Recruiting board'}
+function recHowCard(){return `<div class="card how-c"><ul class="how-l"><li>Set weekly actions on a prospect. They repeat every week until you change them, up to ${RCAP}h a week on each prospect.</li><li>He trims his list to a top 5, then a top 3. Fall below the cut and you are locked out.</li><li>Fill his bar with an offer out and he gives a verbal. Verbals can be flipped until he becomes a hard commit.</li><li>Scout to learn what he cares about and his dealbreaker. Sell him on topics he cares about where your grade is strong.</li><li>Official visits need an offer and a top 5 spot, at a home game or a bye. A win in a big game counts for more.</li><li>Offers out: ${offersOut()} of ${maxOffers()}.</li></ul></div>`}
+function recHrs(){const bd=S.pool.filter(p=>p.b),off=S.ph==='off',plan=bd.reduce((s,p)=>s+planCost(p),0),spent=S.pool.reduce((s,p)=>s+(p.hw||0),0),tot=Math.max(off?hrsWk(true):hrsWk(),plan+spent+S.hrs,1);return{plan,spent,tot}}
+function recruitView(){const W=S.rw;if(!W)return '';
+  if(UI.rpid!=null){const p=S.pool.find(x=>x.i===UI.rpid);if(p)return prospectSheet(p);UI.rpid=null}
+  if(UI.pg!=='recruit')return recHome0();
+  if(UI.rt==='moves')return flMvCard()||`<div class="card empty"><p class="mu" style="margin:0">${W.auto?'Your assistants are running recruiting, so there are no suggested moves.':'No moves to suggest right now.'}</p></div>`;
+  if(UI.rt==='sum'){return sumCard(99)||'<div class="card empty"><p class="mu" style="margin:0">Nothing moved last week.</p></div>'}
+  if(UI.rt==='how')return recHowCard();
+  return recList()}
+function recHome0(){const W=S.rw,open=recOpen(),cm=commits(),bd=S.pool.filter(p=>p.b),u=S.u,os=W.os,off=S.ph==='off';
+  const L=(W.sum||[]).slice().sort((a,b)=>'chxlevst'.indexOf(a.k)-'chxlevst'.indexOf(b.k)),KN={c:'Commitment',h:'Hard commit',x:'Lost',l:'Locked out',e:'Signed',v:'Visit',s:'Swayed',t:'Moving up'};
+  const F=L.slice(0,4).map(x=>{const p=x.i?S.pool.find(q=>q.i===x.i):null;return{k:'Last week · '+(KN[x.k]||'Recruiting'),t:p?`${'★'.repeat(p.st)} ${p.p} ${esc(p.f+' '+p.l)}`:esc(KN[x.k]||'Recruiting'),s:x.tx,vis:p?`<span class="mn-big ${'ch'.includes(x.k)?'W':'xl'.includes(x.k)?'L':''}">${p.p}</span>`:`<span class="mn-ico">${ico('recruit',40)}</span>`,a:p?'ropen':'mnrow',v:p?p.i:'recruit:sum'}});
+  mnSafe(()=>{const vs=visitStakes();if(vs)F.unshift({k:`${ico('home2',14)} On campus this week`,t:`${vs.vs.length} official visit${vs.vs.length>1?'s':''}`,s:vs.tx,vis:mnBig(vs.vs.length),a:'mnrow',v:'recruit:visits'})});
+  F.push({k:'Your class',t:`${cm.length} commit${cm.length===1?'':'s'} · class #${classRank()}`,s:`${Math.max(0,spotsLeft())} spots left of ${openSpots()}.`,vis:mnBig('#'+classRank(),'Gd'),a:'mnrow',v:'recruit:class'});
+  let panel='';
+  if(!open)panel=`<div class="card rwk"><div class="lab">This week</div><h3 style="margin:6px 0 4px">Signing day is done</h3><p class="mu sm" style="margin:0">Your class is signed. A new class of prospects arrives when next season starts.</p></div>`;
+  else{const {plan,spent,tot}=recHrs(),vc=visitCtx(),vn=visitors().length,calls=bd.filter(p=>p.ac&&canWork(p)).length,idle=bd.filter(p=>canWork(p)&&!planCost(p)&&p.cm==null).length,sc=bd.filter(p=>canWork(p)&&p.sc<3).length,mv=mnSafe(()=>flMvRows(),[])||[],md=mv.filter(x=>x.done).length,nxt=mv.find(x=>!x.done);
+    const cell=(v,val,lab,sub,cls)=>`<button class="rwc ${cls||''}" data-a="mnrow" data-v="recruit:${v}"><b>${val}</b><span>${lab}</span><small>${sub}</small></button>`;
+    panel=`<div class="card rwk"><div class="rwh"><span class="lab">This week</span><span class="lab mu">${isOffRec()?(os.wk>=OFFWKS?'Signing day':'Offseason week '+(os.wk+1)+' of '+OFFWKS):esc(phShort())}</span></div>
+    <div class="rwhr"><div class="big">${S.hrs}<span>h left of ${tot}h</span></div><div class="hbar" role="img" aria-label="${plan} hours in the weekly plan, ${spent} spent, ${S.hrs} free"><i class="pl" style="width:${(plan/tot*100).toFixed(1)}%"></i><i class="sp" style="width:${(spent/tot*100).toFixed(1)}%"></i></div></div>
+    <div class="rwg">${cell('board',calls,'Calls',idle?idle+' without a plan':'weekly contact set',idle?'y':'')}${cell('visits',vc.ok?vn+'/'+VISMAX:'—','Visits',vc.ok?(vn?'booked':'open slots'):'not this week')}${cell('offers',offersOut()+'/'+maxOffers(),'Offers',maxOffers()-offersOut()+' left')}${cell('board',sc,'Scouting',sc?'to scout':'all done')}</div>
+    ${mv.length?`<button class="rwm" data-a="mnrow" data-v="recruit:moves"><span class="lab Gd">Three moves</span><span class="grow">${nxt?esc(nxt.lab||nxt.t||''):'All three done'}</span><b>${3-md>0?(mv.length-md)+' left':'Done'}</b>${ico('chev',16)}</button>`:''}
+    ${isOffRec()?`<div class="acts">${os.wk>=OFFWKS?`<button class="btn pri" data-a="rnsd">${ico('pen',18)} Signing day</button>`:`<button class="btn pri" data-a="rnext">${ico('ff',18)} Next week</button>`}</div>`:''}
+    <div class="acts"><button class="btn sm" data-a="rauto">${ico('bolt',16)} Auto-assign</button><button class="btn sm ${W.auto?'pri':''}" data-a="rasst" aria-pressed="${!!W.auto}">${ico('head',16)} Assistants ${W.auto?'on':'off'}</button></div></div>`}
+  const need=needMap(),nl=POS.filter(p=>need[p]>0),tr=S.pool.filter(p=>p.tp&&p.cm==null&&!p.lo).length,avail=S.pool.filter(p=>!p.b&&!p.lo&&!p.sn&&p.cm==null).length;
+  const rows=[open?{v:'recruit:board',ic:'list',n:'Board',s:`${bd.length} of ${BOARD_MAX} · ${bd.filter(p=>p.of&&p.cm==null).length} offered · ${bd.filter(p=>p.cm===u).length} committed`}:null,
+    {v:'recruit:class',ic:'pen',n:'Committed class',s:`${cm.length} of ${openSpots()} · class #${classRank()}${cm.some(p=>p.sd&&!W.rv[p.i])?' · reveal signees':''}`,hot:cm.some(p=>p.sd&&!W.rv[p.i])},
+    open?{v:'recruit:find',ic:'eye',n:'Search pool',s:`${avail} available${nl.length?' · needs '+nl.join(' '):''}`}:null,
+    open&&tr&&portalCap()?{a:'rportal',v:'',ic:'list',n:'Transfer portal',s:`${tr} in the portal · ${portalIn()} of ${portalCap()} on your board`}:null,
+    (W.sum||[]).length?{v:'recruit:sum',ic:'megaphone',n:'Last week',s:`${W.sum.length} moves on your board`}:null,
+    {v:'recruit:how',ic:'head',n:'How recruiting works',s:'Stages, offers, visits, pitches'}];
+  return mnFeat('recruit',F.slice(0,6))+panel+mnRows(rows)}
+function recList(){const u=S.u,W=S.rw,open=recOpen(),bd=S.pool.filter(p=>p.b),cm=commits();if(!RCH.some(x=>x[0]===UI.rt))UI.rt='board';const rt=UI.rt;
+  const cnt={board:bd.length,offers:bd.filter(p=>p.of&&p.cm==null&&!p.lo).length,visits:visitors().length,class:cm.length,find:''};
+  const chips=`<div class="chips rch" role="tablist">${RCH.map(([k,n])=>`<button class="chip ${rt===k?'on':''}" data-a="rt" data-v="${k}" role="tab" aria-selected="${rt===k}">${n}${cnt[k]!==''?` <b>${cnt[k]}</b>`:''}</button>`).join('')}</div>`;
+  if(rt==='class')return chips+classView();
+  if(!open)return chips+`<div class="card empty"><h3>Signing day is done</h3><p class="mu" style="margin:0">A new class of prospects arrives when next season starts.</p></div>`;
+  const need=needMap(),nl=POS.filter(p=>need[p]>0);UI.rneed=need;const fo=UI.rfo||rfiltered();
+  const tools=`<div class="rneeds"><span class="lab">Needs</span>${nl.length?nl.map(p=>`<button class="ndc ${UI.rp===p?'on':''}" data-a="rneed" data-v="${p}"><b>${p}</b>${need[p]}</button>`).join(''):'<span class="mu sm">Deep everywhere</span>'}<button class="ndc fx ${fo?'on':''}" data-a="rfo" aria-expanded="${!!fo}">${ico('list',15)} Filter</button>${rfiltered()?`<button class="ndc x" data-a="rfx">Clear</button>`:''}</div>${fo?rfilters():''}`;
+  const grp=p=>p.lo?5:p.cm===u?(p.sn?4:3):p.cm!=null?2:need[p.p]>0?0:1,ord=(a,c)=>(c.fav-a.fav)||grp(a)-grp(c)||c.st-a.st||c.ui/th(c)-a.ui/th(a);
+  if(rt==='find'){const sgf=UI.rsg==null?-1:+UI.rsg,f=S.pool.filter(p=>!p.b&&!p.lo&&!p.sn&&(p.cm==null||sgf===3)&&rpass(p)).sort((a,b)=>b.st-a.st||b.est-a.est).slice(0,40);
+    return chips+tools+`<div class="lab" style="margin:0 0 8px">${f.length} shown · board ${bd.length}/${BOARD_MAX}${sgf===9?' · transfer portal':''}</div>`+(f.length?`<div class="rlist">${f.map(p=>prow(p,1)).join('')}</div>`:'<p class="mu" style="text-align:center">Nobody left who fits that filter.</p>')}
+  let L=bd.filter(rpass),top='';
+  if(rt==='offers'){L=L.filter(p=>p.of);top=`<p class="mu sm rnote">${offersOut()} of ${maxOffers()} scholarship offers out. Offer from his page.</p>`}
+  if(rt==='visits'){const vc=visitCtx(),vn=visitors().length;L=L.filter(p=>p.vw===W.w||(!p.v&&p.of&&canWork(p)&&(myRank(p)||99)<=5));top=`<div class="rvb ${vc.ok?'ok':''}">${ico('home2',15)}<span>${vc.ok?`${esc(vc.lab)} · ${vn}/${VISMAX} visits booked${vc.m>1?' · high stakes':''}`:esc(vc.why)}</span></div>`;
+    L.sort((a,c)=>((c.vw===W.w)-(a.vw===W.w))||ord(a,c))}else L.sort(ord);
+  const empty=rt==='board'&&!bd.length?`<div class="card empty"><div class="ti">${ico('recruit',26)}</div><h3>Your board is empty</h3><p class="mu">Add up to ${BOARD_MAX} prospects, then set weekly hours on them. Or let your assistants build a board.</p><div class="acts"><button class="btn pri" data-a="rt" data-v="find">Search pool</button><button class="btn" data-a="rauto">Auto-assign</button></div></div>`
+    :`<p class="mu" style="text-align:center">${rt==='visits'?'Nobody is ready for a visit. He needs your offer and you in his top 5.':rt==='offers'?'No offers out yet.':'Nobody on your board fits that filter.'}</p>`;
+  return chips+tools+top+(L.length?`<div class="rlist">${L.map(p=>prow(p)).join('')}</div>`:empty)}
+function prospectSheet(p){if(!p)return '';const u=S.u,W=S.rw,a=ranks(p).slice(0,5),mine=p.cm===u,work=canWork(p),km=knownMo(p),r=rRange(p),ab=esc(T(u).ab),home=p.rg===treg(T(u)),rv=topRival(p),me=mine&&p.sn?100:pct(p.ui,p),them=pct(rv.v,p);
   const list=a.length?a.map((x,i)=>`<div class="rsch ${x.id===u?'me':''}"><span class="n">${i+1}</span>${badge(x.id,22)}<b>${tn(x.id)}${p.cm===x.id?' <i class="mk y">'+(p.sn?'Signed':'Verbal')+'</i>':''}</b><div class="meter"><i style="width:${pct(x.v,p)}%"></i></div><em>${pct(x.v,p)}%</em></div>`).join(''):'<p class="mu sm" style="margin:6px 0">Nobody is recruiting him yet.</p>';
   const mo=p.mo.map((k,i)=>i<km?`<div class="mot"><b class="${motOK(k,p)?'W':'L'}">${motOK(k,p)?'✓':'✕'}</b><span>${GN[k]} <small class="mu">· ${pillarOf(k).n}</small></span><em>${ab} ${gradeLetter(gN(u,k,p))}</em></div>`:`<div class="mot q"><b>?</b><span>Unknown · scout to reveal</span></div>`).join('');
   const db=p.db?(p.sc>=1||mine?`<div class="mot db ${dbOK(p)?'':'bad'}"><b class="${dbOK(p)?'W':'L'}">${dbOK(p)?'✓':'✕'}</b><span>Dealbreaker: ${GN[p.db.k]} ${gradeLetter(p.db.m)} or better</span><em>${ab} ${gradeLetter(gN(u,p.db.k,p))}</em></div>`:`<div class="mot q"><b>!</b><span>Dealbreaker unknown · scout to reveal</span></div>`):'';
-  let acts='';
-  if(work){const mode=UI.rsm||'soft',vc=visitCtx(),ve=visitErr(p),vOn=p.vw===W.w,syn=vOn?visitSyn(p,visitors()):0;
-    const one=`<div class="acts">${p.sc<3?`<button class="btn" data-a="rsc" data-v="${p.i}" ${S.hrs<RCOST.scout?'disabled':''}>${ico('eye',18)} Scout · ${RCOST.scout}h</button>`:''}${p.of?'':`<button class="btn pri" data-a="ro" data-v="${p.i}" ${S.hrs<RCOST.offer?'disabled':''}>${ico('pen',18)} Offer · ${RCOST.offer}h</button>`}</div>${p.sc<3?`<div class="mu sm hint">Next scouting report: ${['a tighter rating range, his top motivation and his dealbreaker','all three motivations','his exact rating and whether he is a gem or a bust'][p.sc]}.</div>`:''}`;
-    const con=`<div class="lab rsec">Weekly contact</div><div class="rgrid c4">${Object.keys(RACT).map(k=>`<button class="rb ${p.ac===k?'on':''}" data-a="rct" data-v="${p.i}:${k}"><b>${RACT[k].s}</b><span>${RACT[k].h}h</span></button>`).join('')}</div>`;
-    const tops=mode==='sway'?GRADES.map(g=>g.k).filter(k=>!p.mo.includes(k)).sort((x,y)=>gN(u,y,p)-gN(u,x,p)).slice(0,4):pitches(p);
-    const wk=p.mo[weakMo(p)],isOn=k=>mode==='sway'?(p.sw&&p.sw.k===k):(p.sl&&p.sl.t===mode&&p.sl.k===k);
-    const cur=(p.sl?`${RSELL[p.sl.t].n}: ${GN[p.sl.k]}`:'')+(p.sl&&p.sw?' · ':'')+(p.sw?`Sway to ${GN[p.sw.k]}`:'');
-    const sell=`<div class="lab rsec">Pitch${cur?` · <span class="W">${cur}</span>`:''}</div><div class="seg rseg">${[['soft','Soft sell',RSELL.soft.h],['hard','Hard sell',RSELL.hard.h],['sway','Sway',RCOST.sway]].map(([k,n,c])=>`<button class="${mode===k?'on':''}" data-a="rsm" data-v="${k}">${n} · ${c}h</button>`).join('')}</div>
-    <div class="mu sm hint">${mode==='soft'?'A safe weekly pitch. Lands best on a topic he cares about where your grade is strong.':mode==='hard'?'Twice the punch on a topic he cares about. Backfires if he does not. Needs his top 5.':`Talk him into caring about one of your strengths instead of ${km>=3?GN[wk].toLowerCase():'his worst fit'}. <b class="Gd">${swayOdds(p)}% chance each week.</b> Needs his top 5.`}</div>
-    <div class="rgrid c2">${tops.map(k=>`<button class="rb t ${isOn(k)?'on':''}" data-a="rsl" data-v="${p.i}:${k}"><b>${GN[k]}</b><span>${gradeLetter(gN(u,k,p))}${p.mo.slice(0,km).includes(k)?' · he cares':''}</span></button>`).join('')}</div>`;
-    const visit=`<div class="lab rsec">Official visit</div>${p.v?'<div class="mu sm hint">He has taken his official visit.</div>':`<button class="btn wide ${vOn?'pri':''}" data-a="rvis" data-v="${p.i}" ${!vOn&&ve?'disabled':''}>${ico('home2',18)} ${vOn?'Visit booked · tap to cancel':'Book visit · '+RCOST.visit+'h'}</button><div class="mu sm hint">${vOn?(syn>0?'Good mix with the other visitors (+'+Math.round(syn*100)+'%). ':syn<0?'Too many at his position this week ('+Math.round(syn*100)+'%). ':'')+(vc.gm?(vc.m>1?'Big game: a win counts for more, a loss hurts.':'Win and he will be wowed.'):'A steady boost from a quiet campus visit.'):ve?esc(ve):esc(vc.lab)+'. '+(vc.m>1?'Big game: a win counts for more, a loss hurts.':'')}</div>`}`;
-    const nil=typeof budget==='function'&&p.of?`<div class="lab rsec">NIL offer · expected ${NILX[p.st]} pts · budget ${budget().left}</div><div class="rgrid c3">${[1,1.5,2].map(x=>`<button class="rb ${p.nil===x?'on':''}" data-a="rnil" data-v="${p.i}:${x}" ${p.nil>=x?'disabled':''}><b>${x}x</b><span>${Math.round(NILX[p.st]*x)} pts</span></button>`).join('')}</div>`:'';
-    const full=posFull(p)?`<div class="mu sm hint L">You already have ${posHave(p.p)} at ${p.p} counting commits. He will not commit to you until a spot opens.</div>`:'';
-    acts=full+one+con+sell+visit+nil}
-  else if(mine)acts=`<div class="card" style="margin-top:12px"><div class="lab W">${p.sd?'Signed':'Hard commit'}</div><p style="margin:6px 0 0">He is locked in with ${tn(u)}. ${p.sd?(W.rv[p.i]?'Development trait: <b>'+DTN[p.dt]+'</b>.':'Reveal his development trait on the Class tab.'):'His development trait is revealed when he signs.'}</p></div>`;
-  else if(p.lo)acts='<div class="card" style="margin-top:12px"><div class="lab L">Locked out</div><p style="margin:6px 0 0">He trimmed his list and you did not make the cut.</p></div>';
-  else if(p.sn)acts=`<div class="card" style="margin-top:12px"><div class="lab">Off the market</div><p style="margin:6px 0 0">He is locked in with ${tn(p.cm)}.</p></div>`;
-  else if(!recOpen())acts='';
-  else acts=`<button class="btn pri wide" style="margin-top:12px" data-a="rb" data-v="${p.i}">${ico('plus',18)} Add to board</button>`;
-  return `<div class="shade ${UI.rsIn?'':'still'}" data-a="rclose"></div><div class="psheet rsheet ${UI.rsIn?'':'still'}" role="dialog" aria-label="Prospect card"><div class="grab"></div>
-  <div class="pch" style="--o:${tier(r[1])}"><div class="pob ${r[0]===r[1]?'':'rng'}"><b>${rtxt(p)}</b><span>${r[0]===r[1]?'OVR':'EST'}</span></div><div class="grow"><div class="lab">${p.p} · ${PARCH[p.p][p.ar]||''} · <span class="stars">${'★'.repeat(p.st)}</span></div><div class="pnm" style="font-size:26px">${esc(p.f)} ${esc(p.l)}</div><div class="mu sm">${ftin(p.ht)} · ${p.wt} lb · ${esc(TOWNS[p.hn]||'')}, ${esc(REG[p.rg]||'')}${home?' (home region)':''}</div>
+  const report=`<div class="mots">${mo}${db}</div>${p.sc<3&&work?`<div class="mu sm hint">Next scouting report: ${['a tighter rating range, his top motivation and his dealbreaker','all three motivations','his exact rating and whether he is a gem or a bust'][p.sc]}.</div>`:''}`;
+  const head=`<div class="pch" style="--o:${tier(r[1])}"><div class="pob ${r[0]===r[1]?'':'rng'}"><b>${rtxt(p)}</b><span>${r[0]===r[1]?'OVR':'EST'}</span></div><div class="grow"><div class="lab">${p.p} · ${PARCH[p.p][p.ar]||''} · <span class="stars">${'★'.repeat(p.st)}</span></div><div class="pnm" style="font-size:25px">${esc(p.f)} ${esc(p.l)}</div><div class="mu sm">${ftin(p.ht)} · ${p.wt} lb · ${esc(TOWNS[p.hn]||'')}, ${esc(REG[p.rg]||'')}${home?' (home region)':''}</div>
   <div class="ptg">${stChip(p)}${p.of&&p.cm==null?'<span class="tag t">Offered</span>':''}${p.tp?`<span class="tag">${YR[p.y]||''} transfer</span>`:''}${p.sc>=3||p.en?`<span class="tag ${p.gb>0?'g':p.gb<0?'b':''}">${GBN[p.gb]}</span><span class="tag">Pot ${grade(p.pt)}</span>`:''}</div></div>
   <button class="fav ${p.fav?'on':''}" data-a="rfav" data-v="${p.i}" aria-label="Favourite" aria-pressed="${!!p.fav}">★</button></div>
-  ${work?`<div class="rmeter"><span>Weekly plan <b>${planCost(p)}h</b> / ${RCAP}h${p.lg?` · last week <b class="${p.lg>0?'W':'L'}">${p.lg>0?'+':''}${p.lg}%</b>`:''}</span><span>Free <b>${S.hrs}h</b></span></div>`:''}
-  <div class="lab rsec">His list · ${RSTG[Math.min(p.sg,4)]}</div><div class="schs">${list}</div>
-  <div class="lab rsec">What matters to him</div><div class="mots">${mo}${db}</div>${acts}
-  <div class="acts" style="margin-top:14px">${p.b&&!p.sn?`<button class="btn gh" data-a="rx" data-v="${p.i}">${ico('x',16)} Remove</button>`:''}<button class="btn" data-a="rclose">Close</button></div></div>`}
+  <div class="rpi"><div class="rpil"><span>Interest <b>${me}%</b>${p.lg&&work?` · last week <b class="${p.lg>0?'W':'L'}">${p.lg>0?'+':''}${p.lg}%</b>`:''}</span><span>${rv.id!=null&&!(mine&&p.sn)?`${esc(T(rv.id).ab)} <b>${them}%</b>`:''}</span></div><span class="rtrack"><i class="me" style="width:${me}%"></i>${rv.id!=null&&!(mine&&p.sn)?`<i class="th" style="left:${them}%"></i>`:''}</span>${work?`<div class="rpil rpl"><span>Weekly plan <b>${planCost(p)}h</b> / ${RCAP}h</span><span>Free <b>${S.hrs}h</b></span></div>`:''}</div>`;
+  let body='';
+  if(work){const vc=visitCtx(),ve=visitErr(p),vOn=p.vw===W.w,syn=vOn?visitSyn(p,visitors()):0,pc=planCost(p);
+    const scE=p.sc>=3?'Fully scouted.':S.hrs<RCOST.scout?'Not enough hours left this week.':'',ofE=p.of?'':offersOut()>=maxOffers()?`No offers left (${offersOut()} of ${maxOffers()} out).`:S.hrs<RCOST.offer?'Not enough hours left this week.':'',viE=vOn?'':p.v?'He already took his official visit.':ve;
+    const big=(a,ic,n,c,dis,on,lab)=>`<button class="rpa ${on?'on':''}" data-a="${a}" data-v="${p.i}" ${dis?'disabled':''} aria-label="${esc(lab||n)}">${ico(ic,22)}<b>${n}</b><span>${c}</span></button>`;
+    const acts=`<div class="rpas">${big('rsc','eye',p.sc>=3?'Scouted':'Scout',p.sc>=3?'Full report':RCOST.scout+'h · report '+(p.sc+1)+'/3',!!scE)}${big('ro','pen',p.of?'Offered':'Offer',p.of?'✓ Out':RCOST.offer+'h',!!(p.of||ofE),p.of)}${big('rvis','home2',vOn?'Booked':'Visit',vOn?'Tap to cancel':p.v?'Done':RCOST.visit+'h',!vOn&&!!viE,vOn,vOn?'Cancel visit':'Book visit')}</div>`;
+    const why=[scE&&p.sc<3?['Scout',scE]:null,ofE?['Offer',ofE]:null,viE?['Visit',viE]:null].filter(Boolean),vh=vOn?(syn>0?'Good mix with the other visitors (+'+Math.round(syn*100)+'%). ':syn<0?'Too many at his position this week ('+Math.round(syn*100)+'%). ':'')+(vc.gm?(vc.m>1?'Big game: a win counts for more, a loss hurts.':'Win and he will be wowed.'):'A steady boost from a quiet campus visit.'):'';
+    const whyL=why.length||vh?`<div class="rpw">${why.map(([n,e])=>`<p><b>${n}</b> ${esc(e)}</p>`).join('')}${vh?`<p><b>Visit</b> ${vh}</p>`:''}</div>`:'';
+    const full=posFull(p)?`<div class="mu sm hint L">You already have ${posHave(p.p)} at ${p.p} counting commits. He will not commit to you until a spot opens.</div>`:'';
+    const hasNil=typeof budget==='function'&&p.of,tabs=[['con','Contact'],['pitch','Pitch'],...(hasNil?[['nil','NIL']]:[]),['list','His list'],['rep','Report']];let pt=UI.rpt||'con';if(!tabs.some(x=>x[0]===pt))pt='con';
+    const afford=d=>d<=0||(d<=S.hrs&&pc+d<=RCAP);
+    let panel='';
+    if(pt==='con')panel=`<div class="lab rsec">Weekly contact</div><div class="rgrid c4">${Object.keys(RACT).map(k=>{const d=p.ac===k?-RACT[k].h:RACT[k].h-(p.ac?RACT[p.ac].h:0);return `<button class="rb ${p.ac===k?'on':''}" data-a="rct" data-v="${p.i}:${k}" ${afford(d)?'':'disabled'}><b>${RACT[k].s}</b><span>${RACT[k].h}h</span></button>`}).join('')}</div><div class="mu sm hint">Repeats every week until you change it. Up to ${RCAP}h a week on him; his plan is ${pc}h. Tap again to stop.</div>`;
+    else if(pt==='pitch'){const mode=UI.rsm||'soft',tops=mode==='sway'?GRADES.map(g=>g.k).filter(k=>!p.mo.includes(k)).sort((x,y)=>gN(u,y,p)-gN(u,x,p)).slice(0,4):pitches(p),wk=p.mo[weakMo(p)],isOn=k=>mode==='sway'?(p.sw&&p.sw.k===k):(p.sl&&p.sl.t===mode&&p.sl.k===k);
+      const cur=(p.sl?`${RSELL[p.sl.t].n}: ${GN[p.sl.k]}`:'')+(p.sl&&p.sw?' · ':'')+(p.sw?`Sway to ${GN[p.sw.k]}`:''),lock=mode!=='soft'&&p.sg<1,cost=k=>mode==='sway'?(p.sw&&p.sw.k===k?-RCOST.sway:p.sw?0:RCOST.sway):(isOn(k)?-RSELL[mode].h:RSELL[mode].h-(p.sl?RSELL[p.sl.t].h:0));
+      panel=`<div class="lab rsec">Pitch${cur?` · <span class="W">${cur}</span>`:''}</div><div class="seg rseg">${[['soft','Soft sell',RSELL.soft.h],['hard','Hard sell',RSELL.hard.h],['sway','Sway',RCOST.sway]].map(([k,n,c])=>`<button class="${mode===k?'on':''}" data-a="rsm" data-v="${k}">${n} · ${c}h</button>`).join('')}</div>
+      <div class="mu sm hint">${lock?'<b class="L">Opens once he names a top 5.</b> ':''}${mode==='soft'?'A safe weekly pitch. Lands best on a topic he cares about where your grade is strong.':mode==='hard'?'Twice the punch on a topic he cares about. Backfires if he does not. Needs his top 5.':`Talk him into caring about one of your strengths instead of ${km>=3?GN[wk].toLowerCase():'his worst fit'}. <b class="Gd">${swayOdds(p)}% chance each week.</b> Needs his top 5.`}</div>
+      <div class="rgrid c2">${tops.map(k=>`<button class="rb t ${isOn(k)?'on':''}" data-a="rsl" data-v="${p.i}:${k}" ${lock||!afford(cost(k))?'disabled':''}><b>${GN[k]}</b><span>${gradeLetter(gN(u,k,p))}${p.mo.slice(0,km).includes(k)?' · he cares':''}</span></button>`).join('')}</div>`}
+    else if(pt==='nil')panel=`<div class="lab rsec">NIL offer · expected ${NILX[p.st]} pts · budget ${budget().left}</div><div class="rgrid c3">${[1,1.5,2].map(x=>{const amt=Math.round(NILX[p.st]*(x-(p.nil||0)));return `<button class="rb ${p.nil===x?'on':''}" data-a="rnil" data-v="${p.i}:${x}" ${p.nil>=x||amt>budget().left?'disabled':''}><b>${x}x</b><span>${Math.round(NILX[p.st]*x)} pts</span></button>`}).join('')}</div><div class="mu sm hint">Paid from the program budget. A bigger deal lands harder with prospects who care about money.</div>`;
+    else if(pt==='list')panel=`<div class="lab rsec">His list · ${RSTG[Math.min(p.sg,4)]}</div><div class="schs">${list}</div>`;
+    else panel=`<div class="lab rsec">What matters to him</div>${report}`;
+    body=full+acts+whyL+`<div class="seg rpt" role="tablist">${tabs.map(([k,n])=>`<button class="${pt===k?'on':''}" data-a="rpt" data-v="${k}" role="tab" aria-selected="${pt===k}">${n}</button>`).join('')}</div>${panel}`}
+  else{let st='';
+    if(mine)st=`<div class="card" style="margin-top:12px"><div class="lab W">${p.sd?'Signed':'Hard commit'}</div><p style="margin:6px 0 0">He is locked in with ${tn(u)}. ${p.sd?(W.rv[p.i]?'Development trait: <b>'+DTN[p.dt]+'</b>.':'Reveal his development trait on the Committed list.'):'His development trait is revealed when he signs.'}</p></div>`;
+    else if(p.lo)st='<div class="card" style="margin-top:12px"><div class="lab L">Locked out</div><p style="margin:6px 0 0">He trimmed his list and you did not make the cut.</p></div>';
+    else if(p.sn)st=`<div class="card" style="margin-top:12px"><div class="lab">Off the market</div><p style="margin:6px 0 0">He is locked in with ${tn(p.cm)}.</p></div>`;
+    else if(recOpen())st=`<button class="btn pri wide" style="margin-top:12px" data-a="rb" data-v="${p.i}">${ico('plus',18)} Add to board</button><div class="mu sm hint">Add him to work him: scout, call, offer and visit.</div>`;
+    body=st+`<div class="lab rsec">His list · ${RSTG[Math.min(p.sg,4)]}</div><div class="schs">${list}</div><div class="lab rsec">What matters to him</div>${report}`}
+  return `<div class="rsheet rpage" role="region" aria-label="Prospect">${head}${body}
+  ${p.b&&!p.sn?`<div class="acts" style="margin-top:16px"><button class="btn gh" data-a="rx" data-v="${p.i}">${ico('x',16)} Remove from board</button></div>`:''}</div>`}
 function recruitHubCard(){if(!S.rw||S.ph==='off')return '';const W=S.rw,vs=visitStakes(),L=W.sum||[];
   if(vs)return `<button class="card rhub hot" data-a="tab" data-v="recruit"><div class="lab Gd">${ico('home2',15)} ${vs.vs.length} recruit${vs.vs.length>1?'s':''} on campus${vs.gm?' this game':''}</div><div class="who">${vs.vs.map(p=>`<span>${'★'.repeat(p.st)} ${p.p} ${esc(p.l)}</span>`).join('')}</div><div class="mu sm">${vs.tx}</div></button>`;
   const top=L.filter(x=>'chxle'.includes(x.k)).slice(0,3);if(!top.length)return '';
@@ -3888,12 +4203,14 @@ function recruitAct(a,v){
   const ok=m=>{save();rrender();if(m)toast(m);return true},id=String(v??'').split(':'),p=S.pool.find(x=>x.i==id[0]),k=id[1];
   const run=(e,m)=>e?(toast(e),true):ok(m);
   switch(a){
-    case'rt':UI.rt=v;UI.rpid=null;UI.anim=1;render();return true;
-    case'ropen':if(!p)return true;UI.rpid=p.i;UI.rsIn=1;UI.rsm=UI.rsm||'soft';render();return true;
-    case'rclose':UI.rpid=null;render();return true;
-    case'rneed':UI.rp=UI.rp===v?'All':v;if(UI.rt==='class')UI.rt='find';render();return true;
+    case'rt':UI.rt=v;UI.rpid=null;UI.pg='recruit';UI.anim=1;render();return true;
+    case'rpt':UI.rpt=v;rrender();return true;
+    case'rfo':UI.rfo=UI.rfo?0:1;render();return true;
+    case'ropen':if(!p)return true;UI.tab='recruit';UI.rpid=p.i;UI.rpt=canWork(p)?'con':'list';UI.rsm=UI.rsm||'soft';UI.anim=1;render();{const m=typeof document!=='undefined'&&document.getElementById&&document.getElementById('main');if(m)m.scrollTop=0}return true;
+    case'rclose':UI.rpid=null;UI.anim=1;render();return true;
+    case'rneed':UI.rp=UI.rp===v?'All':v;if(UI.rt==='class'||!RCH.some(x=>x[0]===UI.rt))UI.rt='find';UI.pg='recruit';render();return true;
     case'rfx':UI.rp='All';UI.rs=0;UI.rrg=-1;UI.rsg=-1;render();return true;
-    case'rportal':UI.tab='recruit';UI.rt='find';UI.rsg=9;UI.rp='All';UI.rs=0;UI.rrg=-1;UI.rpid=null;UI.anim=1;render();return true;
+    case'rportal':UI.tab='recruit';UI.pg='recruit';UI.rt='find';UI.rsg=9;UI.rp='All';UI.rs=0;UI.rrg=-1;UI.rpid=null;UI.anim=1;render();return true;
     case'rsumall':UI.rsumAll=1;render();return true;
     case'rsm':UI.rsm=v;rrender();return true;
     case'rb':return p?run(boardAdd(p),'Added to your board'):true;
@@ -4079,11 +4396,12 @@ function stChips(p,o){o=o||{};const a=[];if(p.inj>0)a.push(xc('Out '+p.inj+'w','
 const wbar=w=>`<span class="wbar" title="Wear ${w}"><i style="width:${cl(w,0,100)}%;background:${w>=60?'var(--loss)':w>=35?'var(--gold)':'var(--win)'}"></i></span>`;
 function obx(p){const e=effOvr(p);return `<span class="ob rob" style="--o:${tier(e)}">${e}${e!==p.o?`<small>${p.o}</small>`:''}</span>`}
 const arrow=p=>p.sg>0?`<i class="dl up">▲${p.sg}</i>`:'';
-function rosterView(){ensureAll();const seg=UI.rseg||'ros',r=S.ur,inj=S.ros.filter(p=>p.inj>0).length,tg=teamGP();
+function rosterView(bare){ensureAll();const seg=UI.rseg||'ros',r=S.ur,inj=S.ros.filter(p=>p.inj>0).length,tg=teamGP();
   const act=S.ros.filter(p=>!p.inj),aw=Math.round(act.reduce((s,p)=>s+(p.wr||0),0)/Math.max(1,act.length)),risky=S.ros.filter(p=>riskOf(p,tg).v>=25).length;
   const head=`<div class="card"><div class="gauges">${gauge(r.off,'Offense')}${gauge(r.def,'Defense')}${gauge(ovr(S.u),'Overall')}</div>
     <div class="hstrip"><button data-a="rgrp" data-v="INJ"><b class="${inj?'L':''}">${inj}</b><span>Injured</span></button><div><b class="${aw>=40?'Gd':''}">${aw}</b><span>Avg wear</span></div><button data-a="rgrp" data-v="RISK"><b class="${risky?'Gd':''}">${risky}</b><span>High risk</span></button></div></div>`;
   const segs=`<div class="seg" style="margin-top:14px">${[['ros','Roster'],['dep','Depth'],['prac','Practice'],['sch','Schedule']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="rseg" data-v="${k}">${n}</button>`).join('')}</div>`;
+  if(bare===true)return (seg==='ros'?head:'')+(seg==='sch'?(UI.sid=null,schedView(recs())):seg==='dep'?depthView():seg==='prac'?pracView():rosList(tg)); // a Team sub page (90c-menus.js)
   return head+segs+(seg==='sch'?(UI.sid=null,schedView(recs())):seg==='dep'?depthView():seg==='prac'?pracView():rosList(tg))}
 const RGRPS=[['STR','Starters'],['QB','QB'],['RB','RB'],['REC','WR/TE'],['OL','OL'],['DL','DL'],['LB','LB'],['DB','DB'],['SP','K/P'],['RISK','At risk'],['INJ','Injured'],['RS','Redshirt']];
 function rosList(tg){const f=UI.rgrp||'STR',pos=PGRP[f]||POS;let L;
@@ -4464,6 +4782,7 @@ onUpgrade(S=>{S.opt??={};S.opt.skipIntro??=0;S.opt.skipShow??=0;if(S.live&&S.liv
 /* ---------- actions ---------- */
 function act(a,v){
   if(slAct(a,v))return; // Dynasty menu and League layer (90b-layers.js)
+  if(mnAct(a,v))return; // sections, section homes and sub pages (90c-menus.js)
   if(progAct(a,v))return;
   if(a==='pick'){UI.sel=+v;const nm=document.getElementById('cname');const keep=nm?nm.value:'';render();const n2=document.getElementById('cname');if(n2)n2.value=keep;const cu=document.getElementById('custom');if(cu&&cu.scrollIntoView)cu.scrollIntoView({behavior:'smooth',block:'nearest'});return}
   if(a==='scf'){UI.scf=+v;render();return}
@@ -6471,7 +6790,7 @@ if(typeof document!=='undefined'){
     render();cloudInit()};
   try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
   if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
-}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive,mmTrig,mmSim,mmAuto,saTargets,saRun,saBtn,rbSchool,rbTop,rbView,rbTabs,rbShowStrip,rbScan,rbBreaks,RBLOG,RBK,T:id=>T(id),flRattle,flSnapN,flMoves,flMvRows,flMvAct,flMvCard,boothStrip,bthWho,bthX:()=>[...BTH_X],ccHubCard,ccBoardView,ccDay,ccOffers,coachName,endSeason,homeView,stSync,stCards,stHub,STT,STK,lkPat,lkOnside,lkTwo,lkP2,lkOnP,lkResolve,lkRow,lkDecide,htOpts,htPick,htStrip,htRows,htSeen,htStart,HTA,staffBonus,coachBonus0,stfFx,stfPoach,stfPoachP,stfLeave,stfHire,stfCands,stfWin,stfFill,stfCap,stfPayroll,stfDefault,staffSeg,stfStepView,STF_AR,STF_PK,gLabel,celCalc,celField,celCards,celShowStrip,celRecap,gdGameView,leagueView,menuView,lyTeaser,lyHubStory}}
+}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive,mmTrig,mmSim,mmAuto,saTargets,saRun,saBtn,rbSchool,rbTop,rbView,rbTabs,rbShowStrip,rbScan,rbBreaks,RBLOG,RBK,T:id=>T(id),flRattle,flSnapN,flMoves,flMvRows,flMvAct,flMvCard,boothStrip,bthWho,bthX:()=>[...BTH_X],ccHubCard,ccBoardView,ccDay,ccOffers,coachName,endSeason,homeView,stSync,stCards,stHub,STT,STK,lkPat,lkOnside,lkTwo,lkP2,lkOnP,lkResolve,lkRow,lkDecide,htOpts,htPick,htStrip,htRows,htSeen,htStart,HTA,staffBonus,coachBonus0,stfFx,stfPoach,stfPoachP,stfLeave,stfHire,stfCands,stfWin,stfFill,stfCap,stfPayroll,stfDefault,staffSeg,stfStepView,STF_AR,STF_PK,gLabel,celCalc,celField,celCards,celShowStrip,celRecap,gdGameView,leagueView,menuView,lyTeaser,lyHubStory,mnBody,mnHome,mnPage,mnStrip,mnBar,hubReport,hubHome,MNS}}
 }
 </script>
 </body>

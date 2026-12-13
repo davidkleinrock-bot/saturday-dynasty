@@ -15,7 +15,7 @@ function pdiag(k){const X=(x,y)=>`M${x-3.5} ${y-3.5}L${x+3.5} ${y+3.5}M${x+3.5} 
   if(R[k])b+=ol+`<path d="${R[k]}" fill="none" stroke="var(--k)" stroke-width="3" stroke-linecap="round"/>`+(k==='pa'?'<path d="M60 38L44 32" stroke="var(--k)" stroke-width="2" stroke-dasharray="3 3"/>':'')+(k==='fg'?'<path d="M96 40V22M86 22H106M86 22V4M106 22V4" stroke="#fff" stroke-width="2" fill="none"/>':'');
   if(D[k])b+=ol+`<path d="${D[k].map(p=>X(p[0],p[1])).join('')}" stroke="var(--k)" stroke-width="2.4" stroke-linecap="round"/>`+(k==='bz'?'<path d="M48 18L54 30M72 18L66 30M34 18L42 30M86 18L78 30" stroke="var(--k)" stroke-width="1.6" stroke-dasharray="2 3"/>':'')+(k==='cv'?'<path d="M4 10H116" stroke="var(--k)" stroke-opacity=".4" stroke-width="1.5"/>':'');
   return `<svg viewBox="0 0 120 44" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${b}</svg>`}
-function normTab(){if(UI.tab==='sched'){UI.tab='team';UI.rseg='sch'}if(UI.tab==='polls'){UI.tab='league';UI.lseg='t25'}if(UI.tab==='season'){UI.tab='league';UI.lseg=({t25:'t25',conf:'conf',bowls:'post'})[UI.seg]||UI.lseg}if(UI.tab==='roster')UI.tab='team';if(!['home','league','recruit','team','legacy'].includes(UI.tab))UI.tab='home';return UI.tab}
+function normTab(){if(UI.tab==='sched'){UI.tab='team';UI.rseg='sch'}if(UI.tab==='polls'){UI.tab='league';UI.lseg='t25'}if(UI.tab==='season'){UI.tab='league';UI.lseg=({t25:'t25',conf:'conf',bowls:'post'})[UI.seg]||UI.lseg}if(UI.tab==='roster')UI.tab='team';if(!['home','league','recruit','team','legacy','records'].includes(UI.tab))UI.tab='home';return UI.tab}
 const phShort=()=>S.ph==='off'?'Offseason':S.ph==='reg'?wkLab(S.wk):S.ph==='ccg'?'Title week':S.ph[1]==='o'?['Quarterfinals','Semifinals','Title game'][+S.ph[2]-1]:['Bowls & first round','Quarterfinals','Semifinals','Title game'][+S.ph[1]-1];
 function keepScroll(sel,fn){const o=document.querySelector?document.querySelector(sel):null,y=o?o.scrollTop:0,anim=UI.anim;fn();const n=document.querySelector?document.querySelector(sel):null;if(n&&!anim&&y)n.scrollTop=y}
 function render(){keepScroll('#main,.gbody,.setup',render0);g3AfterRender()} // g3AfterRender: the 3D field's canvas moves into this render (98-g3-1-core.js)
@@ -23,13 +23,13 @@ function render0(){const app=document.getElementById('app'),cls=(k,on)=>{if(app.
   if(UI.menu){app.innerHTML=menuView();UI.anim=0;return}
   if(!S){app.innerHTML=(slIx().L.length?`<button class="dm-back" data-a="dmback">${ico('chev',18)}Dynasties</button>`:'')+progSetupView();UI.anim=0;return}setVars();
   if(S.live){app.innerHTML=gameView();animBall();UI.flash=null;UI.pop=null;const gb=app.querySelector&&app.querySelector('.gbody');if(gb&&gb.insertAdjacentHTML)gb.insertAdjacentHTML('beforeend',`<button class="lv-exit" data-a="menu">${ico('layers',18)}Dynasty menu · this game stays saved</button>`);return}
-  const rc=recs(),u=S.u,tab=normTab(),views={home:homeView,league:leagueView,recruit:recruitView,team:rosterView,legacy:programView},an=UI.anim;
-  const off=S.ph==='off'&&tab==='home',body=off?offView():views[tab](rc),t=T(u);
+  const rc=recs(),u=S.u,tab=normTab(),an=UI.anim; // sections, section homes, sub pages and the status strip: 90c-menus.js
+  const off=S.ph==='off'&&tab==='home',body=off?offView():mnBody(tab,rc),t=T(u),cta=tab==='home'&&!off&&(!mnSubOpen(tab)||['game','ev'].includes(UI.hk||'game'));
   const sheet=tab==='team'&&UI.open!=null?playerSheet(UI.open):'';
   cls('lgl',tab==='league');
   app.innerHTML=`${tab==='league'?lgHead(rc):`<header class="top">${mnBtn()}${badge(u,44)}<div class="hdm"><div class="nm">${tn(u)}</div><div class="hrow"><span class="hrec">${recStr(u,rc)}</span><span class="hrk">${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</span><span class="phc">${phaseChip()}</span></div></div><div class="yr">${S.yr}</div></header>`}
-  <main id="main" class="${an?'enter':''} ${tab==='home'&&!off?'has-cta':''}">${body}</main>${tab==='home'&&!off?ctaBar():''}
-  <nav>${[['home','Hub'],['recruit','Recruit'],['team','Team'],['legacy','Program'],['league','League']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''} ${k==='league'?'lgn':''}" aria-label="${n}">${ico(k==='home'?'home':k==='league'?'globe':k,24)}<span>${n}</span>${navDot(k,tab)}</button>`).join('')}</nav>${sheet}`;
+  ${mnBar(tab)}${off?'':mnSubHead(tab)}<main id="main" class="${an?'enter':''} mn-main">${body}</main><div class="mn-foot">${cta?ctaBar():''}${mnStrip(tab)}</div>${sheet}`;
+  mnAfter(app,tab);
   if(tab==='league')lgAfter(app);
   gdAfterRender(app); // weekly results show (94-gameday-ui.js)
   if(typeof awAfterRender==='function')awAfterRender(app,tab,off);
@@ -50,7 +50,7 @@ function setupView(){const sel=UI.sel,cf=UI.scf||0,d=sel!=null?TD0[sel]:null;
   <label class="field"><span>School</span><input id="sn" maxlength="22" value="${esc(d[0])}"></label>
   <div class="row3"><label class="field"><span>Short</span><input id="sab" maxlength="4" value="${esc(d[2])}"></label><label class="field"><span>Main</span><input id="sc1" type="color" value="${d[3]}"></label><label class="field"><span>Trim</span><input id="sc2" type="color" value="${d[4]}"></label></div></div>`:''}</div>
   <div class="sheet"><button class="btn pri go" data-a="start" ${d?'':'disabled'}>${d?ico('play',22)+' Start dynasty':'Pick a school'}</button></div></div>`}
-function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
+function hubTop(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
   if(gm){const A=T(gm.a),H=T(gm.h),w=v=>cl((v-40)/58*100,4,100).toFixed(0);const cmp=(k,l)=>{const a=A[k],h=H[k];return `<div class="cmp"><b class="${a>h?'lead':''}">${a}</b><div class="bar rev"><i style="width:${w(a)}%;background:${vis(A)}"></i></div><span class="l">${l}</span><div class="bar"><i style="width:${w(h)}%;background:${vis(H)}"></i></div><b class="${h>a?'lead':''}" style="text-align:right">${h}</b></div>`};
     const side=id=>`<div class="side">${badge(id,84)}<div class="tn">${tn(id)}</div><div class="tr">${S.rk[id]<=25?'<b>#'+S.rk[id]+'</b> · ':''}${recStr(id,rc)}</div></div>`;
     const tags=[gm.rv?`<span class="tag y">${esc(H.tr)}</span>`:'',S.ph!=='reg'?`<span class="tag y">${esc(gLabel(gm))}</span>`:gm.c?'<span class="tag">Conference</span>':'<span class="tag">Non-conference</span>'].join('');
@@ -60,18 +60,13 @@ function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
     <div class="mu-v">${side(gm.a)}<div class="vs">${isNeu(gm)?'vs':'@'}</div>${side(gm.h)}</div><div class="cmps">${cmp('off','Offense')}${cmp('def','Defense')}</div>${gdHubStrip(gm)}${idn}</div>`}
   else{const g=roundGames();top=`<div class="gd"><div class="bgA" style="background:var(--tc)"></div><div class="lights"></div><div class="kick"><span class="lab">${esc(roundName())}</span></div><div class="empty" style="padding-bottom:6px"><h1 style="margin:6px 0 4px">${esc(uIdle().t)}</h1><p class="mu" style="margin:0">${uIdle().s}</p></div>
     </div>${g.length?lyTeaser():''}`}
-  const ev=S.ev&&gm?`<div class="ev"><div class="lab">${ico('bolt',16)} Decision this week</div><h3>${S.ev.tx}</h3><div class="opts">${S.ev.o.map((o,i)=>`<button class="btn" data-a="ev" data-v="${i}">${esc(o)}</button>`).join('')}</div></div>`:'';
-  const cm=commits().length,cp=standings(t.cf).indexOf(u)+1,ch=(S.prk[u]||99)-S.rk[u],L=S.lastRes;
+  return top}
+function hubEv(){const gm=uGame();return S.ev&&gm?`<div class="ev"><div class="lab">${ico('bolt',16)} Decision this week</div><h3>${S.ev.tx}</h3><div class="opts">${S.ev.o.map((o,i)=>`<button class="btn" data-a="ev" data-v="${i}">${esc(o)}</button>`).join('')}</div></div>`:''}
+function hubRecap(rc){const u=S.u,t=T(u);const cm=commits().length,cp=standings(t.cf).indexOf(u)+1,ch=(S.prk[u]||99)-S.rk[u],L=S.lastRes;
   const dl=ch>0&&S.prk[u]?`<i class="dl up">▲${ch}</i>`:ch<0?`<i class="dl dn">▼${-ch}</i>`:'';
   const recap=L?`<button class="card recap" data-a="go" data-v="t25"><div class="rhd"><span class="res ${L.won?'W':'L'}">${L.won?'W':'L'} ${L.us}-${L.them}</span><div class="grow"><div class="rt">vs ${tn(L.op)}${L.ot?' · OT':''}</div><div class="mu sm">${esc(L.lab)}${L.pts?' · +'+L.pts+' program pts':''}</div></div></div>${celRecap(L)}
     <div class="rst"><div><b>${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</b>${dl}<span>Top 25</span></div><div><b>${ordn(cp)}</b><span>${esc(cfs(t.cf))}</span></div><div><b>${recStr(u,rc)}</b><span>Record</span></div></div></button>`:'';
-  const tile=(a,v,ic,val,l,sub)=>`<button class="tile" data-a="${a}" data-v="${v}"><span class="ti">${ico(ic,18)}</span><span class="arr">${ico('chev',16)}</span><span class="tv">${val}</span><span class="tl">${l}</span>${sub?`<span class="mu sm">${sub}</span>`:''}</button>`;
-  const t1=tile('tab','recruit','recruit',S.ph==='off'?cu(cm):cu(S.hrs)+'<small>h</small>',S.ph==='off'?'Signed':'Recruiting hours',`${cm} commit${cm===1?'':'s'}`),t2=tile('tab','legacy','coin',cu(S.pts),'Program funds','Budget & upgrades');
-  const left=S.ph==='reg'?S.sch.slice(S.wk).filter(w=>w.some(hasU)).length:0;
-  const t3=tile('team','me','season',recStr(u,rc),'Your schedule',S.ph==='reg'?`${left} game${left===1?'':'s'} left`:'Season results'),t4=L?tile('tab','team','team',ovr(u),'Team overall','Roster, depth, practice'):tile('go','c'+t.cf,'list',ordn(cp),esc(cfs(t.cf)),`${rc[u].cw}-${rc[u].cl} in conference`);
-  const tiles=`<div class="tiles">${t1}${t2}${t3}${t4}</div>`;
-  // the hub is about your program; the league lives one layer out (League tab), with one teaser line here
-  return `${top}${ev}${typeof ccHubCard==='function'?ccHubCard():''}${flHubRecruit()}${recap}${lyHubStory()}${progHubCard(rc)}${tiles}${gm||!roundGames().length?lyTeaser():''}`}
+  return recap}
 /* Season tab (Workstream A): Schedule (any school) · Top 25 (Media / Coaches / Committee) · Standings · Bowls */
 function seasonView(rc){const seg=UI.seg||'sched';const segs=`<div class="seg">${[['sched','Schedule'],['t25','Top 25'],['conf','Standings'],['bowls','Bowls']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="seg" data-v="${k}">${n}</button>`).join('')}</div>`;
   if(seg==='sched')return segs+schedView(rc);if(seg==='bowls')return segs+bowlsView(rc);if(seg==='t25')UI.rk='t25';else if(UI.rk==='t25')UI.rk='c'+T(S.u).cf;return segs+pollView(rc)}

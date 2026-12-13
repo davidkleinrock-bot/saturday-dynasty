@@ -51,7 +51,7 @@ for(let k=0;k<10&&listened<3;k++){T.newDynasty('Hot Coach',40+k*3);for(const p o
   toOff(()=>{const S=T.S,I=S.cc2.int,pend=I&&I.y===S.yr?I.s.filter(s=>s.st==='p'):[];
     if(S.ph==='reg'&&S.wk<10)ok(!pend.length&&!T.ccHubCard(),'no calls before week 10');
     ok(!I||I.s.length<=2,'at most two schools call');
-    if(pend.length&&!card){card=pend[0];calls++;const h=T.ccHubCard();ok(/Listen/.test(h)&&/Not interested/.test(h)&&h.includes(S.T[card.id].n),'hub card with both answers');ok(/A bigger school is calling/.test(T.homeView(T.recs())),'card is on the hub');
+    if(pend.length&&!card){card=pend[0];calls++;const h=T.ccHubCard();ok(/Listen/.test(h)&&/Not interested/.test(h)&&h.includes(S.T[card.id].n),'hub card with both answers');ok(/A bigger school is calling/.test(T.hubReport(T.recs())),'card is on the hub');
       ok(S.T[card.id].pr>=S.T[u].pr+3,'the caller is a bigger school');const sec=S.coach.sec=50;
       if(k%3===2){T.act('ccint',card.id+':n');ok(S.coach.sec===sec&&card.st==='n','saying no costs nothing')}
       else{T.act('ccint',card.id+':l');ok(S.coach.sec===sec-3&&card.st==='l','listening lowers security a little');listened++;T.act('ccint',card.id+':l');ok(S.coach.sec===sec-3,'only once')}}});

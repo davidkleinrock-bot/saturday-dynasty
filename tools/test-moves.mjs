@@ -27,7 +27,8 @@ function career(mode){const B=boot(SEED),T=B.T;T.newDynasty('Moves Coach',TEAM);
 {const B=boot(SEED+1),T=B.T;T.newDynasty('Card Coach',TEAM);T.S.rw.auto=0;
   const rows=T.flMvRows();ok(rows.length===3,'three moves offered at the start of a season: '+rows.length);
   ok(rows.every(r=>r.why&&r.lab&&r.key),'each move has a label, a reason and a key');
-  const home=T.views().find(v=>v.name==='homeView');let h=home(T.recs());ok(/fl-3m/.test(h)&&(h.match(/data-a="fl3m"/g)||[]).length===3,'hub shows the card with three Do it buttons');
+  const home=rc=>T.hubReport(rc); // Three moves sit on Coach Central > Weekly report (and Recruiting > Three moves)
+  let h=home(T.recs());ok(/fl-3m/.test(h)&&(h.match(/data-a="fl3m"/g)||[]).length===3,'hub shows the card with three Do it buttons');
   // one tap = one move + one toast
   const n0=B.toasts.length,k=rows[0].key;T.act('fl3m',k);ok(B.toasts.length===n0+1&&B.toasts[n0].length>4,'one tap, one toast: '+B.toasts[n0]);
   h=home(T.recs());ok((h.match(/data-a="fl3m"/g)||[]).length===2&&/fl-mv done/.test(h),'done move stays on the card, two left');

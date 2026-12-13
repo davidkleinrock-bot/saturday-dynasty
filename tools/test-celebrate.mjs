@@ -35,7 +35,7 @@ const homeWeek=T=>{let n=0;while(n++<40){const gm=T.uGame();if(gm&&gm.h===T.S.u&
   T.act('celskip');v=T.gdGameView();ok(!v.includes('class="cel-f')&&!v.includes('cel-sc')&&!v.includes('cel-cr')&&v.includes('Field storm')&&v.includes('still'),'one tap clears the celebration and keeps the headline');
   T.act('done');ok(!S.live&&S.lastRes.cel&&S.lastRes.cel.storm&&S.lastRes.cel.storm.rk===3,'Continue: the storm is noted on the result');
   ok(T.UI.show&&T.gdShowView().includes('cel-sh')&&T.gdShowView().includes('Field storm'),'the weekly show carries it');T.UI.show=null;
-  ok(T.homeView(T.recs()).includes('cel-rc'),'the hub result card carries it');
+  ok(T.hubReport(T.recs()).includes('cel-rc'),'the hub result card (Coach Central > Weekly report) carries it');
   // a loss shows nothing, and a plain win shows nothing
   const g2=homeWeek(T);S.rk[u]=40;S.rk[g2.a]=3;stage(T,false);v=T.gdGameView();ok(!v.includes('cel-f')&&!v.includes('celc'),'a home loss to #3: no celebration');T.act('done');ok(!S.lastRes.cel,'nothing noted after a loss');
   const g3=homeWeek(T);S.rk[u]=40;S.rk[g3.a]=30;stage(T,true);v=T.gdGameView();ok(!v.includes('cel-f')&&!v.includes('celc'),'a plain home win: no celebration');T.act('done');
