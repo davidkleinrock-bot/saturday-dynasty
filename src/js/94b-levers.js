@@ -118,7 +118,7 @@ const lvRk=()=>S.yr+':'+S.ph+':'+S.wk;
 function lvLeague(g){if(g.lg&&g.lg.k===lvRk())return g.lg.gs;if(g.lgx)return [];
   let gs=[];try{const u=S.u,cf=T(u).cf;gs=roundGames().filter(x=>x.hs==null&&!hasU(x)).map(x=>({x,r:Math.min(S.rk[x.h]||99,S.rk[x.a]||99),c:T(x.h).cf===cf||T(x.a).cf===cf}))
     .map(y=>({...y,v:y.r<=25||y.c?y.r:100+200-T(y.x.h).pr-T(y.x.a).pr})).sort((a,b)=>(a.v<99&&a.c&&!b.c?-1:0)||(a.v-b.v)).slice(0,10).sort((a,b)=>a.r-b.r).map(({x,c})=>{const q=simGame(newGame(x.h,x.a,true));
-      return{h:x.h,a:x.a,hs:q.s[x.h],as:q.s[x.a],ot:q.ot?1:0,qh:q.qs[x.h].slice(),qa:q.qs[x.a].slice(),bh:[q.bx[x.h].py,q.bx[x.h].ry,q.bx[x.h].to],ba:[q.bx[x.a].py,q.bx[x.a].ry,q.bx[x.a].to],o:(v=>v<2?-1:v>7?1:0)((x.h*7919+x.a*104729+S.wk*31+S.yr)%10),c:c?1:0}})}catch(e){gs=[];g.lgx=1}
+      return{h:x.h,a:x.a,hs:q.s[x.h],as:q.s[x.a],ot:q.ot?1:0,qh:q.qs[x.h].slice(),qa:q.qs[x.a].slice(),bh:[q.bx[x.h].py,q.bx[x.h].ry,q.bx[x.h].to],ba:[q.bx[x.a].py,q.bx[x.a].ry,q.bx[x.a].to],o:(v=>v<2?-1:v>7?1:0)(((Math.imul(x.h+1,2654435761)^Math.imul(x.a+7,40503)^Math.imul(S.wk+S.yr,977))>>>0)%10),c:c?1:0}})}catch(e){gs=[];g.lgx=1}
   g.lg={k:lvRk(),gs};return gs}
 // a ticker game's score as of the user's game: never past the third quarter while the user's game is on
 function lvLgAt(x,uq){const p=cl(uq+(x.o>0?1:x.o<0?-1:0),1,3),sum=(a)=>a.slice(0,p).reduce((s,v)=>s+v,0);return{p,a:sum(x.qa),h:sum(x.qh),lab:p===1?'End 1st':p===2?'Half':'End 3rd'}}
