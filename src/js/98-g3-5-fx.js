@@ -67,7 +67,7 @@ function g3IntroEnd(){const W=G3.W;if(W){W.smk=0;for(const s of W.sm){s.life=0;s
 function g3IntroStep(dt){const I=G3.intro,P=G3.P,fr=G3.fr,red=g3Reduced();if(!I)return;I.t+=dt;const t=red?I.tf-.01:Math.min(I.t,I.T+4);
   if(G3.night){const k=t<.3?.04:t<1.15?(Math.sin(t*61)>.1?.9:.2)*g3K(t,.3,1.15)+.1:1;if(k!==G3.lampK){G3.lampK=k;g3Lamps()}}
   if(t<I.tf){const k0=I.tier===2?0:.3,k=g3L(k0,1,g3S(t/I.tf)),a=(1-k)*(1-k),b=2*k*(1-k),c=k*k;
-    fr.px=a*-240+b*-120+c*36;fr.py=a*104+b*122+c*62;fr.pz=a*90+b*222+c*99;fr.lx=g3L(-10,0,k);fr.ly=g3L(9,2,k);fr.lz=0;fr.fov=g3L(38,30,k);return}
+    /* in over the closed end, between the light towers (a path outside them put a lamp bank's dark back across the opening shot) */fr.px=a*-300+b*-120+c*36;fr.py=a*118+b*96+c*62;fr.pz=a*-18+b*44+c*99;fr.lx=g3L(-24,0,k);fr.ly=g3L(4,2,k);fr.lz=g3L(-4,0,k);fr.fov=g3L(36,30,k);return}
   const tr=t-I.tr;
   if(t<I.tu){if(!I.cut){I.cut=1;G3.camCut=1;G3.W.smk=1;G3.W.smT=0;G3.hyT=[1,.15]}
     fr.px=-51.5+tr*1.1;fr.py=1.45+tr*.12;fr.pz=9.5+tr*.3;fr.lx=-74+tr*4.6;fr.ly=2.7;fr.lz=1.2;fr.fov=30;

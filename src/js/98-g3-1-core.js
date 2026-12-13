@@ -24,7 +24,7 @@ function g3LvLoad(){try{const v=+localStorage.getItem(G3_LVK);if(v>=0&&v<G3LV.le
 function g3LvSet(n,keep){n=cl(n,0,G3LV.length-1);const L=G3LV[n];G3.lv=n;G3.stat.lv=n;if(keep){try{localStorage.setItem(G3_LVK,String(n))}catch(e){}}
   if(!G3.R)return;if(!L.post&&G3.post){G3.post=null;G3.stat.post=0}
   if(!L.sh&&G3.L&&G3.L.sun.castShadow){G3.L.sun.castShadow=false;G3.R.shadowMap.enabled=false;if(G3.P&&G3.P.blob)G3.P.blob.material.opacity=.8}
-  for(const m of G3.fanM||[])m.count=Math.max(G3.fanKeep||0,Math.round(G3.fanN*L.fans));G3.skipN=20;if(G3.cv&&G3.cv.parentNode)g3Resize(G3.cv.parentNode)}
+  for(const m of G3.fanM||[])m.count=Math.max(m.userData.keep||0,Math.round((m.userData.n||0)*L.fans));G3.skipN=20;if(G3.cv&&G3.cv.parentNode)g3Resize(G3.cv.parentNode)}
 const g3Reduced=()=>{try{return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}};
 function g3Can(){if(G3.can!=null)return G3.can;G3.can=false;
   try{if(typeof document==='undefined'||typeof requestAnimationFrame!=='function'||typeof document.createElement!=='function'||typeof WebGLRenderingContext==='undefined')return false;
