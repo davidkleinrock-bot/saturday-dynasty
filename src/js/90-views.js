@@ -147,10 +147,10 @@ function gameView(){return S.live?gdGameView():""}
 function phaseChip(){if(S.ph==='off')return 'Offseason';if(S.ph==='reg'){const left=S.sch.length-S.wk-1;return wkLab(S.wk)+' · '+(left<=0?'Rivalry week':left+' to title week')}if(S.ph==='ccg')return 'Conference title week';return S.ph==='p1'?'Bowls · Playoff R1':'Playoff · '+phShort()}
 function navDot(k,tab){if(k===tab)return '';if(k==='home'&&S.ev&&uGame())return '<i class="dot"></i>';if(k==='recruit'&&S.ph!=='off'&&S.hrs>=5&&S.pool.some(p=>p.b&&p.cm==null))return '<i class="dot"></i>';if(k==='legacy'&&progDot())return '<i class="dot"></i>';return ''}
 function ctaBar(){const u=S.u,gm=uGame();if(gm){const op=oth(gm,u);return `<div class="cta"><div class="nx">${badge(op,30)}<div class="grow"><div class="lab">${S.ph==='reg'?wkLab(S.wk):esc(gLabel(gm))}${gm.rv?' · Rivalry':''}</div><b>${vsAt(gm)} ${tagOf(op)}${tn(op)}</b></div></div><button class="btn gh" data-a="sim">Sim</button><button class="btn pri" data-a="play">${ico('play',20)}Play</button></div>`}
-  return `<div class="cta"><div class="nx"><div class="grow"><div class="lab">${esc(roundName())}</div><b>${esc(uIdle().t)}</b></div></div>${canSimEnd()?`<button class="btn gh" data-a="simend" aria-label="Sim to the title game">${ico('ff',18)}Title</button>`:''}<button class="btn pri" data-a="adv">${ico('ff',20)}Sim ${S.ph==='reg'?'week':'round'}</button></div>`}
+  return `<div class="cta"><div class="nx"><div class="grow"><div class="lab">${esc(roundName())}</div><b>${esc(uIdle().c||uIdle().t)}</b></div></div>${canSimEnd()?`<button class="btn gh" data-a="simend" aria-label="Sim to the title game">${ico('ff',18)}Title</button>`:''}<button class="btn pri" data-a="adv">${ico('ff',20)}Sim ${S.ph==='reg'?'week':'round'}</button></div>`}
 /* QA pass: neutral sites read 'vs'; postseason lists use playoff seeds; an honest line for a week without a game. */
 const isNeu=gm=>typeof gdNeutral==='function'&&gdNeutral(gm),vsAt=gm=>gm.h===S.u||isNeu(gm)?'vs':'@';
-const tagOf=id=>isPost()&&seedOf(id)?'<small class="sd">('+seedOf(id)+')</small> ':rkTag(id);
+const tagOf=id=>isPost()&&seedOf(id)?'<span class="qsd">'+seedOf(id)+'</span>':rkTag(id);
 const canSimEnd=()=>isPost()&&!uGame()&&!uAlive()&&S.ph!=='p4'&&S.ph[1]!=='o';
 function uIdle(){const u=S.u,rc=recs(),r=rc[u],ub=uBowl(),rec=r.w+'-'+r.l;
   if(S.ph==='reg'){let nx=null;for(let i=S.wk+1;i<S.sch.length&&!nx;i++){const g=S.sch[i].find(hasU);if(g)nx={g,i}}
@@ -158,8 +158,8 @@ function uIdle(){const u=S.u,rc=recs(),r=rc[u],ub=uBowl(),rec=r.w+'-'+r.l;
   if(S.ph==='ccg')return r.w>=6?{t:'Bowl eligible',s:`${rec} and waiting on a bid. Bowls and the playoff field are set after title week.`}:{t:'Season over',s:`A ${rec} finish is short of the six wins a bowl needs. Watch who wins the conferences.`};
   if(uAlive())return{t:'First-round bye',s:'Top-four seeds rest while the first round plays out.'};
   const lost=S.po.findIndex(rd=>rd.some(g=>g.hs!=null&&loser(g)===u));
-  if(lost>=0)return{t:'Playoff run over',s:`Out in the ${(PRN[lost]||'playoff').replace('Playoff ','').toLowerCase()} after a ${rec} season. See who wins it all.`};
-  if(ub&&ub.hs!=null)return winner(ub)===u?{t:ub.n+' champions',s:`A ${rec} season ends with a bowl trophy. See who wins it all.`}:{t:'Season complete',s:`${rec} after the ${ub.n}. See who wins it all.`};
+  if(lost>=0)return{t:'Playoff run over',c:'Season over',s:`Out in the ${(PRN[lost]||'playoff').replace('Playoff ','').toLowerCase()} after a ${rec} season. See who wins it all.`};
+  if(ub&&ub.hs!=null)return winner(ub)===u?{t:ub.n+' champions',c:'Bowl won',s:`A ${rec} season ends with a bowl trophy. See who wins it all.`}:{t:'Season complete',c:'Season over',s:`${rec} after the ${ub.n}. See who wins it all.`};
   return{t:'Season over',s:`${rec}${r.w>=6?', left out of the bowls':''}. See who wins it all.`}}
 function countUp(){if(typeof document==='undefined'||!document.querySelectorAll||typeof requestAnimationFrame==='undefined')return;try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
   document.querySelectorAll('[data-cu]').forEach(el=>{const to=+el.dataset.cu;if(!(to>0)||to>99999)return;const t0=performance.now(),D=600;const f=n=>{const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e).toLocaleString();if(k<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f)})}

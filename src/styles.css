@@ -1007,4 +1007,5 @@ span.upb{background:none;border:0}
 /* QA pass (season): thumb-sized season tabs and chips, playoff seed tags */
 .seg button{min-height:44px}
 .chip{min-height:44px;border-radius:22px}
-.li small.sd{font:700 13px var(--d);color:var(--mu);margin-right:1px}
+.qsd{display:inline-block;min-width:16px;margin-right:5px;font:800 14px/1 var(--d);color:var(--mu);vertical-align:1px}
+.cta .btn[data-a=simend]{padding:0 12px;gap:4px}

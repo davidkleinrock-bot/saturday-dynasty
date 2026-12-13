@@ -39,17 +39,18 @@ function checkPost(S){
   for(const g of S.bowls){ok(rc[g.h].w>=6&&rc[g.a].w>=6,'bowl teams have 6+ wins');ok(!S.seed.includes(g.h)&&!S.seed.includes(g.a),'bowl teams not in playoff');ok(g.n,'named bowl')}
   if(rc[S.u].w>=6&&!S.seed.includes(S.u))ok(S.bowls.some(g=>g.h===S.u||g.a===S.u),'eligible user gets a bowl');
 }
-function playSeason(tag){const S0=T.S,yr=S0.yr;let guard=0,maxMs=0,weeks=0,sawPost=false,userPO=0,userBowl=0;
+function playSeason(tag){const S0=T.S,yr=S0.yr;let rkW=0,rkDrop=0,guard=0,maxMs=0,weeks=0,sawPost=false,userPO=0,userBowl=0;
   checkSchedule(T.S);
   while(T.S.yr===yr&&guard++<5000){const S=T.S;
     if(S.ph==='off'){if(S.off.step<T.offSteps().length-1)T.act('next');else T.act('stay');continue}
     if(S.ph==='p1'&&!sawPost){sawPost=true;checkPost(S);if(T.seedOf(S.u))userPO=1;if(T.uBowl())userBowl=1;for(const v of T.views())if(!/^(offView|gameView)$/.test(v.name))v(T.recs())}
-    const reg=S.ph==='reg',t0=performance.now();
+    const reg=S.ph==='reg',t0=performance.now(),rk0={...S.rk},rc0=reg?T.recs():null;
     const g=T.uGame();if(g)T.act('sim');else T.completeRound();
-    if(reg){maxMs=Math.max(maxMs,performance.now()-t0);weeks++}
+    if(reg){maxMs=Math.max(maxMs,performance.now()-t0);weeks++;const rc1=T.recs();for(const t of T.S.T)if(rk0[t.id]<=25&&rc1[t.id].w>rc0[t.id].w){rkW++;if(T.S.rk[t.id]-rk0[t.id]>=3)rkDrop++}}
   }
   ok(sawPost,'postseason happened');const h=T.S.hist[0];
   console.log(`${tag} season ${yr}: ${h.w}-${h.l} ${h.post}; champ ${T.S.champs[0].n}; ${weeks} weeks, slowest week ${maxMs.toFixed(0)}ms`);
+  ok(rkDrop/rkW<.06,'ranked winners rarely fall 3+ spots ('+rkDrop+'/'+rkW+')');
   ok(maxMs<400,'week sim fast enough ('+maxMs.toFixed(0)+'ms)');
   return{userPO,userBowl};
 }

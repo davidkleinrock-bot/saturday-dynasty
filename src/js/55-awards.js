@@ -44,7 +44,7 @@ function creditStars(id,pts,py,ry,to,fto,opp){const L=S.aw&&S.aw.st[id];if(!L||i
   for(let i=0;i<td;i++){if(R()>f)continue;if(R()<ps){add(qb,'pt',1);const r=R();add(r<.38?w1:r<.55?w2:r<.67?te:r<.72?rb:null,'ct',1)}else{const r=R();add(r<.62?rb:r<.74?qb:null,'rt',1)}}
   for(let i=0;i<(to|0);i++)if(R()<.6)add(qb,'pi',1);
   for(let i=0;i<(fto|0);i++){const r=R();if(r<.6){const x=R();add(x<.36?cb:x<.6?sf:x<.74?lb:null,'di',1)}else{const x=R();add(x<.3?d1:x<.45?lb:x<.55?d2:null,'ff',1)}}
-  const sk=Math.round(rf(0,3.6)+(T(id).def-72)/14);for(let i=0;i<sk;i++){const x=R();add(x<.32?d1:x<.52?d2:x<.68?lb:x<.72?sf:null,'sk',1)}}
+  const sk=Math.round(rf(0,3.3)+(T(id).def-72)/16);for(let i=0;i<sk;i++){const x=R();add(x<.27?d1:x<.46?d2:x<.62?lb:x<.67?sf:null,'sk',1)}}
 // Box score made up from a final score (old games without one, at upgrade time).
 function synthCredit(id,pts,opp,oppPts){const t=T(id),o=T(opp)||t;const tot=Math.max(150,Math.round(210+pts*5+(t.off-o.def)*3+rf(-60,60))),pp=rf(.45,.65);
   creditStars(id,pts,Math.round(tot*pp),Math.round(tot*(1-pp)),R()<.5?ri(0,2):ri(1,3),R()<.5?ri(0,2):ri(1,3),oppPts)}
