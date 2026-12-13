@@ -14,7 +14,8 @@ const root=path.resolve(__dirname,'..'),out=process.argv[2]?path.resolve(process
   const save=JSON.stringify(S);
   const b=await chromium.launch();const errs=[];
   const open=async()=>{const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2});
-    await ctx.addInitScript(s=>{if(!localStorage.getItem('saturday-dynasty-v1'))localStorage.setItem('saturday-dynasty-v1',s)},save);
+    await ctx.addInitScript(s=>{if(!localStorage.getItem("saturday-dynasty-slots"))localStorage.setItem("saturday-dynasty-slots",JSON.stringify({v:1,act:null,L:[],open:1,del:[]})); // open straight to the dynasty (skip the Dynasty menu)
+    if(!localStorage.getItem('saturday-dynasty-v1'))localStorage.setItem('saturday-dynasty-v1',s)},save);
     const p=await ctx.newPage();p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
     await p.goto('file://'+root+'/index.html');await p.waitForTimeout(800);return p};
   const fits=async(p,l)=>{const w=await p.evaluate(()=>document.documentElement.scrollWidth);if(w>390)errs.push('horizontal overflow on '+l+': '+w)};

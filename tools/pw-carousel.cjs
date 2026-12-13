@@ -15,7 +15,8 @@ const root=path.resolve(__dirname,'..'),out=path.resolve(process.argv[2]||'/tmp/
   const stay=mk(0),fired=mk(1);sack=0;if(!JSON.parse(fired).off.fired)throw new Error('fired save is not fired');
   const b=await chromium.launch();const errs=[];
   const open=async save=>{const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2});
-    await ctx.addInitScript(s=>{if(!sessionStorage.getItem('cc-seeded')){sessionStorage.setItem('cc-seeded','1');localStorage.setItem('saturday-dynasty-v1',s)}},save);
+    await ctx.addInitScript(s=>{if(!localStorage.getItem("saturday-dynasty-slots"))localStorage.setItem("saturday-dynasty-slots",JSON.stringify({v:1,act:null,L:[],open:1,del:[]})); // open straight to the dynasty (skip the Dynasty menu)
+    if(!sessionStorage.getItem('cc-seeded')){sessionStorage.setItem('cc-seeded','1');localStorage.setItem('saturday-dynasty-v1',s)}},save);
     const p=await ctx.newPage();p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load resource/.test(m.text()))errs.push(m.text())});p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
     await p.goto('file://'+root+'/index.html');await p.waitForTimeout(900);return p};
   const small=async(p,sel)=>p.evaluate(s=>[...document.querySelectorAll(s)].map(e=>{const r=e.getBoundingClientRect();return{t:e.textContent.trim().slice(0,18),w:Math.round(r.width),h:Math.round(r.height)}}).filter(x=>x.h<44||x.w<44),sel);

@@ -14,7 +14,8 @@ const cdn=t=>/three|cdn|jsdelivr|unpkg|ERR_|Failed to load resource/i.test(t);
   const liveSave=JSON.stringify(S);S.live=null;
   const b=await chromium.launch();const errs=[];
   const page=async(save,reduced)=>{const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2,reducedMotion:reduced?'reduce':'no-preference'});
-    await ctx.addInitScript(s=>{localStorage.setItem('saturday-dynasty-v1',s)},save);const p=await ctx.newPage();
+    await ctx.addInitScript(s=>{if(!localStorage.getItem("saturday-dynasty-slots"))localStorage.setItem("saturday-dynasty-slots",JSON.stringify({v:1,act:null,L:[],open:1,del:[]})); // open straight to the dynasty (skip the Dynasty menu)
+    localStorage.setItem('saturday-dynasty-v1',s)},save);const p=await ctx.newPage();
     p.on('console',m=>{if(m.type()==='error'&&!cdn(m.text()))errs.push(m.text())});p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
     await p.goto('file://'+root+'/index.html');await p.waitForTimeout(700);return{p,ctx}};
   const shot=async(p,n)=>{if(out)await p.screenshot({path:out+n+'.png'})};

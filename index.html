@@ -3018,7 +3018,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='85a42fa95d47',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='3ab7ad1a7978',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -3165,7 +3165,8 @@ onUpgrade(s=>{s.sid??=''});
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const slNewId=()=>Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36).padStart(3,'0');
+// never Math.random: seeded test runs must not shift (tools/lib-seeded.mjs)
+let slN=0;const slNewId=()=>{let r='';try{if(typeof crypto!=='undefined'&&crypto.getRandomValues)r=Array.from(crypto.getRandomValues(new Uint8Array(3)),b=>b.toString(36)).join('')}catch(e){}return Date.now().toString(36)+(++slN).toString(36)+r};
 function slRead(){try{const o=JSON.parse(lsGet(SLX)||'null');if(o&&Array.isArray(o.L))return o}catch(e){}return null}
 function slIx(){if(!SL.ix){const o=slRead()||{};SL.ix={v:1,act:o.act??null,L:Array.isArray(o.L)?o.L:[],open:o.open?1:0,del:Array.isArray(o.del)?o.del:[]}}return SL.ix}
 function slWrite(){const ix=slIx();ix.del=ix.del.slice(-60);return lsSet(SLX,JSON.stringify(ix))}

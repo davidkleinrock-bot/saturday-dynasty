@@ -15,6 +15,10 @@ const old=await p.evaluate(()=>{const j=localStorage.getItem('saturday-dynasty-v
 console.log('v1 save written:',JSON.stringify(old));if(!old)throw new Error('v1 page did not save');
 // 2) open the new build on the same origin
 await p.goto(root+'/index.html');await p.waitForTimeout(900);
+// with a save, the new build opens on the Dynasty menu naming the school; Continue goes in
+const menu=await p.evaluate(()=>document.querySelector('.dm-cont')?.textContent||'');console.log('dynasty menu:',menu.replace(/\s+/g,' ').trim().slice(0,80));
+if(!/Continue/.test(menu)||!/\d+-\d+/.test(menu))throw new Error('menu does not offer Continue with the school and record');if(OUT)await p.screenshot({path:OUT+'/v1-menu.png'});
+await p.click('.dm-hit');await p.waitForTimeout(500);
 const nu=await p.evaluate(()=>({title:document.querySelector('.top')?.textContent.trim().slice(0,60),tabs:document.querySelectorAll('[data-a="tab"]').length}));
 console.log('new build shows:',JSON.stringify(nu));if(OUT)await p.screenshot({path:OUT+'/v1-loaded.png'});
 // 3) sim on through the UI for a while (skip shows/overlays)

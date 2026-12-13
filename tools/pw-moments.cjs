@@ -6,7 +6,8 @@ if(out)fs.mkdirSync(out,{recursive:true});
 (async()=>{
   const {T}=await import(root+'/tools/smoke.mjs');T.newDynasty('Moments Coach',12);while(!T.uGame())T.completeRound();T.S.opt.gfx=gfx;T.S.opt.skipIntro=1;if(T.S.rw)T.S.rw.auto=1;const save=JSON.stringify(T.S);
   const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2});
-  await ctx.addInitScript(s=>{if(!localStorage.getItem('saturday-dynasty-v1'))localStorage.setItem('saturday-dynasty-v1',s)},save);
+  await ctx.addInitScript(s=>{if(!localStorage.getItem("saturday-dynasty-slots"))localStorage.setItem("saturday-dynasty-slots",JSON.stringify({v:1,act:null,L:[],open:1,del:[]})); // open straight to the dynasty (skip the Dynasty menu)
+    if(!localStorage.getItem('saturday-dynasty-v1'))localStorage.setItem('saturday-dynasty-v1',s)},save);
   const p=await ctx.newPage();const errs=[];p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
   const shot=async n=>{if(out)await p.screenshot({path:out+n+'.png'})};const has=async s=>!!(await p.$(s));
   const tap=async s=>{await p.tap(s);await p.waitForTimeout(120);for(let i=0;i<40&&await has('.gm.g3-busy');i++)await p.waitForTimeout(100)};

@@ -25,6 +25,7 @@ async function routeCdn(ctx){
   await ctx.route(/^https:\/\/fonts\.googleapis\.com\//,r=>r.fulfill({status:200,headers:{'content-type':'text/css','access-control-allow-origin':'*'},body:fontCss}));
   await ctx.route(/^https:\/\/fonts\.gstatic\.com\//,r=>FONT?r.fulfill({status:200,headers:{'content-type':'font/woff2','access-control-allow-origin':'*'},body:fs.readFileSync(FONT)}):r.fulfill({status:404,headers:{'access-control-allow-origin':'*'},body:''}))}
 const shot=async(p,n)=>{if(OUT){await p.screenshot({path:path.join(OUT,n)});console.log('  shot',path.join(OUT,n))}};
+const enter=async pg=>{await pg.waitForSelector('.dm-hit, header.top',{timeout:10000});if(await pg.$('.dm-hit')){await pg.click('.dm-hit');await pg.waitForSelector('header.top',{timeout:5000})}};
 const click=(p,sel)=>p.evaluate(s=>{const b=document.querySelector(s);if(b){b.click();return true}return false},sel);
 const ok=(c,m)=>{if(!c){console.error('FAIL:',m);process.exitCode=1;throw new Error(m)}console.log('ok ',m)};
 (async()=>{if(OUT)fs.mkdirSync(OUT,{recursive:true});const port=8000+Math.floor(Math.random()*900);let srv=await serve(port);const URL0=`http://localhost:${port}${BASE}`;
@@ -59,12 +60,13 @@ const ok=(c,m)=>{if(!c){console.error('FAIL:',m);process.exitCode=1;throw new Er
   ok(!(await p.$('#sd-upd')),'no update toast for the worker that matches this page');
   SWBUMP=true;await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();await r.update()});
   await p.waitForSelector('#sd-upd',{timeout:15000});await p.waitForTimeout(400);await shot(p,'02b-update-toast.png');ok(/Update ready/.test(await p.textContent('#sd-upd')),'new worker took over: "Update ready \u2014 tap to reload" toast shown');
-  await Promise.all([p.waitForNavigation(),click(p,'#sd-upd')]);await p.waitForSelector('header.top');ok(!(await p.$('#sd-upd')),'tap reloads the game');{const k=await p.evaluate(async()=>(await caches.keys()).filter(x=>x.startsWith('sd-core-')));ok(k.length===1&&/-next$/.test(k[0]),'old core cache removed on activate: '+k)}
+  await Promise.all([p.waitForNavigation(),click(p,'#sd-upd')]);await enter(p);ok(!(await p.$('#sd-upd')),'tap reloads the game');{const k=await p.evaluate(async()=>(await caches.keys()).filter(x=>x.startsWith('sd-core-')));ok(k.length===1&&/-next$/.test(k[0]),'old core cache removed on activate: '+k)}
   {const as=await p.evaluate(async()=>{const c=await caches.open((await caches.keys()).find(k=>k.startsWith('sd-core-')));return (await c.keys()).map(r=>new URL(r.url).pathname).filter(x=>x.includes('/assets/'))});console.log('   precached assets:',as.join(' ')||'(none in this checkout)')}SWBUMP=false;
+  /* (with a save, a boot opens the Dynasty menu: Continue goes in) */
   /* ---------- 2) offline: server stopped, routes dropped, network off ---------- */
   await ctx.unrouteAll({behavior:'ignoreErrors'});await new Promise(r=>srv.close(r));srv=null;await ctx.setOffline(true);
   const e0=errs.length;const net=await p.evaluate(()=>fetch('https://example.com/',{mode:'no-cors'}).then(()=>'reachable',()=>'unreachable'));errs.splice(e0);ok(net==='unreachable','network is really off');
-  await p.reload();await p.waitForSelector('header.top',{timeout:10000});
+  await p.reload();await enter(p);
   const after=await p.evaluate(()=>({n:document.querySelector('.top .nm').textContent,sw:!!navigator.serviceWorker.controller,fonts:document.fonts.check('800 20px "Saira Condensed"')}));
   ok(after.n===before.n&&after.sw,'offline reload boots from the service worker and loads the save ('+after.n+')');ok(after.fonts,'display font available offline');
   await shot(p,'03-offline-hub.png');
@@ -83,14 +85,15 @@ const ok=(c,m)=>{if(!c){console.error('FAIL:',m);process.exitCode=1;throw new Er
   const imp=await q.evaluate(()=>{const s=JSON.parse(localStorage.getItem('saturday-dynasty-v1'));return{n:s.T[s.u].n,wk:s.wk,yr:s.yr,v:s.v,hdr:document.querySelector('.top .nm').textContent}});
   ok(imp.n===before.n&&imp.wk===before.wk&&imp.yr===before.yr&&imp.v===2,'fresh install imported the .sdsave file: '+JSON.stringify(imp));await shot(q,'06-imported.png');
   // now paste the code while a dynasty exists: must ask first
-  await q.evaluate(()=>{const s=JSON.parse(localStorage.getItem('saturday-dynasty-v1'));s.T[s.u].n='Changed Here';localStorage.setItem('saturday-dynasty-v1',JSON.stringify(s))});await q.reload();await q.waitForSelector('header.top');
+  await q.evaluate(()=>{const s=JSON.parse(localStorage.getItem('saturday-dynasty-v1'));s.T[s.u].n='Changed Here';localStorage.setItem('saturday-dynasty-v1',JSON.stringify(s))});await q.reload();await enter(q);
   await click(q,'[data-a="tab"][data-v="legacy"]');await q.waitForTimeout(150);await click(q,'[data-a="pseg"][data-v="set"]');await q.waitForTimeout(150);await click(q,'[data-xf="open"]');await q.waitForSelector('#xf-code');
   await q.fill('#xf-code','not a code');await click(q,'[data-xf="imp"]');await q.waitForTimeout(200);const bad=await q.$eval('#xf-msg',e=>e.textContent);ok(/didn't work|isn't/.test(bad),'junk refused with a message: '+bad);
   await q.fill('#xf-code',code);await click(q,'[data-xf="imp"]');await q.waitForSelector('[data-xf="yes"]');await q.waitForTimeout(300);await shot(q,'07-replace-confirm.png');
-  ok(/Replace your current dynasty\?/.test(await q.textContent('#xf-sheet h3')),'asks "Replace your current dynasty?"');
-  await click(q,'[data-xf="close"]');ok(await q.evaluate(()=>JSON.parse(localStorage.getItem('saturday-dynasty-v1')).T.find((t,i,a)=>i===JSON.parse(localStorage.getItem('saturday-dynasty-v1')).u).n)==='Changed Here','Keep mine leaves the save alone');
+  ok(/Add this dynasty\?/.test(await q.textContent('#xf-sheet h3')),'asks "Add this dynasty?" (the current one is kept in the Dynasty menu)');
+  await click(q,'[data-xf="close"]');ok(await q.evaluate(()=>JSON.parse(localStorage.getItem('saturday-dynasty-v1')).T.find((t,i,a)=>i===JSON.parse(localStorage.getItem('saturday-dynasty-v1')).u).n)==='Changed Here','Cancel leaves the save alone');
   await click(q,'[data-xf="open"]');await q.fill('#xf-code',code);await click(q,'[data-xf="imp"]');await q.waitForSelector('[data-xf="yes"]');await click(q,'[data-xf="yes"]');await q.waitForTimeout(300);
-  ok(await q.evaluate(()=>{const s=JSON.parse(localStorage.getItem('saturday-dynasty-v1'));return s.T[s.u].n})===before.n,'Replace overwrites with the imported dynasty');
+  ok(await q.evaluate(()=>{const s=JSON.parse(localStorage.getItem('saturday-dynasty-v1'));return s.T[s.u].n})===before.n,'Add and open: the imported dynasty is open');
+  await click(q,'header.top .mnb');await q.waitForSelector('.dm');ok(/Changed Here/.test(await q.textContent('.dm')),'and the dynasty it replaced on screen is kept in the Dynasty menu');
   await c2.close();
   /* ---------- 4) claude.ai-style sandboxed iframe with a strict CSP: registration skipped silently ---------- */
   const c3=await b.newContext({viewport:{width:420,height:880}});await routeCdn(c3);const f=await c3.newPage();watch(f,'artifact');const fe=errs.length;

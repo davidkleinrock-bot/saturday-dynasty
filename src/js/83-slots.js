@@ -22,7 +22,8 @@ onUpgrade(s=>{s.sid??=''});
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const slNewId=()=>Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36).padStart(3,'0');
+// never Math.random: seeded test runs must not shift (tools/lib-seeded.mjs)
+let slN=0;const slNewId=()=>{let r='';try{if(typeof crypto!=='undefined'&&crypto.getRandomValues)r=Array.from(crypto.getRandomValues(new Uint8Array(3)),b=>b.toString(36)).join('')}catch(e){}return Date.now().toString(36)+(++slN).toString(36)+r};
 function slRead(){try{const o=JSON.parse(lsGet(SLX)||'null');if(o&&Array.isArray(o.L))return o}catch(e){}return null}
 function slIx(){if(!SL.ix){const o=slRead()||{};SL.ix={v:1,act:o.act??null,L:Array.isArray(o.L)?o.L:[],open:o.open?1:0,del:Array.isArray(o.del)?o.del:[]}}return SL.ix}
 function slWrite(){const ix=slIx();ix.del=ix.del.slice(-60);return lsSet(SLX,JSON.stringify(ix))}
