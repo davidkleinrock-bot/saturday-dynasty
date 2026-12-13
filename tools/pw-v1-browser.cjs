@@ -3,7 +3,7 @@
 const {chromium,devices}=require('playwright');const path=require('path');
 const root='file://'+path.resolve(__dirname,'..');const OUT=process.argv[2];
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({...devices['iPhone 13']});const p=await ctx.newPage();const errs=[];
-p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/^Failed to load resource: net::ERR_/.test(m.text()))errs.push(m.text())}); // CDN fonts/three.js may be unreachable offline; that is not a page error
 // 1) play the original v1 page a few weeks
 await p.goto(root+'/original/index.v1.html');await p.waitForTimeout(500);
 await p.fill('#cname','Old Save Coach').catch(()=>{});

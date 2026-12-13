@@ -77,7 +77,7 @@ function statLine(c){const s=c.s||{},n=v=>(v||0).toLocaleString();
     default:return `${c.o} OVR · ${c.w} wins`}}
 const snap=c=>{const o={n:c.n,p:c.p,y:c.y,t:c.t,u:c.u?1:0,ln:statLine(c),k:c.k};if(c.u)o.i=c.i;return o};
 function coachCands(rc){return S.T.map(t=>{const r=rc[t.id],ex=cl(6+(t.pr-62)/6,2.5,11.5),rk=S.rk[t.id]||99;
-    return{n:coachName(t.id),p:'HC',t:t.id,u:t.id===S.u?1:0,ln:`${r.w}-${r.l}${rk<=25?' · #'+rk:''}${(S.cch||[]).includes(t.id)?' · conf champs':''}`,v:(r.w-ex)*3+r.w*.8+(rk<=25?(26-rk)*.4:0)+((S.cch||[]).includes(t.id)?4:0)}})
+    return{n:(typeof ccName==='function'?ccName:coachName)(t.id),p:'HC',t:t.id,u:t.id===S.u?1:0,ln:`${r.w}-${r.l}${rk<=25?' · #'+rk:''}${(S.cch||[]).includes(t.id)?' · conf champs':''}`,v:(r.w-ex)*3+r.w*.8+(rk<=25?(26-rk)*.4:0)+((S.cch||[]).includes(t.id)?4:0)}})
   .sort((a,b)=>b.v-a.v).slice(0,3).map(({v,...x})=>x)}
 const ranked=(C,f,n)=>C.map(c=>({c,v:f(c)})).filter(x=>x.v>-1e8).sort((a,b)=>b.v-a.v).slice(0,n).map(x=>x.c);
 
