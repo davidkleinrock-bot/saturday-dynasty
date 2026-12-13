@@ -3482,9 +3482,9 @@ function g3Tick(now){G3.raf=0;if(!G3.R||G3.pause)return;
   const raw=G3.last?now-G3.last:16,dt=G3.last?Math.min(G3.maxDt||.05,raw/1000):.016;G3.last=now;G3.drawn=now;
   try{g3Frame(busy?dt:Math.min(.1,dt*1))}catch(e){g3Fail(e);return}
   const ms=performance.now()-now;G3.stat.cpu=G3.stat.cpu?G3.stat.cpu*.95+ms*.05:ms;
-  // measured while something moves: 30-frame windows of real frame time; two slow windows in a row step auto quality down
-  if(busy){if(G3.skipN>0){G3.skipN--;G3.ms=0;G3.msN=0}else{G3.ms+=Math.min(100,raw);if(++G3.msN>=30){const av=G3.ms/G3.msN;G3.stat.frame=av;G3.ms=0;G3.msN=0;
-      if(G3.auto&&!G3.noAdapt&&G3.lv<G3LV.length-1){if(av>23){if(++G3.slow>=2||av>40){G3.slow=0;g3LvSet(G3.lv+1,1)}}else G3.slow=0}}}}
+  // measured while something moves: windows of about 30 frames (or 1.4 s) of real frame time; two slow windows in a row, or one very slow one, step auto quality down
+  if(busy){if(G3.skipN>0){G3.skipN--;G3.ms=0;G3.msN=0}else{G3.ms+=Math.min(100,raw);if(++G3.msN>=30||G3.ms>=1400&&G3.msN>=8){const av=G3.ms/G3.msN;G3.stat.frame=av;G3.ms=0;G3.msN=0;
+      if(G3.auto&&!G3.noAdapt&&G3.lv<G3LV.length-1){if(av>23){if(++G3.slow>=2||av>40){G3.slow=0;g3LvSet(Math.min(G3LV.length-1,G3.lv+(av>70?2:1)),1)}}else G3.slow=0}}}}
   G3.raf=requestAnimationFrame(g3Tick)}
 function g3Frame(dt){const R=G3.R,pt=dt*(G3.anim&&!G3.intro?G3.anim.rate||1:1);G3.t+=pt;
   if(G3.intro)g3IntroStep(dt);else if(G3.anim)g3PlayStep(pt);
