@@ -14,7 +14,7 @@ function g3Glb(buf){const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546
     if(st===bpe*n)return new A(buf.slice(o,o+a.count*n*bpe));const k=st/bpe,raw=new A(buf.slice(o,o+a.count*st)),out=new A(a.count*n);for(let e=0;e<a.count;e++)for(let c=0;c<n;c++)out[e*n+c]=raw[e*k+c];return out};
   if(!J.skins||!J.meshes||!J.animations||!J.extras||!J.extras.shell)throw new Error('unexpected player model');return{J,acc}}
 // G3.as: 0 idle, 1 loading, 2 ready, -1 unavailable. Never throws.
-function g3AssetLoad(){if(G3.as||typeof fetch!=='function')return;G3.as=1;G3.asT=Date.now();
+function g3AssetLoad(){if(G3.as||typeof fetch!=='function')return;if(typeof location!=='undefined'&&location.protocol==='file:'){G3.as=-1;return}/* fetch cannot read file: URLs; the primitive players are used */G3.as=1;G3.asT=Date.now();
   const end=v=>{if(G3.as!==1)return;G3.as=v;g3Ready()};
   try{fetch(G3_ASSET,{priority:'low'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{G3.glb=g3Glb(b);end(2)}).catch(()=>end(-1))}catch(e){end(-1)}}
 /* ----- library: skeleton description and clips, built once per page (no GL objects) ----- */
