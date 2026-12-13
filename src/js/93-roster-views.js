@@ -14,8 +14,8 @@ function rosterView(){ensureAll();const seg=UI.rseg||'ros',r=S.ur,inj=S.ros.filt
   const act=S.ros.filter(p=>!p.inj),aw=Math.round(act.reduce((s,p)=>s+(p.wr||0),0)/Math.max(1,act.length)),risky=S.ros.filter(p=>riskOf(p,tg).v>=25).length;
   const head=`<div class="card"><div class="gauges">${gauge(r.off,'Offense')}${gauge(r.def,'Defense')}${gauge(ovr(S.u),'Overall')}</div>
     <div class="hstrip"><button data-a="rgrp" data-v="INJ"><b class="${inj?'L':''}">${inj}</b><span>Injured</span></button><div><b class="${aw>=40?'Gd':''}">${aw}</b><span>Avg wear</span></div><button data-a="rgrp" data-v="RISK"><b class="${risky?'Gd':''}">${risky}</b><span>High risk</span></button></div></div>`;
-  const segs=`<div class="seg" style="margin-top:14px">${[['ros','Roster'],['dep','Depth'],['prac','Practice']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="rseg" data-v="${k}">${n}</button>`).join('')}</div>`;
-  return head+segs+(seg==='dep'?depthView():seg==='prac'?pracView():rosList(tg))}
+  const segs=`<div class="seg" style="margin-top:14px">${[['ros','Roster'],['dep','Depth'],['prac','Practice'],['sch','Schedule']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="rseg" data-v="${k}">${n}</button>`).join('')}</div>`;
+  return head+segs+(seg==='sch'?(UI.sid=null,schedView(recs())):seg==='dep'?depthView():seg==='prac'?pracView():rosList(tg))}
 const RGRPS=[['STR','Starters'],['QB','QB'],['RB','RB'],['REC','WR/TE'],['OL','OL'],['DL','DL'],['LB','LB'],['DB','DB'],['SP','K/P'],['RISK','At risk'],['INJ','Injured'],['RS','Redshirt']];
 function rosList(tg){const f=UI.rgrp||'STR',pos=PGRP[f]||POS;let L;
   if(f==='STR')L=POS.flatMap(p=>starters(p));else if(f==='RISK')L=S.ros.filter(p=>p.y<4).sort((a,b)=>riskOf(b,tg).v-riskOf(a,tg).v).slice(0,15);

@@ -16,4 +16,4 @@ export function step(T){const S=T.S;if(S.live){T.act('fin');T.act('done');return
   if(S.ph==='off'){if(S.off.step<T.offSteps().length-1)T.act('next');else T.act('stay');return}
   if(T.uGame())T.act('sim');else T.completeRound()}
 export function playSeasons(T,n,each){const y0=T.S.yr;let guard=0;while(T.S.yr<y0+n&&guard++<20000){const ph=T.S.ph,wk=T.S.wk;step(T);if(each)each(ph,wk)}}
-export const finger=S=>{const o=JSON.parse(JSON.stringify(S));delete o.at;return createHash('sha1').update(JSON.stringify(o)).digest('hex')};
+export const finger=S=>{const o=JSON.parse(JSON.stringify(S));delete o.at;delete o.sid;return createHash('sha1').update(JSON.stringify(o)).digest('hex')};

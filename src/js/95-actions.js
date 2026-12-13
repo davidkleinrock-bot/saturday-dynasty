@@ -1,5 +1,6 @@
 /* ---------- actions ---------- */
 function act(a,v){
+  if(slAct(a,v))return; // Dynasty menu and League layer (90b-layers.js)
   if(progAct(a,v))return;
   if(a==='pick'){UI.sel=+v;const nm=document.getElementById('cname');const keep=nm?nm.value:'';render();const n2=document.getElementById('cname');if(n2)n2.value=keep;const cu=document.getElementById('custom');if(cu&&cu.scrollIntoView)cu.scrollIntoView({behavior:'smooth',block:'nearest'});return}
   if(a==='scf'){UI.scf=+v;render();return}
@@ -20,9 +21,9 @@ function act(a,v){
   if(recruitAct(a,v))return; // recruiting actions live in 91-recruit-views.js
   if(typeof rosterAct==='function'&&rosterAct(a,v))return;
   if(a==='seg'){UI.seg=v;UI.anim=1;render();return}
-  if(a==='go'){UI.tab='season';UI.seg=v==='t25'?'t25':'conf';UI.rk=v;UI.anim=1;render();return}
+  if(a==='go'){UI.tab='league';UI.lseg=v==='t25'?'t25':'conf';UI.rk=v;UI.anim=1;render();return}
   if(a==='rpos'){UI.rpos=v;UI.open=null;render();return}
-  if(a==='tab'){UI.tab=v;UI.open=null;UI.sid=null;UI.reset=0;UI.edit=null;UI.anim=1;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
+  if(a==='tab'){UI.tab=v;UI.open=null;UI.sid=null;if(v==='league'&&UI.lseg==='sched')UI.lseg=UI.lsegB||'news';UI.reset=0;UI.edit=null;UI.anim=1;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
   if(a==='play'){const gm=uGame();if(!gm)return;const g=newGame(gm.h,gm.a);g.lab=gLabel(gm);S.live=g;htStart(g);UI.prevX=null;UI.anim=1;UI.flash=null;UI.gain=null;UI.tickN=1;UI.intro=1;save();render();if(typeof setTimeout!=='undefined'&&typeof document!=='undefined'&&document.body)setTimeout(()=>{if(UI.intro){UI.intro=0;render()}},gdIntroMs(g));return}
   if(a==='sim'){const gm=uGame();if(!gm)return;const g=newGame(gm.h,gm.a,true);simGame(g);finishUser(g);const r=S.lastRes;save();render();if(r)toast(`${r.won?'Won':'Lost'} ${r.us}-${r.them}`);return}
   if(a==='adv'){completeRound();save();render();return}
@@ -38,7 +39,7 @@ function act(a,v){
     render();return}
   if(a==='rk'){UI.rk=v;render();return}
   if(a==='poll'){UI.pl=v;render();return}
-  if(a==='team'){UI.sid=v==='me'?null:+v;UI.tab='season';UI.seg='sched';UI.anim=1;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
+  if(a==='team'){if(v==='me'||+v===S.u){UI.sid=null;UI.tab='team';UI.rseg='sch'}else{if(UI.tab==='league'&&UI.lseg!=='sched')UI.lsegB=UI.lseg;UI.sid=+v;UI.tab='league';UI.lseg='sched'}UI.anim=1;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
   if(a==='pl'){UI.open=UI.open===+v?null:+v;render();return}
   const P=()=>S.pool.find(p=>p.i==v);
   if(a==='rt'){UI.rt=v;render();return}if(a==='rp'){UI.rp=v;render();return}if(a==='rs'){UI.rs=+v;render();return}
@@ -51,6 +52,6 @@ function act(a,v){
   if(a==='saveTeam'){const t=T(UI.edit??S.u),g=id=>document.getElementById(id).value.trim();t.n=g('en')||t.n;t.m='';t.ab=(g('eab')||t.ab).toUpperCase().slice(0,4);const c1=g('ec1'),c2=g('ec2');if(/^#[0-9a-f]{6}$/i.test(c1))t.c1=c1;if(/^#[0-9a-f]{6}$/i.test(c2))t.c2=c2;save();render();toast('School saved');return}
   if(a==='copy'){const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const ta=document.getElementById('code');try{navigator.clipboard.writeText(code).then(()=>toast('Save code copied'),()=>{ta.value=code;ta.select();toast('Select all and copy the code below')})}catch(e){ta.value=code;toast('Copy the code below')}return}
   if(a==='load'){try{const s=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('code').value.trim()))));if(okSave(s)&&s.T.length>=40){S=upgradeSave(s);UI.tab='home';save();render();toast('Save loaded')}else throw 0}catch(e){toast("That code didn't work")}return}
-  if(a==='reset'){if(!UI.reset){UI.reset=1;render();return}S=null;UI.reset=0;UI.sel=null;try{localStorage.removeItem(KEY)}catch(e){}if(DB)DB.collection('data/users/'+UID).doc('dynasty').delete().catch(()=>{});render();return}
+  if(a==='reset'){if(!UI.reset){UI.reset=1;render();return}slDelete(S.sid);UI.reset=0;UI.sel=null;UI.menu=slIx().L.length?1:0;render();return} // erase only this dynasty; the others stay in the menu (83-slots.js)
 }
 

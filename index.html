@@ -3202,7 +3202,8 @@ function ccAct(a,v){const C=S&&S.cc2;if(!C)return false;
   return false}
 /* ---------- saving ---------- */
 let DB=null,UID=null,cloudOK=false,inflight=false,pend=false,ctimer=null;
-function save(){if(!S)return;S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush()}
+function save(){if(!S)return;S.at=Date.now();if(typeof slClaim==='function')slClaim(); // every dynasty has a slot (83-slots.js)
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(typeof slQuota==='function')slQuota()}cloudPush()}
 function okSave(s){return !!(s&&(s.v===1||s.v===SAVE_V)&&s.T)}
 // Brings any accepted save (v1 or v2) up to the current shape. Safe to run more than once.
 function upgradeSave(s){if(!okSave(s))return null;const prev=S;S=s;try{for(const f of UPGRADES)f(s);s.v=SAVE_V}finally{S=prev}return s}
@@ -3212,8 +3213,8 @@ async function doPush(){if(!DB||!S)return;if(inflight){pend=true;return}inflight
 function withTO(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))])}
 async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const db=await C.use('db'),user=await C.use('user');if(!db||!user)return;UID=await user.id();if(!UID)return;DB=db;
   const snap=await withTO(DB.collection('data/users/'+UID).doc('dynasty').get(),10000);
-  if(snap&&snap.exists){const d=snap.data();if(d&&d.j){const rs=JSON.parse(d.j);if(okSave(rs)&&(!S||(rs.at||0)>(S.at||0))){S=upgradeSave(rs);try{localStorage.setItem(KEY,d.j)}catch(e){}UI.prevX=null;render();toast('Dynasty loaded from your account')}}}
-  cloudOK=true;if(S&&(!snap||!snap.exists||(S.at||0)>((snap.data()||{}).at||0)))cloudPush()}catch(e){}}
+  if(snap&&snap.exists){const d=snap.data();if(d&&d.j){const rs=JSON.parse(d.j);if(okSave(rs)&&await slFromCloud(rs)){UI.prevX=null;render();toast('Dynasty loaded from your account')}}}
+  cloudOK=true;if(S&&(!snap||!snap.exists||(S.at||0)>((snap.data()||{}).at||0)))cloudPush();await slCloudPull();slCloudIdx()}catch(e){}}
 
 /* ---------- offline: service worker, "update ready" toast, iPhone home-screen hint ----------
    sw.js (repo root) caches the page, icons, assets/*, Three.js and the fonts so the game opens with no network.
@@ -3221,7 +3222,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='2ef501881b86',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='d019ced5556e',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -3265,7 +3266,7 @@ if(typeof document!=='undefined'){offIcons();offInit()}
 /* ---------- save transfer: export / import a dynasty as a code or a .sdsave file ----------
    Code format: 'SD1g.' + base64url(gzip(JSON)) when the browser has CompressionStream, else 'SD1j.' + base64url(JSON).
    Import also takes the older plain save code (Program > Settings > Save file) and raw JSON. An imported save goes
-   through okSave() and upgradeSave(), asks before replacing a dynasty, then saves the normal way (localStorage key
+   through okSave() and upgradeSave(), adds it as a new dynasty (the open one is kept in the Dynasty menu, 83-slots.js), then saves the normal way (localStorage key
    unchanged, plus the cloud save). UI: a card in Program > Settings (xferCard) and a button on the title screen
    (xferStart); both open one import sheet that lives outside #app. Buttons use data-xf (own click listener),
    so act() is untouched. Node: encode/decode are exported as globalThis.__XF for tools/test-transfer.mjs. */
@@ -3333,9 +3334,10 @@ const xfMsg=m=>{const e=document.getElementById('xf-msg');if(e)e.textContent=m;e
 async function xfImport(text){let o;try{o=await decodeSave(text)}catch(e){xfMsg(e.message);return}
   const s=xfCheck(o);if(!s){xfMsg("That isn't a Saturday Dynasty save");return}
   if(!S){xfApply(s);return}
-  XF.pend=s;xfSheet(`<h3>Replace your current dynasty?</h3><p class="mu sm" style="margin:0">Your current dynasty will be overwritten on this device. Export it first if you want to keep it.</p>
-  <div class="who"><span>Current</span>${xfSum(S)}</div><div class="who"><span>Importing</span>${xfSum(s)}</div><div class="row"><button class="btn" data-xf="close">Keep mine</button><button class="btn danger" data-xf="yes">Replace</button></div>`)}
-function xfApply(s){xfClose();S=s;UI.tab='home';UI.open=null;UI.sid=null;UI.edit=null;UI.reset=0;UI.prevX=null;UI.anim=1;if(S.live)UI.intro=0;XF.at=-1;save();render();toast('Dynasty imported: '+T(S.u).n)}
+  XF.pend=s;xfSheet(`<h3>Add this dynasty?</h3><p class="mu sm" style="margin:0">It opens now. Your current dynasty is kept in the Dynasty menu.</p>
+  <div class="who"><span>Current</span>${xfSum(S)}</div><div class="who"><span>Importing</span>${xfSum(s)}</div><div class="row"><button class="btn" data-xf="close">Cancel</button><button class="btn pri" data-xf="yes">Add and open</button></div>`)}
+async function xfApply(s){xfClose();if(!(await slAdopt(s)))return; // the open dynasty is kept as a slot (83-slots.js)
+  UI.menu=0;UI.tab='home';UI.open=null;UI.sid=null;UI.edit=null;UI.reset=0;UI.prevX=null;UI.anim=1;if(S.live)UI.intro=0;XF.at=-1;save();render();toast('Dynasty imported: '+T(S.u).n)}
 function xfAct(k){if(k==='open')return xfOpen();if(k==='close')return xfClose();
   if(k==='imp'){const t=document.getElementById('xf-code');return xfImport(t?t.value:'')}
   if(k==='yes'){if(XF.pend)xfApply(XF.pend);return}
@@ -3343,6 +3345,116 @@ function xfAct(k){if(k==='open')return xfOpen();if(k==='close')return xfClose();
 if(typeof document!=='undefined'){
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xf]');if(!b)return;e.preventDefault();xfAct(b.dataset.xf)});
   document.addEventListener('change',e=>{const f=e.target;if(!f||f.id!=='xf-file'||!f.files||!f.files[0])return;const r=new FileReader();r.onload=()=>xfImport(String(r.result||''));r.onerror=()=>xfMsg("That file couldn't be read");r.readAsText(f.files[0])})}
+/* ---------- dynasty slots: several saved dynasties, one open at a time ----------
+   Storage (localStorage):
+     saturday-dynasty-v1          the OPEN dynasty, plain JSON, exactly as before (never renamed). An old save
+                                  found there becomes the first slot automatically.
+     saturday-dynasty-slots       a small index {v,act,L:[meta],open,del:[ids]}: act is the id of the dynasty in
+                                  the key above (or null), L holds one meta line per dynasty for the menu, open is
+                                  the "open straight to my dynasty" option, del are deleted ids (so a cloud copy is
+                                  not brought back).
+     saturday-dynasty-slot-<id>   every OTHER dynasty, as a save code from 82-transfer.js ('SD1g.' gzip where the
+                                  browser has CompressionStream, else 'SD1j.'): a ~300 KB save packs to ~50 KB.
+   Each save carries its slot id in S.sid (onUpgrade below fills '' and the slot code assigns the id).
+   Switching: the open dynasty is packed into its slot key first, then the chosen one is unpacked into the main
+   key, and only then is its slot key removed. Any step that fails (storage full, bad data) puts everything back
+   as it was and says so in a toast: a dynasty is never dropped.
+   Cloud (80-saving.js, the artifact store): doc 'dynasty' still holds the open dynasty. Other dynasties go to
+   docs 'slot-<id>' plus an index doc 'slots'; cloudInit brings back any that this device does not have.
+   A cloud copy of a DIFFERENT dynasty never replaces the open one: it is filed as another slot instead.
+   Node: globalThis.__SL exports the pieces for tools/test-slots.mjs. */
+const SLX='saturday-dynasty-slots',slotKey=id=>'saturday-dynasty-slot-'+id;
+const SL={ix:null,busy:0,qt:0,del:null,UI0:null};
+onUpgrade(s=>{s.sid??=''});
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+// never Math.random: seeded test runs must not shift (tools/lib-seeded.mjs)
+let slN=0;const slNewId=()=>{let r='';try{if(typeof crypto!=='undefined'&&crypto.getRandomValues)r=Array.from(crypto.getRandomValues(new Uint8Array(3)),b=>b.toString(36)).join('')}catch(e){}return Date.now().toString(36)+(++slN).toString(36)+r};
+function slRead(){try{const o=JSON.parse(lsGet(SLX)||'null');if(o&&Array.isArray(o.L))return o}catch(e){}return null}
+function slIx(){if(!SL.ix){const o=slRead()||{};SL.ix={v:1,act:o.act??null,L:Array.isArray(o.L)?o.L:[],open:o.open?1:0,del:Array.isArray(o.del)?o.del:[]}}return SL.ix}
+function slWrite(){const ix=slIx();ix.del=ix.del.slice(-60);return lsSet(SLX,JSON.stringify(ix))}
+// What the menu shows for one save: school, coach, year, record, phase, last played.
+function slMeta(s,id){const prev=S;S=s;try{const t=s.T[s.u]||{},rc=recs(),r=rc[s.u]||{w:0,l:0};
+    return{id,n:String(t.n||'Dynasty'),ab:String(t.ab||''),c1:t.c1||'#2c7c44',c2:t.c2||'#ffffff',co:String((s.coach&&s.coach.n)||'Coach'),yr:s.yr,w:r.w|0,l:r.l|0,ph:s.ph==='off'?'Offseason':phShort(),at:s.at||0,live:s.live?1:0,lvl:(s.coach&&s.coach.lvl)||1,fp:slFp(s)}}
+  catch(e){return{id,n:'Dynasty',ab:'',c1:'#2c7c44',c2:'#ffffff',co:'Coach',yr:s&&s.yr,w:0,l:0,ph:'',at:(s&&s.at)||0,live:0,lvl:1}}finally{S=prev}}
+const slEnt=id=>slIx().L.find(e=>e.id===id);
+function slPut(m){const ix=slIx(),i=ix.L.findIndex(e=>e.id===m.id);if(i>=0)ix.L[i]=m;else ix.L.push(m)}
+// The menu list: the open dynasty first (live numbers), then the rest by last played.
+function slList(){const ix=slIx();if(S&&S.sid)slPut(slMeta(S,S.sid));return ix.L.slice().sort((a,b)=>((b.id===ix.act&&!!S)-(a.id===ix.act&&!!S))||(b.at||0)-(a.at||0))}
+// Same dynasty? By slot id when both have one, else by coach, first school and first season.
+const slFp=s=>{const c=s.coach||{},h=s.hist||[];return (c.n||'')+'|'+((c.jobs&&c.jobs[0])??'')+'|'+(h.length?h[h.length-1].y:s.yr)};
+const slSame=(a,b)=>a.sid&&b.sid?a.sid===b.sid:slFp(a)===slFp(b);
+// Gives the open dynasty a slot (new games, imports, old saves). Called from save() and at boot.
+function slClaim(){if(!S)return;const ix=slIx();if(!S.sid){S.sid=ix.act&&!slEnt(ix.act)?ix.act:slNewId()}
+  if(ix.act!==S.sid){ix.act=S.sid;slPut(slMeta(S,S.sid));slWrite()}else if(!slEnt(S.sid)){slPut(slMeta(S,S.sid));slWrite()}}
+// Boot: an old single save becomes slot 1; index lines whose data is gone are dropped.
+function slBoot(){const ix=slIx();SL.UI0=JSON.stringify(UI);
+  if(S){const had=!!S.sid;slClaim();if(!had)lsSet(KEY,JSON.stringify(S))} // keep the id with the save, without touching S.at
+  else if(ix.act){const id=ix.act;ix.act=null;if(!lsGet(slotKey(id)))ix.L=ix.L.filter(e=>e.id!==id)}
+  ix.L=ix.L.filter(e=>e.id===ix.act||lsGet(slotKey(e.id))!=null);slWrite();return ix}
+const slOpenStraight=()=>!!slIx().open;
+// Called from save() when localStorage refuses the write (quota). The dynasty stays open and in memory.
+function slQuota(){const n=Date.now();if(n-SL.qt<20000)return;SL.qt=n;
+  if(typeof document!=='undefined')toast(slIx().L.length>1?'Phone storage is full, so this could not save. Delete an old dynasty in the menu to make room.':'Phone storage is full, so this could not save. Free up browser storage and keep playing.')}
+// Clean per-dynasty screen state when another dynasty opens.
+function slUIReset(){let o=null;try{o=JSON.parse(SL.UI0||'null')}catch(e){}
+  if(o){for(const k of Object.keys(UI))if(!(k in o)&&k!=='saMute')delete UI[k];Object.assign(UI,o)}
+  UI.tab='home';UI.open=null;UI.sid=null;UI.edit=null;UI.reset=0;UI.prevX=null;UI.intro=0;UI.anim=1;UI.menu=0;UI.show=null;UI.sel=null;UI.su=null;UI.draft=null}
+// Packs the open dynasty into its slot key (the main key is left alone). false when storage is full.
+async function slStash(){if(!S)return true;slClaim();const s=S,id=s.sid;let code;try{code=await encodeSave(s)}catch(e){return false}
+  if(!lsSet(slotKey(id),code))return false;slPut(slMeta(s,id));slWrite();slCloudSlot(id,code,s.at);return true}
+const slMsg=m=>{if(typeof document!=='undefined')toast(m)};
+// Open dynasty `id` from its slot. The open one (if any) is packed away first. Resolves true on success.
+async function slOpen(id){const ix=slIx();if(S&&S.sid===id){UI.menu=0;UI.anim=1;render();return true}
+  if(SL.busy)return false;SL.busy=1;
+  try{const raw=lsGet(slotKey(id));if(raw==null){ix.L=ix.L.filter(e=>e.id!==id);slWrite();slMsg("That dynasty's save is missing");render();return false}
+    let s=null;try{s=xfCheck(await decodeSave(raw))}catch(e){}
+    if(!s){slMsg("That dynasty's save couldn't be opened");return false}
+    s.sid=id;const cur=S;
+    if(cur&&!(await slStash())){slMsg('Phone storage is full. Delete an old dynasty to switch.');return false}
+    const j=JSON.stringify(s);
+    if(!lsSet(KEY,j)){lsDel(slotKey(id)); // make room with the copy we already hold in memory
+      if(!lsSet(KEY,j)){lsSet(slotKey(id),raw);if(cur)lsDel(slotKey(cur.sid));slMsg('Phone storage is full. Delete an old dynasty to switch.');return false}}
+    lsDel(slotKey(id));ix.act=id;S=s;slPut(slMeta(s,id));slWrite();
+    slUIReset();if(typeof XF!=='undefined')XF.at=-1;
+    render();if(typeof cloudPush==='function')cloudPush();slCloudGone(id);slMsg('Welcome back to '+T(S.u).n);return true}
+  finally{SL.busy=0}}
+// Leave the open dynasty (packed into its slot) and start the new-dynasty setup.
+async function slNew(){if(SL.busy)return false;SL.busy=1;
+  try{if(S){if(!(await slStash())){slMsg('Phone storage is full. Delete an old dynasty to start another.');return false}lsDel(KEY);slIx().act=null;slWrite();S=null}
+    slUIReset();UI.draft=null;UI.su=null;UI.sel=null;render();return true}finally{SL.busy=0}}
+// Delete a dynasty for good (the menu asks first).
+function slDelete(id){const ix=slIx();
+  if(S&&S.sid===id){lsDel(KEY);S=null;ix.act=null;if(typeof DB!=='undefined'&&DB)DB.collection('data/users/'+UID).doc('dynasty').delete().catch(()=>{})}
+  else lsDel(slotKey(id));
+  ix.L=ix.L.filter(e=>e.id!==id);if(!ix.del.includes(id))ix.del.push(id);slWrite();slCloudGone(id);return true}
+// A save from elsewhere (import) becomes the open dynasty; the current one is kept as a slot.
+async function slAdopt(s){if(S&&!(await slStash())){slMsg('Phone storage is full. Delete an old dynasty first.');return false}
+  const ix=slIx();if(!s.sid||slEnt(s.sid)||ix.del.includes(s.sid))s.sid=slNewId();S=s;ix.act=null;slClaim();return true}
+/* ----- cloud: other dynasties as extra docs ----- */
+const slDoc=n=>DB.collection('data/users/'+UID).doc(n);
+function slCloudIdx(){if(typeof DB==='undefined'||!DB||!cloudOK)return;const ix=slIx();slDoc('slots').set({j:JSON.stringify({L:ix.L.filter(e=>e.id!==ix.act),del:ix.del}),at:Date.now()}).catch(()=>{})}
+function slCloudSlot(id,code,at){if(typeof DB==='undefined'||!DB||!cloudOK)return;slDoc('slot-'+id).set({j:code,at:at||0}).catch(()=>{});slCloudIdx()}
+function slCloudGone(id){if(typeof DB==='undefined'||!DB||!cloudOK)return;slDoc('slot-'+id).delete().catch(()=>{});slCloudIdx()}
+// cloudInit found doc 'dynasty' (rs, already parsed). Returns true when it changed what is open.
+async function slFromCloud(rs){const ix=slIx();
+  if(S?slSame(S,rs):!ix.L.length){if(S&&(rs.at||0)<=(S.at||0))return false;const was=!!S;const sid=S&&S.sid;S=upgradeSave(rs);if(sid)S.sid=sid;slClaim();lsSet(KEY,JSON.stringify(S));if(!was)UI.menu=1;return true}
+  if(rs.sid&&ix.del.includes(rs.sid))return false;
+  const e=rs.sid?ix.L.find(x=>x.id===rs.sid&&x.id!==ix.act):ix.L.find(x=>x.id!==ix.act&&x.fp===slFp(rs));
+  if(e&&(rs.at||0)<=(e.at||0))return false;
+  const up=upgradeSave(rs);if(!up)return false;up.sid=e?e.id:(rs.sid||slNewId());let code;try{code=await encodeSave(up)}catch(x){return false}
+  if(!lsSet(slotKey(up.sid),code))return false;slPut(slMeta(up,up.sid));slWrite();
+  if(!e)slMsg('Found '+String(up.T[up.u].n)+' in your account. It is in your dynasty menu.');return false}
+// After cloudInit: bring down dynasties this device has never seen.
+async function slCloudPull(){if(typeof DB==='undefined'||!DB)return 0;let n=0;
+  try{const sn=await withTO(slDoc('slots').get(),10000);if(!sn||!sn.exists)return 0;const d=sn.data(),o=d&&d.j?JSON.parse(d.j):null;if(!o||!Array.isArray(o.L))return 0;const ix=slIx();
+    for(const id of o.del||[])if(!ix.del.includes(id))ix.del.push(id);
+    for(const m of o.L){if(!m||!m.id||slEnt(m.id)||ix.del.includes(m.id)||(S&&S.sid===m.id))continue;
+      const ds=await withTO(slDoc('slot-'+m.id).get(),10000).catch(()=>null);const j=ds&&ds.exists&&ds.data()&&ds.data().j;if(!j)continue;
+      let s=null;try{s=xfCheck(await decodeSave(j))}catch(e){}if(!s)continue;s.sid=m.id;if(!lsSet(slotKey(m.id),j))break;slPut(slMeta(s,m.id));n++}
+    slWrite();if(n){slMsg(n===1?'1 more dynasty restored from your account':n+' more dynasties restored from your account');render()}}catch(e){}return n}
+if(typeof document==='undefined')globalThis.__SL={SL,slIx,slRead,slBoot,slList,slMeta,slOpen,slNew,slDelete,slAdopt,slStash,slClaim,slFromCloud,slCloudPull,slQuota,slSame,slotKey,SLX,KEY,reset:()=>{SL.ix=null}};
 /* ---------- views ---------- */
 let toastT=null;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 function setVars(){const t=T(S.u),r=document.documentElement.style;r.setProperty('--tc',t.c1);r.setProperty('--tc2',lum(t.c2)>.12?t.c2:'#ffffff');r.setProperty('--tct',txtOn(t.c1))}
@@ -3360,18 +3472,22 @@ function pdiag(k){const X=(x,y)=>`M${x-3.5} ${y-3.5}L${x+3.5} ${y+3.5}M${x+3.5} 
   if(R[k])b+=ol+`<path d="${R[k]}" fill="none" stroke="var(--k)" stroke-width="3" stroke-linecap="round"/>`+(k==='pa'?'<path d="M60 38L44 32" stroke="var(--k)" stroke-width="2" stroke-dasharray="3 3"/>':'')+(k==='fg'?'<path d="M96 40V22M86 22H106M86 22V4M106 22V4" stroke="#fff" stroke-width="2" fill="none"/>':'');
   if(D[k])b+=ol+`<path d="${D[k].map(p=>X(p[0],p[1])).join('')}" stroke="var(--k)" stroke-width="2.4" stroke-linecap="round"/>`+(k==='bz'?'<path d="M48 18L54 30M72 18L66 30M34 18L42 30M86 18L78 30" stroke="var(--k)" stroke-width="1.6" stroke-dasharray="2 3"/>':'')+(k==='cv'?'<path d="M4 10H116" stroke="var(--k)" stroke-opacity=".4" stroke-width="1.5"/>':'');
   return `<svg viewBox="0 0 120 44" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${b}</svg>`}
-function normTab(){if(UI.tab==='sched'){UI.tab='season';UI.seg='sched'}if(UI.tab==='polls'){UI.tab='season';UI.seg='t25'}if(UI.tab==='roster')UI.tab='team';if(!['home','season','recruit','team','legacy'].includes(UI.tab))UI.tab='home';return UI.tab}
+function normTab(){if(UI.tab==='sched'){UI.tab='team';UI.rseg='sch'}if(UI.tab==='polls'){UI.tab='league';UI.lseg='t25'}if(UI.tab==='season'){UI.tab='league';UI.lseg=({t25:'t25',conf:'conf',bowls:'post'})[UI.seg]||UI.lseg}if(UI.tab==='roster')UI.tab='team';if(!['home','league','recruit','team','legacy'].includes(UI.tab))UI.tab='home';return UI.tab}
 const phShort=()=>S.ph==='off'?'Offseason':S.ph==='reg'?wkLab(S.wk):S.ph==='ccg'?'Title week':S.ph[1]==='o'?['Quarterfinals','Semifinals','Title game'][+S.ph[2]-1]:['Bowls & first round','Quarterfinals','Semifinals','Title game'][+S.ph[1]-1];
 function keepScroll(sel,fn){const o=document.querySelector?document.querySelector(sel):null,y=o?o.scrollTop:0,anim=UI.anim;fn();const n=document.querySelector?document.querySelector(sel):null;if(n&&!anim&&y)n.scrollTop=y}
 function render(){keepScroll('#main,.gbody,.setup',render0);g3AfterRender()} // g3AfterRender: the 3D field's canvas moves into this render (98-g3-1-core.js)
-function render0(){const app=document.getElementById('app');if(!S){app.innerHTML=progSetupView();UI.anim=0;return}setVars();
-  if(S.live){app.innerHTML=gameView();animBall();UI.flash=null;UI.pop=null;return}
-  const rc=recs(),u=S.u,tab=normTab(),views={home:homeView,season:seasonView,recruit:recruitView,team:rosterView,legacy:programView},an=UI.anim;
+function render0(){const app=document.getElementById('app'),cls=(k,on)=>{if(app.classList)app.classList.toggle(k,on)};cls('lgl',false); // layers: 90b-layers.js
+  if(UI.menu){app.innerHTML=menuView();UI.anim=0;return}
+  if(!S){app.innerHTML=(slIx().L.length?`<button class="dm-back" data-a="dmback">${ico('chev',18)}Dynasties</button>`:'')+progSetupView();UI.anim=0;return}setVars();
+  if(S.live){app.innerHTML=gameView();animBall();UI.flash=null;UI.pop=null;const gb=app.querySelector&&app.querySelector('.gbody');if(gb&&gb.insertAdjacentHTML)gb.insertAdjacentHTML('beforeend',`<button class="lv-exit" data-a="menu">${ico('layers',18)}Dynasty menu · this game stays saved</button>`);return}
+  const rc=recs(),u=S.u,tab=normTab(),views={home:homeView,league:leagueView,recruit:recruitView,team:rosterView,legacy:programView},an=UI.anim;
   const off=S.ph==='off'&&tab==='home',body=off?offView():views[tab](rc),t=T(u);
   const sheet=tab==='team'&&UI.open!=null?playerSheet(UI.open):'';
-  app.innerHTML=`<header class="top">${badge(u,44)}<div class="hdm"><div class="nm">${tn(u)}</div><div class="hrow"><span class="hrec">${recStr(u,rc)}</span><span class="hrk">${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</span><span class="phc">${phaseChip()}</span></div></div><div class="yr">${S.yr}</div></header>
+  cls('lgl',tab==='league');
+  app.innerHTML=`${tab==='league'?lgHead(rc):`<header class="top">${mnBtn()}${badge(u,44)}<div class="hdm"><div class="nm">${tn(u)}</div><div class="hrow"><span class="hrec">${recStr(u,rc)}</span><span class="hrk">${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</span><span class="phc">${phaseChip()}</span></div></div><div class="yr">${S.yr}</div></header>`}
   <main id="main" class="${an?'enter':''} ${tab==='home'&&!off?'has-cta':''}">${body}</main>${tab==='home'&&!off?ctaBar():''}
-  <nav>${[['home','Hub'],['season','Season'],['recruit','Recruit'],['team','Team'],['legacy','Program']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}" aria-label="${n}">${ico(k==='home'?'home':k,24)}<span>${n}</span>${navDot(k,tab)}</button>`).join('')}</nav>${sheet}`;
+  <nav>${[['home','Hub'],['recruit','Recruit'],['team','Team'],['legacy','Program'],['league','League']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''} ${k==='league'?'lgn':''}" aria-label="${n}">${ico(k==='home'?'home':k==='league'?'globe':k,24)}<span>${n}</span>${navDot(k,tab)}</button>`).join('')}</nav>${sheet}`;
+  if(tab==='league')lgAfter(app);
   gdAfterRender(app); // weekly results show (94-gameday-ui.js)
   if(typeof awAfterRender==='function')awAfterRender(app,tab,off);
   saAfterRender(app,tab,off); // "Sim to…" sheet and the while-you-were-away recap (96b-simahead.js)
@@ -3400,7 +3516,7 @@ function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
     <div class="kick"><span class="lab">${S.ph==='reg'?wkLab(S.wk)+' · '+(gm.h===u?'Home':'Road'):S.ph==='ccg'?'Title week':isPost()&&seedOf(u)?'Playoff · #'+seedOf(u)+' seed':'Postseason'}</span>${tags}</div>
     <div class="mu-v">${side(gm.a)}<div class="vs">${isNeu(gm)?'vs':'@'}</div>${side(gm.h)}</div><div class="cmps">${cmp('off','Offense')}${cmp('def','Defense')}</div>${gdHubStrip(gm)}${idn}</div>`}
   else{const g=roundGames();top=`<div class="gd"><div class="bgA" style="background:var(--tc)"></div><div class="lights"></div><div class="kick"><span class="lab">${esc(roundName())}</span></div><div class="empty" style="padding-bottom:6px"><h1 style="margin:6px 0 4px">${esc(uIdle().t)}</h1><p class="mu" style="margin:0">${uIdle().s}</p></div>
-    ${g.length?`<div style="padding:0 14px 14px">${g.slice(0,12).map(x=>`<div class="li" style="border-color:rgba(255,255,255,.08);padding:8px 0;min-height:44px">${badge(x.a,24)}<div class="grow t" style="font-size:16px">${tagOf(x.a)}${tn(x.a)} <span class="mu">${isNeu(x)?'vs':'@'}</span> ${tagOf(x.h)}${tn(x.h)}</div>${badge(x.h,24)}</div>`).join('')}</div>`:''}</div>`}
+    </div>${g.length?lyTeaser():''}`}
   const ev=S.ev&&gm?`<div class="ev"><div class="lab">${ico('bolt',16)} Decision this week</div><h3>${S.ev.tx}</h3><div class="opts">${S.ev.o.map((o,i)=>`<button class="btn" data-a="ev" data-v="${i}">${esc(o)}</button>`).join('')}</div></div>`:'';
   const cm=commits().length,cp=standings(t.cf).indexOf(u)+1,ch=(S.prk[u]||99)-S.rk[u],L=S.lastRes;
   const dl=ch>0&&S.prk[u]?`<i class="dl up">▲${ch}</i>`:ch<0?`<i class="dl dn">▼${-ch}</i>`:'';
@@ -3408,8 +3524,11 @@ function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
     <div class="rst"><div><b>${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</b>${dl}<span>Top 25</span></div><div><b>${ordn(cp)}</b><span>${esc(cfs(t.cf))}</span></div><div><b>${recStr(u,rc)}</b><span>Record</span></div></div></button>`:'';
   const tile=(a,v,ic,val,l,sub)=>`<button class="tile" data-a="${a}" data-v="${v}"><span class="ti">${ico(ic,18)}</span><span class="arr">${ico('chev',16)}</span><span class="tv">${val}</span><span class="tl">${l}</span>${sub?`<span class="mu sm">${sub}</span>`:''}</button>`;
   const t1=tile('tab','recruit','recruit',S.ph==='off'?cu(cm):cu(S.hrs)+'<small>h</small>',S.ph==='off'?'Signed':'Recruiting hours',`${cm} commit${cm===1?'':'s'}`),t2=tile('tab','legacy','coin',cu(S.pts),'Program funds','Budget & upgrades');
-  const tiles=`<div class="tiles">${t1}${t2}${L?'':tile('go','c'+t.cf,'list',ordn(cp),esc(cfs(t.cf)),`${rc[u].cw}-${rc[u].cl} in conference`)+tile('go','t25','rank',S.rk[u]<=25?'#'+S.rk[u]:'NR','Top 25','Preseason')}</div>`;
-  return `${top}${ev}${typeof ccHubCard==='function'?ccHubCard():''}${flHubRecruit()}${recap}${stHub()}${progHubCard(rc)}${typeof awHubCard==='function'?awHubCard():''}${tiles}<div class="card feedc"><div class="lab" style="margin-bottom:8px">Around the league</div><ul class="feed">${S.news.slice(0,5).map(n=>`<li>${n}</li>`).join('')}</ul></div>`}
+  const left=S.ph==='reg'?S.sch.slice(S.wk).filter(w=>w.some(hasU)).length:0;
+  const t3=tile('team','me','season',recStr(u,rc),'Your schedule',S.ph==='reg'?`${left} game${left===1?'':'s'} left`:'Season results'),t4=L?tile('tab','team','team',ovr(u),'Team overall','Roster, depth, practice'):tile('go','c'+t.cf,'list',ordn(cp),esc(cfs(t.cf)),`${rc[u].cw}-${rc[u].cl} in conference`);
+  const tiles=`<div class="tiles">${t1}${t2}${t3}${t4}</div>`;
+  // the hub is about your program; the league lives one layer out (League tab), with one teaser line here
+  return `${top}${ev}${typeof ccHubCard==='function'?ccHubCard():''}${flHubRecruit()}${recap}${lyHubStory()}${progHubCard(rc)}${tiles}${gm||!roundGames().length?lyTeaser():''}`}
 /* Season tab (Workstream A): Schedule (any school) · Top 25 (Media / Coaches / Committee) · Standings · Bowls */
 function seasonView(rc){const seg=UI.seg||'sched';const segs=`<div class="seg">${[['sched','Schedule'],['t25','Top 25'],['conf','Standings'],['bowls','Bowls']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="seg" data-v="${k}">${n}</button>`).join('')}</div>`;
   if(seg==='sched')return segs+schedView(rc);if(seg==='bowls')return segs+bowlsView(rc);if(seg==='t25')UI.rk='t25';else if(UI.rk==='t25')UI.rk='c'+T(S.u).cf;return segs+pollView(rc)}
@@ -3514,6 +3633,155 @@ function sugOff(g){const fgd=g.ytg+17,u=S.u,lead=g.s[u]-g.s[oth(g,u)],late=(g.q=
 function sugDef(g){return g.dist<=3?'rs':g.dist>=8?'cv':g.down===3?'bz':'bl'}
 function introView(g,rc){return gdIntro(g,rc)}
 
+/* ---------- zoom layers: Dynasty menu (outermost) · The League (zoomed out) · your program (hub) ----------
+   menuView   the title screen above any one dynasty: Continue, the other saved dynasties, New dynasty, Delete
+              (with a confirm), Import, and the "open straight to my dynasty" option. Slots live in 83-slots.js.
+              Reached from the Menu button at the left of every top bar (and under the live game), and on boot.
+   leagueView the League tab: a neutral steel palette and its own header ("The League"), never school colours.
+              News and storylines, scores around the country, Top 25, standings, the playoff picture,
+              award watch and the league record book.
+   lyHubStory / lyTeaser  what the hub keeps: your own storyline line and one teaser line into the League.
+   No saved state beyond S.sid (83-slots.js). UI.menu, UI.dmDel, UI.lseg are screen state only. */
+Object.assign(IC,{globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z"/>',
+  layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>'});
+const mnBtn=()=>`<button class="mnb" data-a="menu" aria-label="Dynasty menu: switch or start a dynasty">${ico('layers',20)}<span>Menu</span></button>`;
+const slAgo=t=>{if(!t)return 'Not played yet';const m=Math.round((Date.now()-t)/60000);return m<1?'Played just now':m<60?'Played '+m+' min ago':m<1440?'Played '+Math.round(m/60)+' h ago':m<2880?'Played yesterday':'Played '+Math.round(m/1440)+' days ago'};
+const slBadge=(e,sz)=>badgeRaw(['','',e.ab,esc(e.c1),esc(e.c2)],sz);
+function slBytes(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('saturday-dynasty'))n+=(localStorage.getItem(k)||'').length}}catch(e){}return n}
+/* ----- the Dynasty menu ----- */
+function menuView(){const L=slList(),ix=slIx();if(!L.length)return progSetupView();
+  const cur=S&&S.sid?L.find(e=>e.id===S.sid):null,top=cur||L[0],rest=L.filter(e=>e!==top),del=UI.dmDel;
+  const line=e=>`${esc(e.co)} · ${esc(String(e.yr))} · ${e.w}-${e.l} · ${esc(e.ph)}`;
+  const conf=e=>`<div class="dm-cf" role="alertdialog" aria-label="Delete dynasty"><p><b>Delete ${esc(e.n)} (${esc(String(e.yr))})?</b><span>Coach ${esc(e.co)}, every season and record. This can't be undone.</span></p><div class="dm-cfb"><button class="btn" data-a="dmno">Keep it</button><button class="btn dm-danger" data-a="dmyes" data-v="${esc(e.id)}">${ico('trash',18)}Delete</button></div></div>`;
+  const tc=txtOn(top.c1);
+  const hero=`<div class="dm-cont" style="--c1:${esc(top.c1)};--c2:${esc(lum(top.c2)>.12?top.c2:'#ffffff')};color:${tc}">
+    <button class="dm-hit" data-a="dmgo" data-v="${esc(top.id)}"><span class="lab dm-k">${cur?'Continue':'Last played'}${top.live?' · <i>Game in progress</i>':''}</span>
+    <span class="dm-ch">${slBadge(top,64)}<span class="grow"><span class="dm-nm">${esc(top.n)}</span><span class="dm-ln">${line(top)}</span><span class="dm-ago">${slAgo(top.at)} · Coach level ${top.lvl|0}</span></span></span>
+    <span class="dm-go">${cur?'Continue':'Open'} ${esc(top.n)}${ico('play',20)}</span></button>
+    <button class="dm-x dm-x2" data-a="dmdel" data-v="${esc(top.id)}" aria-label="Delete ${esc(top.n)}">${ico('trash',20)}</button></div>${del===top.id?conf(top):''}`;
+  const rows=rest.map(e=>del===e.id?conf(e):`<div class="dm-row" style="--c1:${esc(e.c1)}"><button class="dm-rb" data-a="dmgo" data-v="${esc(e.id)}">${slBadge(e,40)}<span class="grow"><b>${esc(e.n)}</b><span>${line(e)}</span><small>${slAgo(e.at)}${e.live?' · Game in progress':''}</small></span>${ico('chev',18)}</button><button class="dm-x" data-a="dmdel" data-v="${esc(e.id)}" aria-label="Delete ${esc(e.n)}">${ico('trash',20)}</button></div>`).join('');
+  if(typeof xfStyle==='function')xfStyle();
+  return `<div class="dm"><div class="splash dm-sp"><div class="lab dm-tag">Dynasty menu</div><div class="logo">Saturday<span>Dynasty</span></div></div><div class="dm-pad">${hero}
+  ${rest.length?`<h2>Your other dynasties</h2>${rows}`:''}
+  <button class="btn wide dm-new" data-a="dmnew">${ico('plus',22)}New dynasty<small>Coach, school, league</small></button>
+  <button class="dm-opt ${ix.open?'on':''}" data-a="dmopen" role="switch" aria-checked="${ix.open?'true':'false'}"><span class="grow"><b>Open straight to my dynasty</b><small>Skip this menu when the game starts. The Menu button stays at the top left.</small></span><i class="dm-sw"></i></button>
+  <div class="xf-start"><p class="mu sm">Moving from another phone? Bring a dynasty with you. It is added to this menu.</p><button class="btn" data-xf="open">Import a save</button></div>
+  <p class="mu sm dm-foot">${L.length} ${L.length===1?'dynasty':'dynasties'} on this phone · ${Math.max(1,Math.round(slBytes()/1024))} KB of storage${typeof DB!=='undefined'&&DB?' · synced to your account':''}</p></div></div>`}
+/* ----- The League layer ----- */
+const LSEG=[['news','News'],['scores','Scores'],['t25','Top 25'],['conf','Standings'],['post','Playoff'],['awards','Awards'],['records','Records']];
+function lgHead(rc){const u=S.u;return `<header class="top lgt">${mnBtn()}<div class="lg-em" aria-hidden="true">${ico('globe',26)}</div><div class="hdm"><div class="nm">The League</div><div class="hrow"><span class="hrec">${S.yr}</span><span class="phc">${esc(phShort())} · ${S.T.length} schools</span></div></div>
+  <button class="lg-you" data-a="tab" data-v="home" aria-label="Back to ${tn(u)}">${badge(u,30)}<span>My team</span></button></header>`}
+function prevRound(){try{switch(S.ph){case'reg':return S.wk>0?S.sch[S.wk-1]||[]:[];case'ccg':return S.sch[S.sch.length-1]||[];case'p1':return S.ccg||[];case'p2':return(S.po[0]||[]).concat(S.bowls||[]);case'p3':return S.po[1]||[];case'p4':return S.po[2]||[];case'off':return(S.po[S.po.length-1]||[]).concat(S.bowl?[S.bowl]:[])}}catch(e){}return []}
+const prevName=()=>S.ph==='reg'?(S.wk>0?wkLab(S.wk-1):''):S.ph==='ccg'?'Rivalry week':S.ph==='p1'?'Conference title games':S.ph==='off'?'Title game':'Last round';
+function lgGames(G,title,sub){if(!G||!G.length)return '';const best=g=>Math.min(S.rk[g.h]||99,S.rk[g.a]||99)-(hasU(g)?100:0),L=G.slice().sort((a,b)=>best(a)-best(b));
+  const row=(g,id,sc,lo)=>`<div class="r ${lo?'lo':''}">${badge(id,22)}<span class="t">${tagOf(id)}${tn(id)}</span><b>${sc??''}</b></div>`;
+  return `<h2>${esc(title)}</h2>${sub?`<p class="mu sm" style="margin:-4px 0 8px">${sub}</p>`:''}<div class="lg-sc">${L.map(g=>{const d=g.hs!=null,aw=d&&g.as>g.hs;
+    return `<div class="lg-g ${hasU(g)?'me':''}">${g.n?`<div class="lab lg-gn">${esc(g.n)}</div>`:''}${row(g,g.a,d?g.as:null,d&&!aw)}${row(g,g.h,d?g.hs:null,d&&aw)}<div class="lg-gf">${d?'Final'+(g.ot?' · OT':''):isNeu(g)?'Neutral site':'At '+esc(T(g.h).ab)}</div></div>`}).join('')}</div>`}
+function lgStories(){try{stSync();const st=S.st;if(!st)return '';const cards='';
+  const mine=a=>a.t===S.u||a.k==='rec'||a.k==='bub',A=(st.a||[]).filter(a=>a.ln&&!mine(a)).sort((x,y)=>y.lw-x.lw).slice(0,8); // the league's stories only: yours are on the hub and in your weekly recap
+  const open=A.length?`<div class="lab shl" style="margin-top:14px">Stories to follow</div><div class="lg-arcs">${A.map(a=>`<div class="lg-arc ${a.t===S.u?'me':''}">${badge(a.t,26)}<span class="grow"><b>${esc(STK[a.k]||'')}</b> ${a.ln}</span></div>`).join('')}</div>`:'';
+  return cards||open?`<div class="card">${cards}${open}</div>`:''}catch(e){return ''}}
+function lgNews(rc){const one=S.T.map(t=>t.id).sort((a,b)=>S.rk[a]-S.rk[b])[0],unb=S.T.filter(t=>rc[t.id].l===0&&rc[t.id].w>0).length;
+  const sum=`<div class="lg-sum"><button data-a="team" data-v="${one}">${badge(one,30)}<span><b>#1 ${tn(one)}</b><small>${recStr(one,rc)} · Media poll</small></span></button><div><b>${S.ph==='reg'||S.ph==='ccg'?unb:'—'}</b><small>Unbeaten</small></div><div><b>${S.T.length}</b><small>Schools</small></div></div>`;
+  const aw=typeof awHubCard==='function'?awHubCard():'';
+  return `${sum}${lgStories()}${aw}<div class="card feedc"><div class="lab" style="margin-bottom:8px">Around the league</div>${S.news.length?`<ul class="feed">${S.news.slice(0,24).map(n=>`<li>${n}</li>`).join('')}</ul>`:'<p class="mu sm" style="margin:0">Quiet so far. News lands here after the first games.</p>'}</div>`}
+function lgAwards(){if(!S.aw)return '<div class="card empty"><p class="mu" style="margin:0">Awards start with the season.</p></div>';
+  const card=typeof awHubCard==='function'?awHubCard():'',wl=typeof watchList==='function'?watchList():'';
+  return `${card}${wl?`<h2>${esc(awardName('top'))} race</h2><div class="aw-fin">${wl}</div>`:'<div class="card empty"><p class="mu" style="margin:0">The race starts after Week 1.</p></div>'}`}
+function lgRecords(){if(!S.rb||typeof rbView!=='function')return '<div class="card empty"><p class="mu" style="margin:0">The league record book opens after the first games.</p></div>';const h=UI.hseg;UI.hseg='rbl';try{return rbView()}finally{UI.hseg=h}}
+function leagueView(rc){let seg=UI.lseg||'news';if(seg==='sched'&&UI.sid==null)seg='news';
+  const bar=`<div class="lg-seg" role="tablist" aria-label="The League">${LSEG.map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="lseg" data-v="${k}" role="tab" aria-selected="${seg===k}">${n}</button>`).join('')}</div>`;
+  let body='';
+  if(seg==='sched')body=`<button class="btn sm lg-bk" data-a="lseg" data-v="${esc(UI.lsegB||'t25')}">${ico('chev',16)}Back</button>`+schedView(rc);
+  else if(seg==='news')body=lgNews(rc);
+  else if(seg==='scores'){const now=roundGames();body=lgGames(now,roundName(),now.some(g=>g.hs==null)?'This week, around the country.':'')+lgGames(prevRound(),prevName())||'<div class="card empty"><p class="mu" style="margin:0">No games yet.</p></div>'}
+  else if(seg==='post')body=bowlsView(rc);
+  else if(seg==='awards')body=lgAwards();
+  else if(seg==='records')body=lgRecords();
+  else{if(seg==='t25')UI.rk='t25';else if(UI.rk==='t25')UI.rk='c'+T(S.u).cf;body=pollView(rc)}
+  return bar+body}
+// keep the chosen League segment in view in the scrolling chip bar
+function lgAfter(app){const bar=app.querySelector&&app.querySelector('.lg-seg'),o=bar&&bar.querySelector('.on');if(o&&o.offsetLeft!=null)bar.scrollLeft=Math.max(0,o.offsetLeft-(bar.clientWidth-o.offsetWidth)/2)}
+/* ----- what the hub keeps ----- */
+function lyHubStory(){try{stSync();const st=S.st;if(!st||S.ph==='off')return '';const u=S.u,A=(st.a||[]).filter(a=>a.ln&&(a.t===u||a.k==='rec'||a.k==='bub')).sort((x,y)=>y.lw-x.lw);if(!A.length)return '';
+  return `<div class="card st-hub" role="note"><span class="lab">${ico('megaphone',15)} Story</span><span class="grow"><b>${esc(STK[A[0].k])}</b> ${A[0].ln}</span>${A.length>1?`<span class="tag">+${A.length-1}</span>`:''}</div>`}catch(e){return ''}}
+function lyTeaser(){const n=S.news[0]?String(S.news[0]).replace(/<[^>]*>/g,''):'Scores, polls, standings and the playoff picture.';
+  return `<button class="lg-tz" data-a="tab" data-v="league"><span class="lg-tzi">${ico('globe',18)}</span><span class="grow"><span class="lab">The League</span><span class="lg-tzt">${n}</span></span>${ico('chev',18)}</button>`}
+/* ----- actions (checked first in act) ----- */
+function slAct(a,v){
+  if(a==='menu'){UI.menu=1;UI.dmDel=null;UI.anim=1;render();return true}
+  if(a==='dmback'){UI.menu=1;UI.dmDel=null;UI.anim=1;render();return true}
+  if(a==='dmgo'){UI.dmDel=null;if(S&&S.sid===v){UI.menu=0;UI.anim=1;render();return true}slOpen(v);return true}
+  if(a==='dmnew'){UI.dmDel=null;slNew();return true}
+  if(a==='dmdel'){UI.dmDel=v;render();return true}
+  if(a==='dmno'){UI.dmDel=null;render();return true}
+  if(a==='dmyes'){const e=slList().find(x=>x.id===v);slDelete(v);UI.dmDel=null;if(!slIx().L.length){UI.menu=0;UI.draft=null;UI.su=null;UI.sel=null}render();if(e&&typeof document!=='undefined')toast(e.n+' deleted');return true}
+  if(a==='dmopen'){const ix=slIx();ix.open=ix.open?0:1;slWrite();render();if(typeof document!=='undefined')toast(ix.open?'The game will open straight to your dynasty':'The game will open on this menu');return true}
+  if(!S||UI.menu)return false;
+  if(a==='lseg'){if(v!=='sched')UI.sid=null;UI.lseg=v;UI.anim=1;render();const m=typeof document!=='undefined'&&document.getElementById('main');if(m)m.scrollTop=0;return true}
+  return false}
+const LYCSS=`.mnb{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:46px;height:48px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.26);color:inherit;font:800 10px/1 var(--d);letter-spacing:.1em;text-transform:uppercase}
+.mnb:active{transform:scale(.95)}.mnb svg{width:20px;height:20px}
+#app.lgl{--tc:#4f6884;--tc2:#cfdbe7;--tct:#fff;--bg:#080c11;--pn:#10161e;--pn2:#161e28;--pn3:#1d2733;--ln:#243041;--ln2:#33435a;--mu:#9aabbd;--mu2:#6b7d90;background:#080c11}
+.top.lgt{background:linear-gradient(115deg,#2c3b4e 0%,#1a2533 58%,#0e141c 100%);color:#eef3f8}
+.top.lgt::before{background:repeating-linear-gradient(0deg,transparent 0 13px,rgba(255,255,255,.05) 13px 14px),repeating-linear-gradient(90deg,transparent 0 13px,rgba(255,255,255,.05) 13px 14px);-webkit-mask:linear-gradient(90deg,transparent,#000 40%);mask:linear-gradient(90deg,transparent,#000 40%)}
+.top.lgt::after{background:linear-gradient(90deg,#cfdbe7,#61788f)}
+.top.lgt .nm{letter-spacing:.06em}.top.lgt .hrec{background:#cfdbe7;color:#101821}
+.lg-em{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#cfdbe7;background:radial-gradient(circle at 35% 30%,#40546d,#141d28);box-shadow:0 0 0 2px #cfdbe7,0 4px 10px rgba(0,0,0,.5)}
+.lg-you{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:52px;min-height:52px;border-radius:12px;color:#cfdbe7;font:800 10px/1 var(--d);letter-spacing:.08em;text-transform:uppercase;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);padding:4px}
+nav .lgn{box-shadow:inset 1px 0 0 var(--ln)}#app.lgl nav{background:rgba(10,14,20,.97)}#app.lgl nav button.on svg{color:#cfdbe7}
+.lg-seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(14px,env(safe-area-inset-right,0px))) 12px calc(-1*max(14px,env(safe-area-inset-left,0px)));padding:2px 14px 4px}
+.lg-seg::-webkit-scrollbar{display:none}
+.lg-seg button{flex:none;min-height:44px;padding:0 15px;border-radius:22px;background:var(--pn2);border:1px solid var(--ln2);font:800 15px/1 var(--d);text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+.lg-seg button.on{background:#cfdbe7;border-color:#cfdbe7;color:#0d141c}
+.lg-bk{margin-bottom:10px}.lg-bk svg{transform:scaleX(-1)}
+.lg-sum{display:grid;grid-template-columns:1fr auto auto;gap:8px}.lg-sum>*{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:58px;padding:8px 12px;border-radius:14px;background:var(--pn2);border:1px solid var(--ln)}
+.lg-sum button{flex-direction:row;justify-content:flex-start;gap:10px;text-align:left}.lg-sum b{font:800 18px/1 var(--d);text-transform:uppercase}.lg-sum small{display:block;margin-top:3px;font-size:12px;color:var(--mu)}
+.lg-sum button span{min-width:0}.lg-sum button b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-sc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lg-g{padding:8px 10px 7px;border-radius:12px;background:var(--pn2);border:1px solid var(--ln)}.lg-g.me{border-color:#cfdbe7;box-shadow:0 0 0 1px #cfdbe7 inset}
+.lg-g .r{display:flex;align-items:center;gap:7px;min-height:28px}.lg-g .r .t{flex:1;font:700 15px/1 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-g .r b{font:800 19px/1 var(--d);min-width:22px;text-align:right}.lg-g .r.lo{opacity:.5}
+.lg-gf,.lg-gn{margin-top:3px;font:700 11px/1.1 var(--d);text-transform:uppercase;letter-spacing:.1em;color:var(--mu2)}.lg-gn{margin:0 0 4px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-arcs{display:grid;gap:6px;margin-top:8px}.lg-arc{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.25;color:var(--mu)}.lg-arc b{color:var(--ink);font:700 14px/1 var(--d);text-transform:uppercase;letter-spacing:.04em}.lg-arc.me b{color:var(--gold)}
+.lg-tz{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:10px;padding:10px 12px;text-align:left;border-radius:14px;color:#dfe8f1;background:linear-gradient(100deg,#1c2733,#111820);border:1px solid #33435a}
+.lg-tzi{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#cfdbe7;box-shadow:0 0 0 2px #cfdbe7 inset}
+.lg-tz .lab{display:block;color:#cfdbe7;margin-bottom:4px}.lg-tzt{display:block;font-size:13.5px;line-height:1.25;color:#a9b8c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm{height:100%;overflow-y:auto;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.dm-sp{padding-bottom:44px}.dm-sp .logo{font-size:46px}.dm-sp .logo span{font-size:54px}
+.dm-tag{display:inline-block;margin-bottom:14px;padding:6px 10px;border-radius:6px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);letter-spacing:.18em;color:#d8e6dd}
+.dm-pad{position:relative;padding:0 max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));margin-top:-26px}
+.dm-cont{position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(120deg,var(--c1),color-mix(in srgb,var(--c1) 45%,#000) 78%);border:1px solid rgba(255,255,255,.2);box-shadow:0 16px 34px rgba(0,0,0,.55)}
+.dm-cont::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.05) 22px 24px);pointer-events:none}
+.dm-cont::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c2)}
+.dm-hit{position:relative;display:block;width:100%;text-align:left;padding:16px 16px 18px;color:inherit}
+.dm-k{display:block;margin-bottom:10px;opacity:.9;letter-spacing:.16em}.dm-cont .dm-k{color:inherit;opacity:.8}.dm-k i{font-style:normal;color:var(--gold)}
+.dm-ch{display:flex;align-items:center;gap:14px;padding-right:40px}.dm-ch .badge{flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.dm-nm{display:block;font:800 30px/1 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-ln{display:block;margin-top:6px;font:700 14px/1.15 var(--d);text-transform:uppercase;letter-spacing:.05em;opacity:.92}
+.dm-ago{display:block;margin-top:4px;font-size:12.5px;opacity:.8}
+.dm-go{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;min-height:56px;padding:0 16px;border-radius:14px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.18);font:800 22px/1 var(--d);text-transform:uppercase;letter-spacing:.03em;color:#fff}
+.dm-go svg{flex:none}
+.dm-x{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;color:var(--mu);border:1px solid transparent}.dm-x:active{background:rgba(255,255,255,.08)}
+.dm-x2{position:absolute;top:10px;right:10px;color:inherit;opacity:.75;background:rgba(0,0,0,.22)}
+.dm-row{display:flex;align-items:center;gap:6px;margin-top:8px;padding:6px 6px 6px 0;border-radius:14px;background:linear-gradient(100deg,color-mix(in srgb,var(--c1) 22%,var(--pn2)),var(--pn) 60%);border:1px solid var(--ln);border-left:4px solid var(--c1)}
+.dm-rb{flex:1;display:flex;align-items:center;gap:12px;min-height:56px;padding:4px 4px 4px 12px;text-align:left}.dm-rb .badge{flex:none}.dm-rb svg.ic{flex:none;color:var(--mu)}
+.dm-rb b{display:block;font:800 19px/1 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dm-rb span span,.dm-rb .grow>span{display:block;margin-top:4px;font:700 13px/1.1 var(--d);text-transform:uppercase;letter-spacing:.04em;color:#c7d3cc}.dm-rb small{display:block;margin-top:3px;font-size:12px;color:var(--mu)}
+.dm-cf{margin-top:8px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--loss) 14%,var(--pn2));border:1px solid color-mix(in srgb,var(--loss) 45%,transparent);animation:up .25s var(--ease) both}
+.dm-cf p{margin:0 0 12px}.dm-cf b{display:block;font:800 19px/1.05 var(--d);text-transform:uppercase}.dm-cf span{display:block;margin-top:4px;font-size:13px;color:#ffd1cb}
+.dm-cfb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dm-cfb .btn{justify-content:center;min-height:48px}.dm-danger{background:#a4161a!important;border-color:#a4161a!important;color:#fff!important}
+.dm-new{margin-top:18px;min-height:60px;justify-content:center;border:1px dashed color-mix(in srgb,var(--gold) 60%,transparent);background:color-mix(in srgb,var(--gold) 8%,var(--pn2));font:800 21px/1 var(--d);text-transform:uppercase;letter-spacing:.04em;color:#ffe8a8}
+.dm-new small{font:600 12px/1 Barlow,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--mu);margin-left:4px}
+.dm-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:10px;padding:10px 14px;text-align:left;border-radius:14px;background:var(--pn);border:1px solid var(--ln)}
+.dm-opt b{display:block;font:800 16px/1 var(--d);text-transform:uppercase;letter-spacing:.04em}.dm-opt small{display:block;margin-top:4px;font-size:12.5px;line-height:1.25;color:var(--mu)}
+.dm-sw{flex:none;position:relative;width:48px;height:28px;border-radius:14px;background:var(--pn3);border:1px solid var(--ln2);transition:background .2s}.dm-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#97aba1;transition:left .2s,background .2s}
+.dm-opt.on .dm-sw{background:var(--turf)}.dm-opt.on .dm-sw::after{left:23px;background:#fff}
+.dm-foot{margin:14px 0 0;text-align:center}
+.dm-back+.setup .splash{padding-top:calc(env(safe-area-inset-top,0px) + 76px)}
+.dm-back{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 10px);left:max(12px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 8px;border-radius:22px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.22);font:800 14px/1 var(--d);text-transform:uppercase;letter-spacing:.08em;color:#fff}.dm-back svg{transform:scaleX(-1)}
+.lv-exit{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:14px;border-radius:12px;border:1px dashed var(--ln2);color:var(--mu);font:800 14px/1 var(--d);text-transform:uppercase;letter-spacing:.06em}
+@media (prefers-reduced-motion:reduce){.dm-cf{animation:none}}`;
+if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=LYCSS;document.head.appendChild(st)}
 /* ---------- recruiting views & actions ---------- */
 const ftin=h=>Math.floor(h/12)+"'"+h%12+'"';
 const GBN={'-1':'Bust','0':'As advertised','1':'Gem'};
@@ -3734,7 +4002,7 @@ function setSeg(){const t=T(UI.edit??S.u),dk=UI.dk||{};
   <details class="set" data-k="edit" ${dk.edit||UI.edit!=null?'open':''}><summary>Edit a school</summary><div><label class="field"><span>School to edit</span><select id="eid">${S.T.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(x.n)}${x.id===S.u?' (yours)':''}</option>`).join('')}</select></label><label class="field"><span>School</span><input id="en" maxlength="22" value="${esc(t.n)}"></label>
   <div class="row3"><label class="field"><span>Short</span><input id="eab" maxlength="4" value="${esc(t.ab)}"></label><label class="field"><span>Main</span><input id="ec1" type="color" value="${esc(t.c1)}"></label><label class="field"><span>Trim</span><input id="ec2" type="color" value="${esc(t.c2)}"></label></div><button class="btn pri wide" data-a="saveTeam">Save school</button></div></details>
   <details class="set" data-k="save" ${dk.save?'open':''}><summary>Save file</summary><div><p class="mu sm">Your dynasty saves to your account after every game. A save code is a spare copy you can keep anywhere.</p><button class="btn sm" data-a="copy">Copy save code</button><label class="field" style="margin-top:12px"><span>Paste a save code</span><textarea id="code" spellcheck="false"></textarea></label><button class="btn sm" data-a="load">Load save code</button>
-  <div style="border-top:1px solid var(--ln);margin-top:16px;padding-top:14px"><div class="lab" style="margin-bottom:8px">Start over</div><button class="btn sm" data-a="reset" style="${UI.reset?'background:#a4161a;color:#fff;border-color:#a4161a':''}">${UI.reset?'Tap again to erase':'Erase this dynasty'}</button></div></div></details>`}
+  <div style="border-top:1px solid var(--ln);margin-top:16px;padding-top:14px"><div class="lab" style="margin-bottom:8px">Dynasties</div><p class="mu sm">Switch dynasties or start a new one from the Menu button at the top left.</p><button class="btn sm" data-a="menu">Dynasty menu</button> <button class="btn sm" data-a="reset" style="${UI.reset?'background:#a4161a;color:#fff;border-color:#a4161a':''}">${UI.reset?'Tap again to delete':'Delete this dynasty'}</button></div></div></details>`}
 /* ----- hub card, offseason AD review, nav dot ----- */
 function progHubCard(){if(!S.ad||!S.coach)return '';const c=S.coach,hot=hotSeat(),tp=adtOf(S.u),l=c.lvl||1,pc=cl((c.xp-xpAt(l))/(xpAt(l+1)-xpAt(l))*100,0,100),L=S.lastRes;
   return `<button class="card adc" data-a="pgo" data-v="${c.cp>0?'coach':'school'}"><div class="adh"><span class="lab">Job security</span>${hot?'<span class="tag b">Hot seat</span>':adTag(tp)}<b class="${c.sec<30?'L':''}">${c.sec}</b></div><div class="meter ${c.sec<30?'r':c.sec<50?'y':''}"><i style="width:${c.sec}%"></i></div>
@@ -3815,8 +4083,8 @@ function rosterView(){ensureAll();const seg=UI.rseg||'ros',r=S.ur,inj=S.ros.filt
   const act=S.ros.filter(p=>!p.inj),aw=Math.round(act.reduce((s,p)=>s+(p.wr||0),0)/Math.max(1,act.length)),risky=S.ros.filter(p=>riskOf(p,tg).v>=25).length;
   const head=`<div class="card"><div class="gauges">${gauge(r.off,'Offense')}${gauge(r.def,'Defense')}${gauge(ovr(S.u),'Overall')}</div>
     <div class="hstrip"><button data-a="rgrp" data-v="INJ"><b class="${inj?'L':''}">${inj}</b><span>Injured</span></button><div><b class="${aw>=40?'Gd':''}">${aw}</b><span>Avg wear</span></div><button data-a="rgrp" data-v="RISK"><b class="${risky?'Gd':''}">${risky}</b><span>High risk</span></button></div></div>`;
-  const segs=`<div class="seg" style="margin-top:14px">${[['ros','Roster'],['dep','Depth'],['prac','Practice']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="rseg" data-v="${k}">${n}</button>`).join('')}</div>`;
-  return head+segs+(seg==='dep'?depthView():seg==='prac'?pracView():rosList(tg))}
+  const segs=`<div class="seg" style="margin-top:14px">${[['ros','Roster'],['dep','Depth'],['prac','Practice'],['sch','Schedule']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="rseg" data-v="${k}">${n}</button>`).join('')}</div>`;
+  return head+segs+(seg==='sch'?(UI.sid=null,schedView(recs())):seg==='dep'?depthView():seg==='prac'?pracView():rosList(tg))}
 const RGRPS=[['STR','Starters'],['QB','QB'],['RB','RB'],['REC','WR/TE'],['OL','OL'],['DL','DL'],['LB','LB'],['DB','DB'],['SP','K/P'],['RISK','At risk'],['INJ','Injured'],['RS','Redshirt']];
 function rosList(tg){const f=UI.rgrp||'STR',pos=PGRP[f]||POS;let L;
   if(f==='STR')L=POS.flatMap(p=>starters(p));else if(f==='RISK')L=S.ros.filter(p=>p.y<4).sort((a,b)=>riskOf(b,tg).v-riskOf(a,tg).v).slice(0,15);
@@ -4195,6 +4463,7 @@ function gdPost(g,G,tx,sec,oc){if(typeof clkMul==='function')sec=Math.round(sec*
 onUpgrade(S=>{S.opt??={};S.opt.skipIntro??=0;S.opt.skipShow??=0;if(S.live&&S.live.bx&&S.live.s)gdFill(S.live)});
 /* ---------- actions ---------- */
 function act(a,v){
+  if(slAct(a,v))return; // Dynasty menu and League layer (90b-layers.js)
   if(progAct(a,v))return;
   if(a==='pick'){UI.sel=+v;const nm=document.getElementById('cname');const keep=nm?nm.value:'';render();const n2=document.getElementById('cname');if(n2)n2.value=keep;const cu=document.getElementById('custom');if(cu&&cu.scrollIntoView)cu.scrollIntoView({behavior:'smooth',block:'nearest'});return}
   if(a==='scf'){UI.scf=+v;render();return}
@@ -4215,9 +4484,9 @@ function act(a,v){
   if(recruitAct(a,v))return; // recruiting actions live in 91-recruit-views.js
   if(typeof rosterAct==='function'&&rosterAct(a,v))return;
   if(a==='seg'){UI.seg=v;UI.anim=1;render();return}
-  if(a==='go'){UI.tab='season';UI.seg=v==='t25'?'t25':'conf';UI.rk=v;UI.anim=1;render();return}
+  if(a==='go'){UI.tab='league';UI.lseg=v==='t25'?'t25':'conf';UI.rk=v;UI.anim=1;render();return}
   if(a==='rpos'){UI.rpos=v;UI.open=null;render();return}
-  if(a==='tab'){UI.tab=v;UI.open=null;UI.sid=null;UI.reset=0;UI.edit=null;UI.anim=1;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
+  if(a==='tab'){UI.tab=v;UI.open=null;UI.sid=null;if(v==='league'&&UI.lseg==='sched')UI.lseg=UI.lsegB||'news';UI.reset=0;UI.edit=null;UI.anim=1;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
   if(a==='play'){const gm=uGame();if(!gm)return;const g=newGame(gm.h,gm.a);g.lab=gLabel(gm);S.live=g;htStart(g);UI.prevX=null;UI.anim=1;UI.flash=null;UI.gain=null;UI.tickN=1;UI.intro=1;save();render();if(typeof setTimeout!=='undefined'&&typeof document!=='undefined'&&document.body)setTimeout(()=>{if(UI.intro){UI.intro=0;render()}},gdIntroMs(g));return}
   if(a==='sim'){const gm=uGame();if(!gm)return;const g=newGame(gm.h,gm.a,true);simGame(g);finishUser(g);const r=S.lastRes;save();render();if(r)toast(`${r.won?'Won':'Lost'} ${r.us}-${r.them}`);return}
   if(a==='adv'){completeRound();save();render();return}
@@ -4233,7 +4502,7 @@ function act(a,v){
     render();return}
   if(a==='rk'){UI.rk=v;render();return}
   if(a==='poll'){UI.pl=v;render();return}
-  if(a==='team'){UI.sid=v==='me'?null:+v;UI.tab='season';UI.seg='sched';UI.anim=1;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
+  if(a==='team'){if(v==='me'||+v===S.u){UI.sid=null;UI.tab='team';UI.rseg='sch'}else{if(UI.tab==='league'&&UI.lseg!=='sched')UI.lsegB=UI.lseg;UI.sid=+v;UI.tab='league';UI.lseg='sched'}UI.anim=1;render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
   if(a==='pl'){UI.open=UI.open===+v?null:+v;render();return}
   const P=()=>S.pool.find(p=>p.i==v);
   if(a==='rt'){UI.rt=v;render();return}if(a==='rp'){UI.rp=v;render();return}if(a==='rs'){UI.rs=+v;render();return}
@@ -4246,7 +4515,7 @@ function act(a,v){
   if(a==='saveTeam'){const t=T(UI.edit??S.u),g=id=>document.getElementById(id).value.trim();t.n=g('en')||t.n;t.m='';t.ab=(g('eab')||t.ab).toUpperCase().slice(0,4);const c1=g('ec1'),c2=g('ec2');if(/^#[0-9a-f]{6}$/i.test(c1))t.c1=c1;if(/^#[0-9a-f]{6}$/i.test(c2))t.c2=c2;save();render();toast('School saved');return}
   if(a==='copy'){const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const ta=document.getElementById('code');try{navigator.clipboard.writeText(code).then(()=>toast('Save code copied'),()=>{ta.value=code;ta.select();toast('Select all and copy the code below')})}catch(e){ta.value=code;toast('Copy the code below')}return}
   if(a==='load'){try{const s=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('code').value.trim()))));if(okSave(s)&&s.T.length>=40){S=upgradeSave(s);UI.tab='home';save();render();toast('Save loaded')}else throw 0}catch(e){toast("That code didn't work")}return}
-  if(a==='reset'){if(!UI.reset){UI.reset=1;render();return}S=null;UI.reset=0;UI.sel=null;try{localStorage.removeItem(KEY)}catch(e){}if(DB)DB.collection('data/users/'+UID).doc('dynasty').delete().catch(()=>{});render();return}
+  if(a==='reset'){if(!UI.reset){UI.reset=1;render();return}slDelete(S.sid);UI.reset=0;UI.sel=null;UI.menu=slIx().L.length?1:0;render();return} // erase only this dynasty; the others stay in the menu (83-slots.js)
 }
 
 /* ---------- awards views: bracket reveal, awards night, award watch, history sections ----------
@@ -6197,10 +6466,12 @@ if(typeof document!=='undefined'){
   document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;act(b.dataset.a,b.dataset.v)});
   document.addEventListener('change',e=>{if(e.target.id==='eid'){UI.edit=+e.target.value;render()}});
   document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.k)UI.dk[d.dataset.k]=d.open},true);
-  const start=d=>{S=(d&&okSave(d.S))?upgradeSave(d.S):loadLocal();if(S&&S.live)UI.prevX=null;render();cloudInit()};
+  const start=d=>{S=(d&&okSave(d.S))?upgradeSave(d.S):loadLocal();slBoot();if(S&&S.live)UI.prevX=null;
+    UI.menu=slIx().L.length&&!(S&&slOpenStraight())?1:0; // with saves, open on the Dynasty menu (never straight into a school) unless the player chose that
+    render();cloudInit()};
   try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
   if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
-}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive,mmTrig,mmSim,mmAuto,saTargets,saRun,saBtn,rbSchool,rbTop,rbView,rbTabs,rbShowStrip,rbScan,rbBreaks,RBLOG,RBK,T:id=>T(id),flRattle,flSnapN,flMoves,flMvRows,flMvAct,flMvCard,boothStrip,bthWho,bthX:()=>[...BTH_X],ccHubCard,ccBoardView,ccDay,ccOffers,coachName,endSeason,homeView,stSync,stCards,stHub,STT,STK,lkPat,lkOnside,lkTwo,lkP2,lkOnP,lkResolve,lkRow,lkDecide,htOpts,htPick,htStrip,htRows,htSeen,htStart,HTA,staffBonus,coachBonus0,stfFx,stfPoach,stfPoachP,stfLeave,stfHire,stfCands,stfWin,stfFill,stfCap,stfPayroll,stfDefault,staffSeg,stfStepView,STF_AR,STF_PK,gLabel,celCalc,celField,celCards,celShowStrip,celRecap,gdGameView}}
+}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive,mmTrig,mmSim,mmAuto,saTargets,saRun,saBtn,rbSchool,rbTop,rbView,rbTabs,rbShowStrip,rbScan,rbBreaks,RBLOG,RBK,T:id=>T(id),flRattle,flSnapN,flMoves,flMvRows,flMvAct,flMvCard,boothStrip,bthWho,bthX:()=>[...BTH_X],ccHubCard,ccBoardView,ccDay,ccOffers,coachName,endSeason,homeView,stSync,stCards,stHub,STT,STK,lkPat,lkOnside,lkTwo,lkP2,lkOnP,lkResolve,lkRow,lkDecide,htOpts,htPick,htStrip,htRows,htSeen,htStart,HTA,staffBonus,coachBonus0,stfFx,stfPoach,stfPoachP,stfLeave,stfHire,stfCands,stfWin,stfFill,stfCap,stfPayroll,stfDefault,staffSeg,stfStepView,STF_AR,STF_PK,gLabel,celCalc,celField,celCards,celShowStrip,celRecap,gdGameView,leagueView,menuView,lyTeaser,lyHubStory}}
 }
 </script>
 </body>

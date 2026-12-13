@@ -1,7 +1,7 @@
 /* ---------- save transfer: export / import a dynasty as a code or a .sdsave file ----------
    Code format: 'SD1g.' + base64url(gzip(JSON)) when the browser has CompressionStream, else 'SD1j.' + base64url(JSON).
    Import also takes the older plain save code (Program > Settings > Save file) and raw JSON. An imported save goes
-   through okSave() and upgradeSave(), asks before replacing a dynasty, then saves the normal way (localStorage key
+   through okSave() and upgradeSave(), adds it as a new dynasty (the open one is kept in the Dynasty menu, 83-slots.js), then saves the normal way (localStorage key
    unchanged, plus the cloud save). UI: a card in Program > Settings (xferCard) and a button on the title screen
    (xferStart); both open one import sheet that lives outside #app. Buttons use data-xf (own click listener),
    so act() is untouched. Node: encode/decode are exported as globalThis.__XF for tools/test-transfer.mjs. */
@@ -69,9 +69,10 @@ const xfMsg=m=>{const e=document.getElementById('xf-msg');if(e)e.textContent=m;e
 async function xfImport(text){let o;try{o=await decodeSave(text)}catch(e){xfMsg(e.message);return}
   const s=xfCheck(o);if(!s){xfMsg("That isn't a Saturday Dynasty save");return}
   if(!S){xfApply(s);return}
-  XF.pend=s;xfSheet(`<h3>Replace your current dynasty?</h3><p class="mu sm" style="margin:0">Your current dynasty will be overwritten on this device. Export it first if you want to keep it.</p>
-  <div class="who"><span>Current</span>${xfSum(S)}</div><div class="who"><span>Importing</span>${xfSum(s)}</div><div class="row"><button class="btn" data-xf="close">Keep mine</button><button class="btn danger" data-xf="yes">Replace</button></div>`)}
-function xfApply(s){xfClose();S=s;UI.tab='home';UI.open=null;UI.sid=null;UI.edit=null;UI.reset=0;UI.prevX=null;UI.anim=1;if(S.live)UI.intro=0;XF.at=-1;save();render();toast('Dynasty imported: '+T(S.u).n)}
+  XF.pend=s;xfSheet(`<h3>Add this dynasty?</h3><p class="mu sm" style="margin:0">It opens now. Your current dynasty is kept in the Dynasty menu.</p>
+  <div class="who"><span>Current</span>${xfSum(S)}</div><div class="who"><span>Importing</span>${xfSum(s)}</div><div class="row"><button class="btn" data-xf="close">Cancel</button><button class="btn pri" data-xf="yes">Add and open</button></div>`)}
+async function xfApply(s){xfClose();if(!(await slAdopt(s)))return; // the open dynasty is kept as a slot (83-slots.js)
+  UI.menu=0;UI.tab='home';UI.open=null;UI.sid=null;UI.edit=null;UI.reset=0;UI.prevX=null;UI.anim=1;if(S.live)UI.intro=0;XF.at=-1;save();render();toast('Dynasty imported: '+T(S.u).n)}
 function xfAct(k){if(k==='open')return xfOpen();if(k==='close')return xfClose();
   if(k==='imp'){const t=document.getElementById('xf-code');return xfImport(t?t.value:'')}
   if(k==='yes'){if(XF.pend)xfApply(XF.pend);return}
