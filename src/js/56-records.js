@@ -32,7 +32,7 @@ const rbQuiet={on:0};
 const rbHolder=x=>x.n?esc(x.n)+(x.t!=null&&S.T[x.t]?' · '+esc(T(x.t).ab):''):(x.t!=null&&S.T[x.t]?tn(x.t):'');
 // Banner text for a broken record. Several phrasings, picked by the record so the same week never reads the same.
 function rbText(e){const K=RBK[e.k]||RBT[e.k],sch=e.lv==='l'?'league':(S.T[e.bt??e.t]?esc(T(e.bt??e.t).n):'school'),sc=RBSN[e.sc],o=e.o,
-  old=o?` (old mark ${rbF(o.v)}${o.n?', '+esc(o.n):''}${o.y?', '+o.y:''})`:'',vs=e.d!=null&&S.T[e.d]?' against '+tn(e.d):'',who=e.n?esc(e.n):tn(e.t);
+  old=o?` (old mark ${rbF(o.v)}${o.n?', '+esc(o.n):''}${o.y?', '+o.y:''})`:'',vs=e.d!=null&&S.T[e.d]?' against '+tn(e.d):'',who=e.n?esc(e.n)+(e.t!=null&&e.t!==S.u&&S.T[e.t]?' of '+tn(e.t):''):tn(e.t);
   if(RBT[e.k]){if(e.k==='pts')return `${tn(e.t)} put up ${e.v} points${vs}, the most in a game in ${e.lv==='l'?'league':sch} history${old}.`;
     if(e.k==='w')return `${tn(e.t)} win game number ${e.v}, a new ${e.lv==='l'?'league':sch} record for one season${old}.`;
     if(e.k==='pf')return `${tn(e.t)} reach ${rbF(e.v)} points on the season, a new ${e.lv==='l'?'league':sch} high${old}.`;

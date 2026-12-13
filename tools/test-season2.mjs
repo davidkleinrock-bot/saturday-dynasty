@@ -54,7 +54,7 @@ const toYear=(T,yr)=>{let n=0;while(T.S.yr<yr&&n++<4000)step(T)};
  // forced injury: a starter gets hurt during the first simmed round
  let hurt=null;T.on('roundDone',()=>{if(!hurt){const p=T.starters('QB')[0];p.inj=4;p.ijn='Broken wrist';p.injk=S.wkey;hurt=p}});
  const r=X.saRun(X.saTargets().find(t=>t.k==='reg'));ok(r.stop&&r.stop.k==='inj'&&r.steps===1,'stops on a starter injury after one round ('+(r.stop&&r.stop.k)+', '+r.steps+')');
- ok(/out 4 weeks/.test(r.stop.tx)||/out 3 weeks/.test(r.stop.tx),'injury stop text: '+strip(r.stop.tx));
+ ok(/out [34] weeks/.test(r.stop.tx),'injury stop text: '+strip(r.stop.tx));
  // stop at my games mode
  X.UI.sar=null;S.sa.mode=1;const r2=X.saRun(X.saTargets().find(t=>t.k==='reg'));ok(r2.steps<=2||r2.stop.k!=='done','stop-at-my-games mode stops early');
  // rivalry stop

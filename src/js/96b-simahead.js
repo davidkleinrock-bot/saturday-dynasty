@@ -36,7 +36,7 @@ function saPreStop(steps,t){const gm=uGame();if(!steps)return null;
     if(p){S.sa.seen[p.i]=1;return{k:'rec',ic:'home2',tx:`Visit window: ${pnm(p)} would take an official visit for your home game. You are ${ordn(myRank(p))} on his list.`,go:'recruit',pid:p.i}}}}
   return null}
 function saPostStop(pre){const u=S.u,out=[];
-  if(saOn('inj'))for(const p of S.ros)if(pre.st.has(p.i)&&p.inj>=2&&!pre.inj.has(p.i)){out.push({k:'inj',ic:'x',tx:`${p.p} ${esc(p.f+' '+p.l)}, a starter, is out ${p.inj} weeks (${esc((p.ijn||'injury').toLowerCase())}).`,go:'team'});break}
+  if(saOn('inj'))for(const p of S.ros)if(pre.st.has(p.i)&&p.inj>=3&&!pre.inj.has(p.i)){out.push({k:'inj',ic:'x',tx:`${p.p} ${esc(p.f+' '+p.l)}, a starter, is out ${p.inj} weeks (${esc((p.ijn||'injury').toLowerCase())}).`,go:'team'});break}
   if(saOn('rec')){for(const p of S.pool)if(pre.cm.has(p.i)&&p.cm!==u){out.push({k:'rec',ic:'recruit',tx:p.cm!=null?`Flip: ${pnm(p)} left your class for ${tn(p.cm)}.`:`${pnm(p)} decommitted. He is back on the market.`,go:'recruit',pid:p.i});break}
     for(const p of S.pool)if(p.b&&p.st>=4&&pre.top3.has(p.i)&&p.cm!=null&&!pre.cm.has(p.i)){out.push({k:'rec',ic:'recruit',tx:p.cm===u?`Decision day: ${pnm(p)} commits to ${tn(u)}!`:`Decision day: ${pnm(p)} picks ${tn(p.cm)} over you.`,go:'recruit',pid:p.i});break}}
   if(saOn('job')){const ad=S.ad||{};if(ad.warn&&!pre.warn)out.push({k:'job',ic:'megaphone',tx:'Hot seat: your athletic director is unhappy with the direction of the program.',go:'legacy'});
@@ -56,7 +56,7 @@ function saRun(t){const u=S.u,t0=(typeof performance!=='undefined'?performance:D
     if(typeof slAhead==='function')try{slAhead()}catch(e){}
     stop=saPostStop(pre);if(stop)break}
   const rc1=recs()[u],ms=(typeof performance!=='undefined'?performance:Date).now()-t0;
-  UI.sar={w0,R0,R1:{w:rc1.w,l:rc1.l,rk:S.rk[u]||99,lab:roundName()},weeks,news:[...new Set(news)].slice(0,14),stop,ms:Math.round(ms),steps};
+  UI.sar={w0,R0,R1:{w:rc1.w,l:rc1.l,rk:S.rk[u]||99,lab:roundName()},weeks,news:[...new Set(news.reverse())].filter(n=>!/^(Win|Loss): /.test(n)&&!/^(School record|League record|Milestone): /.test(n)&&!(S.sl&&S.sl.a.some(a=>a.b.some(b=>b.tx===n)))).slice(0,10),stop,ms:Math.round(ms),steps};
   UI.show=null;return UI.sar}
 /* ----- views ----- */
 function saBtn(){if(!S||S.ph==='off'||S.live)return '';if(!saTargets().length)return '';return `<button class="btn gh sa-b" data-a="sa" aria-label="Sim ahead">${ico('ff',18)}<span>Ahead</span></button>`}
@@ -75,7 +75,7 @@ function saRecap(){const x=UI.sar,u=S.u,rcs=recs(),A=x.R0,B=x.R1;
     :`<div class="sa-w bye"><span class="sa-wl">${esc(w.lab.replace('Playoff ',''))}</span><span class="grow mu">No game</span><span class="sa-rk">${rk(w.rk)}</span></div>`).join('');
   const P=typeof gdPoll==='function'?gdPoll():{rk:S.rk},top=S.T.map(t=>t.id).sort((a,b)=>(S.rk[a]||99)-(S.rk[b]||99)).slice(0,10);
   const mv=id=>{const p=A.rks[id]||99,r=S.rk[id];if(p===r)return '<i class="mvr">–</i>';if(p>25)return '<i class="mvr new">New</i>';return p>r?`<i class="mvr u">▲${p-r}</i>`:`<i class="mvr d">▼${r-p}</i>`};
-  const beats=S.sl?S.sl.a.flatMap(a=>a.b.filter(b=>b.w>=x.w0).map(b=>({...b,k:a.k,t:a.t,u:a.t===u}))).sort((a,b)=>(b.u-a.u)||b.w-a.w).slice(0,6):[];
+  const beats=S.sl?S.sl.a.map(a=>{const L=a.b.filter(b=>b.w>=x.w0);return L.length?{...L[L.length-1],k:a.k,t:a.t,u:a.t===u,n:L.length}:null}).filter(Boolean).sort((a,b)=>(b.u-a.u)||b.w-a.w).slice(0,6):[];
   const recs2=typeof rbSince==='function'?rbSince(x.w0).filter(e=>e.lv==='l'||e.lv==='m'||e.t===u||e.bt===u).slice(0,8):[];
   return `<div class="aw-ov sa-ov" role="dialog" aria-label="While you were away"><div class="aw-bg"></div><div class="aw-top"><span class="aw-live">${esc(A.lab)} → ${esc(B.lab)}</span><button class="aw-x" data-a="sardone">Done</button><h2>While you were away</h2></div>
   <div class="aw-body">${st&&st.k!=='done'?`<div class="sa-stop k-${st.k}"><span class="sa-si">${ico(st.ic||'bolt',20)}</span><div class="grow"><div class="lab">Stopped for you</div><p>${st.tx}</p></div>${st.go&&st.go!=='home'?`<button class="btn sm" data-a="sargo" data-v="${st.go}">${({team:'Team',recruit:'Recruit',legacy:'Program',season:'Polls'})[st.go]||'Go'}</button>`:''}</div>`:st?`<div class="sa-stop k-done"><span class="sa-si">${ico('ff',20)}</span><div class="grow"><div class="lab">Arrived</div><p>${esc(st.tx)}.</p></div></div>`:''}
@@ -105,9 +105,9 @@ function s2Act(a,v){if(!S)return false;if(rbAct(a,v))return true;if(typeof tmAct
   return false}
 // weekly show: a storylines step and a record-book step, only when something happened this round
 function s2ShowSteps(sh,add){try{if(slWeek().length){sh.sto=slWeek().slice().sort((a,b)=>(b.t===S.u)-(a.t===S.u)).slice(0,5);add.push('sto')}
-  const rb=rbWeek();if(rb.length){sh.rbw=rb.slice(0,6);add.unshift('rbw')}}catch(e){}}
+  const rb=rbWeek();if(rb.length){const pr={l:0,s:1,m:2,p:3};sh.rbw=rb.slice().sort((a,c)=>(pr[a.lv]??4)-(pr[c.lv]??4)).slice(0,6);add.unshift('rbw')}}catch(e){}}
 function s2ShowBody(k,sh){if(k==='sto')return{title:'Storylines',body:slList(sh.sto||[])};
-  if(k==='rbw'){const L=sh.rbw||[],big=L[0];return{title:L.some(e=>e.lv==='l'||e.lv==='s')?'Record broken':'Milestone',body:`<div class="sa-rb">${badge(big.t!=null&&S.T[big.t]?big.t:S.u,56)}<b>${big.lv==='l'?'League record':big.lv==='s'?'School record':big.lv==='m'?'Coach milestone':'Milestone'}</b><p>${big.tx}</p></div>${L.length>1?`<div class="rb-log">${L.slice(1).map(e=>`<div class="rb-e ${e.lv}"><b>${e.lv==='l'?'League':e.lv==='m'?'Coach':e.lv==='p'?'Player':'School'}</b><span>${e.tx}</span></div>`).join('')}</div>`:''}`}}
+  if(k==='rbw'){const L=sh.rbw||[],big=L[0];return{title:big.lv==='l'||big.lv==='s'?'Record broken':'Milestone',body:`<div class="sa-rb">${badge(big.t!=null&&S.T[big.t]?big.t:S.u,56)}<b>${big.lv==='l'?'League record':big.lv==='s'?'School record':big.lv==='m'?'Coach milestone':'Milestone'}</b><p>${big.tx}</p></div>${L.length>1?`<div class="rb-log">${L.slice(1).map(e=>`<div class="rb-e ${e.lv}"><b>${e.lv==='l'?'League':e.lv==='m'?'Coach':e.lv==='p'?'Player':'School'}</b><span>${e.tx}</span></div>`).join('')}</div>`:''}`}}
   return null}
 const SACSS=`.sa-b{min-width:56px;padding:0 10px;flex-direction:column;gap:1px;font-size:11px}.sa-b span{font:800 11px/1 var(--d);letter-spacing:.06em}
 .sa-shade{z-index:44}.sa-sheet{z-index:45}.sa-seg{margin:12px 0 4px}
@@ -126,6 +126,6 @@ const SACSS=`.sa-b{min-width:56px;padding:0 10px;flex-direction:column;gap:1px;f
 .sa-tr.me{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 45%,var(--pn)),var(--pn));box-shadow:inset 3px 0 0 var(--tc2)}.sa-tr .mvr{min-width:34px;text-align:right}
 .sa-you{display:flex;align-items:center;gap:8px;margin-top:6px;font:700 14px/1.2 var(--d);text-transform:uppercase}
 .sa-feed{margin:0;padding:0 2px}
-.sa-rb{text-align:center;padding:10px 6px 14px;animation:awPop .5s var(--ease) both}.sa-rb b{display:block;margin-top:8px;font:800 28px/1 var(--d);text-transform:uppercase;color:var(--gold)}.sa-rb p{margin:8px 0 0;font-size:17px;line-height:1.35}
+.sa-rb .badge{display:block;margin:0 auto}.sa-t .grow,.sa-w .grow{flex:1;min-width:0}.sa-w .res{flex:none;width:30px;min-width:0;padding:0;text-align:center}.sa-rb{text-align:center;padding:10px 6px 14px;animation:awPop .5s var(--ease) both}.sa-rb b{display:block;margin-top:8px;font:800 28px/1 var(--d);text-transform:uppercase;color:var(--gold)}.sa-rb p{margin:8px 0 0;font-size:17px;line-height:1.35}
 @media (prefers-reduced-motion:reduce){.sa-stop,.sa-rb{animation:none}}`;
 if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=SACSS;document.head.appendChild(st)}
