@@ -72,6 +72,24 @@ function flInfo(g){const u=S.u,op=oth(g,u),out=[];flFill(g);const cu=g.cmp[u],co
   else if(Math.abs(cu)>=15||Math.abs(co)>=15)out.push(['flame','Composure',`${ab(u)} ${flWord(cu).toLowerCase()} · ${ab(op)} ${flWord(co).toLowerCase()}. Big plays, turnovers and fourth downs swing it${g.cn>0?'; the crowd leans on the visitors':''}.`]);
   return out}
 
+/* ===== 2b. road rattle on the play-call screen =====
+   Your team rattled (composure -40 or worse) in a hostile road stadium: the "Coach likes" badge drops out on
+   some snaps, the coach-vision glance blurs and the play cards shake for 600 ms after each snap. A good snap
+   brings a "Settle down" cue. Home games and neutral sites (g.cn 0) never rattle. State is UI-only. */
+const flReduced=()=>{try{return !!(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}};
+const flSnapN=g=>g.bx[g.h].pl+g.bx[g.a].pl+(g.bx[g.h].pen||0)+(g.bx[g.a].pen||0);
+function flRattle(g){const u=S.u,R0={on:0,hide:0,blur:0,jit:0,cue:''};if(!g||g.over||!hasU(g))return R0;flFill(g);
+  const road=g.h!==u&&(g.cn||0)>0,c=g.cmp[u]||0,n=flSnapN(g),sd=UI.flSd&&UI.flSd.g===g&&UI.flSd.n===n;
+  const cue=sd&&road?`<div class="fl-settle" role="status"><b>Settle down</b><span>${esc(UI.flSd.tx)}</span></div>`:'';
+  if(!road||c>-40)return{...R0,cue};
+  const sev=cl((-c-40)/40,0,1),hide=gdH(n+1,g.h*131+g.a*7+(S.yr||0))<.35+.4*sev,jit=UI.flJit!==n&&!flReduced();UI.flJit=n;
+  return{on:1,hide:hide?1:0,blur:1,jit:jit?1:0,cue}}
+const flRtVis=(R,h)=>R.blur?h.replace('class="cvis"','class="cvis fl-blur"'):h;
+// a good snap for your side while you are rattled on the road earns a "Settle down" cue on the next screen
+on('play',(g,x)=>{try{if(!S||!hasU(g)||g.h===S.u||!(g.cn>0)||!g.cmp||g.cmp[S.u]>-25)return;const u=S.u,tx=x.tx||'';
+  const good=x.o===u?/TOUCHDOWN|First down|is GOOD/.test(tx)||(x.y||0)>=8:/INTERCEPT|picked off|fumbles|sacked|Turnover on downs|no good/.test(tx)||(PL[x.oc]&&x.y!=null&&x.y<=0&&x.down>=3);
+  if(good){const n=flSnapN(g),L=x.o===u?['That is the one you needed. Breathe and run it again.','Good snap. Slow the heartbeat and take the next one.','The noise drops a notch. Stay on schedule.']:['Big stop. Let the crowd stew on that.','That quiets them. Reset and line up.','Exhale. One stop at a time.'];UI.flSd={g,n,tx:L[n%3]}}}catch(e){}});
+
 /* ===== 3. one swipeable weekly recap ===== */
 function flGradeWeek(){const F=S.fl;if(!F)return null;if(F.gw&&F.gw.v&&F.gw.wk===S.wkey&&F.gw.sid===S.u)return F.gw.d||[];
   let v;try{v=gradeSnap(S.u)}catch(e){return null}
@@ -107,10 +125,81 @@ function flShowFoot(sh,label){const n=sh.steps.length;
   return `<div class="shft fl-ft">${sh.step>0?`<button class="btn fl-prev" data-a="shprev" aria-label="Previous">${ico('chev',22)}</button>`:''}<button class="btn pri go" data-a="shnext">${label} ${ico('chev',20)}</button></div>${n>1?`<div class="fl-hint lab">${sh.step+1} of ${n} · swipe or tap</div>`:''}`}
 const flShowDir=sh=>{const d=sh.dir||0;sh.dir=0;return d<0?'fl-back':d>0?'fl-fwd':''};
 // Hub: once the recap has shown this week's recruiting movement, the hub card shrinks to one line.
-function flHubRecruit(){const full=recruitHubCard();try{flGradeWeek()}catch(e){}
+function flHubRecruit(){let mv='';try{mv=flMvCard()}catch(e){}return flHubRecruit0()+mv}
+function flHubRecruit0(){const full=recruitHubCard();try{flGradeWeek()}catch(e){}
   if(!full||UI.flRec!==S.wkey||/rhub hot/.test(full))return full;
   const n=flRecCount((S.rw&&S.rw.sum)||[]),bits=[];if(n.c)bits.push(n.c+' commit'+(n.c>1?'s':''));if(n.x)bits.push(n.x+' lost');if(n.m)bits.push(n.m+' mover'+(n.m>1?'s':''));
   return `<button class="card rhub fl-r1" data-a="tab" data-v="recruit"><span class="lab">${ico('recruit',15)} Recruiting</span><span class="grow">${bits.join(' · ')||'Quiet week'}</span>${ico('chev',16)}</button>`}
+
+/* ===== 3b. "Three moves": this week's three highest-value recruiting actions on the hub =====
+   Each move is one tap and runs the same recruiting functions the Recruit tab uses (boardAdd, doOffer,
+   doScout, doVisit, setPlan, boardDrop). Up to three moves a week; done ones stay on the card with their
+   result until the recruiting week turns. Hidden while the assistants recruit for you.
+   Saved state: S.fl.mv {w: recruiting week, d:[{k,t,r}] moves done this week}. */
+const FLMV_BASE=[0,46,53,59,66,73];
+const flMvOk=()=>!!(S&&S.rw&&!S.rw.auto&&S.pool&&S.coach&&(S.ph==='off'?isOffRec():recOpen()));
+const flStars=p=>'★'.repeat(p.st)+' '+p.p+' '+p.f+' '+p.l;
+// the best weekly contact (and a soft sell) the hours and the 12h plan cap allow; returns the plan or null
+function flMvPlan(p,hrs,sell,top){const cur=planCost(p),best=(top?['house']:[]).concat(['fam','dm','sm']);let ac=p.ac,sl=p.sl;
+  for(const c of best){if(p.ac&&RACT[c].g<=RACT[p.ac].g)break;const nc=RACT[c].h+(sl?RSELL[sl.t].h:0)+(p.sw?RCOST.sway:0);if(nc<=RCAP&&nc-cur<=hrs){ac=c;break}}
+  if(sell&&!sl){const kn=p.mo.slice(0,knownMo(p)).filter(k=>motOK(k,p)),k=kn[0]||pitches(p)[0],t=sell==='hard'&&p.sg>=1&&kn[0]?'hard':'soft',nc=(ac?RACT[ac].h:0)+RSELL[t].h+(p.sw?RCOST.sway:0);
+    if(k&&nc<=RCAP&&nc-cur<=hrs)sl={t,k}}
+  if(ac===p.ac&&sl===p.sl)return null;const nx={ac,sl};return{nx,cost:(ac?RACT[ac].h:0)+(sl?RSELL[sl.t].h:0)+(p.sw?RCOST.sway:0)-cur}}
+const flPlanTx=p=>[p.ac?RACT[p.ac].n:'',p.sl?RSELL[p.sl.t].n.toLowerCase()+' on '+GN[p.sl.k].toLowerCase():''].filter(Boolean).join(' + ')+` (${planCost(p)}h a week)`;
+// how well your weekly pitch keeps pace with the school that likes him most (1 = even)
+function flWin(p){const u=S.u;let rp=0;for(const id in p.ci)rp=Math.max(rp,fitMul(fitOf(+id,p)));rp*=7.25*rdiff().c*p.pc*(1+.22*Math.max(0,p.st-3));return rp?cl(12*rMult(p)/rp,0,3):3}
+function flMoves(){if(!flMvOk())return[];const u=S.u,W=S.rw,need=needMap(),vc=visitCtx(),ps=teamPrestige(u),hr=treg(T(u)),hrs=S.hrs,C=[];
+  const opp=vc.gm?T(oth(vc.gm,u)).n:'',ab=id=>T(id).n,tp=p=>p.tp?portalIn()<portalCap():true,offers=offersOut()<maxOffers(),room=spotsLeft()>0;
+  const fillV=cl(1.2+(T(u).pr-35)/62*1.9,1,3.2),worth=p=>p.st>fillV*1.035; // a signee only lifts the class rank above a depth signing
+  const val=p=>p.st*10*starGap(p)+(need[p.p]>0?12:0)+(fitOf(u,p)-60)*.3+(dbOK(p)?0:-25)+(p.rg===hr?5:0)-Math.max(0,p.st-ps-1)*14+(p.tp?4:0)-(posFull(p)?60:0);
+  for(const p of S.pool){if(p.sn&&!(p.b&&p.cm!==u))continue;const t=th(p),me=p.ui/t,rv=topRival(p),rvv=rv.v/t,r=p.b?myRank(p):0;
+    // drop: locked out, or locked in elsewhere, still taking a board spot (and maybe hours)
+    if(p.b&&(p.lo||(p.sn&&p.cm!==u))){C.push({k:'drop',p,v:14+planCost(p)*4+(boardN()>=BOARD_MAX-3?14:0),lab:'Drop '+flStars(p),why:p.lo?`He cut his list without you.${planCost(p)?` Frees ${planCost(p)}h a week and a board spot.`:' Frees a board spot.'}`:`Locked in with ${ab(p.cm)}. Clear the spot for someone you can win.`});continue}
+    if(p.sn||p.lo)continue;
+    // a long shot eating hours: the leader is far ahead
+    if(p.b&&planCost(p)>=4&&p.cm!==u&&rvv>.8&&me<rvv-.4)C.push({k:'drop',p,v:10+planCost(p)*3,lab:'Drop '+flStars(p),why:`${ab(rv.id)} are at ${Math.round(rvv*100)}% to your ${Math.round(me*100)}%. Put those ${planCost(p)}h a week somewhere winnable.`});
+    // visit a top-5 target at your home game (or a quiet campus visit on a bye)
+    if(p.b&&p.cm!==u&&!p.v&&p.vw!==W.w&&!visitErr(p)){const m=vc.m||1;C.push({k:'vis',p,v:(vc.bye?18:30*m)+p.st*6+(need[p.p]>0?8:0)+(r===1?6:r<=3?3:0)+val(p)*.15,lab:'Visit · '+flStars(p),
+      why:vc.gm?`Home game vs ${opp}${m>1?`, high stakes (${m.toFixed(2).replace(/0$/,'')}x)`:''}. He has you #${r} on his list.`:`${vc.lab}: a steady boost. You are #${r} on his list.`})}
+    // a verbal to you with a rival closing in, or a verbal elsewhere you are close enough to flip
+    if(p.b&&p.cm===u&&rv.id!=null&&rv.v>=.75*p.ui){const pl=flMvPlan(p,hrs,'soft',1);if(pl)C.push({k:'hold',p,pl,v:30+p.st*8+cl(rv.v/Math.max(1,p.ui),0,1.2)*20,lab:'Hold on to '+flStars(p),why:`He is your verbal, but ${ab(rv.id)} are at ${pct(rv.v,p)}% to your ${pct(p.ui,p)}%.`})}
+    // a safe verbal still on a big plan: ease off to social media and put the hours elsewhere
+    if(p.b&&p.cm===u&&planCost(p)>RACT.sm.h&&(rv.id==null||rv.v<.6*p.ui)){const fr=planCost(p)-RACT.sm.h;C.push({k:'ease',p,v:8+fr*2.5+(hrs<8?12:0),lab:'Ease off '+flStars(p),why:`Your verbal and nobody is close${rv.id!=null?` (${ab(rv.id)} at ${pct(rv.v,p)}%)`:''}. Social media keeps him warm and frees ${fr}h a week.`})}
+    if(p.b&&p.cm!=null&&p.cm!==u&&p.of&&me>=.7*rvv&&room&&!posFull(p)){const pl=flMvPlan(p,hrs,'hard',1);if(pl)C.push({k:'flip',p,pl,v:24+p.st*8+val(p)*.2,lab:'Flip '+flStars(p),why:`Verbal to ${ab(p.cm)}, but you are at ${pct(p.ui,p)}% to their ${pct(rv.v,p)}%. He can still change his mind.`})}
+    if(p.cm!=null)continue;
+    // a board target with no weekly plan (offer him too if needed)
+    if(p.b&&!planCost(p)&&room&&!posFull(p)&&(p.of||offers)){const pl=flMvPlan(p,hrs-(p.of?0:RCOST.offer),'soft',hrs>=30);if(pl)C.push({k:'push',p,pl,v:16+val(p)*.55+me*20-(rvv>me+.5?15:0),lab:'Work on '+flStars(p),why:`On your board with no weekly plan.${p.of?'':' Offer him and'} Start a steady pitch while you are at ${pct(p.ui,p)}%.`})}
+    // a possible gem at a need position: scout him
+    if(need[p.p]>0&&p.sc<(p.b?3:1)&&!p.tp&&hrs>=RCOST.scout&&(p.b||boardN()<BOARD_MAX)){const rr=rRange(p),hint=p.sc>=1?(rr[0]+rr[1])/2-(FLMV_BASE[p.st]+3.5):0;
+      if(p.st>=2&&(hint>=2||(p.sc===0&&p.st>=3&&(p.b||val(p)>30))))C.push({k:'scout',p,v:12+p.st*4+hint*3+(p.b?4:0),lab:'Scout · '+flStars(p),why:`You need ${need[p.p]} more at ${p.p}.${hint>=2?` His range (${rtxt(p)}) runs high for a ${p.st}-star.`:' Find out if he is better than his stars.'}`})}
+    // a new target at a need position: add, offer and start a plan in one go
+    if(!p.b&&boardN()<BOARD_MAX&&room&&offers&&tp(p)&&!posFull(p)&&(need[p.p]>0||spotsLeft()>4)&&rvv<.9&&hrs>=RCOST.offer+RACT.dm.h){const v=val(p);
+      const w=flWin(p);if(v>8&&w>=.7&&worth(p))C.push({k:'add',p,v:14+v*.45+cl(w-1,-.5,1)*14-rvv*20,lab:'Go after '+flStars(p),why:`${need[p.p]>0?`Fills a need at ${p.p}`:'Best fit left on the board'}${p.rg===hr?', home region':''}. ${rv.id!=null?`${ab(rv.id)} lead at ${Math.round(rvv*100)}%.`:'Nobody is on him yet.'}`})}}
+  // spread offers: early on, offer (and keep warm) a few winnable fits at need positions in one go
+  {const room2=spotsLeft()-S.pool.filter(p=>p.b&&p.of&&p.cm==null&&!p.lo).length;if(room2>3&&boardN()<BOARD_MAX-4&&offers&&hrs>=8){
+    const L=S.pool.filter(p=>!p.b&&p.cm==null&&!p.sn&&!p.lo&&!p.tp&&need[p.p]>0&&!posFull(p)&&worth(p)&&topRival(p).v/th(p)<.5).map(p=>[val(p)*cl(flWin(p),0,1.5),p]).filter(x=>x[0]>6).sort((a,b)=>b[0]-a[0]).slice(0,4).map(x=>x[1]);
+    if(L.length>=3)C.push({k:'offers',p:L[0],L,v:18+Math.min(room2,12)*1.6,lab:`Offer ${L.length} need fits`,why:`${L.map(p=>p.st+'★ '+p.p+' '+p.l).join(', ')}. Offers plus a weekly social media touch, ${L.length*2}h.`})}}
+  C.sort((a,b)=>b.v-a.v);const out=[],seen=new Set();for(const c of C){if(seen.has(c.p.i))continue;seen.add(c.p.i);c.key=c.k+':'+c.p.i;out.push(c);if(out.length>=6)break}return out}
+// do one move; returns the toast text ('' = could not be done)
+function flMvDo(c){const p=c.p,nm=p.f+' '+p.l;let e='';
+  switch(c.k){
+    case'drop':{const h=planCost(p)+(p.vw===S.rw.w?RCOST.visit:0);boardDrop(p);return `Dropped ${nm}.${h?` ${h}h back this week.`:''}`}
+    case'offers':{let n=0;const ids=String(c.L.map(x=>x.i));for(const q of c.L){if(boardAdd(q)||doOffer(q))continue;setContact(q,'sm');n++}return n?`${n} scholarship offer${n>1?'s':''} out: ${c.L.slice(0,n).map(q=>q.l).join(', ')}.`:''}
+    case'ease':{const fr=planCost(p)-RACT.sm.h;e=setPlan(p,{ac:'sm',sl:0,sw:0});return e?'':`${nm}: social media only. ${fr}h a week freed.`}
+    case'vis':e=doVisit(p);return e?'':`Visit booked: ${nm} will be ${visitCtx().gm?'at the game':'on campus'} this week.`;
+    case'hold':case'flip':case'push':{if(!p.of){e=doOffer(p);if(e)return ''}const pl=flMvPlan(p,S.hrs,c.k==='flip'?'hard':'soft',c.k==='hold'||c.k==='flip'||S.hrs>=30);if(pl){e=setPlan(p,pl.nx);if(e)return ''}return `${nm}: ${flPlanTx(p)}.`}
+    case'scout':{if(!p.b){e=boardAdd(p);if(e)return ''}e=doScout(p);if(e)return '';return p.sc>=3?(p.gb>0?`Full report: ${nm} is a gem!`:p.gb<0?`Full report: ${nm} is a bust risk.`:`Full report: ${nm} is as advertised.`):`Scouting report on ${nm}: rated ${rtxt(p)}.`}
+    case'add':{e=boardAdd(p)||doOffer(p);if(e)return '';const pl=flMvPlan(p,S.hrs,'soft',S.hrs>=30);if(pl)setPlan(p,pl.nx);return `${nm} added and offered. ${flPlanTx(p)}.`}}
+  return ''}
+function flMvState(){const F=S.fl||(S.fl={});if(!F.mv||F.mv.w!==S.rw.w||F.mv.u!==S.u)F.mv={w:S.rw.w,u:S.u,d:[]};return F.mv}
+// the card's rows: moves already done this week, then the best fresh ones, three in all
+function flMvRows(){if(!flMvOk())return[];const M=flMvState(),done=M.d.map(x=>({...x,done:1}));if(done.length>=3)return done;
+  const ids=new Set(M.d.map(x=>+x.k.split(':')[1]));return done.concat(flMoves().filter(c=>!ids.has(c.p.i)).slice(0,3-done.length))}
+function flMvAct(key){if(!flMvOk())return '';const M=flMvState();if(M.d.length>=3||M.d.some(x=>x.k===key))return '';
+  const c=flMoves().find(x=>x.key===key);if(!c)return 'That move is no longer available.';const r=flMvDo(c);if(!r)return 'That move could not be done right now.';
+  M.d.push({k:key,t:c.lab,r});return r.split(/(?<=[.!]) (?=[A-Z0-9])/)[0]} // the card keeps the full line; the toast keeps its first sentence
+function flMvCard(){const rows=flMvRows();if(!rows.length)return '';const n=rows.filter(x=>x.done).length;
+  return `<div class="card fl-3m"><div class="fl-3h"><span class="lab">${ico('recruit',15)} Three moves this week</span><span class="lab fl-3n">${n?n+' of 3 done · ':''}${S.hrs}h free</span></div>${rows.map((c,i)=>`<div class="fl-mv ${c.done?'done':''}"><span class="fl-mi">${c.done?'✓':i+1}</span><div class="grow"><b>${esc(c.lab||c.t)}</b><span>${esc(c.done?c.r:c.why)}</span></div>${c.done?'':`<button class="btn sm pri" data-a="fl3m" data-v="${esc(c.key)}">Do it</button>`}</div>`).join('')}</div>`}
 
 /* ===== 4. settings ===== */
 function flSetOpts(){const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;
@@ -118,6 +207,7 @@ function flSetOpts(){const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'o
 
 /* ===== actions, swipe ===== */
 function flAct(a,v){const sh=UI.show;
+  if(a==='fl3m'){const r=flMvAct(String(v||''));UI.flMvMsg=r;if(r){save();render();toast(r)}return true}
   if(a==='shprev'){if(sh&&sh.step>0){sh.step--;sh.fast=1;sh.t0=0;sh.dir=-1;render()}return true}
   if(a==='shswn'){if(sh){sh.fast=1;act('shnext')}return true}
   if(a==='shnext'&&sh&&sh.steps){const run=sh.steps[sh.step]==='t25'&&!sh.fast&&(Date.now()-sh.t0)/1000<gdT25Delay(1)+.6;if(!run)sh.dir=1}
@@ -135,6 +225,6 @@ if(typeof document!=='undefined'&&document.addEventListener){
   // a swipe must not also count as a tap on whatever was under the finger
   document.addEventListener('click',e=>{if(Date.now()<flSwT&&e.target&&e.target.closest&&e.target.closest('.show')){flSwT=0;e.stopPropagation();e.preventDefault()}},true)}
 
-onUpgrade(S=>{const F=S.fl||(S.fl={});F.xp0??=(S.coach&&S.coach.xp)||0;
+onUpgrade(S=>{const F=S.fl||(S.fl={});F.xp0??=(S.coach&&S.coach.xp)||0;F.mv??=null;
   if(!F.gw){let v=null;try{v=gradeSnap(S.u)}catch(e){}F.gw={wk:S.wkey||0,sid:S.u,v,d:[]}}
   if(S.live&&S.live.bx&&S.live.s&&!S.live.cmp){const g=S.live;g.cmp={[g.h]:0,[g.a]:0}}});

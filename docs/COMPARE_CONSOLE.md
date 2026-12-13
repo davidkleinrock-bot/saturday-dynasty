@@ -238,6 +238,11 @@ acceptance rules:
   `gdGameView` (the `momb` line already calls `flMeter`). CSS goes in the feel CSS block.
 - *Accept*: forcing `g.cmp[u]=-80` at an away game shows the effect. A home game or neutral site shows
   none. `prefers-reduced-motion` turns the jitter off.
+- *Status: done on branch `claude/rattle-moves-booth`.* `flRattle`/`flRtVis` and a `play` hook in `97-feel.js` (section 2b), three small
+  edits in `gdGameView`, CSS in the feel block. "Coach likes" hides on a seeded 35-75% of snaps (more when shaken),
+  so it does not flicker on re-renders; the jitter plays once per snap; the "Settle down" cue follows a first down,
+  8+ yard gain, score, takeaway, sack or stop. All state is UI-only. Tests: `tools/test-rattle.mjs`, phone pass
+  `tools/pw-feel2.cjs` (it also checks the jitter is gone under emulated reduced motion).
 
 **4. "Three moves" recruiting card on the hub** (I4 / E2, score 2.0)
 - *Build*: the hub card ranks this week's 3 highest-value recruiting actions (visit a Top-3 target at your
@@ -248,6 +253,14 @@ acceptance rules:
   `recruitAct` paths.
 - *Accept*: each move takes 1 tap and shows a toast with its result. Over 3 headless seasons, a coach who
   takes only the "three moves" signs a class within about 10 ranks of the assistants' class.
+- *Status: done on branch `claude/rattle-moves-booth`.* `flMoves`/`flMvCard`/`flMvAct` in `97-feel.js` (section 3b), appended by
+  `flHubRecruit` and also on the offseason recruiting step (one-line edit in `91-recruit-views.js`). Move types:
+  visit, hold a verbal, flip, drop (locked out, locked elsewhere or a hopeless long shot), scout a possible gem at
+  a need, go after a winnable need fit, offer several need fits, ease off a safe verbal. Only prospects who raise
+  the class score above a depth signing are chased. Three a week; done moves stay on the card. State `S.fl.mv`.
+  `tools/test-moves.mjs` runs a seeded league twice (assistants vs three moves only). Iowa State (prestige 70),
+  seed 7: assistants #12/#10/#12, three moves #19/#13/#15. Across 27 runs (8 seeds × 3 to 5 schools) the
+  three-moves class averages about 4-5 ranks behind. Low-prestige schools (Kansas, 63) sometimes trail by about 11.
 
 **5. The booth: context-aware text commentary** (I4 / E2, score 2.0)
 - *Build*: a two-voice text strip ("play-by-play" and "analyst") under the ticker, with lines from
@@ -258,6 +271,12 @@ acceptance rules:
   call inside the `tick` block of `gdGameView`.
 - *Accept*: in 20 simulated user games, no template repeats inside a game. At least 25% of lines mention
   context such as names, the series or the race. All text goes through `esc()`.
+- *Status: done on branch `claude/rattle-moves-booth`.* `src/js/97c-booth.js` (185 original templates, 107 of them context-fed), one call in `gdGameView`'s
+  tick block. No repeats inside a game (per-game list plus the 40-id ring). Per-season caps are 8 for plain lines
+  and 4 for context lines. They are hard for analyst lines and soft for calls of real plays, so the booth never goes
+  silent late in a season. State `S.bth`, `g.booth`. `tools/test-booth.mjs`: 20 games, about 33 exchanges a game,
+  no repeats, 42-45% of lines from context templates (12-14% name the series, a streak, a race, a record, the
+  weather, composure, recruits or the score), names escaped.
 
 **6. Phone sliders and sim-realism calibration** (I3 / E1.5, score 2.0)
 - *Build*: five plain sliders in league settings: *Upsets* (spread of game variance), *Injuries*

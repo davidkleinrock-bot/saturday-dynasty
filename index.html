@@ -994,8 +994,39 @@ span.upb{background:none;border:0}
 .rhub.fl-r1{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;font-size:14px}
 .rhub.fl-r1 .lab{flex:none}.rhub.fl-r1 .grow{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mu)}
 .fl-set{padding-top:2px;padding-bottom:2px}.fl-set .tgl:first-child{border-top:0}
+/* road rattle (97-feel.js) */
+.cvis.fl-blur{filter:blur(2.4px) saturate(.6);opacity:.8;transition:filter .3s}
+.calls.fl-jit .call{animation:flJit .6s linear both}
+.calls.fl-jit .call:nth-child(2n){animation-delay:.03s}.calls.fl-jit .call:nth-child(3n){animation-direction:reverse}
+@keyframes flJit{0%,100%{transform:none}10%{transform:translate(-2px,1px) rotate(-.5deg)}25%{transform:translate(2px,-1px) rotate(.5deg)}40%{transform:translate(-2px,0) rotate(-.3deg)}55%{transform:translate(2px,1px)}70%{transform:translate(-1px,-1px)}85%{transform:translate(1px,0)}}
+.fl-settle{display:flex;align-items:baseline;gap:10px;margin-top:8px;padding:9px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--win) 45%,var(--ln2));background:linear-gradient(90deg,color-mix(in srgb,var(--win) 16%,var(--pn2)),var(--pn));animation:up .35s var(--ease) both}
+.fl-settle b{flex:none;font:900 italic 18px/1 var(--d);text-transform:uppercase;color:var(--win)}
+.fl-settle span{font-size:13px;line-height:1.3;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.calls.fl-jit .call,.fl-settle{animation:none!important}}
+/* three moves (97-feel.js) */
+.fl-3m{margin-top:10px;padding:12px 12px 6px}
+.fl-3h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.fl-3h .lab{display:flex;align-items:center;gap:6px}.fl-3n{color:var(--mu2)}
+.fl-mv{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 0;border-top:1px solid var(--ln)}
+.fl-mv:first-of-type{border-top:0}
+.fl-mi{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--pn3);border:1px solid var(--ln2);font:800 15px/1 var(--d);color:var(--gold)}
+.fl-mv .grow{flex:1;min-width:0}
+.fl-mv b{display:block;font:800 16px/1.1 var(--d);text-transform:uppercase;letter-spacing:.02em}
+.fl-mv .grow span{display:block;margin-top:3px;font-size:12.5px;line-height:1.3;color:var(--mu)}
+.fl-mv .btn{flex:none;min-height:44px;min-width:72px;padding:0 12px}
+.fl-mv.done .fl-mi{background:color-mix(in srgb,var(--win) 22%,transparent);border-color:color-mix(in srgb,var(--win) 45%,transparent);color:var(--win)}
+.fl-mv.done b{color:var(--mu)}.fl-mv.done .grow span{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.show.fl-fwd .shb,.show.fl-back .shb,.fl-gr,.fl-rl li,.fl-xp{animation:none!important}}
 
+/* the booth (97c-booth.js) */
+.bth{display:grid;gap:5px;margin-top:6px;padding:8px 12px;border-radius:12px;background:var(--pn);border:1px solid var(--ln);border-left:3px solid var(--tc2)}
+.bth.new{animation:up .3s var(--ease) both}
+.bthl{display:flex;gap:8px;align-items:baseline}
+.bthl i{flex:none;width:76px;font:800 10px/1.4 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.12em;color:var(--gold)}
+.bthl.an i{color:var(--mu)}
+.bthl span{font-size:13.5px;line-height:1.3;color:var(--ink)}
+.bthl.an span{color:#c9d6cf;font-style:italic}
+@media (prefers-reduced-motion:reduce){.bth.new{animation:none!important}}
 /* ===== 3D game day (98-g3-*.js) ===== */
 .g3-host{position:relative;width:100%;height:min(63.5vw,330px);max-height:38vh;min-height:190px;background:#0a0f0d;overflow:hidden;touch-action:manipulation}
 .g3-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -2487,7 +2518,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='70c10bd3db95',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='ef597b49be98',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -2870,7 +2901,7 @@ function signingStep(o,nxBtn){const W=S.rw,os=W.os,u=S.u;
   const cm=commits().sort((a,b)=>b.st-a.st||b.o-a.o);
   if(!os.done){const tr=S.pool.filter(p=>p.tp&&p.cm==null).length,left=OFFWKS-os.wk,bd=S.pool.filter(p=>p.b&&!p.sn).length;
     return `<div class="champ nsd"><div class="lab Gd">Offseason recruiting</div><h1>${left>0?left+' week'+(left>1?'s':'')+' to signing day':'Signing day is here'}</h1><p class="mu" style="margin:0">${cm.length} already locked in. Close out your class and work the transfer portal.</p></div>
-    <div class="card stats3" style="margin:10px 0"><div><b>${S.hrs}<small>h</small></b><span>Hours left</span></div><div><b>${Math.max(0,spotsLeft())}</b><span>Spots left</span></div><div><b>${tr}</b><span>In the portal</span></div></div>${sumCard(3)}
+    <div class="card stats3" style="margin:10px 0"><div><b>${S.hrs}<small>h</small></b><span>Hours left</span></div><div><b>${Math.max(0,spotsLeft())}</b><span>Spots left</span></div><div><b>${tr}</b><span>In the portal</span></div></div>${sumCard(3)}${flMvCard()}
     <div class="acts"><button class="btn" data-a="tab" data-v="recruit">${ico('recruit',18)} Board · ${bd}</button>${tr&&portalCap()?`<button class="btn" data-a="rportal">${ico('list',18)} Portal · ${tr}</button>`:''}</div>
     ${left>0?`<button class="btn pri go" style="margin-top:10px" data-a="rnext">${ico('ff',20)} Advance to week ${os.wk+2>OFFWKS?'signing day':os.wk+2}</button><button class="btn gh wide" style="margin-top:8px" data-a="rnsd">Skip ahead to signing day</button>`:`<button class="btn pri go" style="margin-top:10px" data-a="rnsd">${ico('pen',20)} National signing day</button>`}`}
   const hid=cm.filter(p=>!W.rv[p.i]).length,el=cm.filter(p=>p.dt>=2&&W.rv[p.i]).length;
@@ -3287,14 +3318,14 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
     ${gdSheet(g)}${L.rows?gdDet('lead','Your leaders',`<div style="padding:0 2px 6px">${L.rows}</div>`,1):''}${gdDrives(g)}
     <button class="btn pri go" style="margin-top:12px" data-a="gdhalf">Second half ${ico('chev',20)}</button>`}
   else{const n=UI.tickN||1,lines=g.log.slice(0,n).reverse().map(l=>l.tx).join(' '),gn=UI.gain;
-    const tick=`<div class="tick">${gn!=null?`<div class="gain ${gn>0?'up':gn<0?'dn':''}">${gn>0?'+':''}${gn}</div>`:`<div class="gain">${ico('bolt',18)}</div>`}<p>${lines}</p></div>`;
-    const c4=g.down===4&&uo,fgd=g.ytg+17,sg2=uo?sugOff(g):sugDef(g),OK={ri:'#5be38f',ro:'#5be38f',ps:'#6cc6ff',pd:'#6cc6ff',pa:'#c58bff'},DK={rs:'#ff9f5a',bl:'#c3d0c9',bz:'#ff6b6b',cv:'#6cc6ff'},TY={ri:'Run',ro:'Run',ps:'Pass',pd:'Pass',pa:'Play action',punt:'Kick',fg:'Kick',rs:'Vs run',bl:'Balanced',bz:'Pressure',cv:'Coverage'};
+    const tick=`<div class="tick">${gn!=null?`<div class="gain ${gn>0?'up':gn<0?'dn':''}">${gn>0?'+':''}${gn}</div>`:`<div class="gain">${ico('bolt',18)}</div>`}<p>${lines}</p></div>`+boothStrip(g);
+    const RT=flRattle(g),c4=g.down===4&&uo,fgd=g.ytg+17,sg2=RT.hide?null:uo?sugOff(g):sugDef(g),OK={ri:'#5be38f',ro:'#5be38f',ps:'#6cc6ff',pd:'#6cc6ff',pa:'#c58bff'},DK={rs:'#ff9f5a',bl:'#c3d0c9',bz:'#ff6b6b',cv:'#6cc6ff'},TY={ri:'Run',ro:'Run',ps:'Pass',pd:'Pass',pa:'Play action',punt:'Kick',fg:'Kick',rs:'Vs run',bl:'Balanced',bz:'Pressure',cv:'Coverage'};
     const card=(a,k,nm,h,col,st)=>`<button class="call ${st?'st':''} ${k===sg2?'sg':''}" style="--k:${col}" data-a="${a}" data-v="${k}"><span class="ty">${TY[k]}</span>${k===sg2?'<span class="cl">Coach likes</span>':''}${pdiag(k)}<b>${nm}</b><span class="h">${h}</span></button>`;
     const sp=c4?card('oc','punt','Punt','Flip the field','#ffc940',1)+(fgd<=60?card('oc','fg','Field goal',fgd+' yards · '+Math.round(gdFgPct(g,u,fgd)*100)+'%','#ffc940',1):''):'';
     const calls=uo?sp+Object.entries(PL).map(([k,p])=>card('oc',k,p.n,p.h,OK[k])).join(''):Object.entries(DC).map(([k,p])=>card('dc',k,p.n,p.h,DK[k])).join('');
     const gate=mmGate(g); // Big Moments: no moment right now, one button instead of the cards (97b-moments.js)
-    body=`${mmBanner(g)}${tick}${UI.drv?gdDriveRow(UI.drv):''}${gdVision(g)}${gdInfoCard(g)}
-    <div class="pbh"><span class="lab">${gate?'Big Moments':uo?'Offense · call a play':'Defense · call a front'}</span><span class="lab" style="color:var(--mu)">${g.ot?'OT':'Q'+g.q} · ${dn} &amp; ${ds}</span></div>${gate||`${uo?gdTempoBar(g):''}<div class="calls ${uo?'o3':''}">${calls}</div>`}
+    body=`${mmBanner(g)}${tick}${RT.cue}${UI.drv?gdDriveRow(UI.drv):''}${flRtVis(RT,gdVision(g))}${gdInfoCard(g)}
+    <div class="pbh"><span class="lab">${gate?'Big Moments':uo?'Offense · call a play':'Defense · call a front'}</span><span class="lab" style="color:var(--mu)">${g.ot?'OT':'Q'+g.q} · ${dn} &amp; ${ds}</span></div>${gate||`${uo?gdTempoBar(g):''}<div class="calls ${uo?'o3':''} ${RT.jit?'fl-jit':''}">${calls}</div>`}
     ${mmTools(g)}
     ${gdDrives(g)}${gdDet('pbp','Play by play',`<div class="log">${g.log.slice(0,24).map(l=>`<div><em>${l.q} ${l.t}</em><span>${l.tx}</span></div>`).join('')}</div>`)}${gdOpts()}`}
   const intro=UI.intro&&!g.over?gdIntro(g,recs()):'',g3=g3Field(g); // 3D field host, or '' for the flat one (98-g3-1-core.js)
@@ -3818,6 +3849,24 @@ function flInfo(g){const u=S.u,op=oth(g,u),out=[];flFill(g);const cu=g.cmp[u],co
   else if(Math.abs(cu)>=15||Math.abs(co)>=15)out.push(['flame','Composure',`${ab(u)} ${flWord(cu).toLowerCase()} · ${ab(op)} ${flWord(co).toLowerCase()}. Big plays, turnovers and fourth downs swing it${g.cn>0?'; the crowd leans on the visitors':''}.`]);
   return out}
 
+/* ===== 2b. road rattle on the play-call screen =====
+   Your team rattled (composure -40 or worse) in a hostile road stadium: the "Coach likes" badge drops out on
+   some snaps, the coach-vision glance blurs and the play cards shake for 600 ms after each snap. A good snap
+   brings a "Settle down" cue. Home games and neutral sites (g.cn 0) never rattle. State is UI-only. */
+const flReduced=()=>{try{return !!(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}};
+const flSnapN=g=>g.bx[g.h].pl+g.bx[g.a].pl+(g.bx[g.h].pen||0)+(g.bx[g.a].pen||0);
+function flRattle(g){const u=S.u,R0={on:0,hide:0,blur:0,jit:0,cue:''};if(!g||g.over||!hasU(g))return R0;flFill(g);
+  const road=g.h!==u&&(g.cn||0)>0,c=g.cmp[u]||0,n=flSnapN(g),sd=UI.flSd&&UI.flSd.g===g&&UI.flSd.n===n;
+  const cue=sd&&road?`<div class="fl-settle" role="status"><b>Settle down</b><span>${esc(UI.flSd.tx)}</span></div>`:'';
+  if(!road||c>-40)return{...R0,cue};
+  const sev=cl((-c-40)/40,0,1),hide=gdH(n+1,g.h*131+g.a*7+(S.yr||0))<.35+.4*sev,jit=UI.flJit!==n&&!flReduced();UI.flJit=n;
+  return{on:1,hide:hide?1:0,blur:1,jit:jit?1:0,cue}}
+const flRtVis=(R,h)=>R.blur?h.replace('class="cvis"','class="cvis fl-blur"'):h;
+// a good snap for your side while you are rattled on the road earns a "Settle down" cue on the next screen
+on('play',(g,x)=>{try{if(!S||!hasU(g)||g.h===S.u||!(g.cn>0)||!g.cmp||g.cmp[S.u]>-25)return;const u=S.u,tx=x.tx||'';
+  const good=x.o===u?/TOUCHDOWN|First down|is GOOD/.test(tx)||(x.y||0)>=8:/INTERCEPT|picked off|fumbles|sacked|Turnover on downs|no good/.test(tx)||(PL[x.oc]&&x.y!=null&&x.y<=0&&x.down>=3);
+  if(good){const n=flSnapN(g),L=x.o===u?['That is the one you needed. Breathe and run it again.','Good snap. Slow the heartbeat and take the next one.','The noise drops a notch. Stay on schedule.']:['Big stop. Let the crowd stew on that.','That quiets them. Reset and line up.','Exhale. One stop at a time.'];UI.flSd={g,n,tx:L[n%3]}}}catch(e){}});
+
 /* ===== 3. one swipeable weekly recap ===== */
 function flGradeWeek(){const F=S.fl;if(!F)return null;if(F.gw&&F.gw.v&&F.gw.wk===S.wkey&&F.gw.sid===S.u)return F.gw.d||[];
   let v;try{v=gradeSnap(S.u)}catch(e){return null}
@@ -3853,10 +3902,81 @@ function flShowFoot(sh,label){const n=sh.steps.length;
   return `<div class="shft fl-ft">${sh.step>0?`<button class="btn fl-prev" data-a="shprev" aria-label="Previous">${ico('chev',22)}</button>`:''}<button class="btn pri go" data-a="shnext">${label} ${ico('chev',20)}</button></div>${n>1?`<div class="fl-hint lab">${sh.step+1} of ${n} · swipe or tap</div>`:''}`}
 const flShowDir=sh=>{const d=sh.dir||0;sh.dir=0;return d<0?'fl-back':d>0?'fl-fwd':''};
 // Hub: once the recap has shown this week's recruiting movement, the hub card shrinks to one line.
-function flHubRecruit(){const full=recruitHubCard();try{flGradeWeek()}catch(e){}
+function flHubRecruit(){let mv='';try{mv=flMvCard()}catch(e){}return flHubRecruit0()+mv}
+function flHubRecruit0(){const full=recruitHubCard();try{flGradeWeek()}catch(e){}
   if(!full||UI.flRec!==S.wkey||/rhub hot/.test(full))return full;
   const n=flRecCount((S.rw&&S.rw.sum)||[]),bits=[];if(n.c)bits.push(n.c+' commit'+(n.c>1?'s':''));if(n.x)bits.push(n.x+' lost');if(n.m)bits.push(n.m+' mover'+(n.m>1?'s':''));
   return `<button class="card rhub fl-r1" data-a="tab" data-v="recruit"><span class="lab">${ico('recruit',15)} Recruiting</span><span class="grow">${bits.join(' · ')||'Quiet week'}</span>${ico('chev',16)}</button>`}
+
+/* ===== 3b. "Three moves": this week's three highest-value recruiting actions on the hub =====
+   Each move is one tap and runs the same recruiting functions the Recruit tab uses (boardAdd, doOffer,
+   doScout, doVisit, setPlan, boardDrop). Up to three moves a week; done ones stay on the card with their
+   result until the recruiting week turns. Hidden while the assistants recruit for you.
+   Saved state: S.fl.mv {w: recruiting week, d:[{k,t,r}] moves done this week}. */
+const FLMV_BASE=[0,46,53,59,66,73];
+const flMvOk=()=>!!(S&&S.rw&&!S.rw.auto&&S.pool&&S.coach&&(S.ph==='off'?isOffRec():recOpen()));
+const flStars=p=>'★'.repeat(p.st)+' '+p.p+' '+p.f+' '+p.l;
+// the best weekly contact (and a soft sell) the hours and the 12h plan cap allow; returns the plan or null
+function flMvPlan(p,hrs,sell,top){const cur=planCost(p),best=(top?['house']:[]).concat(['fam','dm','sm']);let ac=p.ac,sl=p.sl;
+  for(const c of best){if(p.ac&&RACT[c].g<=RACT[p.ac].g)break;const nc=RACT[c].h+(sl?RSELL[sl.t].h:0)+(p.sw?RCOST.sway:0);if(nc<=RCAP&&nc-cur<=hrs){ac=c;break}}
+  if(sell&&!sl){const kn=p.mo.slice(0,knownMo(p)).filter(k=>motOK(k,p)),k=kn[0]||pitches(p)[0],t=sell==='hard'&&p.sg>=1&&kn[0]?'hard':'soft',nc=(ac?RACT[ac].h:0)+RSELL[t].h+(p.sw?RCOST.sway:0);
+    if(k&&nc<=RCAP&&nc-cur<=hrs)sl={t,k}}
+  if(ac===p.ac&&sl===p.sl)return null;const nx={ac,sl};return{nx,cost:(ac?RACT[ac].h:0)+(sl?RSELL[sl.t].h:0)+(p.sw?RCOST.sway:0)-cur}}
+const flPlanTx=p=>[p.ac?RACT[p.ac].n:'',p.sl?RSELL[p.sl.t].n.toLowerCase()+' on '+GN[p.sl.k].toLowerCase():''].filter(Boolean).join(' + ')+` (${planCost(p)}h a week)`;
+// how well your weekly pitch keeps pace with the school that likes him most (1 = even)
+function flWin(p){const u=S.u;let rp=0;for(const id in p.ci)rp=Math.max(rp,fitMul(fitOf(+id,p)));rp*=7.25*rdiff().c*p.pc*(1+.22*Math.max(0,p.st-3));return rp?cl(12*rMult(p)/rp,0,3):3}
+function flMoves(){if(!flMvOk())return[];const u=S.u,W=S.rw,need=needMap(),vc=visitCtx(),ps=teamPrestige(u),hr=treg(T(u)),hrs=S.hrs,C=[];
+  const opp=vc.gm?T(oth(vc.gm,u)).n:'',ab=id=>T(id).n,tp=p=>p.tp?portalIn()<portalCap():true,offers=offersOut()<maxOffers(),room=spotsLeft()>0;
+  const fillV=cl(1.2+(T(u).pr-35)/62*1.9,1,3.2),worth=p=>p.st>fillV*1.035; // a signee only lifts the class rank above a depth signing
+  const val=p=>p.st*10*starGap(p)+(need[p.p]>0?12:0)+(fitOf(u,p)-60)*.3+(dbOK(p)?0:-25)+(p.rg===hr?5:0)-Math.max(0,p.st-ps-1)*14+(p.tp?4:0)-(posFull(p)?60:0);
+  for(const p of S.pool){if(p.sn&&!(p.b&&p.cm!==u))continue;const t=th(p),me=p.ui/t,rv=topRival(p),rvv=rv.v/t,r=p.b?myRank(p):0;
+    // drop: locked out, or locked in elsewhere, still taking a board spot (and maybe hours)
+    if(p.b&&(p.lo||(p.sn&&p.cm!==u))){C.push({k:'drop',p,v:14+planCost(p)*4+(boardN()>=BOARD_MAX-3?14:0),lab:'Drop '+flStars(p),why:p.lo?`He cut his list without you.${planCost(p)?` Frees ${planCost(p)}h a week and a board spot.`:' Frees a board spot.'}`:`Locked in with ${ab(p.cm)}. Clear the spot for someone you can win.`});continue}
+    if(p.sn||p.lo)continue;
+    // a long shot eating hours: the leader is far ahead
+    if(p.b&&planCost(p)>=4&&p.cm!==u&&rvv>.8&&me<rvv-.4)C.push({k:'drop',p,v:10+planCost(p)*3,lab:'Drop '+flStars(p),why:`${ab(rv.id)} are at ${Math.round(rvv*100)}% to your ${Math.round(me*100)}%. Put those ${planCost(p)}h a week somewhere winnable.`});
+    // visit a top-5 target at your home game (or a quiet campus visit on a bye)
+    if(p.b&&p.cm!==u&&!p.v&&p.vw!==W.w&&!visitErr(p)){const m=vc.m||1;C.push({k:'vis',p,v:(vc.bye?18:30*m)+p.st*6+(need[p.p]>0?8:0)+(r===1?6:r<=3?3:0)+val(p)*.15,lab:'Visit · '+flStars(p),
+      why:vc.gm?`Home game vs ${opp}${m>1?`, high stakes (${m.toFixed(2).replace(/0$/,'')}x)`:''}. He has you #${r} on his list.`:`${vc.lab}: a steady boost. You are #${r} on his list.`})}
+    // a verbal to you with a rival closing in, or a verbal elsewhere you are close enough to flip
+    if(p.b&&p.cm===u&&rv.id!=null&&rv.v>=.75*p.ui){const pl=flMvPlan(p,hrs,'soft',1);if(pl)C.push({k:'hold',p,pl,v:30+p.st*8+cl(rv.v/Math.max(1,p.ui),0,1.2)*20,lab:'Hold on to '+flStars(p),why:`He is your verbal, but ${ab(rv.id)} are at ${pct(rv.v,p)}% to your ${pct(p.ui,p)}%.`})}
+    // a safe verbal still on a big plan: ease off to social media and put the hours elsewhere
+    if(p.b&&p.cm===u&&planCost(p)>RACT.sm.h&&(rv.id==null||rv.v<.6*p.ui)){const fr=planCost(p)-RACT.sm.h;C.push({k:'ease',p,v:8+fr*2.5+(hrs<8?12:0),lab:'Ease off '+flStars(p),why:`Your verbal and nobody is close${rv.id!=null?` (${ab(rv.id)} at ${pct(rv.v,p)}%)`:''}. Social media keeps him warm and frees ${fr}h a week.`})}
+    if(p.b&&p.cm!=null&&p.cm!==u&&p.of&&me>=.7*rvv&&room&&!posFull(p)){const pl=flMvPlan(p,hrs,'hard',1);if(pl)C.push({k:'flip',p,pl,v:24+p.st*8+val(p)*.2,lab:'Flip '+flStars(p),why:`Verbal to ${ab(p.cm)}, but you are at ${pct(p.ui,p)}% to their ${pct(rv.v,p)}%. He can still change his mind.`})}
+    if(p.cm!=null)continue;
+    // a board target with no weekly plan (offer him too if needed)
+    if(p.b&&!planCost(p)&&room&&!posFull(p)&&(p.of||offers)){const pl=flMvPlan(p,hrs-(p.of?0:RCOST.offer),'soft',hrs>=30);if(pl)C.push({k:'push',p,pl,v:16+val(p)*.55+me*20-(rvv>me+.5?15:0),lab:'Work on '+flStars(p),why:`On your board with no weekly plan.${p.of?'':' Offer him and'} Start a steady pitch while you are at ${pct(p.ui,p)}%.`})}
+    // a possible gem at a need position: scout him
+    if(need[p.p]>0&&p.sc<(p.b?3:1)&&!p.tp&&hrs>=RCOST.scout&&(p.b||boardN()<BOARD_MAX)){const rr=rRange(p),hint=p.sc>=1?(rr[0]+rr[1])/2-(FLMV_BASE[p.st]+3.5):0;
+      if(p.st>=2&&(hint>=2||(p.sc===0&&p.st>=3&&(p.b||val(p)>30))))C.push({k:'scout',p,v:12+p.st*4+hint*3+(p.b?4:0),lab:'Scout · '+flStars(p),why:`You need ${need[p.p]} more at ${p.p}.${hint>=2?` His range (${rtxt(p)}) runs high for a ${p.st}-star.`:' Find out if he is better than his stars.'}`})}
+    // a new target at a need position: add, offer and start a plan in one go
+    if(!p.b&&boardN()<BOARD_MAX&&room&&offers&&tp(p)&&!posFull(p)&&(need[p.p]>0||spotsLeft()>4)&&rvv<.9&&hrs>=RCOST.offer+RACT.dm.h){const v=val(p);
+      const w=flWin(p);if(v>8&&w>=.7&&worth(p))C.push({k:'add',p,v:14+v*.45+cl(w-1,-.5,1)*14-rvv*20,lab:'Go after '+flStars(p),why:`${need[p.p]>0?`Fills a need at ${p.p}`:'Best fit left on the board'}${p.rg===hr?', home region':''}. ${rv.id!=null?`${ab(rv.id)} lead at ${Math.round(rvv*100)}%.`:'Nobody is on him yet.'}`})}}
+  // spread offers: early on, offer (and keep warm) a few winnable fits at need positions in one go
+  {const room2=spotsLeft()-S.pool.filter(p=>p.b&&p.of&&p.cm==null&&!p.lo).length;if(room2>3&&boardN()<BOARD_MAX-4&&offers&&hrs>=8){
+    const L=S.pool.filter(p=>!p.b&&p.cm==null&&!p.sn&&!p.lo&&!p.tp&&need[p.p]>0&&!posFull(p)&&worth(p)&&topRival(p).v/th(p)<.5).map(p=>[val(p)*cl(flWin(p),0,1.5),p]).filter(x=>x[0]>6).sort((a,b)=>b[0]-a[0]).slice(0,4).map(x=>x[1]);
+    if(L.length>=3)C.push({k:'offers',p:L[0],L,v:18+Math.min(room2,12)*1.6,lab:`Offer ${L.length} need fits`,why:`${L.map(p=>p.st+'★ '+p.p+' '+p.l).join(', ')}. Offers plus a weekly social media touch, ${L.length*2}h.`})}}
+  C.sort((a,b)=>b.v-a.v);const out=[],seen=new Set();for(const c of C){if(seen.has(c.p.i))continue;seen.add(c.p.i);c.key=c.k+':'+c.p.i;out.push(c);if(out.length>=6)break}return out}
+// do one move; returns the toast text ('' = could not be done)
+function flMvDo(c){const p=c.p,nm=p.f+' '+p.l;let e='';
+  switch(c.k){
+    case'drop':{const h=planCost(p)+(p.vw===S.rw.w?RCOST.visit:0);boardDrop(p);return `Dropped ${nm}.${h?` ${h}h back this week.`:''}`}
+    case'offers':{let n=0;const ids=String(c.L.map(x=>x.i));for(const q of c.L){if(boardAdd(q)||doOffer(q))continue;setContact(q,'sm');n++}return n?`${n} scholarship offer${n>1?'s':''} out: ${c.L.slice(0,n).map(q=>q.l).join(', ')}.`:''}
+    case'ease':{const fr=planCost(p)-RACT.sm.h;e=setPlan(p,{ac:'sm',sl:0,sw:0});return e?'':`${nm}: social media only. ${fr}h a week freed.`}
+    case'vis':e=doVisit(p);return e?'':`Visit booked: ${nm} will be ${visitCtx().gm?'at the game':'on campus'} this week.`;
+    case'hold':case'flip':case'push':{if(!p.of){e=doOffer(p);if(e)return ''}const pl=flMvPlan(p,S.hrs,c.k==='flip'?'hard':'soft',c.k==='hold'||c.k==='flip'||S.hrs>=30);if(pl){e=setPlan(p,pl.nx);if(e)return ''}return `${nm}: ${flPlanTx(p)}.`}
+    case'scout':{if(!p.b){e=boardAdd(p);if(e)return ''}e=doScout(p);if(e)return '';return p.sc>=3?(p.gb>0?`Full report: ${nm} is a gem!`:p.gb<0?`Full report: ${nm} is a bust risk.`:`Full report: ${nm} is as advertised.`):`Scouting report on ${nm}: rated ${rtxt(p)}.`}
+    case'add':{e=boardAdd(p)||doOffer(p);if(e)return '';const pl=flMvPlan(p,S.hrs,'soft',S.hrs>=30);if(pl)setPlan(p,pl.nx);return `${nm} added and offered. ${flPlanTx(p)}.`}}
+  return ''}
+function flMvState(){const F=S.fl||(S.fl={});if(!F.mv||F.mv.w!==S.rw.w||F.mv.u!==S.u)F.mv={w:S.rw.w,u:S.u,d:[]};return F.mv}
+// the card's rows: moves already done this week, then the best fresh ones, three in all
+function flMvRows(){if(!flMvOk())return[];const M=flMvState(),done=M.d.map(x=>({...x,done:1}));if(done.length>=3)return done;
+  const ids=new Set(M.d.map(x=>+x.k.split(':')[1]));return done.concat(flMoves().filter(c=>!ids.has(c.p.i)).slice(0,3-done.length))}
+function flMvAct(key){if(!flMvOk())return '';const M=flMvState();if(M.d.length>=3||M.d.some(x=>x.k===key))return '';
+  const c=flMoves().find(x=>x.key===key);if(!c)return 'That move is no longer available.';const r=flMvDo(c);if(!r)return 'That move could not be done right now.';
+  M.d.push({k:key,t:c.lab,r});return r.split(/(?<=[.!]) (?=[A-Z0-9])/)[0]} // the card keeps the full line; the toast keeps its first sentence
+function flMvCard(){const rows=flMvRows();if(!rows.length)return '';const n=rows.filter(x=>x.done).length;
+  return `<div class="card fl-3m"><div class="fl-3h"><span class="lab">${ico('recruit',15)} Three moves this week</span><span class="lab fl-3n">${n?n+' of 3 done · ':''}${S.hrs}h free</span></div>${rows.map((c,i)=>`<div class="fl-mv ${c.done?'done':''}"><span class="fl-mi">${c.done?'✓':i+1}</span><div class="grow"><b>${esc(c.lab||c.t)}</b><span>${esc(c.done?c.r:c.why)}</span></div>${c.done?'':`<button class="btn sm pri" data-a="fl3m" data-v="${esc(c.key)}">Do it</button>`}</div>`).join('')}</div>`}
 
 /* ===== 4. settings ===== */
 function flSetOpts(){const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;
@@ -3864,6 +3984,7 @@ function flSetOpts(){const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'o
 
 /* ===== actions, swipe ===== */
 function flAct(a,v){const sh=UI.show;
+  if(a==='fl3m'){const r=flMvAct(String(v||''));UI.flMvMsg=r;if(r){save();render();toast(r)}return true}
   if(a==='shprev'){if(sh&&sh.step>0){sh.step--;sh.fast=1;sh.t0=0;sh.dir=-1;render()}return true}
   if(a==='shswn'){if(sh){sh.fast=1;act('shnext')}return true}
   if(a==='shnext'&&sh&&sh.steps){const run=sh.steps[sh.step]==='t25'&&!sh.fast&&(Date.now()-sh.t0)/1000<gdT25Delay(1)+.6;if(!run)sh.dir=1}
@@ -3881,7 +4002,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
   // a swipe must not also count as a tap on whatever was under the finger
   document.addEventListener('click',e=>{if(Date.now()<flSwT&&e.target&&e.target.closest&&e.target.closest('.show')){flSwT=0;e.stopPropagation();e.preventDefault()}},true)}
 
-onUpgrade(S=>{const F=S.fl||(S.fl={});F.xp0??=(S.coach&&S.coach.xp)||0;
+onUpgrade(S=>{const F=S.fl||(S.fl={});F.xp0??=(S.coach&&S.coach.xp)||0;F.mv??=null;
   if(!F.gw){let v=null;try{v=gradeSnap(S.u)}catch(e){}F.gw={wk:S.wkey||0,sid:S.u,v,d:[]}}
   if(S.live&&S.live.bx&&S.live.s&&!S.live.cmp){const g=S.live;g.cmp={[g.h]:0,[g.a]:0}}});
 /* ---------- big moments + sim to quarter / half (backlog #1) ----------
@@ -3941,6 +4062,158 @@ const MMCSS=`.tools.t5,.tools.t4{grid-template-columns:repeat(6,minmax(0,1fr))}.
 @keyframes mmIn{from{opacity:0;transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.mm-ban{animation:none}}`;
 if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=MMCSS;document.head.appendChild(st)}
+/* ---------- the booth: two-voice text commentary for the user's games (backlog #5) ----------
+   A play-by-play voice calls the snap, an analyst adds colour. Lines come from original templates fed by the
+   game's context: the rivalry series (rivalryRec), win streaks, the award watch (S.aw.wl), school records within
+   reach (S.rec), composure swings (g.cmp), weather changes (g.wx), official visitors in the stands (visitors()),
+   rankings and the scoreboard. Listens on emit('play'); writes g.booth; gdGameView shows boothStrip(g) under the
+   ticker. Text is stored raw and escaped with esc() when rendered.
+     g.booth  {l:[entry] newest first (8 kept), u:[template ids used this game], n:snaps heard, q,w,c:{id:cmp},
+               f:{flags fired this game}, lead}      entry {p,a,ids:[...],x:context?,n:snap}
+     S.bth    {y:season, r:[last 40 template ids, any game], c:{id:uses this season}}
+   A template is never reused inside a game (the per-game list plus the 40-id ring) and a line can only come back
+   a few times a season (BTH_CAP for plain lines, BTH_CAPX for context lines; hard for the analyst, soft for play-by-play calls of real plays). emit('booth',g,entry) after each line. */
+const BTH_CAP=8,BTH_CAPX=4,BTH_RING=40;
+// who did what, from the engine's play text
+function bthWho(tx){const m=/^(?:INTERCEPTED! )?([A-Z][\w'\-]+(?: [A-Z][\w'\-]+)?)(?:'s|\s)/.exec(tx||''),t=/(?:caught by|finds|hits|picked off by|pass (?:deep )?for) ([A-Z][\w'\-]+ [A-Z][\w'\-]+)/.exec(tx||'');
+  const a=m&&!/^(INTERCEPTED|Punt|False|Hurry|Halftime|Tied|Final)$/.test(m[1])?m[1]:'',b=t?t[1]:'';return{a:a==='Walk-on'?'':a,b:b==='Walk-on'?'':b}}
+function bthStreak(id){const L=[];for(const g of allGames())if(g.hs!=null&&(g.h===id||g.a===id))L.push(winner(g)===id);let n=0;const w=L.length?L[L.length-1]:null;for(let i=L.length-1;i>=0&&L[i]===w;i--)n++;return{w,n}}
+// context that does not change during the game (cached per game object, never saved)
+const bthCx=new WeakMap();
+function bthStory(g){let c=bthCx.get(g);if(c)return c;const u=S.u,op=oth(g,u),tu=T(u),to=T(op);c={u,op,un:tu.n,on:to.n,home:g.h===u};
+  try{if(tu.riv===op){const r=rivalryRec(u,op);c.tr=tu.tr||'';if(r&&r.m.length){const me=u===r.a?r.wa:r.wb,them=u===r.a?r.wb:r.wa,s=rvStreak(r);c.rv={me,them,n:me+them,hold:T(s.id).n,sn:s.n,mine:s.id===u}}}}catch(e){}
+  try{c.su=bthStreak(u);c.so=bthStreak(op)}catch(e){c.su=c.so={n:0}}
+  c.ru=(S.rk&&S.rk[u])||99;c.ro=(S.rk&&S.rk[op])||99;
+  try{c.aw=((S.aw&&S.aw.wl)||[]).filter(x=>x.t===u||x.t===op).map(x=>({n:x.n,r:x.r,p:x.p,t:x.t,mine:x.t===u}))}catch(e){c.aw=[]}
+  try{if(c.home&&S.ph==='reg'&&S.rw&&typeof visitors==='function'){const v=visitors().slice().sort((a,b)=>b.st-a.st);if(v.length)c.vis={n:v.length,top:v[0].f+' '+v[0].l,st:v[0].st,p:v[0].p}}}catch(e){}
+  bthCx.set(g,c);return c}
+// your players' season totals plus today, against the school's season record book
+const BTH_REC={py:['passing yards',250,'yards'],ry:['rushing yards',120,'yards'],cy:['receiving yards',120,'yards'],pt:['touchdown passes',3,'touchdowns'],sk:['sacks',2,'sacks']};
+function bthRecords(g){const R0=(S.rec&&S.rec[S.u])||{},out=[];for(const id in g.ps){const p=S.ros&&S.ros.find(x=>x.i==id);if(!p)continue;const gp=g.ps[id];
+  for(const k in BTH_REC){if(!gp[k])continue;const r=R0[k],tot=(p.s&&p.s[k]||0)+gp[k],nm=p.f+' '+p.l;
+    if(r&&r.v>0){const d=r.v-tot;if(d<0)out.push({k:'brk'+k,nm,what:BTH_REC[k][0],v:tot,old:r.v,by:r.n,y:r.y});else if(d<=BTH_REC[k][1])out.push({k:'near'+k,nm,what:BTH_REC[k][0],d,unit:BTH_REC[k][2],old:r.v,by:r.n,y:r.y})}
+    const mile={ry:100,cy:100,py:300,pt:3,sk:2}[k];if(gp[k]>=mile)out.push({k:'mile'+k+id,nm,what:BTH_REC[k][0],v:gp[k]})}}
+  return out}
+const bthScore=g=>{const u=S.u,op=oth(g,u),a=g.s[u],b=g.s[op];return a===b?`tied at ${a}`:`${T(a>b?u:op).n} ${Math.max(a,b)}-${Math.min(a,b)}`};
+const bthPlural=(n,w)=>n+' '+w+(n===1?'':'s');
+const bthOrd=n=>n+(['th','st','nd','rd'][(n%100>10&&n%100<14)?0:n%10<4?n%10:0]||'th');
+
+/* ----- templates: [id, context?, fn(c) -> text or '' when the context is missing] ----- */
+const BTH={
+  // play-by-play calls by event
+  td:[['td1',1,c=>`Touchdown, ${c.of}! ${c.a?c.a+' finishes it.':'They punch it in.'} ${c.score}.`],['td2',1,c=>`${c.a||c.of} into the end zone! ${c.score}.`],['td3',1,c=>c.b?`${c.a} to ${c.b}, touchdown!`:''],['td4',0,()=>`He is in! Six points and the sideline empties to meet him.`],
+    ['td5',1,c=>`${c.of} cash it in. ${c.score}.`],['td6',1,c=>c.a?`${c.a} will not be denied. Touchdown.`:''],['td7',0,()=>`Into the paint, and that drive ends the right way.`],['td8',1,c=>`Score! ${c.of} turn the drive into seven.`],['td9',1,c=>c.b?`${c.b} hauls it in for the score!`:''],
+    ['td10',0,()=>`Touchdown. The band strikes up and the stands are on their feet.`],['td11',1,c=>`${c.of} find the end zone again. ${c.score}.`],['td12',1,c=>c.y>=20?`${c.y} yards to the house! ${c.of} score.`:''],['td13',0,()=>`That is a touchdown, and it was never really in doubt.`],['td14',1,c=>`Six for ${c.of}. ${c.score}.`]],
+  pick6:[['p61',1,c=>`Picked off and taken all the way back! ${c.df} score on defense.`],['p62',1,c=>c.b?`${c.b} jumps the route and he is gone! Pick six.`:''],['p63',0,()=>`Interception, and nobody is catching him. Defensive touchdown!`]],
+  int:[['in1',1,c=>c.b?`Intercepted! ${c.b} steps in front of it.`:''],['in2',1,c=>`Turnover! ${c.df} come up with the pick.`],['in3',0,()=>`Picked off. That ball hung up there far too long.`],['in4',1,c=>c.a?`${c.a} forces it, and it is intercepted.`:''],['in5',0,()=>`Interception! The defense takes it away.`],['in6',1,c=>`${c.df} take the ball away through the air.`],['in7',0,()=>`Thrown right to the defender. Turnover.`]],
+  fum:[['fu1',1,c=>c.a?`${c.a} puts it on the ground, and ${c.df} recover!`:''],['fu2',0,()=>`Fumble! The ball squirts loose and the defense falls on it.`],['fu3',1,c=>`Ball is out! ${c.df} take over.`],['fu4',0,()=>`Stripped! A pile, and the defense comes up with it.`],['fu5',1,c=>`${c.of} cough it up.`]],
+  downs:[['dn1',1,c=>`Stopped short! ${c.df} take it over on downs.`],['dn2',0,()=>`They went for it and came up empty. Turnover on downs.`],['dn3',1,c=>`${c.df} hold! The gamble does not pay off.`],['dn4',0,()=>`Fourth down, and the defense wins the snap.`]],
+  fgg:[['fg1',1,c=>`${c.of} take the three points. ${c.score}.`],['fg2',0,()=>`The kick is up, and it is good.`],['fg3',0,()=>`Right down the middle. Three points.`],['fg4',1,c=>`Field goal ${c.of}. ${c.score}.`],['fg5',0,()=>`Plenty of leg on that one. Good.`],['fg6',1,c=>`Three more for ${c.of}.`],['fg7',0,()=>`Split the uprights.`]],
+  fgm:[['fm1',0,()=>`The kick is no good!`],['fm2',1,c=>`Wide! ${c.of} come away with nothing.`],['fm3',0,()=>`Off the upright and out. No good.`],['fm4',1,c=>`${c.df} dodge one there. The kick misses.`]],
+  saf:[['sf1',1,c=>`Safety! ${c.df} pick up two.`],['sf2',0,()=>`Taken down in the end zone. That is a safety.`]],
+  sack:[['sk1',1,c=>c.a?`${c.a} is buried for a loss.`:''],['sk2',1,c=>`${c.df} get home! Sack.`],['sk3',0,()=>`Nowhere to throw, and he goes down.`],['sk4',0,()=>`The pocket collapses. Sacked.`],['sk5',1,c=>`Pressure up the middle, and ${c.df} drop him.`],['sk6',0,()=>`Sack! The quarterback never had a chance.`],['sk7',1,c=>c.y?`Sacked, back ${-c.y}.`:''],['sk8',0,()=>`Brought down from behind.`]],
+  big:[['bg1',1,c=>c.a?`${c.a} breaks loose! ${c.y} yards.`:''],['bg2',1,c=>c.b?`${c.b} gets behind them for ${c.y}!`:''],['bg3',0,c=>`Big play! A ${c.y}-yard gain.`],['bg4',1,c=>`${c.of} rip off ${c.y} yards in one snap.`],['bg5',0,()=>`Wide open field, and he takes it a long way.`],['bg6',1,c=>c.a?`Look at ${c.a} go!`:''],
+    ['bg7',0,c=>`${c.y} yards on that one. The defense lost him.`],['bg8',1,c=>`Chunk play for ${c.of}.`],['bg9',0,()=>`Explosive play! The crowd comes alive.`],['bg10',1,c=>c.b?`${c.a||'The quarterback'} finds ${c.b} in space.`:''],['bg11',0,c=>`Gone for ${c.y}.`],['bg12',1,c=>`${c.of} flip the field with one throw.`]],
+  fd4:[['f41',1,c=>`They go for it on fourth, and ${c.of} get it!`],['f42',0,()=>`Fourth-down gamble, and it pays off. First down.`],['f43',1,c=>c.a?`${c.a} moves the sticks on fourth down!`:''],['f44',0,()=>`Converted! The offense stays on the field.`]],
+  stop:[['st1',1,c=>c.a?`${c.a} is met in the backfield.`:''],['st2',0,()=>`Stuffed. No room at all.`],['st3',1,c=>`${c.df} win the line of scrimmage.`],['st4',0,()=>`Big stop on a money down.`],['st5',0,()=>`Nothing doing. Stopped cold.`]],
+  gain:[['gn1',1,c=>c.a?`${c.a} picks up ${c.y}.`:''],['gn2',0,c=>`Gain of ${c.y}, and the chains move.`],['gn3',1,c=>c.b?`${c.b} with the grab for ${c.y}.`:''],['gn4',0,()=>`Steady stuff. Moving the chains.`],['gn5',1,c=>`${c.of} keep it moving.`],['gn6',0,()=>`First down. Nicely blocked.`],['gn7',1,c=>c.a?`${c.a} slips a tackle and keeps going.`:''],['gn8',0,c=>`${c.y} yards and a fresh set of downs.`]],
+  inc:[['ic1',0,()=>`Incomplete. A step too far.`],['ic2',1,c=>c.b?`Off the fingertips of ${c.b}.`:''],['ic3',0,()=>`Broken up at the last moment.`],['ic4',0,()=>`Thrown away. Live to play another down.`]],
+  // story openers and transitions (play-by-play)
+  open:[['op1',1,c=>`${c.on} and ${c.un}, and we are under way${c.wxw?`, ${c.wxw}`:''}.`],['op2',1,c=>`Kickoff is in the air, ${c.home?`here at the home of ${c.un}`:`${c.un} on the road at ${c.on}`}.`],['op3',1,c=>`Welcome in. ${c.un} against ${c.on}, and the stands are full.`],['op4',1,c=>`${c.t}°, wind at ${c.wind}, and the ball is in the air.`]],
+  qtr:[['q1',1,c=>`Into the ${c.qn} quarter. ${c.score}.`],['q2',1,c=>`Start of the ${c.qn}, ${c.score}.`],['q3',1,c=>`${c.qn} quarter under way. ${c.score}.`],['q4',1,c=>`We turn to the ${c.qn}. ${c.score}.`]],
+  half:[['h1',1,c=>`That will do it for the first half. ${c.score}.`],['h2',1,c=>`Halftime here. ${c.score}.`],['h3',1,c=>`The bands take the field. At the break it is ${c.score}.`]],
+  late:[['l1',1,c=>`Under five to go and it is ${c.score}. Nobody is sitting down.`],['l2',1,c=>`Crunch time. ${c.score}, with the clock running.`],['l3',1,c=>`One score game, ${c.score}, and this is where seasons turn.`]],
+  lead:[['ld1',1,c=>`And ${c.of} have the lead! ${c.score}.`],['ld2',1,c=>`Lead change! ${c.of} in front now.`],['ld3',1,c=>`${c.of} go ahead, ${c.score}.`]],
+  // analyst: context lines
+  xrv:[['rv1',1,c=>c.rv?`${c.rv.n} meetings in the record book. ${c.un} are ${c.rv.me}-${c.rv.them} in this series.`:''],['rv2',1,c=>c.rv&&c.rv.sn>1?`${c.rv.hold} have won the last ${c.rv.sn}. ${c.rv.mine?'The other side is sick of hearing about it.':'You can feel how badly this sideline wants to end that.'}`:''],
+    ['rv3',1,c=>c.tr?`The ${c.tr} is on the line, and both benches know exactly where it sits right now.`:''],['rv4',1,c=>c.rv?`Rivalry week throws the records out. ${c.rv.mine?c.un+' hold the bragging rights':c.on+' hold the bragging rights'} for now.`:''],['rv5',1,c=>c.tr&&c.lead?`${c.lead} have one hand on the ${c.tr}.`:'']],
+  xst:[['ss1',1,c=>c.su&&c.su.n>=3?`${c.un} come in having ${c.su.w?'won':'lost'} ${c.su.n} straight.${c.su.w?' Confidence is a real thing.':' They need this one.'}`:''],['ss2',1,c=>c.so&&c.so.n>=3?`${c.on} have ${c.so.w?'won':'dropped'} ${c.so.n} in a row coming in.`:''],
+    ['ss3',1,c=>c.su&&c.su.w&&c.su.n>=2?`Win streak on the line for ${c.un}: ${c.su.n} and counting.`:''],['ss4',1,c=>c.so&&c.so.w===false&&c.so.n>=2?`${c.on} are trying to stop a ${c.so.n}-game skid.`:'']],
+  xrk:[['rk1',1,c=>c.ru<=25&&c.ro<=25?`Ranked against ranked: number ${c.ru} ${c.un} and number ${c.ro} ${c.on}. Voters are watching.`:''],['rk2',1,c=>c.ru<=25&&c.ro>25?`${c.un} carry the number ${c.ru} next to their name. ${c.on} would love to take it.`:''],['rk3',1,c=>c.ro<=25&&c.ru>25?`${c.on} are ranked ${c.ro}. A win here puts ${c.un} on the map.`:'']],
+  xaw:[['aw1',1,c=>c.awp?`${c.awp.n} comes in ${bthOrd(c.awp.r)} on the ${awardName('top')} watch.`:''],['aw2',1,c=>c.awp?`Keep an eye on ${c.awp.n}. That is a ${awardName('top')} candidate${c.awp.mine?' on your sideline':' across the field'}.`:''],['aw3',1,c=>c.awp?`Voters are paying attention to ${c.awp.n} this week.`:'']],
+  xaw2:[['aw4',1,c=>c.awa?`That is why ${c.awa} is on the ${awardName('top')} watch list.`:''],['aw5',1,c=>c.awa?`${c.awa} with another play for the highlight reel. The award race just got louder.`:''],['aw6',1,c=>c.awa?`Write that one down for ${c.awa}'s ${awardName('top')} case.`:'']],
+  xvis:[['vi1',1,c=>c.vis?`${bthPlural(c.vis.n,'recruit')} on official visits up in the stands, ${c.vis.st}-star ${c.vis.p} ${c.vis.top} among them.`:''],['vi2',1,c=>c.vis?`${c.vis.top} is watching this one from the stands. That play will stick with him.`:''],
+    ['vi3',1,c=>c.vis?`You could not script that better with ${c.vis.top} in the building.`:''],['vi4',1,c=>c.vis?`The recruits on the visit are on their feet. ${c.un} could not ask for more.`:'']],
+  xwx:[['wx1',1,c=>c.wxn?`${c.wxn} Ball security just became the whole game.`:''],['wx2',1,c=>c.wxn?`${c.wxn} Watch the kickers and the deep balls now.`:''],['wx3',1,c=>c.wxn?`${c.wxn} That changes how both coaches call it.`:'']],
+  xcmp:[['cp1',1,c=>c.cmt&&c.cmd<0?`${c.cmt} look rattled. Flags, drops, hurried throws. ${c.cmh?'The crowd smells it.':'They need a simple play to settle in.'}`:''],['cp2',1,c=>c.cmt&&c.cmd<0?`Body language on the ${c.cmt} sideline is not good right now.`:''],
+    ['cp3',1,c=>c.cmt&&c.cmd>0?`${c.cmt} are rolling. Everything is a step quicker.`:''],['cp4',1,c=>c.cmt&&c.cmd>0?`That is a confident football team. ${c.cmt} are playing fast and loose.`:''],['cp5',1,c=>c.cmt&&c.cmd===0?`${c.cmt} have settled down. That is good coaching.`:'']],
+  xrec:[['rc1',1,c=>c.rec&&c.rec.d!=null?`${c.rec.nm} is ${c.rec.d} ${c.rec.unit} off the school record for ${c.rec.what} in a season, ${c.rec.old} by ${c.rec.by}.`:''],['rc2',1,c=>c.rec&&c.rec.d!=null?`Record watch: ${c.rec.nm} is closing in on ${c.rec.by}'s mark from ${c.rec.y}.`:''],
+    ['rc3',1,c=>c.rec&&c.rec.old&&c.rec.d==null?`That does it! ${c.rec.nm} breaks the school season record for ${c.rec.what}. ${c.rec.v} and counting.`:''],['rc4',1,c=>c.rec&&!c.rec.old?`${c.rec.nm} is up to ${c.rec.v} ${c.rec.what} today.`:''],['rc5',1,c=>c.rec&&!c.rec.old?`${c.rec.v} ${c.rec.what} for ${c.rec.nm} already. What a day.`:'']],
+  xsc:[['sc1',1,c=>c.diff>=17?`${c.lead} are in complete control. ${c.score}.`:''],['sc2',1,c=>c.diff>0&&c.diff<=8?`One possession separates them. ${c.score}.`:''],['sc3',1,c=>c.diff===0?`Dead even. Neither side can shake the other.`:''],['sc4',1,c=>c.diff>=9&&c.diff<17?`${c.trail} need a stop and a score, in that order.`:''],
+    ['sc5',1,c=>c.ry!=null?`${c.un} have ${c.ry} yards on the ground so far.`:''],['sc6',1,c=>c.py!=null?`${c.un} are up to ${c.py} through the air today.`:''],['sc7',1,c=>c.top?`${c.top}`:''],['sc8',1,c=>c.diff>=9?`${c.trail} are running out of time to make this a game.`:'']],
+  // analyst: plain colour by event
+  ytd:[['yt1',0,()=>`Great design there. They got a hat on a hat and he walked in.`],['yt2',0,()=>`You live with the result when the execution is that clean.`],['yt3',0,()=>`That drive was all about winning first down.`],['yt4',0,()=>`The safety bit on the fake and it was over.`],['yt5',0,()=>`Patience. They took what the defense gave them all the way down.`],['yt6',0,()=>`Red zone offense is about trust, and they trusted it.`],['yt7',0,()=>`The line got movement and the back did the rest.`],['yt8',0,()=>`Momentum is a real thing on a day like this.`],['yt9',0,()=>`Tip your cap. Nobody is covering that.`]],
+  yto:[['yo1',0,()=>`Ball security. You cannot give a good team extra chances.`],['yo2',0,()=>`He stared it down the whole way.`],['yo3',0,()=>`Turnovers decide games, and that is a big one.`],['yo4',0,()=>`The defense was due. They had been knocking on the door.`],['yo5',0,()=>`Those are the plays coaches lose sleep over.`],['yo6',0,()=>`Great anticipation by the defender.`]],
+  ybig:[['yb1',0,()=>`One missed tackle and the whole field opens up.`],['yb2',0,()=>`That is a coverage bust if I have ever seen one.`],['yb3',0,()=>`Speed kills. Nobody had the angle.`],['yb4',0,()=>`They have been setting that up all day.`],['yb5',0,()=>`You cannot let him get to the second level.`],['yb6',0,()=>`Perfect call against that look.`],['yb7',0,()=>`The play-action froze the linebackers.`]],
+  ydef:[['yd1',0,()=>`The front won that rep cleanly.`],['yd2',0,()=>`Get-off on the snap. Beat the tackle before he set.`],['yd3',0,()=>`That is how you get off the field.`],['yd4',0,()=>`Coverage was sticky, so the rush had time.`],['yd5',0,()=>`The defensive coordinator dialled up the right one there.`],['yd6',0,()=>`Big-time effort play.`]],
+  ykick:[['yk1',0,()=>`Points are points. You take them on the road.`],['yk2',0,()=>`Frustrating to stall out, but you come away with something.`],['yk3',0,()=>`Kickers win and lose games. Ask anybody.`],['yk4',0,()=>`They will want that drive back.`]],
+  yfill:[['yf1',0,()=>`Nice, steady football.`],['yf2',0,()=>`They are staying ahead of the chains.`],['yf3',0,()=>`Good tempo. The defense is on its heels.`],['yf4',0,()=>`They keep running at the same spot, and it keeps working.`],['yf5',0,()=>`Small gains add up.`],['yf6',0,()=>`That is winning the little battles.`]]};
+const BTH_X=new Set();for(const k in BTH)for(const t of BTH[k])if(t[1])BTH_X.add(t[0]);
+const BTH_ID=new Set();for(const k in BTH)for(const t of BTH[k]){if(BTH_ID.has(t[0]))throw new Error('booth id '+t[0]);BTH_ID.add(t[0])}
+
+/* ----- engine ----- */
+function bthSeason(){const B=S.bth||(S.bth={y:S.yr,r:[],c:{}});if(B.y!==S.yr){B.y=S.yr;B.c={}}return B}
+function bthFill(g){if(!g.booth){const u=S.u;g.booth={l:[],u:[],n:0,q:g.q,w:(g.wx&&g.wx.now)||0,c:{[g.h]:(g.cmp&&g.cmp[g.h])||0,[g.a]:(g.cmp&&g.cmp[g.a])||0},f:{},lead:Math.sign(g.s[u]-g.s[oth(g,u)])}}return g.booth}
+// pick an unused template from the pools (in order of preference); '' when none fits
+// The season cap is hard for analyst lines; a play-by-play call of a real event (soft) may go over it, least-used
+// first, so the booth never falls silent late in the season. Nothing ever repeats inside a game or the ring.
+function bthPick(g,pools,c,salt,soft){const b=g.booth,B=bthSeason(),used=new Set(b.u),ring=new Set(B.r),h=gdH(b.n*7+salt,g.h*31+g.a+(S.yr||0)*3);
+  for(const k of pools){const P=BTH[k];if(!P)continue;const ok=[],over=[];for(const t of P){if(used.has(t[0])||ring.has(t[0]))continue;const cap=(B.c[t[0]]||0)>=(t[1]?BTH_CAPX:BTH_CAP);if(cap&&!soft)continue;let s='';try{s=t[2](c)||''}catch(e){s=''}if(s)(cap?over:ok).push([t[0],s,B.c[t[0]]||0])}
+    if(ok.length)return ok[Math.floor(h*ok.length)];
+    if(over.length){over.sort((a,b)=>a[2]-b[2]);return over[0]}}
+  return null}
+function bthSay(g,pp,ap,c,n){const b=g.booth,B=bthSeason(),e={p:'',a:'',ids:[],x:0,n};
+  for(const [pools,v,salt] of [[pp,'p',1],[ap,'a',2]]){if(!pools)continue;const r=bthPick(g,pools,c,salt,v==='p'&&!/^(open|qtr|half|late|lead)$/.test(pools[0]));if(!r)continue;e[v]=r[1];e.ids.push(r[0]);b.u.push(r[0]);B.r.push(r[0]);B.c[r[0]]=(B.c[r[0]]||0)+1;if(BTH_X.has(r[0]))e.x++}
+  if(B.r.length>BTH_RING)B.r.splice(0,B.r.length-BTH_RING);
+  if(!e.ids.length)return null;b.l.unshift(e);if(b.l.length>8)b.l.length=8;emit('booth',g,e);return e}
+const BTH_QN=['','first','second','third','fourth'];
+const BTH_WX=['The rain has stopped and the field is drying out.','Rain is starting to come down.','It is pouring now.','Snow is falling on the field.'];
+function bthPlay(g,x){if(!S||!hasU(g)||g.quiet)return;const b=bthFill(g),u=S.u,op=oth(g,u),tx=x.tx||'',st=bthStory(g),n=++b.n;
+  const w=bthWho(tx),of=T(x.o).n,df=T(x.d).n,diff=Math.abs(g.s[u]-g.s[op]),lead=g.s[u]===g.s[op]?'':T(g.s[u]>g.s[op]?u:op).n,trail=g.s[u]===g.s[op]?'':T(g.s[u]>g.s[op]?op:u).n;
+  const c={...st,a:w.a,b:w.b,y:x.y||0,of,df,score:bthScore(g),diff,lead,trail,qn:BTH_QN[Math.min(4,g.q)]||'',t:g.wx?g.wx.t:60,wind:g.wx?g.wx.w+' mph':'calm'};
+  c.wxw=g.wx&&g.wx.now?['','rain falling','a downpour','snow in the air'][g.wx.now]:g.wx&&g.wx.t<=35?'a cold one':'';
+  // the event
+  const P=PL[x.oc];let ev=null;
+  if(/takes it back for a TOUCHDOWN/.test(tx))ev='pick6';else if(/TOUCHDOWN/.test(tx))ev='td';else if(/INTERCEPT|picked off/.test(tx))ev='int';else if(/fumbles/.test(tx))ev='fum';
+  else if(/Turnover on downs/.test(tx))ev='downs';else if(/Safety/.test(tx))ev='saf';else if(/is GOOD/.test(tx))ev='fgg';else if(/no good/.test(tx)&&x.oc==='fg')ev='fgm';
+  else if(/sacked/.test(tx))ev='sack';else if(P&&(x.y||0)>=20)ev='big';else if(P&&x.down===4&&/First down/.test(tx))ev='fd4';else if(P&&x.down>=3&&x.y!=null&&x.y<=0&&!/incomplete/.test(tx))ev='stop';
+  else if(P&&/First down/.test(tx))ev='gain';else if(/incomplete/.test(tx))ev='inc';
+  // story triggers, most important first
+  const sd=Math.sign(g.s[u]-g.s[op]);let story=null;
+  if(n===1&&g.bx[g.h].pl+g.bx[g.a].pl<=3)story='open';
+  else if(g.over){}
+  else if(b.q!==g.q&&!g.ot){story=b.q===2&&g.q===3?'half':'qtr'}
+  if(!story&&g.wx&&(g.wx.now||0)!==b.w){c.wxn=BTH_WX[g.wx.now||0];story='wx'}
+  if(!story&&g.cmp)for(const id of[g.h,g.a]){const was=b.c[id],now=g.cmp[id];const d=was>-40&&now<=-40?-1:was<40&&now>=40?1:was<=-40&&now>-22?0:null;if(d!=null&&!b.f['cmp'+id+d]){b.f['cmp'+id+d]=1;c.cmt=T(id).n;c.cmd=d;c.cmh=id!==g.h&&g.cn>=.5;story='cmp';break}}
+  if(!story&&(ev==='td'||ev==='fgg'||ev==='pick6'||ev==='saf')&&sd&&b.lead&&sd!==b.lead&&!g.over)story='lead';
+  if(!story&&!b.f.late&&g.q===4&&!g.ot&&g.t<=300&&diff<=8&&!g.over){b.f.late=1;story='late'}
+  if(!story&&(x.o===u)&&(ev||n%9===0)){for(const r of bthRecords(g))if(!b.f[r.k]){b.f[r.k]=1;c.rec=r;story='rec';break}}
+  b.q=g.q;b.w=(g.wx&&g.wx.now)||0;if(g.cmp){b.c[g.h]=g.cmp[g.h];b.c[g.a]=g.cmp[g.a]}if(sd)b.lead=sd;
+  // award-watch player in the play
+  const awp=x.o===u&&/^(td|big|gain|fd4)$/.test(ev||'')?(st.aw||[]).find(a=>a.mine&&(a.n===w.a||a.n===w.b)):null;if(awp)c.awa=awp.n;c.awp=(st.aw||[])[0]||null;
+  try{const bu=g.bx[u];c.ry=bu.ry>=60?bu.ry:null;c.py=bu.py>=120?bu.py:null}catch(e){}
+  const big={td:1,pick6:1,int:1,fum:1,downs:1,saf:1,fgm:1,fd4:1},mid={sack:1,big:1,fgg:1,stop:1};
+  const roll=gdH(n*13+5,g.h*7+g.a*3+(S.yr||0));
+  if(story==='open'){const pools=['xrv','xrk','xst','xvis','xaw'];return bthSay(g,['open'],pools,c,n)}
+  if(story==='half'||story==='qtr'){return bthSay(g,[story],roll<.5?['xaw','xst','xrv','xrk','xsc']:['xsc','xrv','xst','xaw'],c,n)}
+  if(story==='wx')return bthSay(g,ev?[ev]:null,['xwx'],c,n);
+  if(story==='cmp')return bthSay(g,ev&&(big[ev]||mid[ev])?[ev]:null,['xcmp'],c,n);
+  if(story==='lead')return bthSay(g,['lead',ev],['xvis','xrv','xsc','ytd'],c,n);
+  if(story==='late')return bthSay(g,['late'],['xrv','xst','xsc'],c,n);
+  if(story==='rec')return bthSay(g,ev?[ev]:null,['xrec'],c,n);
+  if(!ev)return null;
+  const colour=ev==='td'||ev==='pick6'?'ytd':ev==='int'||ev==='fum'||ev==='downs'?'yto':ev==='big'||ev==='fd4'?'ybig':ev==='sack'||ev==='stop'||ev==='saf'?'ydef':ev==='fgg'||ev==='fgm'?'ykick':'yfill';
+  const xs=[];if(c.awa)xs.push('xaw2');if(c.vis&&(ev==='td'||ev==='big')&&x.o===u)xs.push('xvis');if(c.tr&&(ev==='td'||ev==='int'||ev==='fum'))xs.push('xrv');xs.push('xsc');
+  if(big[ev])return bthSay(g,[ev],roll<.6?[...xs,colour]:[colour,...xs],c,n);
+  if(mid[ev]){if(roll<.55)return bthSay(g,[ev],roll<.3?[...xs,colour]:[colour],c,n);return null}
+  if(roll<.09)return bthSay(g,[ev],roll<.05?xs:null,c,n);
+  return null}
+on('play',(g,x)=>{try{bthPlay(g,x)}catch(e){if(typeof console!=='undefined')console.error('booth',e)}});
+on('newSeason',()=>{if(S.bth){S.bth.y=S.yr;S.bth.c={}}});
+// The strip under the ticker: the newest exchange, fresh when it came from the last snap.
+function boothStrip(g){const b=g&&g.booth;if(!b||!b.l.length)return '';const e=b.l[0],fresh=e.n===b.n;
+  return `<div class="bth ${fresh?'new':''}" aria-live="polite">${e.p?`<div class="bthl"><i>Play-by-play</i><span>${esc(e.p)}</span></div>`:''}${e.a?`<div class="bthl an"><i>Analyst</i><span>${esc(e.a)}</span></div>`:''}</div>`}
+onUpgrade(S=>{S.bth??={y:S.yr,r:[],c:{}};S.bth.r??=[];S.bth.c??={};if(S.live&&S.live.bx&&S.live.s&&S.live.booth&&!Array.isArray(S.live.booth.u))S.live.booth=null});
 /* ---------- 3D game day: core (98-g3-*.js) ----------
    A real-time WebGL stadium, field, crowd and 22 procedural players that sits where the flat 2D field was.
    Three.js is fetched from a CDN the first time a game is opened; if the script or WebGL is missing the
@@ -4967,7 +5240,7 @@ if(typeof document!=='undefined'){
   const start=d=>{S=(d&&okSave(d.S))?upgradeSave(d.S):loadLocal();if(S&&S.live)UI.prevX=null;render();cloudInit()};
   try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
   if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
-}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive,mmTrig,mmSim,mmAuto,saTargets,saRun,saBtn,rbSchool,rbTop,rbView,rbTabs,rbShowStrip,rbScan,rbBreaks,RBLOG,RBK,T:id=>T(id)}}
+}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive,mmTrig,mmSim,mmAuto,saTargets,saRun,saBtn,rbSchool,rbTop,rbView,rbTabs,rbShowStrip,rbScan,rbBreaks,RBLOG,RBK,T:id=>T(id),flRattle,flSnapN,flMoves,flMvRows,flMvAct,flMvCard,boothStrip,bthWho,bthX:()=>[...BTH_X]}}
 }
 </script>
 </body>
