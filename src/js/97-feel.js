@@ -88,11 +88,13 @@ function flShowSteps(sh,st){try{const c=S.coach,add=[];
     if(gain>0){const why=[];let s=0;for(const x of c.xpl||[]){if(s>=gain||why.length>=3)break;why.push(x);s+=x.n}sh.xp={n:gain,why,l0:lvlFor(from),l:lvlFor(c.xp||0)}}}
   const d=flGradeWeek();if(d&&d.length){sh.grd=d;add.push('grd')}
   const L=(S.rw&&S.rw.sum)||[];if(L.length){sh.rec=L.slice();add.push('rec')}
+  if(typeof s2ShowSteps==='function')s2ShowSteps(sh,add); // storylines and record-book steps (96b-simahead.js)
   if(add.length){const i=st.indexOf('pic');st.splice(i<0?st.length:i,0,...add)}}catch(e){}
   return st}
 function flXpStrip(sh){const x=sh.xp,c=S.coach;if(!x||!c)return '';const l=x.l,pc=cl(((c.xp||0)-xpAt(l))/(xpAt(l+1)-xpAt(l))*100,0,100);
   return `<div class="fl-xp ${x.l>x.l0?'up':''}"><div class="fl-xh"><b>+${x.n} XP</b><span class="tag t">Lv ${l}</span>${x.l>x.l0?'<span class="tag y">Level up</span>':''}${c.cp>0?`<span class="tag y">${c.cp} coach pt${c.cp>1?'s':''} to spend</span>`:''}</div><div class="meter y"><i style="width:${pc.toFixed(0)}%"></i></div>${x.why.length?`<div class="fl-xw">${x.why.map(y=>`<span>+${y.n} ${esc(y.w)}</span>`).join('')}</div>`:''}</div>`}
 function flShowBody(k,sh){
+  if(typeof s2ShowBody==='function'){const x=s2ShowBody(k,sh);if(x)return x}
   if(k==='grd'){const u=S.u,d=sh.grd||[],up=d.filter(x=>x.b>x.a).length,G=k2=>GRADES.find(x=>x.k===k2)||{n:k2,h:''};
     return{title:'School grades',body:`<div class="fl-gh">${badge(u,40)}<div><b>${up===d.length?'On the rise':up?'Mixed week':'Slipping'}</b><span>What recruits and your players see when they size up ${tn(u)}.</span></div></div>
     <div class="fl-grs">${d.map((x,i)=>{const g=G(x.k),r=x.b>x.a;return `<div class="fl-gr ${r?'u':'d'}" style="--dl:${(i*.09).toFixed(2)}s"><i class="fl-ga">${r?'▲':'▼'}</i><div class="grow"><b>${esc(g.n)}</b><span>${esc(g.h)}</span></div><span class="fl-gl"><s>${gradeLetter(x.a)}</s><em>${gradeLetter(x.b)}</em></span></div>`}).join('')}</div>`}}
