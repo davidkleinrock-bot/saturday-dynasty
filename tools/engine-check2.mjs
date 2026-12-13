@@ -1,3 +1,4 @@
+import {ctx} from './smoke.mjs';
 // Balance half of the engine check (imported by engine-check.mjs): blowouts, mismatches, user play vs sim.
 export function balance(T,N,chk){const S=T.S,ids=S.T.map(t=>t.id).filter(i=>i!==S.u);
   const save=id=>({off:S.T[id].off,def:S.T[id].def}),set=(id,o,d)=>{S.T[id].off=o;S.T[id].def=d};
@@ -32,4 +33,10 @@ export function balance(T,N,chk){const S=T.S,ids=S.T.map(t=>t.id).filter(i=>i!==
     chk(base.abs>=4&&base.abs<=30,`composure moves during games (average size ${base.abs.toFixed(1)})`);
     chk(base.rat>=.01&&base.rat<=.3,`teams get rattled sometimes, not always (${(base.rat*100).toFixed(1)}% of snaps)`);
     chk(swing>=1.5&&swing<=8,`a strong game-long composure edge is worth ${swing.toFixed(1)} points (1.5-8)`)}
+  // 7. the Upsets slider (career2): CPU underdogs (rated 10 lower) win more often as the slider rises; Normal stays in a sane band
+  {const SL=ctx.__SL,a=ids[5],b=ids[11],sa=save(a),sb=save(b),u0=S.set.ups;set(a,82,82);set(b,72,72);const M=Math.max(200,Math.round(N/5)),rate={};
+    for(const k of[0,2,4]){S.set.ups=k;let up=0;for(let i=0;i<M;i++){const gm={h:i%2?a:b,a:i%2?b:a,hs:null,as:null};SL.quickGame(gm);if((gm.h===b?gm.hs>gm.as:gm.as>gm.hs))up++}rate[k]=up/M}
+    S.set.ups=u0;set(a,sa.off,sa.def);set(b,sb.off,sb.def);
+    console.log(`upsets slider (82 v 72, ${M} games each): underdog wins Rare ${(rate[0]*100).toFixed(1)}%, Normal ${(rate[2]*100).toFixed(1)}%, Wild ${(rate[4]*100).toFixed(1)}%`);
+    chk(rate[0]<rate[2]&&rate[2]<rate[4],'upset rate rises with the Upsets slider');chk(rate[0]<=rate[2]*.75,'Upsets: Rare cuts underdog wins by a quarter or more');chk(rate[2]>=.04&&rate[2]<=.3,`Normal upset rate ${(rate[2]*100).toFixed(1)}% in 4-30%`)}
   set(u,su.off,su.def);S.mod=um}
