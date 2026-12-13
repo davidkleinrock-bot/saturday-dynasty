@@ -25,6 +25,20 @@ An original college football coaching game in one HTML page, built for phones fi
   result. All of it is inert in Node (no `requestAnimationFrame`/WebGL), so the headless tests never touch it.
   Phone check: `window.__G3.stat` has draw calls, triangles, frame time and the auto level; `__G3.dbg` can stage plays.
 
+- Game day levers, sim options and the booth (`94b-levers.js` engine side, `94c-moments.js` UI, `97c-booth.js`):
+  timeouts `g.tos` (3 per half, 1 in OT; `g.lr` = clock a timeout would save now), the try after a touchdown `g.pat`
+  and the user's kickoff choice `g.kick` (the next `play(g,oc)` resolves them: `oc` `'xp'|'two'` / `'kd'|'onside'`, anything
+  else lets the coach's chart decide), `kneel`/`spike` snaps, halftime adjustment `g.adj` (`LVADJ`), Big Moments mode `g.bm`,
+  last sim choice `g.simc`, ticker games `g.lg` (pre-simmed once; `quickGame` reuses them so the weekly results match).
+  `g.sim` is set while any sim loop runs: no `play` events and no booth lines for snaps nobody sees.
+  Hook events for presentation/sound (all skip quiet games):
+  `emit('play',g,{o,d,oc,dc,ytg,down,dist,y,tx})` also fires for `oc` `'xp'|'two'|'kd'|'onside'|'kneel'|'spike'`
+  (no `PL` entry: the 3D layer skips them);
+  `emit('timeout',g,{id,by:'user'|'cpu',left,saved,q,t,user})`;
+  `emit('halftime',g,{s,k2,lead,opts})` (user's lead, adjustment keys offered);
+  `emit('bigMoment',g,{k,q,t,ot,margin,pos,ytg,down,simmed})` when Big Moments hands the game back (`k` is the label);
+  `emit('gameEnd',g,{w,l,s,ot,user:'W'|'L'|null,margin})` once, at the final whistle.
+
 ## Rules that every change follows
 1. **Old saves must keep loading.** Saves live in localStorage key `saturday-dynasty-v1` (never change the key)
    and in the artifact's cloud store. Any new state goes in through `onUpgrade(S=>{...})` in your own file:
