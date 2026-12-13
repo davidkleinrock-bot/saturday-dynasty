@@ -12,7 +12,7 @@ function endSeason(){
   const repB=c.rep;c.rep=cl(Math.round(c.rep+dw*2.2+(cc?4:0)+(inPO?5:0)+(champ===u?12:0)),0,100);
   for(const t of S.T){const q=rc[t.id],wp=q.w/Math.max(1,q.w+q.l);t.pr=cl(Math.round(t.pr+(wp-.5)*11+(S.cch.includes(t.id)?3:0)+((S.seed||[]).includes(t.id)?3:0)+(t.id===champ?6:0)+((S.bowls||[]).some(g=>winner(g)===t.id)?1:0)+(66-t.pr)*.12),35,97)}
   // records
-  const R0=S.rec[u]||(S.rec[u]={});const chk=(k,v,n)=>{if(v>0&&(!R0[k]||v>R0[k].v)){R0[k]={v,n,y:S.yr};return true}return false};const nr=[];
+  const R0=S.rec[u]||(S.rec[u]={});const chk=(k,v,n)=>{if(v>0&&(!R0[k]||v>R0[k].v)){const had=!!R0[k];R0[k]={v,n,y:S.yr};return had}return false}; // the first season only seeds the record book;const nr=[];
   for(const p of S.ros){const n=p.f+' '+p.l;if(chk('py',p.s.py||0,n))nr.push('passing yards');if(chk('pt',p.s.pt||0,n))nr.push('passing TDs');if(chk('ry',p.s.ry||0,n))nr.push('rushing yards');if(chk('cy',p.s.cy||0,n))nr.push('receiving yards');if(chk('sk',p.s.sk||0,n))nr.push('sacks')}
   if(chk('w',r.w,T(u).n))nr.push('wins');
   // departures

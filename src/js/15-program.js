@@ -121,7 +121,8 @@ function gradePrev(){return (S.gh||[]).find(h=>h.y<S.yr&&h.sid===S.u)}
 /* ----- hooks ----- */
 (gradeMods.home||(gradeMods.home=[])).push((id,ctx)=>S.coach&&id===S.u&&ctx&&ctx.rg!=null&&ctx.rg===S.coach.rg&&ctx.rg!==(T(id).rg??T(id).cf)?8:0);
 (gradeMods.cpres||(gradeMods.cpres=[])).push(id=>S.coach&&id===S.u?Math.min(12,(S.coach.lvl||1)-1):0);
-on('newSeason',()=>{const c=S.coach;c.sx=0;for(const t of S.T)t.adt??=adtFor(t);
+on('newSeason',()=>{const c=S.coach;c.sx=0;S.lastRes=null; // last year's bowl result should not headline week 0
+  for(const t of S.T)t.adt??=adtFor(t);
   if(!S.bud||S.bud.g!==S.yr)budgetYear();if(!S.ad||S.ad.y!==S.yr||S.ad.sid!==S.u)S.ad=newAD();
   if(!S.gh.length)S.gh.push({y:S.yr-1,sid:S.u,v:gradeSnap(S.u)})});
 on('userGameDone',(gm,g,won)=>{const c=S.coach,op=oth(gm,S.u),rk=S.rk[op]||99,my=S.rk[S.u]||99,A=ADT[adtOf(S.u)]||ADT[1];let x,d;

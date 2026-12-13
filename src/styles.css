@@ -434,7 +434,7 @@ button.li:active{background:var(--pn3)}
 .rqh .big span{font-size:18px;color:var(--mu)}
 .hbar{display:flex;height:12px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px}
 .hbar i{display:block;height:100%;transition:width .4s var(--ease)}
-.hbar .pl,.hleg .pl{background:var(--tc2)}.hbar .sp,.hleg .sp{background:var(--gold)}
+.hbar .pl,.hleg .pl{background:var(--tc2)}.hbar .sp,.hleg .sp{background:repeating-linear-gradient(135deg,var(--tc2) 0 2px,rgba(255,255,255,.12) 2px 5px)}
 .hleg{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font:700 12px/1 var(--d);text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
 .hleg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:rgba(255,255,255,.2)}
 .rosb{display:flex;align-items:center;gap:12px;margin-top:10px;border-color:color-mix(in srgb,var(--gold) 45%,var(--ln))}
