@@ -47,11 +47,19 @@ function recs(){const m={};for(const t of S.T)m[t.id]={w:0,l:0,cw:0,cl:0,pf:0,pa
    S.cr = Playoff Committee ranking (published after week 9, frozen once the postseason starts).
    S.prk / S.pcp / S.pcr hold the previous order for movement arrows. */
 const pnz=(id,k)=>((id*2654435761+k*40503+S.yr*97)%1000)/1000-.5;
-function rankAll(){const rc=recs(),sc={},cs={},cm={},pub=S.ph!=='reg'||wkNo(S.wk)>=9,ch=new Set((S.ccg||[]).filter(g=>g.hs!=null).map(winner));
-  for(const t of S.T){const r=rc[t.id],gp=r.w+r.l,rt=(t.off+t.def)/2;let sos=.5;if(gp){sos=0;for(const o of r.op){const q=rc[o];sos+=(q.w+q.l)?q.w/(q.w+q.l):.5}sos/=r.op.length}
-    const base=gp?r.w*9-r.l*11+(r.pf-r.pa)/gp*.3+rt*.55+sos*14:rt*.6+t.pr*.25;
-    sc[t.id]=base+pnz(t.id,S.wkey)*2;cs[t.id]=base+t.pr*.06+pnz(t.id,S.wkey+7)*3;
-    cm[t.id]=gp?r.w*10-r.l*12+sos*28+(r.pf-r.pa)/gp*.22+rt*.3+(ch.has(t.id)?5:0):0}
+/* Media/Coaches model: rating + a prestige prior that fades over the first eight weeks + a per-game résumé average.
+   Each result is worth more against a better opponent (q = rating and record), plus a little for margin.
+   The average is regressed toward what the school was expected to do (v0) over three phantom games, so an idle
+   team holds its spot, a routine win barely moves you, a big win lifts you and a loss drops you. */
+function rankAll(){const rc=recs(),sc={},cs={},cm={},pub=S.ph!=='reg'||wkNo(S.wk)>=9,ch=new Set((S.ccg||[]).filter(g=>g.hs!=null).map(winner)),rt=t=>(t.off+t.def)/2;
+  let gx=0;const q={},vs={};for(const t of S.T){gx=Math.max(gx,rc[t.id].w+rc[t.id].l);const r=rc[t.id];q[t.id]=.5*cl((rt(t)-62)/28,0,1)+.5*(r.w+2)/(r.w+r.l+4);vs[t.id]=0}
+  for(const g of allGames()){if(g.hs==null)continue;for(const [me,op,f,a] of [[g.h,g.a,g.hs,g.as],[g.a,g.h,g.as,g.hs]]){const qo=q[op]??.4,m=cl(f-a,-21,21)/21*.15;vs[me]+=(f>a?.45+.75*qo:-(1.25-.75*qo))+m}}
+  for(const t of S.T){const r=rc[t.id],gp=r.w+r.l,R0=rt(t);let ow=0,og=0;for(const o of r.op){const x=rc[o];ow+=x.w;og+=x.w+x.l}
+    const sos=(ow+3)/(og+6),v0=cl((R0-68)/30,-.3,.9),avg=(vs[t.id]+v0*3)/(gp+3);
+    const base=R0*(.58-.18*Math.min(1,gx/12))+t.pr*.25*Math.max(0,1-gx/8)+avg*30;   // priors fade with the calendar, the same for every school
+    // poll noise is fixed for the season with only a small weekly wobble, so idle teams do not drift
+    sc[t.id]=base+pnz(t.id,0)*1.6+pnz(t.id,S.wkey)*.5;cs[t.id]=base+t.pr*.06+pnz(t.id,7)*2.4+pnz(t.id,S.wkey+7)*.6;
+    cm[t.id]=gp?r.w*10-r.l*12+(sos-.5)*30+(r.pf-r.pa)/gp*.22+R0*.3+(ch.has(t.id)?5:0):0}
   const ord=m=>{const o={};S.T.map(t=>t.id).sort((a,b)=>m[b]-m[a]).forEach((id,i)=>o[id]=i+1);return o};
   S.prk={...S.rk};S.rk=ord(sc);S.pcp={...(S.cp||{})};S.cp=ord(cs);
   if(pub&&!isPost()){S.pcr={...(S.cr||{})};S.cr=ord(cm)}}
