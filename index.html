@@ -2250,7 +2250,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='51c2181b03d3',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='451a54f1a3ff',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -4064,7 +4064,9 @@ function g3Bake(L,name,dur,fps,fn){const n=Math.max(2,Math.round(dur*fps)+1),tim
 function g3Variant(L,name,base,fix){const src=L.clips[base],t2=new Float32Array([0,src.duration]),tracks=src.tracks.filter(t=>!fix[t.name.split('.')[0]]||!/quaternion/.test(t.name));
   for(const k in fix){const q=fix[k];tracks.push(new THREE.QuaternionKeyframeTrack(k+'.quaternion',t2,new Float32Array([q.x,q.y,q.z,q.w,q.x,q.y,q.z,q.w])))}return L.clips[name]=new THREE.AnimationClip(name,src.duration,tracks)}
 function g3SkinMoves(L){const P=G3POSE,cp=(Q,a)=>{for(let i=0;i<16;i++)Q[i]=a[i]},br=(t,s)=>Math.sin(t*Math.PI*2/s);
-  g3Bake(L,'set3',2,4,(t,Q)=>{cp(Q,P.set3);Q[0]+=br(t,2)*.012});
+  g3Bake(L,'set3',2,4,(t,Q)=>{cp(Q,P.set3);Q[0]=1.12;Q[1]=1.12;Q[2]=2.02;Q[3]=1.0;Q[4]=1.9;Q[9]=1.12;Q[14]=-.55;Q[0]+=br(t,2)*.012});
+  // two-point football crouch (linebackers, safeties, corners, receivers): knees bent, hips back, chest over the toes, hands at the knees
+  g3Bake(L,'set2',2,4,(t,Q,o)=>{cp(Q,P.set2);Q[0]=.68;Q[1]=1.0;Q[2]=1.55;Q[3]=.86;Q[4]=1.42;Q[5]=.16;Q[14]=-.5;Q[0]+=br(t,2)*.014;Q[12]=-Math.abs(br(t,2))*.008;o.aL=[[.2,-.62,.76],[.06,-.42,.9]];o.aR=[[-.2,-.62,.76],[-.06,-.42,.9]]});
   g3Bake(L,'qb',2,4,(t,Q,o)=>{cp(Q,P.qb);Q[0]+=br(t,2)*.015;o.aL=[[.1,-.82,.5],[-.42,-.5,.76]];o.aR=[[-.1,-.82,.5],[.42,-.5,.76]]});
   g3Bake(L,'qbHold',1.2,5,(t,Q,o)=>{Q[0]=.04;Q[1]=.3;Q[2]=.45;Q[3]=-.2;Q[4]=.25;Q[12]=Math.abs(br(t,1.2))*.02;o.aL=[[.25,-.9,.2],[-.75,.45,.5]];o.aR=[[-.3,-.9,.12],[.6,.62,.5]]});
   g3Bake(L,'catch',1,4,(t,Q,o)=>{cp(Q,P.catch);Q[12]=0;o.aL=[[.32,.55,.77],[.02,.82,.57]];o.aR=[[-.32,.55,.77],[-.02,.82,.57]]});
@@ -4126,7 +4128,7 @@ function g3SkinPlayers(g){const L=g3SkinLib(),sc=G3.sc,q=G3.Q,lowq=G3.q==='low',
   for(const r of P.rigs){r.tx=r.x;r.tz=r.z;r.snap=1}g3BallNew()}
 /* ----- per-frame: pick clips for each player's state, blend, place, hang the helmet and ball on the skeleton ----- */
 // state -> [clip when still, family when moving]   families: r run · c carry · d drop back · k hands up
-const G3SK={stand:['idle','r'],set2:['ready','r'],set3:['set3','r'],qb:['qb','r'],run:['ready','r'],rush:['ready','r'],bp:['ready','r'],carry:['ready','c'],drop:['qbHold','d'],catch:['catch','k'],block:['push',''],cele:['cheer','r'],dej:['dej','r'],hold:['kneel',''],kneel:['kneel',''],throw:['throw',''],kick:['kick',''],tackle:['dive',''],down:['dive','']};
+const G3SK={stand:['idle','r'],set2:['set2','r'],set3:['set3','r'],qb:['qb','r'],run:['ready','r'],rush:['ready','r'],bp:['ready','r'],carry:['ready','c'],drop:['qbHold','d'],catch:['catch','k'],block:['push',''],cele:['cheer','r'],dej:['dej','r'],hold:['kneel',''],kneel:['kneel',''],throw:['throw',''],kick:['kick',''],tackle:['dive',''],down:['dive','']};
 const G3FAM={r:['jog','sprint'],c:['carryJog','carrySprint'],d:['dropJog','dropJog'],k:['catchJog','catchSprint']};
 function g3SkinStep(dt){const P=G3.P,L=G3.lib,M=P.m,SC=G3S.SC,kb=dt>0?1-Math.exp(-dt*11):1,T=g3SkinStep.t||(g3SkinStep.t={m:new THREE.Matrix4(),v:new THREE.Vector3(),v2:new THREE.Vector3(),s:new THREE.Vector3()}),hd=T.m,out=T.v;
   for(const p of P.rigs){const sk=p.sk,o=sk.o,W=sk.W,s=p.state,sp=p.sp,t=G3.t-p.st0,def=G3SK[s]||G3SK.stand,fresh=sk.st0!==p.st0||sk.st!==s;sk.st0=p.st0;sk.st=s;
