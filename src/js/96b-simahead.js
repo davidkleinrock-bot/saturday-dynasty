@@ -7,7 +7,7 @@
    already flagged}. UI.saOpen (sheet), UI.sar (recap of the last run).
    Shared files call in through: saBtn() (ctaBar), s2Hub(rc) (homeView), s2AfterRender(app,tab,off) (render0),
    s2Act(a,v) (act), s2ShowSteps(sh,add) / s2ShowBody(k,sh) (weekly show in 97-feel.js), rbHistCard() (History). */
-const SASTOP=[['inj','Starter injured'],['rec','Recruiting decisions'],['job','AD and job news'],['rk','Top 25 in or out'],['riv','Rivalry week']];
+const SASTOP=[['inj','Starter injured'],['rec','Recruiting decisions'],['job','Job, AD and staff news'],['rk','Top 25 in or out'],['riv','Rivalry week']];
 onUpgrade(s=>{s.sa??={};s.sa.mode??=0;s.sa.off??={};s.sa.seen??={}});
 const saOn=k=>!(S.sa&&S.sa.off[k]);
 const saMine=()=>{const L=[];if(S.ph!=='reg')return L;for(let i=S.wk;i<S.sch.length;i++){const g=S.sch[i].find(hasU);if(g)L.push({g,i})}return L};
@@ -41,16 +41,26 @@ function saPostStop(pre){const u=S.u,out=[];
     for(const p of S.pool)if(p.b&&p.st>=4&&pre.top3.has(p.i)&&p.cm!=null&&!pre.cm.has(p.i)){out.push({k:'rec',ic:'recruit',tx:p.cm===u?`Decision day: ${pnm(p)} commits to ${tn(u)}!`:`Decision day: ${pnm(p)} picks ${tn(p.cm)} over you.`,go:'recruit',pid:p.i});break}}
   if(saOn('job')){const ad=S.ad||{};if(ad.warn&&!pre.warn)out.push({k:'job',ic:'megaphone',tx:'Hot seat: your athletic director is unhappy with the direction of the program.',go:'legacy'});
     else if(ad.mid&&!pre.mid)out.push({k:'job',ic:'megaphone',tx:'Midseason check-in with your athletic director.',go:'legacy'});
-    const nw=pre.nn.find(n=>/job offer|wants to interview|is calling|offers? you|interested in (?:hiring|you)/i.test(n));if(nw)out.push({k:'job',ic:'megaphone',tx:nw,go:'legacy'})}
+    const E=pre.ev||[],jo=E.find(x=>x.k==='jobOffer'),hs=E.find(x=>x.k==='hotSeat'),sw=E.find(x=>x.k==='staffWatch');
+    if(jo&&jo.e.kind==='interest'&&jo.e.id!=null)out.unshift({k:'job',ic:'megaphone',tx:`${tn(jo.e.id)} have reached out about you. Listen or pass from the hub.`,go:'home'});
+    else if(jo&&jo.e.kind==='end'){const L=jo.e.ids||[];out.unshift({k:'job',ic:'megaphone',tx:jo.e.fired?'You have been let go. Schools with openings are calling.':`Job offer${L.length>1?'s':''}: ${L.slice(0,3).map(i=>tn(i)).join(', ')} want${L.length>1?'':'s'} to talk.`,go:'home'})}
+    if(hs&&!out.some(o=>o.k==='job'&&/Hot seat/.test(o.tx)))out.push({k:'job',ic:'megaphone',tx:'Hot seat: your athletic director is unhappy with the direction of the program.',go:'legacy'});
+    if(sw&&sw.e.c)out.push({k:'job',ic:'megaphone',tx:`Bigger schools are asking about your ${sw.e.sd==='oc'?'offensive':'defensive'} coordinator ${esc(sw.e.c.n)}.`,go:'home'});
+    if(!E.length){const nw=pre.nn.find(n=>/job offer|wants to interview|is calling|offers? you|interested in (?:hiring|you)|reached out about/i.test(n));if(nw)out.push({k:'job',ic:'megaphone',tx:nw,go:'home'})}}
   if(saOn('rk')){const a=pre.rk<=25,b=(S.rk[u]||99)<=25;if(a!==b)out.push({k:'rk',ic:'rank',tx:b?`${tn(u)} are into the Top 25 at #${S.rk[u]}.`:`${tn(u)} drop out of the Top 25.`,go:'season'})}
   return out[0]||null}
+/* carousel / staff events seen during a sim-ahead step (71-carousel.js, 15-program.js, 16-staff.js) */
+let SAEV=null;
+on('jobOffer',e=>{if(SAEV)SAEV.push({k:'jobOffer',e:e||{}})});
+on('hotSeat',e=>{if(SAEV&&e&&e.user)SAEV.push({k:'hotSeat',e})});
+on('staffWatch',e=>{if(SAEV)SAEV.push({k:'staffWatch',e:e||{}})});
 function saRun(t){const u=S.u,t0=(typeof performance!=='undefined'?performance:Date).now(),w0=S.wkey,rc0=recs()[u],R0={w:rc0.w,l:rc0.l,rk:S.rk[u]||99,lab:roundName(),rks:{...S.rk}},weeks=[],news=[];let steps=0,stop=null,guard=0;
   UI.saOpen=0;
   while(guard++<40){const ar=saArrived(t,steps);if(ar){stop={k:'done',ic:'ff',tx:ar};break}
     const ps=saPreStop(steps,t);if(ps){stop=ps;break}
     const pre={st:saStarters(),inj:new Set(S.ros.filter(p=>p.inj>0).map(p=>p.i)),cm:new Set(S.pool.filter(p=>p.cm===u).map(p=>p.i)),top3:new Set(S.pool.filter(p=>p.b&&p.cm==null&&p.sg>=2&&myRank(p)>0&&myRank(p)<=3).map(p=>p.i)),
       warn:!!(S.ad&&S.ad.warn),mid:!!(S.ad&&S.ad.mid),rk:S.rk[u]||99},old=S.news.slice(0,2),lab=roundName(),gm=uGame();
-    S.lastRes=null;if(gm){const g=newGame(gm.h,gm.a,true);simGame(g);finishUser(g)}else completeRound();
+    S.lastRes=null;SAEV=[];try{if(gm){const g=newGame(gm.h,gm.a,true);simGame(g);finishUser(g)}else completeRound()}finally{pre.ev=SAEV;SAEV=null}
     UI.show=null;steps++;const nn=saNewNews(old);news.push(...nn);pre.nn=nn;
     const r=gm?S.lastRes:null;weeks.push({lab,r:r?{won:r.won,us:r.us,them:r.them,op:r.op,ot:r.ot,rk:r.rk}:null,rk:S.rk[u]||99});
     if(typeof slAhead==='function')try{slAhead()}catch(e){}

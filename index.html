@@ -2216,7 +2216,7 @@ function statLine(c){const s=c.s||{},n=v=>(v||0).toLocaleString();
     default:return `${c.o} OVR · ${c.w} wins`}}
 const snap=c=>{const o={n:c.n,p:c.p,y:c.y,t:c.t,u:c.u?1:0,ln:statLine(c),k:c.k};if(c.u)o.i=c.i;return o};
 function coachCands(rc){return S.T.map(t=>{const r=rc[t.id],ex=cl(6+(t.pr-62)/6,2.5,11.5),rk=S.rk[t.id]||99;
-    return{n:coachName(t.id),p:'HC',t:t.id,u:t.id===S.u?1:0,ln:`${r.w}-${r.l}${rk<=25?' · #'+rk:''}${(S.cch||[]).includes(t.id)?' · conf champs':''}`,v:(r.w-ex)*3+r.w*.8+(rk<=25?(26-rk)*.4:0)+((S.cch||[]).includes(t.id)?4:0)}})
+    return{n:(typeof ccName==='function'?ccName:coachName)(t.id),p:'HC',t:t.id,u:t.id===S.u?1:0,ln:`${r.w}-${r.l}${rk<=25?' · #'+rk:''}${(S.cch||[]).includes(t.id)?' · conf champs':''}`,v:(r.w-ex)*3+r.w*.8+(rk<=25?(26-rk)*.4:0)+((S.cch||[]).includes(t.id)?4:0)}})
   .sort((a,b)=>b.v-a.v).slice(0,3).map(({v,...x})=>x)}
 const ranked=(C,f,n)=>C.map(c=>({c,v:f(c)})).filter(x=>x.v>-1e8).sort((a,b)=>b.v-a.v).slice(0,n).map(x=>x.c);
 
@@ -2305,7 +2305,7 @@ function rbRng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(
 function rbSeedBook(tid,lg){const r=rbRng((lg?9001:tid*131+7)+(S.T.length*17)),t=lg?null:T(tid),pr=t?t.pr:90,f=lg?1:.74+.18*cl((pr-55)/35,0,1),
   y0=S.yr-1,yr=()=>Math.round(1968+r()*(y0-1968-1)),nm=()=>FN[Math.floor(r()*FN.length)]+' '+LN[Math.floor(r()*LN.length)],
   who=()=>lg?S.T[Math.floor(r()*S.T.length)].id:tid,B={g:{},s:{},c:{}};
-  for(const k in RBK)RBK[k].L.forEach((L,i)=>{const sc=RBSC[i],v=Math.max(1,Math.round(L*f*(lg?1:.96+r()*.08)));B[sc][k]={v,n:nm(),t:who(),y:yr(),h:1}});
+  for(const k in RBK)RBK[k].L.forEach((L,i)=>{const sc=RBSC[i],v=Math.max(1,Math.round(L*f*(lg?.975+r()*.05:.96+r()*.08)));B[sc][k]={v,n:nm(),t:who(),y:yr(),h:1}});
   const ts=lg?1:f;B.g.pts={v:Math.round(RBT.pts.L*(lg?1:.8+.1*f)),n:'',t:who(),y:yr(),h:1};
   B.s.w={v:lg?16:cl(Math.round(10+(pr-55)/35*4),10,14),n:'',t:who(),y:yr(),h:1};B.s.pf={v:Math.round(RBT.pf.L*ts),n:'',t:who(),y:yr(),h:1};
   B.c.stk={v:lg?30:cl(Math.round(8+(pr-55)/35*7+r()*2),7,17),n:'',t:who(),y:yr(),h:1};
@@ -2431,7 +2431,7 @@ const RBCSS=`.rb-shade{z-index:44}.rb-sheet{z-index:45}.rb-seg{margin:10px 0 0}
 .rb-r{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--pn);border:1px solid var(--ln)}
 .rb-r.me{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 40%,var(--pn)),var(--pn));box-shadow:inset 3px 0 0 var(--tc2)}
 .rb-k{font:800 16px/1.05 var(--d);text-transform:uppercase}.rb-h{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:13px;color:var(--mu);min-width:0}.rb-h span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rb-v{flex:none;font:800 22px/1 var(--d);color:var(--gold)}.rb-note{margin:8px 2px 0}
+.rb-r>.grow{flex:1 1 auto;min-width:0}.rb-v{flex:none;margin-left:auto;font:800 22px/1 var(--d);color:var(--gold)}.rb-note{margin:8px 2px 0}
 .rb-log{display:flex;flex-direction:column;gap:6px}.rb-e{display:flex;gap:10px;padding:8px 10px;border-radius:10px;background:var(--pn);font-size:14px;line-height:1.3}.rb-e b{flex:none;font:800 15px/1.3 var(--d);color:var(--gold)}
 .rb-e.l{box-shadow:inset 3px 0 0 var(--gold)}.rb-ms{display:flex;flex-wrap:wrap;gap:6px}
 .rb-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:60px}.rb-card .t{font:800 18px/1 var(--d);text-transform:uppercase}`;
@@ -2527,7 +2527,10 @@ const SLT={
    c=>`Job saved, for now: ${c.t} reach ${c.rc} and ${c.co} looks safe heading into the offseason.`,
    c=>`Remember the hot seat? ${c.t} at ${c.rc} have answered the critics who circled ${c.co} back in ${c.since}.`],
   lost:[c=>`${c.t} part ways with ${c.co} after a ${c.rc} season. The pressure that built since ${c.since} never let up.`,
-   c=>`It is over for ${c.co} at ${c.t}. A ${c.rc} finish was not enough.`]},
+   c=>`It is over for ${c.co} at ${c.t}. A ${c.rc} finish was not enough.`],
+  kept:[c=>`${c.t} stand by ${c.co}. After a ${c.rc} season that put the job in doubt, the athletic director gives it one more year.`,
+   c=>`No change at ${c.t}: ${c.co} survives the coaching carousel despite a ${c.rc} finish. Next year starts under a microscope.`,
+   c=>`${c.co} keeps the job at ${c.t}. The ${c.rc} season will follow him into the fall.`]},
  cin:{open:[c=>`Who saw this coming? ${c.t} crash the Top 25 at No. ${c.r}, ${c.rc} and playing with house money.`,
    c=>`${c.t}, a program nobody picked, are ranked No. ${c.r} at ${c.rc}. The bandwagon has open seats.`,
    c=>`Glass-slipper alert: ${c.t} enter the rankings at No. ${c.r} after a ${c.rc} start.`],
@@ -2600,7 +2603,8 @@ function slRound(){const rc=slR(),reg=S.ph==='reg',u=S.u;
   for(const a of S.sl.a.filter(a=>a.k==='hot'&&a.st==='open'&&a.y===S.yr)){const L=slLast(a.t),c={...slCtx(a.t,rc),co:esc(a.n)};if(!L)continue;
     if(a.t===u){if(S.coach.sec>=55)slBeat(a,'won',c);else if(!L.won&&!a.d.b)a.d.b=1,slBeat(a,'build',c);else if(L.won)a.d.b=0}
     else{const r=rc[a.t];if(r.w>=6&&reg)slBeat(a,'won',c);else if(!L.won&&r.l===6)slBeat(a,'build',c)}}
-  if(reg&&S.wk>=4&&S.wk<=9)for(const t of S.T){if(slOpenN('hot')>=3)break;const r=rc[t.id];if(t.id!==u&&t.pr>=76&&r.l>=4&&r.w<=r.l)slOpen('hot',t.id,'hot'+t.id,typeof coachName==='function'?'Coach '+coachName(t.id):'their coach',{},{...slCtx(t.id,rc),co:esc('Coach '+(typeof coachName==='function'?coachName(t.id):''))})}
+  // CPU hot seats come from the coaching carousel (hotSeat events) when it runs; otherwise a simple guess
+  if(reg&&!S.cc2&&S.wk>=4&&S.wk<=9)for(const t of S.T){if(slOpenN('hot')>=3)break;const r=rc[t.id];if(t.id!==u&&t.pr>=76&&r.l>=4&&r.w<=r.l)slOpen('hot',t.id,'hot'+t.id,'Coach '+slCo(t.id),{},{...slCtx(t.id,rc),co:esc('Coach '+slCo(t.id))})}
   // Cinderella: a low-prestige school in the Top 25
   for(const a of S.sl.a.filter(a=>a.k==='cin'&&a.st==='open'&&a.y===S.yr)){const r=S.rk[a.t],c=slCtx(a.t,rc);
     if(r>25&&reg)slBeat(a,'lost',c);else if(r<=a.d.best-5||(r<=10&&a.d.best>10)){a.d.best=r;slBeat(a,'build',c)}}
@@ -2632,9 +2636,17 @@ function slPost(){const rc=slR(),res=S.aw&&S.aw.res&&S.aw.res.y===S.yr?S.aw.res:
   if(S.ph==='ccg'||S.ph==='p1'){for(const a of S.sl.a.filter(a=>a.k==='cin'&&a.st==='open'&&a.y===S.yr)){const po=(S.seed||[]).includes(a.t),cc=(S.cch||[]).includes(a.t);if(po||cc)slBeat(a,'won',{...slCtx(a.t,rc),how:po?'make the playoff field':'win the conference title'})}}}
 on('preEndSeason',()=>{if(!S.sl)return;try{const rc=slR(),u=S.u;
   for(const a of S.sl.a.filter(a=>a.st==='open'&&a.y===S.yr)){const c={...slCtx(a.t,rc),co:esc(a.n),n:esc(a.n),aw:esc(awardName('fr')),p:'',ln:''};
-    if(a.k==='hot'&&a.t!==u&&rc[a.t].l>=7)slBeat(a,'lost',c);else if(a.k==='fr'){const p=S.ros.find(q=>'fr'+q.i===a.x);if(p&&slFrLine(p)&&slFrLine(p).lv===2)slBeat(a,'won',{...c,p:p.p,how:'finishes his first season with '+slFrLine(p).t});else a.st='done'}
-    else if(a.k!=='hot'||a.t!==u)a.st='done'}
+    if(a.k==='hot'&&a.t!==u){if(S.cc2){a.d.rc=slRec(a.t,rc);a.d.pend=1}else if(rc[a.t].l>=7)slBeat(a,'lost',c);else a.st='done'}else if(a.k==='fr'){const p=S.ros.find(q=>'fr'+q.i===a.x);if(p&&slFrLine(p)&&slFrLine(p).lv===2)slBeat(a,'won',{...c,p:p.p,how:'finishes his first season with '+slFrLine(p).t});else a.st='done'}
+    else if(a.k!=='hot')a.st='done'}
   S.sl.last={};for(const g of allGames())if(g.hs!=null&&hasU(g)&&winner(g)!==u){const op=oth(g,u);S.sl.last[op]={us:g.h===u?g.hs:g.as,th:g.h===u?g.as:g.hs,y:S.yr,p:g.po||g.b||g.n||g.cf!=null?1:0}}}catch(e){}});
+const slCo=id=>typeof ccName==='function'?ccName(id):typeof coachName==='function'?coachName(id):'their coach';
+/* carousel events: CPU coaches on the hot seat, your own warning, and how the seat ends (fired, or kept) */
+on('hotSeat',e=>{if(!S.sl||!e)return;try{const rc=slR(),u=S.u;
+  if(e.user){if(!slFind('hot','hot'+u))slOpen('hot',u,'hot'+u,'Coach '+S.coach.n,{},{...slCtx(u,rc),co:'Coach '+esc(S.coach.n)})}
+  else if(e.cpu&&e.id!=null&&e.id!==u&&slOpenN('hot')<3&&!slFind('hot','hot'+e.id)){const n='Coach '+(e.n||slCo(e.id));slOpen('hot',e.id,'hot'+e.id,n,{},{...slCtx(e.id,rc),co:esc(n)})}}catch(x){}});
+on('coachMove',e=>{if(!S.sl||!e||e.id===S.u)return;try{const a=S.sl.a.find(a=>a.k==='hot'&&a.x==='hot'+e.id&&a.st==='open'&&a.y>=S.yr-1);if(!a)return;
+  if(e.k==='fire')slBeat(a,'lost',{...slCtx(a.t),rc:a.d.rc||slRec(a.t,slR()),co:esc(a.n)});else if(e.k==='retire'||e.k==='leave')a.st='done'}catch(x){}});
+on('newSeason',()=>{if(!S.sl)return;for(const a of S.sl.a.filter(a=>a.k==='hot'&&a.st==='open'&&a.d.pend&&a.y<S.yr)){slBeat(a,'kept',{t:tn(a.t),rc:a.d.rc||'losing',co:esc(a.n)});a.st='done';a.d.pend=0}});
 on('endSeason',o=>{if(!S.sl)return;const a=slFind('hot','hot'+S.u);if(a&&a.st==='open'){if(o&&o.fired)slBeat(a,'lost',{...slCtx(S.u),co:'Coach '+esc(S.coach.n)});else if(S.coach.sec>=40)slBeat(a,'won',{...slCtx(S.u),co:'Coach '+esc(S.coach.n)});else a.st='done'}});
 on('newSeason',()=>{if(!S.sl)return;S.sl.a=S.sl.a.filter(a=>a.y>=S.yr-1);S.sl.y=S.yr});
 onUpgrade(s=>{s.sl??={};const L=s.sl;L.y??=s.yr;L.a??=[];L.u??={};L.wk??={w:-1,L:[]};L.last??={};L.n??=0});
@@ -2794,7 +2806,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='1be5d5ecd11e',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='9a9f4e4c6bc0',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -4027,7 +4039,7 @@ if(typeof document!=='undefined'&&document.head&&document.createElement){const s
    already flagged}. UI.saOpen (sheet), UI.sar (recap of the last run).
    Shared files call in through: saBtn() (ctaBar), s2Hub(rc) (homeView), s2AfterRender(app,tab,off) (render0),
    s2Act(a,v) (act), s2ShowSteps(sh,add) / s2ShowBody(k,sh) (weekly show in 97-feel.js), rbHistCard() (History). */
-const SASTOP=[['inj','Starter injured'],['rec','Recruiting decisions'],['job','AD and job news'],['rk','Top 25 in or out'],['riv','Rivalry week']];
+const SASTOP=[['inj','Starter injured'],['rec','Recruiting decisions'],['job','Job, AD and staff news'],['rk','Top 25 in or out'],['riv','Rivalry week']];
 onUpgrade(s=>{s.sa??={};s.sa.mode??=0;s.sa.off??={};s.sa.seen??={}});
 const saOn=k=>!(S.sa&&S.sa.off[k]);
 const saMine=()=>{const L=[];if(S.ph!=='reg')return L;for(let i=S.wk;i<S.sch.length;i++){const g=S.sch[i].find(hasU);if(g)L.push({g,i})}return L};
@@ -4061,16 +4073,26 @@ function saPostStop(pre){const u=S.u,out=[];
     for(const p of S.pool)if(p.b&&p.st>=4&&pre.top3.has(p.i)&&p.cm!=null&&!pre.cm.has(p.i)){out.push({k:'rec',ic:'recruit',tx:p.cm===u?`Decision day: ${pnm(p)} commits to ${tn(u)}!`:`Decision day: ${pnm(p)} picks ${tn(p.cm)} over you.`,go:'recruit',pid:p.i});break}}
   if(saOn('job')){const ad=S.ad||{};if(ad.warn&&!pre.warn)out.push({k:'job',ic:'megaphone',tx:'Hot seat: your athletic director is unhappy with the direction of the program.',go:'legacy'});
     else if(ad.mid&&!pre.mid)out.push({k:'job',ic:'megaphone',tx:'Midseason check-in with your athletic director.',go:'legacy'});
-    const nw=pre.nn.find(n=>/job offer|wants to interview|is calling|offers? you|interested in (?:hiring|you)/i.test(n));if(nw)out.push({k:'job',ic:'megaphone',tx:nw,go:'legacy'})}
+    const E=pre.ev||[],jo=E.find(x=>x.k==='jobOffer'),hs=E.find(x=>x.k==='hotSeat'),sw=E.find(x=>x.k==='staffWatch');
+    if(jo&&jo.e.kind==='interest'&&jo.e.id!=null)out.unshift({k:'job',ic:'megaphone',tx:`${tn(jo.e.id)} have reached out about you. Listen or pass from the hub.`,go:'home'});
+    else if(jo&&jo.e.kind==='end'){const L=jo.e.ids||[];out.unshift({k:'job',ic:'megaphone',tx:jo.e.fired?'You have been let go. Schools with openings are calling.':`Job offer${L.length>1?'s':''}: ${L.slice(0,3).map(i=>tn(i)).join(', ')} want${L.length>1?'':'s'} to talk.`,go:'home'})}
+    if(hs&&!out.some(o=>o.k==='job'&&/Hot seat/.test(o.tx)))out.push({k:'job',ic:'megaphone',tx:'Hot seat: your athletic director is unhappy with the direction of the program.',go:'legacy'});
+    if(sw&&sw.e.c)out.push({k:'job',ic:'megaphone',tx:`Bigger schools are asking about your ${sw.e.sd==='oc'?'offensive':'defensive'} coordinator ${esc(sw.e.c.n)}.`,go:'home'});
+    if(!E.length){const nw=pre.nn.find(n=>/job offer|wants to interview|is calling|offers? you|interested in (?:hiring|you)|reached out about/i.test(n));if(nw)out.push({k:'job',ic:'megaphone',tx:nw,go:'home'})}}
   if(saOn('rk')){const a=pre.rk<=25,b=(S.rk[u]||99)<=25;if(a!==b)out.push({k:'rk',ic:'rank',tx:b?`${tn(u)} are into the Top 25 at #${S.rk[u]}.`:`${tn(u)} drop out of the Top 25.`,go:'season'})}
   return out[0]||null}
+/* carousel / staff events seen during a sim-ahead step (71-carousel.js, 15-program.js, 16-staff.js) */
+let SAEV=null;
+on('jobOffer',e=>{if(SAEV)SAEV.push({k:'jobOffer',e:e||{}})});
+on('hotSeat',e=>{if(SAEV&&e&&e.user)SAEV.push({k:'hotSeat',e})});
+on('staffWatch',e=>{if(SAEV)SAEV.push({k:'staffWatch',e:e||{}})});
 function saRun(t){const u=S.u,t0=(typeof performance!=='undefined'?performance:Date).now(),w0=S.wkey,rc0=recs()[u],R0={w:rc0.w,l:rc0.l,rk:S.rk[u]||99,lab:roundName(),rks:{...S.rk}},weeks=[],news=[];let steps=0,stop=null,guard=0;
   UI.saOpen=0;
   while(guard++<40){const ar=saArrived(t,steps);if(ar){stop={k:'done',ic:'ff',tx:ar};break}
     const ps=saPreStop(steps,t);if(ps){stop=ps;break}
     const pre={st:saStarters(),inj:new Set(S.ros.filter(p=>p.inj>0).map(p=>p.i)),cm:new Set(S.pool.filter(p=>p.cm===u).map(p=>p.i)),top3:new Set(S.pool.filter(p=>p.b&&p.cm==null&&p.sg>=2&&myRank(p)>0&&myRank(p)<=3).map(p=>p.i)),
       warn:!!(S.ad&&S.ad.warn),mid:!!(S.ad&&S.ad.mid),rk:S.rk[u]||99},old=S.news.slice(0,2),lab=roundName(),gm=uGame();
-    S.lastRes=null;if(gm){const g=newGame(gm.h,gm.a,true);simGame(g);finishUser(g)}else completeRound();
+    S.lastRes=null;SAEV=[];try{if(gm){const g=newGame(gm.h,gm.a,true);simGame(g);finishUser(g)}else completeRound()}finally{pre.ev=SAEV;SAEV=null}
     UI.show=null;steps++;const nn=saNewNews(old);news.push(...nn);pre.nn=nn;
     const r=gm?S.lastRes:null;weeks.push({lab,r:r?{won:r.won,us:r.us,them:r.them,op:r.op,ot:r.ot,rk:r.rk}:null,rk:S.rk[u]||99});
     if(typeof slAhead==='function')try{slAhead()}catch(e){}

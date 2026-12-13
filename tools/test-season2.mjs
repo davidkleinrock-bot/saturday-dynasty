@@ -61,6 +61,17 @@ const toYear=(T,yr)=>{let n=0;while(T.S.yr<yr&&n++<4000)step(T)};
  S.sa.mode=0;S.sa.off={inj:1,rec:1,job:1,rk:1};const r3=X.saRun({k:'title'});ok(r3.stop&&(r3.stop.k==='riv'||r3.stop.k==='game'),'rivalry week stops the run ('+r3.stop.k+')');
  ok(T.uGame()&&(T.uGame().rv||S.ph!=='reg'),'stopped right before rivalry week');
  // act() path
+ // job interest from the carousel stops the run on the week it lands
+ {const {T:T2,X:X2}=boot('../index.html');T2.newDynasty('Job Coach',30);const S2=T2.S;S2.sa.off={inj:1,rec:1,rk:1,riv:1};let n=0;
+  T2.on('roundDone',()=>{if(++n===3)T2.emit('jobOffer',{id:S2.T.find(t=>t.id!==S2.u&&t.pr>=80).id,kind:'interest',wk:S2.wk})});
+  const rj=X2.saRun(X2.saTargets().find(t=>t.k==='reg'));ok(rj.stop&&rj.stop.k==='job'&&rj.steps===3&&/reached out/.test(rj.stop.tx),'job interest stops the run ('+(rj.stop&&rj.stop.k)+', '+rj.steps+')');
+  X2.UI.sar=null;let m=0;T2.on('roundDone',()=>{if(++m===2)T2.emit('staffWatch',{sd:'oc',c:{n:'Test Coord'}})});
+  const rs=X2.saRun(X2.saTargets().find(t=>t.k==='reg'));ok(rs.stop&&rs.stop.k==='job'&&/coordinator Test Coord/.test(rs.stop.tx),'coordinator poaching stops the run');
+  // storylines follow the carousel: CPU hot seat opens, a firing collapses it, a kept coach gets a closing line
+  const cpu=S2.T.filter(t=>t.id!==S2.u).slice(0,2);T2.emit('hotSeat',{id:cpu[0].id,cpu:1,n:'Hal Testa',rec:'2-6'});T2.emit('hotSeat',{id:cpu[1].id,cpu:1,n:'Ned Keeper',rec:'3-5'});
+  const h0=S2.sl.a.find(a=>a.x==='hot'+cpu[0].id),h1=S2.sl.a.find(a=>a.x==='hot'+cpu[1].id);ok(h0&&h1&&/Hal Testa/.test(h0.b[0].tx),'carousel hot seat opens a storyline');
+  T2.emit('coachMove',{k:'fire',id:cpu[0].id,n:'Hal Testa'});ok(h0.st==='lost'&&/Hal Testa/.test(h0.b.at(-1).tx),'firing pays the hot seat off: '+h0.b.at(-1).tx);
+  h1.d.pend=1;h1.d.rc='4-8';h1.y=S2.yr-1;T2.emit('newSeason');ok(h1.st==='done'&&/Ned Keeper/.test(h1.b.at(-1).tx)&&h1.b.at(-1).bk==='kept','kept coach closes the arc: '+h1.b.at(-1).tx)}
  X.UI.sar=null;T.act('sa');ok(X.UI.saOpen===1&&/Where to/.test(X.saSheet()),'sheet opens');T.act('sax');ok(!X.UI.saOpen,'sheet closes');console.log('sim ahead: smart stops ok')}
 
 /* ----- 3. three moves vs assistants over three seasons ----- */

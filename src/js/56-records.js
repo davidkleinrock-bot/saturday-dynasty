@@ -21,7 +21,7 @@ function rbRng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(
 function rbSeedBook(tid,lg){const r=rbRng((lg?9001:tid*131+7)+(S.T.length*17)),t=lg?null:T(tid),pr=t?t.pr:90,f=lg?1:.74+.18*cl((pr-55)/35,0,1),
   y0=S.yr-1,yr=()=>Math.round(1968+r()*(y0-1968-1)),nm=()=>FN[Math.floor(r()*FN.length)]+' '+LN[Math.floor(r()*LN.length)],
   who=()=>lg?S.T[Math.floor(r()*S.T.length)].id:tid,B={g:{},s:{},c:{}};
-  for(const k in RBK)RBK[k].L.forEach((L,i)=>{const sc=RBSC[i],v=Math.max(1,Math.round(L*f*(lg?1:.96+r()*.08)));B[sc][k]={v,n:nm(),t:who(),y:yr(),h:1}});
+  for(const k in RBK)RBK[k].L.forEach((L,i)=>{const sc=RBSC[i],v=Math.max(1,Math.round(L*f*(lg?.975+r()*.05:.96+r()*.08)));B[sc][k]={v,n:nm(),t:who(),y:yr(),h:1}});
   const ts=lg?1:f;B.g.pts={v:Math.round(RBT.pts.L*(lg?1:.8+.1*f)),n:'',t:who(),y:yr(),h:1};
   B.s.w={v:lg?16:cl(Math.round(10+(pr-55)/35*4),10,14),n:'',t:who(),y:yr(),h:1};B.s.pf={v:Math.round(RBT.pf.L*ts),n:'',t:who(),y:yr(),h:1};
   B.c.stk={v:lg?30:cl(Math.round(8+(pr-55)/35*7+r()*2),7,17),n:'',t:who(),y:yr(),h:1};
@@ -147,7 +147,7 @@ const RBCSS=`.rb-shade{z-index:44}.rb-sheet{z-index:45}.rb-seg{margin:10px 0 0}
 .rb-r{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--pn);border:1px solid var(--ln)}
 .rb-r.me{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 40%,var(--pn)),var(--pn));box-shadow:inset 3px 0 0 var(--tc2)}
 .rb-k{font:800 16px/1.05 var(--d);text-transform:uppercase}.rb-h{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:13px;color:var(--mu);min-width:0}.rb-h span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rb-v{flex:none;font:800 22px/1 var(--d);color:var(--gold)}.rb-note{margin:8px 2px 0}
+.rb-r>.grow{flex:1 1 auto;min-width:0}.rb-v{flex:none;margin-left:auto;font:800 22px/1 var(--d);color:var(--gold)}.rb-note{margin:8px 2px 0}
 .rb-log{display:flex;flex-direction:column;gap:6px}.rb-e{display:flex;gap:10px;padding:8px 10px;border-radius:10px;background:var(--pn);font-size:14px;line-height:1.3}.rb-e b{flex:none;font:800 15px/1.3 var(--d);color:var(--gold)}
 .rb-e.l{box-shadow:inset 3px 0 0 var(--gold)}.rb-ms{display:flex;flex-wrap:wrap;gap:6px}
 .rb-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:60px}.rb-card .t{font:800 18px/1 var(--d);text-transform:uppercase}`;
