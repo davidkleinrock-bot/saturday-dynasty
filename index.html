@@ -437,7 +437,7 @@ button.li:active{background:var(--pn3)}
 .rtrack .th{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;border-radius:2px;background:var(--loss);box-shadow:0 0 0 2px var(--bg)}
 .vbk{margin:0 0 10px;text-align:center;display:flex;justify-content:center;align-items:center;gap:6px}
 .how{margin-top:12px}
-.needs{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 12px;padding:0 14px 2px;scrollbar-width:none}
+.needs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .nd{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:58px;height:58px;border-radius:14px;background:color-mix(in srgb,var(--gold) 12%,var(--pn2));border:1px solid color-mix(in srgb,var(--gold) 40%,var(--ln))}
 .nd b{font:800 18px/1 var(--d)}
 .nd span{font:800 12px/1 var(--d);color:var(--gold);margin-top:4px}
@@ -465,7 +465,7 @@ button.li:active{background:var(--pn3)}
 .rhub li{font-size:14px;line-height:1.25}
 .rhub .who{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 6px;font:800 17px/1.1 var(--d);text-transform:uppercase}
 .ivis{text-align:center;color:var(--gold);margin-top:10px}
-.rneeds{display:flex;align-items:center;gap:6px;overflow-x:auto;margin:0 -14px 8px;padding:0 14px 2px;scrollbar-width:none}
+.rneeds{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
 .rneeds::-webkit-scrollbar{display:none}
 .rneeds .lab{flex:none}
 .ndc{flex:none;min-height:44px;padding:0 10px;border-radius:10px;background:color-mix(in srgb,var(--gold) 12%,var(--pn2));border:1px solid color-mix(in srgb,var(--gold) 40%,var(--ln));font:800 14px/1 var(--d);color:var(--gold);display:inline-flex;align-items:center;gap:5px}
@@ -1155,19 +1155,29 @@ onUpgrade(S=>{
    Features may add inputs to a grade with gradeMods[k].push((id,ctx)=>delta). */
 const GRADES=[
   {k:'pt',n:'Playing time',h:'Chance to start early at his position'},
-  {k:'win',n:'Title contender',h:'Ranking and recent results'},
-  {k:'trad',n:'Program tradition',h:'Prestige built over years'},
-  {k:'pro',n:'Pro potential',h:'Track record of developing pros'},
-  {k:'brand',n:'Brand exposure',h:'TV games, rankings and buzz'},
-  {k:'atm',n:'Stadium atmosphere',h:'Crowd, rivalry and home record'},
+  {k:'win',n:'Winning now',h:'Ranking and recent results'},
+  {k:'trad',n:'Tradition',h:'Prestige built over years'},
+  {k:'pro',n:'Path to the pros',h:'Track record of developing pros'},
+  {k:'brand',n:'TV spotlight',h:'TV games, rankings and buzz'},
+  {k:'atm',n:'Game-day crowd',h:'Crowd, rivalry and home record'},
   {k:'fac',n:'Facilities',h:'Training, locker room and stadium upgrades'},
   {k:'aca',n:'Academics',h:'Fixed for each school',fixed:1},
   {k:'camp',n:'Campus life',h:'Fixed for each school',fixed:1},
-  {k:'conf',n:'Conference prestige',h:'Strength of the league'},
-  {k:'cpres',n:'Coach prestige',h:'Your reputation'},
-  {k:'stab',n:'Coach stability',h:'Job security and tenure'},
+  {k:'conf',n:'League strength',h:'Strength of the league'},
+  {k:'cpres',n:'Coach reputation',h:'Your reputation'},
+  {k:'stab',n:'Staff stability',h:'Job security and tenure'},
   {k:'home',n:'Close to home',h:'Same region as the recruit'},
 ];
+/* Four pillars: how the game groups the grades on screen. Keys and gradeNum() are unchanged, so saves and
+   features that read single grades are unaffected. pillarNum averages a pillar's school-wide grades
+   (playing time and close to home only count when a person is given). */
+const PILLARS=[{k:'win',n:'Win',h:'Results, tradition and league',ks:['win','trad','conf']},
+  {k:'grow',n:'Grow',h:'Snaps, the pro path and facilities',ks:['pt','pro','fac']},
+  {k:'shine',n:'Shine',h:'Spotlight, crowd and coach',ks:['brand','atm','cpres']},
+  {k:'belong',n:'Belong',h:'Classes, campus, home and stability',ks:['aca','camp','home','stab']}];
+const pillarOf=k=>PILLARS.find(p=>p.ks.includes(k))||PILLARS[0];
+const pillarKs=(pk,ctx)=>pk.ks.filter(k=>ctx||(k!=='pt'&&k!=='home'));
+function pillarNum(id,pk,ctx){const ks=pillarKs(pk,ctx);return Math.round(ks.reduce((s,k)=>s+gradeNum(id,k,ctx),0)/ks.length)}
 const gradeMods={};
 function gradeLetter(v){const L=['D-','D','D+','C-','C','C+','B-','B','B+','A-','A','A+'];return L[cl(Math.floor((cl(v,0,100)-40)/5.2),0,11)]}
 function gradeNum(id,k,ctx){const t=T(id),u=id===S.u,rk=(S.rk&&S.rk[id])||99,c=S.coach||{};let v=60;
@@ -2415,7 +2425,7 @@ function recruitView(){const u=S.u,W=S.rw,open=recOpen(),cm=commits(),bd=S.pool.
   return head+needs+rfilters()+`<div class="lab" style="margin:0 0 8px">${f.length} shown · board ${bd.length}/${BOARD_MAX}</div>`+(f.length?`<div class="rlist">${f.map(p=>prow(p,1)).join('')}</div>`:'<p class="mu" style="text-align:center">Nobody left who fits that filter.</p>')+sheet}
 function prospectSheet(p){if(!p)return '';const u=S.u,W=S.rw,t=th(p),a=ranks(p).slice(0,5),mine=p.cm===u,work=canWork(p),km=knownMo(p),r=rRange(p),ab=esc(T(u).ab),h=hrsOn(p),home=p.rg===treg(T(u));
   const list=a.length?a.map((x,i)=>`<div class="rsch ${x.id===u?'me':''}"><span class="n">${i+1}</span>${badge(x.id,22)}<b>${tn(x.id)}${p.cm===x.id?' <i class="mk y">'+(p.sn?'Signed':'Verbal')+'</i>':''}</b><div class="meter"><i style="width:${pct(x.v,p)}%"></i></div><em>${pct(x.v,p)}%</em></div>`).join(''):'<p class="mu sm" style="margin:6px 0">Nobody is recruiting him yet.</p>';
-  const mo=p.mo.map((k,i)=>i<km?`<div class="mot"><b class="${motOK(k,p)?'W':'L'}">${motOK(k,p)?'✓':'✕'}</b><span>${GN[k]}</span><em>${ab} ${gradeLetter(gN(u,k,p))}</em></div>`:`<div class="mot q"><b>?</b><span>Unknown · scout to reveal</span></div>`).join('');
+  const mo=p.mo.map((k,i)=>i<km?`<div class="mot"><b class="${motOK(k,p)?'W':'L'}">${motOK(k,p)?'✓':'✕'}</b><span>${GN[k]} <small class="mu">· ${pillarOf(k).n}</small></span><em>${ab} ${gradeLetter(gN(u,k,p))}</em></div>`:`<div class="mot q"><b>?</b><span>Unknown · scout to reveal</span></div>`).join('');
   const db=p.db?(p.sc>=1||mine?`<div class="mot db ${dbOK(p)?'':'bad'}"><b class="${dbOK(p)?'W':'L'}">${dbOK(p)?'✓':'✕'}</b><span>Dealbreaker: ${GN[p.db.k]} ${gradeLetter(p.db.m)} or better</span><em>${ab} ${gradeLetter(gN(u,p.db.k,p))}</em></div>`:`<div class="mot q"><b>!</b><span>Dealbreaker unknown · scout to reveal</span></div>`):'';
   let acts='';
   if(work){const mode=UI.rsm||'soft',vc=visitCtx(),ve=visitErr(p),vOn=p.vw===W.w,syn=vOn?visitSyn(p,visitors()):0;
@@ -2498,7 +2508,7 @@ function recruitAct(a,v){
   return false}
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.rf;if(k&&S){UI[k]=e.target.value;render()}});
 /* ---------- program views (workstream B): setup flow, Program tab, hub card, AD review ---------- */
-const GAB={win:'Win',trad:'Trad',pro:'Pro',brand:'Brand',atm:'Atmos',fac:'Facil',aca:'Acad',camp:'Campus',conf:'Conf',cpres:'Coach',stab:'Stable'};
+const GAB={win:'Now',trad:'Trad',pro:'Pros',brand:'TV',atm:'Crowd',fac:'Facil',aca:'Acad',camp:'Campus',conf:'League',cpres:'Coach',stab:'Staff'};
 const AIC={rec:'recruit',mot:'megaphone',tac:'list',mag:'eye',big:'rank',arc:'legacy'};
 const FXA={recruitHours:0,visit:0,recruitPitch:0,growth:1,growthYoung:1,injury:1,gameOff:2,gameRun:2,gamePass:2,gameDef:3,gameDefRun:3,gameDefPass:3,composure:4,rivalry:4,post:4,budget:5,security:5,xp:5};
 const gcol=v=>({A:'#5be38f',B:'#7fd3ff',C:'#c3d0c9',D:'#ff9b8f'})[gradeLetter(v)[0]];
@@ -2522,7 +2532,7 @@ function setupBody(su,D){const sel=UI.sel!=null&&D.T[UI.sel]?UI.sel:null,t=sel!=
     sheet=`<div class="sheet"><button class="btn pri go" data-a="su" data-v="st:1">Choose a school ${ico('chev',20)}</button></div>`}
   if(st===1){const L=D.T.filter(x=>x.cf===cf).map(x=>({x,P:teamPrestige(x.id)})).sort((a,b)=>b.P-a.P||b.x.pr-a.x.pr);
     body=`<div class="stp"><span>2</span>Choose your program</div><div class="chips">${CONF.map((c,i)=>`<button class="chip ${cf===i?'on':''}" data-a="su" data-v="cf:${i}">${esc(cfs(i))}</button>`).join('')}</div>
-    <div class="pkl">${L.map(({x,P})=>{const id=x.id,tp=x.adt??1;return `<button class="pk ${sel===id?'on':''}" style="--c:${esc(x.c1)}" data-a="su" data-v="sel:${id}">${badge(id,40)}<span class="grow"><span class="t">${esc(x.n)}</span><span class="stars">${stars(Math.round(P))}</span><span class="pg">${['win','fac','aca','trad'].map(k=>{const v=gradeNum(id,k);return `<span>${GAB[k]} <b style="color:${gcol(v)}">${gradeLetter(v)}</b></span>`}).join('')}</span></span><span class="pr"><b>${schoolBudget(id)}</b>Budget${adTag(tp)}</span></button>${sel===id?pickDetail(D,x,P):''}`}).join('')}</div>`;
+    <div class="pkl">${L.map(({x,P})=>{const id=x.id,tp=x.adt??1;return `<button class="pk ${sel===id?'on':''}" style="--c:${esc(x.c1)}" data-a="su" data-v="sel:${id}">${badge(id,40)}<span class="grow"><span class="t">${esc(x.n)}</span><span class="stars">${stars(Math.round(P))}</span><span class="pg">${PILLARS.map(pk=>{const v=pillarNum(id,pk);return `<span>${pk.n} <b style="color:${gcol(v)}">${gradeLetter(v)}</b></span>`}).join('')}</span></span><span class="pr"><b>${schoolBudget(id)}</b>Budget${adTag(tp)}</span></button>${sel===id?pickDetail(D,x,P):''}`}).join('')}</div>`;
     sheet=`<div class="sheet two"><button class="btn" data-a="su" data-v="st:0">Back</button><button class="btn pri go" data-a="su" data-v="st:2" ${sel==null?'disabled':''}>${sel==null?'Pick a school':'League settings '+ico('chev',20)}</button></div>`}
   if(st===2){const a=ARCH[su.ar]||ARCH.mot;body=`<div class="stp"><span>3</span>League settings</div><div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:12px">${badge(sel,48)}<div class="grow"><div class="lab">${esc(su.n||'Coach')} · ${a.n}</div><h3 style="margin:4px 0 0">${esc((su.cust&&su.cust.n)||t.n)}</h3></div></div>
     <div class="card">${setRows(su.set,'sus')}<p class="mu sm" style="margin:0">You can change these later in Program, Settings.</p></div>`;
@@ -2533,7 +2543,7 @@ function pickDetail(D,x,P){const id=x.id,tp=x.adt??1,A=ADT[tp],mem=D.T.filter(y=
   exp=place<=n*.2?'Contender':place<=n*.5?'Bowl team':place<=n*.8?'Rebuild':'Long climb',rv=x.riv!=null?D.T[x.riv]:null,cu=UI.su.cust||{},v=(k,d)=>esc(cu[k]??d);
   return `<div class="custom" id="pkd" style="--c:${esc(x.c1)}"><div class="trio" style="margin-top:0"><div><b>${schoolBudget(id)}</b><span>Budget / yr</span></div><div><b class="sm2">${A.n}</b><span>Athletic dir.</span></div><div><b class="sm2">${exp}</b><span>Outlook</span></div></div>
   <p class="mu sm" style="margin:0 0 8px">AD ${esc(adName(id))} ${A.h.toLowerCase()}. Prestige ${P} of 5.${rv?` Rival: <b>${esc(rv.n)}</b>${x.tr?' for the '+esc(x.tr):''}.`:''}</p>
-  <div class="grades">${SGR.filter(k=>k!=='cpres'&&k!=='stab').map(k=>{const g=gradeNum(id,k);return `<div><b style="color:${gcol(g)}">${gradeLetter(g)}</b><span>${GAB[k].toUpperCase()}</span></div>`}).join('')}</div>
+  <div class="pills">${PILLARS.map(pk=>{const v=pillarNum(id,pk);return `<div><b style="color:${gcol(v)}">${gradeLetter(v)}</b><span class="pn">${pk.n}</span><span class="ps">${pillarKs(pk).filter(k=>k!=='cpres'&&k!=='stab').map(k=>{const g=gradeNum(id,k);return `${GAB[k]} <i style="color:${gcol(g)}">${gradeLetter(g)}</i>`}).join(' · ')}</span></div>`}).join('')}</div>
   <div class="lab" style="margin:16px 0 8px">Make it yours (optional)</div>
   <div class="${x.m?'row2':''}"><label class="field"><span>School</span><input id="sn" maxlength="22" value="${v('n',x.n)}"></label>${x.m?`<label class="field"><span>Mascot</span><input id="sm" maxlength="18" value="${v('m',x.m)}"></label>`:''}</div>
   <div class="row3"><label class="field"><span>Short</span><input id="sab" maxlength="4" value="${v('ab',x.ab)}"></label><label class="field"><span>Main</span><input id="sc1" type="color" value="${v('c1',x.c1)}"></label><label class="field"><span>Trim</span><input id="sc2" type="color" value="${v('c2',x.c2)}"></label></div></div>`}
@@ -2566,7 +2576,7 @@ function schoolSeg(){const u=S.u,t=T(u),c=S.coach,tp=adtOf(u),A=ADT[tp]||ADT[1],
   <h2>Budget <span class="tag y" style="margin-left:auto">${B.left} available</span></h2><div class="card"><div class="stats3" style="margin:0 0 6px"><div><b>${B.yearly}</b><span>Yearly</span></div><div><b>${B.spent}</b><span>Spent</span></div><div><b class="Gd">${B.left}</b><span>Available</span></div></div><p class="mu sm" style="margin:0">The yearly budget grows with prestige. Wins and boosters add funds; up to half of what you don't spend carries over.</p></div>
   <div class="upg" style="margin-top:10px">${Object.entries(BUD).map(([k,x])=>{const l=x.lv(),mx=l>=x.max,cs=x.cost(l);return `<div class="up"><div class="t">${x.n}</div><div class="pips">${Array.from({length:x.max},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div><div class="s">${x.h}</div><button class="btn sm ${!mx&&B.left>=cs?'pri':''}" data-a="bup" data-v="${k}" ${mx||B.left<cs?'disabled':''}>${mx?'Maxed':cs}</button></div>`}).join('')}</div>
   <h2>My school</h2><div class="card" style="display:flex;align-items:center;gap:12px">${badge(u,52)}<div class="grow"><h3 style="margin:0 0 4px">${tn(u)}</h3><span class="stars">${stars(Math.round(P))}</span> <span class="mu sm">Prestige ${P}</span></div></div>
-  <div class="list">${SGR.map(k=>{const g=GRADES.find(x=>x.k===k)||{n:k,h:''},v=gradeNum(u,k),p=pv&&pv.v[k],d=p==null?0:v-p;return `<div class="li"><span class="glt" style="color:${gcol(v)}">${gradeLetter(v)}</span><div class="grow"><div class="t">${esc(g.n)}</div><div class="s">${esc(g.h)}</div></div>${d>=2?`<i class="dl up">▲${d}</i>`:d<=-2?`<i class="dl dn">▼${-d}</i>`:'<i class="dl mu">–</i>'}</div>`}).join('')}</div><p class="mu sm">Arrows compare with the end of last season.</p>`}
+  ${PILLARS.map(pk=>{const pvN=pillarNum(u,pk);return `<div class="pilh"><span class="glt" style="color:${gcol(pvN)}">${gradeLetter(pvN)}</span><div class="grow"><div class="t">${pk.n}</div><div class="s">${esc(pk.h)}</div></div></div><div class="list">${pillarKs(pk).map(k=>{const g=GRADES.find(x=>x.k===k)||{n:k,h:''},v=gradeNum(u,k),p=pv&&pv.v[k],d=p==null?0:v-p;return `<div class="li"><span class="glt sm" style="color:${gcol(v)}">${gradeLetter(v)}</span><div class="grow"><div class="t">${esc(g.n)}</div><div class="s">${esc(g.h)}</div></div>${d>=2?`<i class="dl up">▲${d}</i>`:d<=-2?`<i class="dl dn">▼${-d}</i>`:'<i class="dl mu">–</i>'}</div>`}).join('')}</div>`}).join('')}<p class="mu sm">Arrows compare with the end of last season. Playing time and Close to home depend on each recruit, so they show on his card.</p>`}
 function histSeg(){const c=S.coach,R0=S.rec[S.u]||{},rk={py:'Passing yards',pt:'Passing TDs',ry:'Rushing yards',cy:'Receiving yards',sk:'Sacks',w:'Wins'},tr=[];
   for(const h of S.hist){if(h.post==='National champions')tr.push([h,'National champions',1]);if(h.cc)tr.push([h,'Conference champions']);if(/^Won the /.test(h.post||''))tr.push([h,h.post.slice(8)+' champions'])}
   const tt=T(S.u);
@@ -2619,9 +2629,11 @@ const PCSS=`.sus{display:flex;gap:6px;margin:14px 0 0}.sus button{flex:1;min-hei
 .pk{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:14px;background:linear-gradient(110deg,color-mix(in srgb,var(--c) 32%,var(--pn2)),var(--pn) 65%);border:1px solid var(--ln);text-align:left;min-height:64px}
 .pk:active{transform:scale(.98)}.pk.on{border-color:#fff;box-shadow:0 0 0 2px #fff}.pk .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .pk .t{font:800 19px/1 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pk .pg{display:flex;gap:8px;font:700 11px/1 var(--d);text-transform:uppercase;letter-spacing:.05em;color:var(--mu);white-space:nowrap}.pk .pg b{font-size:14px}.pk .pg>span{flex:none}
+.pk .pg{display:flex;flex-wrap:wrap;width:100%;gap:4px 10px;font:700 11px/1 var(--d);text-transform:uppercase;letter-spacing:.05em;color:var(--mu);white-space:nowrap}.pk .pg b{font-size:14px}.pk .pg>span{flex:none}
 .pk .pr{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font:700 10px/1 var(--d);text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}.pk .pr b{font:800 22px/1 var(--d);color:var(--ink)}
-#pkd{margin:0}#pkd .grades{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:4px}
+#pkd{margin:0}.pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px}.pills>div{border-radius:12px;background:var(--pn);border:1px solid var(--ln);padding:10px;min-width:0}
+.pills b{font:800 26px/1 var(--d);margin-right:6px}.pills .pn{font:800 16px/1 var(--d);text-transform:uppercase;letter-spacing:.05em}.pills .ps{display:block;margin-top:6px;font:700 11px/1.35 var(--d);text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}.pills .ps i{font-style:normal}
+.pilh{display:flex;align-items:center;gap:10px;margin:14px 0 6px}.pilh .t{font:800 18px/1 var(--d);text-transform:uppercase;letter-spacing:.04em}.pilh .s{font-size:12px;color:var(--mu);margin-top:3px}.glt.sm{font-size:20px}
 .sheet.two{display:flex;gap:8px}.sheet.two>.btn:first-child{flex:none;min-height:60px}
 .srow .lab{margin:4px 0 6px}.srow .seg{margin-bottom:4px}.srow .seg button{min-height:44px;font-size:14px;padding:0 2px}.srow p{margin:2px 0 12px}
 .radar{display:block;width:100%;max-width:360px;margin:0 auto}
