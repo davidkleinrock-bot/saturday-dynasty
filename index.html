@@ -1327,6 +1327,18 @@ on('endSeason',o=>{const c=S.coach;
   if(o.clsRank<=5)c.t5=(c.t5||0)+1;o.unl=[];
   for(const k in ARCH){const a=ARCH[k];if(a.ok&&!c.unl.includes(k)&&a.ok(c)){c.unl.push(k);o.unl.push(k);news(`New coach archetype unlocked: ${a.n}.`)}}
   o.xp=c.sx;S.gh=S.gh.filter(h=>h.y!==S.yr);S.gh.unshift({y:S.yr,sid:S.u,v:gradeSnap(S.u)});if(S.gh.length>6)S.gh.length=6});
+// National signing day settles the class: the AD's class goal and the class XP are judged on the final rank,
+// not on the commits held when the season ended.
+const clsXP=r=>r<=5?140:r<=10?90:r<=25?45:0;
+on('classFinal',(rank,r0)=>{const o=S.off,c=S.coach;if(!o||!(rank>0))return;r0=r0||rank;let xp=0;
+  const dx=clsXP(rank)-clsXP(r0);if(dx>0)xp+=addXP(dx,`#${rank} recruiting class`);if(rank<=5&&r0>5)c.t5=(c.t5||0)+1;else if(rank>5&&r0<=5&&c.t5>0)c.t5--;
+  const ad=o.ad,A=ADT[(ad&&ad.tp)??adtOf(S.u)]||ADT[1];
+  if(ad&&ad.res)for(const r of ad.res){if(r.k!=='cls')continue;const g=S.ad&&S.ad.sid===S.u&&S.ad.g.find(x=>x.k==='cls'),n=g?g.n:+((r.tx.match(/\d+/)||[0])[0]);if(!n)continue;
+    const met=rank<=n;r.pr='#'+rank;if(met===!!r.met)continue;const w=r.f?5+Math.round(7*A.loss):8,d=met?w:-w;
+    r.met=met;r.st=met?1:-1;if(g)g.r=r.st;c.sec=cl(c.sec+d,0,100);ad.d+=d;ad.a=c.sec;if(met)xp+=addXP(r.f?60:110,'AD goal: '+r.tx)}
+  if(ad){const fired=!!setting('fire')&&(c.ten||0)>=2&&c.sec<A.thr;if(fired!==!!o.fired){o.fired=ad.fired=fired;const others=S.T.filter(t=>t.id!==S.u);
+    o.offers=fired?shuf(others.filter(t=>t.pr<o.prB-4)).slice(0,3).map(t=>t.id):[];if(fired&&!o.offers.length)o.offers=shuf(others).slice(0,3).map(t=>t.id)}}
+  if(xp)o.xp=(o.xp||0)+xp});
 onUpgrade(s=>{const c=s.coach;
   s.up??={str:0,rec:0};s.up.str??=0;s.up.rec??=0;
   c.ar??=(s.up.rec>s.up.str?'rec':'mot');c.rg??=(T(s.u).rg??T(s.u).cf??0)%REG.length;c.unl??=['rec','mot','tac'];c.ab??={};c.t5??=0;c.xpl??=[];c.sx??=0;c.sec??=60;c.ten??=0;
@@ -1779,6 +1791,10 @@ function topRival(p){if(p.cm!=null&&p.cm!==S.u)return{id:p.cm,v:p.ci[p.cm]||0};r
 const myRank=p=>ranks(p).findIndex(x=>x.id===S.u)+1;
 const pct=(v,p)=>Math.round(cl(v/th(p)*100,0,100));
 function needMap(){const m={},off=offMode();for(const p of POS)m[p]=NEED[p]-S.ros.filter(x=>x.p===p&&(off?!x.wo:x.y<4)).length;for(const q of S.pool)if(q.cm===S.u&&!q.en)m[q.p]--;return m}
+// Scholarship sense: no more than two over the target count at a position (none over at K/P).
+const posHave=pos=>{const off=offMode();return S.ros.filter(x=>x.p===pos&&(off?!x.wo:x.y<4)).length+S.pool.filter(q=>q.cm===S.u&&!q.en&&q.p===pos).length};
+const posCap=pos=>NEED[pos]+(pos==='K'||pos==='P'?0:2);
+const posFull=p=>p.cm!==S.u&&posHave(p.p)>=posCap(p.p);
 const planCost=p=>(p.ac?RACT[p.ac].h:0)+(p.sl?RSELL[p.sl.t].h:0)+(p.sw?RCOST.sway:0);
 const hrsOn=p=>planCost(p)+(p.hw||0);
 function dropPlan(p){p.ac=0;p.sl=0;p.sw=0}
@@ -1786,7 +1802,8 @@ function rRange(p){if(p.sc>=3||p.en)return[p.o,p.o];const j=(p.i*7)%3-1;if(p.sc=
 // Class rankings. The pool only holds the prospects worth a recruiting battle; CPU schools round out an 18-man
 // class with depth signings at their usual level, so a full class is compared with a full class.
 function classRanks(){const cs={},n={};for(const p of S.pool)if(p.cm!=null){cs[p.cm]=(cs[p.cm]||0)+p.st**1.4*(p.tp?.6:1);n[p.cm]=(n[p.cm]||0)+1}
-  return S.T.map(t=>{const k=n[t.id]||0,me=t.id===S.u,fill=Math.max(0,18-k);return{id:t.id,s:(cs[t.id]||0)+fill*(me?1:cl(1.2+(t.pr-35)/62*1.9,1,3.2)**1.4),n:me?k:k+fill,k}}).sort((a,b)=>b.s-a.s||T(b.id).pr-T(a.id).pr)}
+  // Your class is rounded out the same way (depth signings and walk-ons at your level), so a half-built class in October is not ranked below a CPU school with no commits.
+  return S.T.map(t=>{const k=n[t.id]||0,fill=Math.max(0,18-k);return{id:t.id,s:(cs[t.id]||0)+fill*cl(1.2+(t.pr-35)/62*1.9,1,3.2)**1.4,n:k,k}}).sort((a,b)=>b.s-a.s||T(b.id).pr-T(a.id).pr)}
 const classRank=()=>classRanks().findIndex(x=>x.id===S.u)+1;
 const pnm=p=>`${p.st}★ ${p.p} ${esc(p.f+' '+p.l)}`;
 function rsum(k,p,tx){S.rw.pend.push({k,i:p?p.i:0,tx})}
@@ -1827,7 +1844,7 @@ function doNil(p,x){if(typeof budget!=='function'||typeof spendBudget!=='functio
 
 /* ----- the weekly step ----- */
 function stageStep(p,cnt){const u=S.u,W=S.rw,t=th(p);let a=ranks(p);if(!a.length)return;
-  const inU=()=>a.some(x=>x.id===u),room=()=>p.of&&dbOK(p)&&spotsLeft()>0&&(!p.tp||portalIn()<portalCap());
+  const inU=()=>a.some(x=>x.id===u),room=()=>p.of&&dbOK(p)&&spotsLeft()>0&&!posFull(p)&&(!p.tp||portalIn()<portalCap());
   // A cut keeps the top n schools. You squeeze in if you are close to the line; at the top 5 a school that has not
   // started on him yet is not shut out, at the top 3 everyone outside is.
   const cut=n=>{const ix=a.findIndex(x=>x.id===u);if(ix>=n&&a[ix].v>=.6*a[n-1].v){const me=a.splice(ix,1)[0];a.splice(n-1,0,me)}
@@ -1875,7 +1892,7 @@ function addSignee(p){const np=newPlayer(p.p,p.o,p.tp?p.y:1);np.f=p.f;np.l=p.l;n
 // National signing day: everyone left makes his choice, your late signees and transfers join the roster,
 // and prospects nobody signed walk on.
 function nationalSigningDay(){const W=S.rw,os=W.os,u=S.u;if(!os||os.done)return;resolveVisits(null);const here=os.u0===u;
-  for(const p of S.pool){if(p.cm==null){const t=th(p),w=ranks(p).find(x=>x.id===u?(here&&p.of&&dbOK(p)&&x.v>=.6*t&&spotsLeft()>0&&(!p.tp||portalIn()<portalCap())):x.v>=.45*t&&(p.st>2||p.tp||(p.i%3)>0));if(w)p.cm=w.id}
+  for(const p of S.pool){if(p.cm==null){const t=th(p),w=ranks(p).find(x=>x.id===u?(here&&p.of&&dbOK(p)&&x.v>=.6*t&&spotsLeft()>0&&!posFull(p)&&(!p.tp||portalIn()<portalCap())):x.v>=.45*t&&(p.st>2||p.tp||(p.i%3)>0));if(w)p.cm=w.id}
     if(p.cm!=null){p.sn=1;p.sg=4;if(!p.sd)p.sd=2}dropPlan(p);p.vw=0}
   let late=0,walk=0;
   if(here){for(const p of S.pool)if(p.cm===u&&!p.en){addSignee(p);late++}
@@ -1883,6 +1900,7 @@ function nationalSigningDay(){const W=S.rw,os=W.os,u=S.u;if(!os||os.done)return;
     for(const x of S.ros)if(x.wo){walk++;const ix=un.findIndex(p=>p.p===x.p);if(ix>=0){const p=un.splice(ix,1)[0];x.f=p.f;x.l=p.l;x.o=Math.min(p.o,62);x.pt=Math.max(x.o,Math.min(p.pt,84));x.st=Math.min(p.st,2);x.dt=p.dt;x.dv=p.dv;p.wk=1}}
     calcUR()}
   const cr=classRanks();W.cr=cr.slice(0,10);os.rank=cr.findIndex(x=>x.id===u)+1;os.late=late;os.walk=walk;os.done=1;W.sum=W.pend;W.pend=[];
+  if(S.off&&here)emit('classFinal',os.rank,S.off.clsRank);
   if(S.off&&here){S.off.cls=commits().map(p=>({n:p.f+' '+p.l,p:p.p,st:p.st,o:p.o,dt:p.dt,tp:p.tp?1:0}));S.off.clsRank=os.rank;S.off.walk=walk;S.off.nsd=1}
   news(`National signing day: ${tn(u)} sign the #${os.rank} class.`);}
 // endSeason calls this. Committed recruits are locked in and enroll; the rest are decided in the offseason weeks.
@@ -1898,12 +1916,12 @@ on('newSeason',()=>{for(const x of S.ros)if(x.wo)delete x.wo});
 /* ----- assistants: a sensible plan for whatever hours are left (also the Auto-assign button) ----- */
 function autoRecruit(){const u=S.u,W=S.rw;if(!recOpen())return;const ps=teamPrestige(u),need=needMap(),hr=treg(T(u));
   for(const p of S.pool)if(p.b&&(p.lo||(p.sn&&p.cm!==u)))boardDrop(p);
-  const val=p=>p.st*10*starGap(p)+(need[p.p]>0?12:0)+(fitOf(u,p)-60)*.3+(dbOK(p)?0:-25)+(p.rg===hr?5:0)-Math.max(0,p.st-ps-1)*14+(p.tp?6:0)+(p.fav?30:0);
+  const val=p=>p.st*10*starGap(p)+(need[p.p]>0?12:0)+(fitOf(u,p)-60)*.3+(dbOK(p)?0:-25)+(p.rg===hr?5:0)-Math.max(0,p.st-ps-1)*14+(p.tp?6:0)+(p.fav?30:0)-(posFull(p)?60:0);
   if(boardN()<BOARD_MAX){const pok=portalIn()<portalCap(),av=S.pool.filter(p=>!p.b&&!p.lo&&p.cm==null&&!p.sn&&(!p.tp||pok)).map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0]);for(const [,p] of av){if(boardN()>=BOARD_MAX)break;p.b=1}}
   const pri=p=>{const t=th(p),me=p.ui/t,rv=topRival(p).v/t;return val(p)+45*Math.min(1,me)-(p.cm!=null&&p.cm!==u?18:0)-(rv>.8&&me<rv-.3?40:0)};
   const tg=S.pool.filter(p=>canWork(p)).map(p=>[pri(p),p]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
   for(const p of tg){S.hrs+=planCost(p);const sw=p.sw;dropPlan(p);if(sw&&S.hrs>=RCOST.sway){p.sw=sw;S.hrs-=RCOST.sway}}
-  let no=0;for(const p of tg)if(!p.of&&p.cm==null&&spotsLeft()>0&&no<12&&S.hrs>hrsBase()*.5&&!doOffer(p))no++;
+  let no=0;for(const p of tg)if(!p.of&&p.cm==null&&spotsLeft()>0&&!posFull(p)&&no<12&&S.hrs>hrsBase()*.5&&!doOffer(p))no++;
   const mine=tg.filter(p=>p.cm===u),hunt=tg.filter(p=>p.cm!==u&&p.of);
   for(const p of mine)setContact(p,'sm');
   if(visitCtx().ok)for(const p of hunt)if(!p.v&&visitors().length<VISMAX)doVisit(p);
@@ -2287,7 +2305,7 @@ offStep({k:'recap',n:'Season recap',at:10,v:(o,nx)=>`<div class="champ">${badge(
     <div class="mrow"><span>Prestige</span><div class="meter"><i style="width:${o.prA}%"></i></div><b>${o.prA}</b></div><div class="mu sm" style="margin-top:2px">was ${o.prB}</div><div class="mrow"><span>Reputation</span><div class="meter"><i style="width:${o.repA}%"></i></div><b>${o.repA}</b></div><div class="mu sm" style="margin-top:2px">was ${o.repB}</div>${o.nr.length?`<div class="wants">${o.nr.map(x=>`<span class="tag y">Record: ${esc(x)}</span>`).join('')}</div>`:''}</div>${nx()}`});
 offStep({k:'deps',n:'Departures',at:20,v:(o,nx)=>`<h1>${o.deps.length} leaving</h1><div class="list">${o.deps.sort((a,b)=>b.o-a.o).map(d=>`<div class="li"><span class="ob" style="background:${tier(d.o)}">${d.o}</span><div class="grow"><div class="t">${esc(d.n)}</div><div class="s">${d.p} · ${d.why}</div></div></div>`).join('')||'<div class="li">Nobody</div>'}</div>${nx()}`});
 offStep({k:'sign',n:'Signing day',at:30,v:(o,nx)=>`<div class="card stats3" style="margin:0 0 12px"><div><b>${o.cls.length}</b><span>Signees</span></div><div><b class="Gd">#${o.clsRank}</b><span>Class rank</span></div><div><b>${o.walk}</b><span>Walk-ons</span></div></div><div class="list">${o.cls.sort((a,b)=>b.st-a.st||b.o-a.o).map(p=>`<div class="li"><span class="ob" style="background:${tier(p.o)}">${p.o}</span><div class="grow"><div class="t">${esc(p.n)}</div><div class="s">${p.p} · <span class="stars">${stars(p.st)}</span></div></div></div>`).join('')||'<div class="li">No signees this year</div>'}</div>${nx()}`});
-offStep({k:'carousel',n:'Coaching carousel',at:100,v:(o,nx)=>`${typeof progAdReview==='function'?progAdReview():''}<div class="card"><div class="lab">${o.fired?'Fired':'Job security'}</div><h1 style="margin:6px 0 4px" class="${o.fired?'L':''}">${o.fired?"You've been let go":S.coach.sec+' / 100'}</h1><p class="mu" style="margin:0">${o.fired?'Pick a new school to keep your career going.':S.coach.sec<30?'The boosters are restless.':'The administration likes the direction.'}</p></div>
+offStep({k:'carousel',n:'Coaching carousel',at:100,v:(o,nx)=>`${typeof progAdReview==='function'?progAdReview():''}<div class="card"><div class="lab">${o.fired?'Fired':'Job security'}</div><h1 style="margin:6px 0 4px" class="${o.fired?'L':''}">${o.fired?"You've been let go":S.coach.sec+' / 100'}</h1><p class="mu" style="margin:0">${o.fired?'Pick a new school to keep your career going.':S.coach.sec<30?'The boosters are restless.':o.ad&&o.ad.d<0?'The AD expects more next season.':'The administration likes the direction.'}</p></div>
     ${o.offers.length?`<h2>${o.fired?'Schools interested':'Job offers'}</h2>${o.offers.map(id=>{const x=T(id);return `<div class="card" style="display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,color-mix(in srgb,${esc(x.c1)} 40%,var(--pn2)),var(--pn))">${badge(id,50)}<div style="flex:1"><h3>${tn(id)}</h3><div class="mu sm">${esc(cfs(x.cf))} · <span class="stars">${'★'.repeat(pstar(x.pr))}</span> · ${ovr(id)} ovr</div></div><button class="btn sm pri" data-a="job" data-v="${id}">Take job</button></div>`}).join('')}`:'<p class="mu" style="text-align:center;margin-top:12px">No other schools called this year.</p>'}
     ${o.fired?'':`<button class="btn pri go" style="margin-top:14px" data-a="stay">Stay for ${S.yr+1} ${ico('chev',20)}</button>`}`});
 function fieldX(g){const u=S.u,yfl=g.pos===u?100-g.ytg:g.ytg;return 80+8.4*yfl}
@@ -2381,7 +2399,8 @@ function prospectSheet(p){if(!p)return '';const u=S.u,W=S.rw,t=th(p),a=ranks(p).
     <div class="rgrid c2">${tops.map(k=>`<button class="rb t ${isOn(k)?'on':''}" data-a="rsl" data-v="${p.i}:${k}"><b>${GN[k]}</b><span>${gradeLetter(gN(u,k,p))}${p.mo.slice(0,km).includes(k)?' · he cares':''}</span></button>`).join('')}</div>`;
     const visit=`<div class="lab rsec">Official visit</div>${p.v?'<div class="mu sm hint">He has taken his official visit.</div>':`<button class="btn wide ${vOn?'pri':''}" data-a="rvis" data-v="${p.i}" ${!vOn&&ve?'disabled':''}>${ico('home2',18)} ${vOn?'Visit booked · tap to cancel':'Book visit · '+RCOST.visit+'h'}</button><div class="mu sm hint">${vOn?(syn>0?'Good mix with the other visitors (+'+Math.round(syn*100)+'%). ':syn<0?'Too many at his position this week ('+Math.round(syn*100)+'%). ':'')+(vc.gm?(vc.m>1?'Big game: a win counts for more, a loss hurts.':'Win and he will be wowed.'):'A steady boost from a quiet campus visit.'):ve?esc(ve):esc(vc.lab)+'. '+(vc.m>1?'Big game: a win counts for more, a loss hurts.':'')}</div>`}`;
     const nil=typeof budget==='function'&&p.of?`<div class="lab rsec">NIL offer · expected ${NILX[p.st]} pts · budget ${budget().left}</div><div class="rgrid c3">${[1,1.5,2].map(x=>`<button class="rb ${p.nil===x?'on':''}" data-a="rnil" data-v="${p.i}:${x}" ${p.nil>=x?'disabled':''}><b>${x}x</b><span>${Math.round(NILX[p.st]*x)} pts</span></button>`).join('')}</div>`:'';
-    acts=one+con+sell+visit+nil}
+    const full=posFull(p)?`<div class="mu sm hint L">You already have ${posHave(p.p)} at ${p.p} counting commits. He will not commit to you until a spot opens.</div>`:'';
+    acts=full+one+con+sell+visit+nil}
   else if(mine)acts=`<div class="card" style="margin-top:12px"><div class="lab W">${p.sd?'Signed':'Hard commit'}</div><p style="margin:6px 0 0">He is locked in with ${tn(u)}. ${p.sd?(W.rv[p.i]?'Development trait: <b>'+DTN[p.dt]+'</b>.':'Reveal his development trait on the Class tab.'):'His development trait is revealed when he signs.'}</p></div>`;
   else if(p.lo)acts='<div class="card" style="margin-top:12px"><div class="lab L">Locked out</div><p style="margin:6px 0 0">He trimmed his list and you did not make the cut.</p></div>';
   else if(p.sn)acts=`<div class="card" style="margin-top:12px"><div class="lab">Off the market</div><p style="margin:6px 0 0">He is locked in with ${tn(p.cm)}.</p></div>`;
@@ -2529,7 +2548,7 @@ function histSeg(){const c=S.coach,R0=S.rec[S.u]||{},rk={py:'Passing yards',pt:'
   <h2>Champions</h2>${S.champs.length?`<div class="list">${S.champs.slice(0,20).map(x=>`<div class="li ${x.id===S.u?'me':''}"><span class="rk" style="width:44px">${x.y}</span>${badge(x.id,28)}<div class="grow t">${esc(T(x.id)?T(x.id).n:x.n)}</div></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Crowned after the first playoff.</p></div>'}`}
 function setSeg(){const t=T(UI.edit??S.u),dk=UI.dk||{};
   return `<h2>League settings</h2><div class="card">${setRows(S.set,'set')}</div>${flSetOpts()}
-  <details class="set" data-k="edit" ${dk.edit||UI.edit!=null?'open':''}><summary>Edit a school</summary><div><label class="field"><span>School to edit</span><select id="eid">${S.T.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(x.n+(x.m?' '+x.m:''))}${x.id===S.u?' (yours)':''}</option>`).join('')}</select></label><div class="row2"><label class="field"><span>School</span><input id="en" maxlength="22" value="${esc(t.n)}"></label><label class="field"><span>Mascot</span><input id="em" maxlength="18" value="${esc(t.m)}"></label></div>
+  <details class="set" data-k="edit" ${dk.edit||UI.edit!=null?'open':''}><summary>Edit a school</summary><div><label class="field"><span>School to edit</span><select id="eid">${S.T.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(x.n)}${x.id===S.u?' (yours)':''}</option>`).join('')}</select></label><label class="field"><span>School</span><input id="en" maxlength="22" value="${esc(t.n)}"></label>
   <div class="row3"><label class="field"><span>Short</span><input id="eab" maxlength="4" value="${esc(t.ab)}"></label><label class="field"><span>Main</span><input id="ec1" type="color" value="${esc(t.c1)}"></label><label class="field"><span>Trim</span><input id="ec2" type="color" value="${esc(t.c2)}"></label></div><button class="btn pri wide" data-a="saveTeam">Save school</button></div></details>
   <details class="set" data-k="save" ${dk.save?'open':''}><summary>Save file</summary><div><p class="mu sm">Your dynasty saves to your account after every game. A save code is a spare copy you can keep anywhere.</p><button class="btn sm" data-a="copy">Copy save code</button><label class="field" style="margin-top:12px"><span>Paste a save code</span><textarea id="code" spellcheck="false"></textarea></label><button class="btn sm" data-a="load">Load save code</button>
   <div style="border-top:1px solid var(--ln);margin-top:16px;padding-top:14px"><div class="lab" style="margin-bottom:8px">Start over</div><button class="btn sm" data-a="reset" style="${UI.reset?'background:#a4161a;color:#fff;border-color:#a4161a':''}">${UI.reset?'Tap again to erase':'Erase this dynasty'}</button></div></div></details>`}
