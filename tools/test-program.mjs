@@ -5,14 +5,18 @@ function boot(file){const html=readFileSync(new URL(file,import.meta.url),'utf8'
  const el=()=>({innerHTML:'',textContent:'',style:{setProperty(){}},classList:{add(){},remove(){},toggle(){}},querySelector:()=>null,querySelectorAll:()=>[]});ctx.document={querySelector:()=>null,querySelectorAll:()=>[],getElementById:()=>el(),documentElement:el(),body:el()};return {T:ctx.__T,ctx,store}}
 const ok=(c,m)=>{if(!c)throw new Error('FAIL: '+m)};
 const step=T=>{const S=T.S;if(S.ph==='off'){if(S.off.step<4)T.act('next');else if(S.off.fired)T.act('job',String(S.off.offers[0]));else T.act('stay');return}if(T.uGame())T.act('sim');else T.completeRound()};
-const views=T=>{for(const s of ['coach','school','hist','set']){T.UI.pseg=s;T.views()[0]()}T.views()[2](T.recs());};
+const views=T=>{for(const s of ['coach','staff','school','hist','set']){T.UI.pseg=s;T.views()[0]()}T.views()[2](T.recs());};
 { // new dynasty defaults
  const {T}=boot('../index.html');T.newDynasty('Test Coach',3);const S=T.S,c=S.coach;
  ok(c.ar&&c.unl.length===3&&c.lvl>=1&&c.xp>=0,'coach defaults');ok(S.set&&S.set.fire===1&&S.set.diff===1,'settings defaults');
  ok(S.ad&&S.ad.g.length===3&&S.ad.g.some(g=>g.f),'AD goals: '+JSON.stringify(S.ad&&S.ad.g));ok(T.budget().left>0&&T.budget().yearly>0,'budget');
  ok(S.T.every(t=>t.adt>=0&&t.adt<=2),'AD temperament on every school');
  const b=T.budget().left;ok(T.spendBudget('nil',10)&&T.budget().left===b-10&&T.budget().spent===10,'spendBudget');ok(!T.spendBudget('nil',1e6),'overspend refused');
- c.ar='tac';ok(Math.abs(T.coachBonus('gameOff')-.8)<1e-9,'tactician bonus');c.cp=1;ok(T.buyAbility('ground')&&c.ab.ground===1&&c.cp===0,'buy ability');ok(!T.buyAbility('ground'),'no points');
+ c.ar='tac';ok(Math.abs(T.coachBonus0('gameOff')-.8)<1e-9,'tactician bonus');
+ // coordinators (16-staff.js): the head coach's bonus plus the staff's, through the same call
+ ok(S.staff&&S.staff.oc&&S.staff.dc&&S.staff.oc.ar==='call','new dynasty has two coordinators');
+ ok(Math.abs(T.staffBonus('gameOff')-.4)<1e-9&&Math.abs(T.coachBonus('gameOff')-1.2)<1e-9,'coachBonus(gameOff) includes the OC perk: '+T.coachBonus('gameOff'));
+ {const oc=S.staff.oc;S.staff.oc=null;ok(Math.abs(T.coachBonus('gameOff')-.8)<1e-9,'an empty OC chair adds nothing');S.staff.oc=oc}c.cp=1;ok(T.buyAbility('ground')&&c.ab.ground===1&&c.cp===0,'buy ability');ok(!T.buyAbility('ground'),'no points');
  c.ar='rec';const h=T.coachBonus('recruitHours');ok(h>=8,'recruiter hours');
  // XP accrues over a season, goals evaluate at season end
  const x0=c.xp;let n=0;while(S.ph!=='off'&&n++<200)step(T);
@@ -35,6 +39,7 @@ const views=T=>{for(const s of ['coach','school','hist','set']){T.UI.pseg=s;T.vi
  const old=boot('../original/index.v1.html');old.T.newDynasty('Old Coach',5);let mid=null,off=null;
  for(let i=0;i<40&&!off;i++){if(old.T.S.ph==='off'){off=JSON.stringify(old.T.S);break}if(i===6)mid=JSON.stringify(old.T.S);if(old.T.uGame())old.T.act('sim');else old.T.completeRound()}
  for(const j of [mid,off]){const nu=boot('../index.html');nu.store['saturday-dynasty-v1']=j;const T=nu.T;T.S=T.loadLocal();const S=T.S;
+  ok(S.staff&&S.staff.oc&&S.staff.dc&&S.staff.oc.lvl===1&&S.staff.dc.sal===5,'v1 save gets two default coordinators');
   ok(S.coach.xp>=0&&S.coach.lvl>=1&&S.coach.ar&&S.set&&S.bud&&S.ad&&S.gh.length,'v1 upgrade fields '+JSON.stringify([S.coach,!!S.set,!!S.bud,!!S.ad,S.gh]));ok(S.ph==='off'?S.ad.g.length===0:S.ad.g.length===3,'v1 goals by phase');
   const again=JSON.stringify(S);T.upgradeSave(S);ok(JSON.stringify(S)===again,'upgrade idempotent');views(T);
   for(let i=0;i<60;i++)step(T);ok(S.ad.g.length===3&&S.T.every(t=>t.adt>=0),'v1 save plays into a new season with goals, every school has an AD');views(T)}

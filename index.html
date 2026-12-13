@@ -1133,6 +1133,64 @@ span.upb{background:none;border:0}
 .cc-pips{display:flex;gap:4px}.cc-pips i{width:18px;height:6px;border-radius:3px;background:var(--ln2)}.cc-pips i.on{background:var(--gold)}.cc-pips i.dn{background:color-mix(in srgb,var(--gold) 45%,var(--ln2))}
 .cc-j .cc-st{font-size:11px;vertical-align:middle;opacity:.8}
 .cc-next{margin-top:12px;min-height:52px;font-size:19px}
+/* ---------- celebrations: field storm, trophy hoist, title confetti (97d-celebrate.js) ---------- */
+.celc{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:64px;margin-bottom:10px;padding:0 12px 14px;border-radius:20px;text-align:center;cursor:pointer;border:1px solid color-mix(in srgb,var(--c2) 45%,var(--ln2));background:radial-gradient(90% 120% at 50% 0,color-mix(in srgb,var(--c1) 70%,#000),#0c1210 78%);animation:up .5s var(--ease) both;-webkit-tap-highlight-color:transparent}
+.celc.champ{padding:0 12px 14px;border-color:color-mix(in srgb,var(--gold) 60%,transparent)}
+.celc:active{transform:scale(.99)}
+.cel-sc{position:relative;align-self:stretch;height:124px;margin:0 -12px 10px;overflow:hidden;border-bottom:2px solid rgba(255,255,255,.55);background:repeating-linear-gradient(90deg,transparent 0 41px,rgba(255,255,255,.3) 41px 42.5px),repeating-linear-gradient(90deg,#2f8a4a 0 42px,#287c41 42px 84px)}
+.cel-sc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 42%,rgba(0,0,0,.28))}
+.cel-team{position:absolute;left:50%;bottom:7px;z-index:2;display:flex;align-items:flex-end;gap:12px;transform:translateX(-50%)}
+.celc .cel-fig{display:block;color:inherit;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45));animation:celBob .46s ease-in-out infinite alternate}
+.celc .cel-fig.p-jump{animation:celJump .52s cubic-bezier(.3,0,.5,1) infinite alternate}
+.celc .cel-fig.p-lift{animation:celBob .62s .1s ease-in-out infinite alternate}
+.cel-mid{position:relative;display:flex;flex-direction:column;align-items:center}
+.celc .cel-mid .cel-cup{color:var(--gold);margin-bottom:-13px;position:relative;z-index:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));animation:celHoist .9s .25s var(--ease) both}
+.cel-bnr{position:absolute;left:50%;top:9px;z-index:3;transform:translateX(-50%);padding:2px;background:var(--gold);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%);animation:celDrop .6s .15s var(--ease) both}
+.cel-bnr b{display:block;padding:4px 20px 5px;white-space:nowrap;background:color-mix(in srgb,var(--c1) 82%,#000);clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%,8px 50%);font:900 italic 19px/1 var(--d);text-transform:uppercase;letter-spacing:.06em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.cel-cr{position:absolute;inset:0;z-index:1;pointer-events:none}
+.cel-cr i{position:absolute;left:var(--x);top:var(--y);width:6px;height:8px;margin:-4px 0 0 -3px;border-radius:3px 3px 2px 2px;background:var(--c1);box-shadow:0 -5px 0 -1.5px #f3ece0,0 2px 2px rgba(0,0,0,.35);animation:celRush .95s var(--dl) cubic-bezier(.3,.7,.3,1) both,celHop .42s calc(var(--dl) + .95s) ease-in-out infinite alternate}
+.cel-cr i.b{background:var(--c2)}.cel-cr i.c{background:#fff}
+.old .cel-cr i,.cel-f.old .cel-cr i{animation:celHop .42s var(--dl) ease-in-out infinite alternate}
+.old .cel-bnr,.celc.old .cel-mid .cel-cup,.celc.old{animation:none}
+.cel-k{margin-top:2px;color:var(--gold)}
+.celc .cel-h{font:900 italic 30px/1.02 var(--d);text-transform:uppercase;letter-spacing:.01em;color:#fff;text-wrap:balance}
+.celc .cel-s{font:700 14px/1.25 var(--d);text-transform:uppercase;letter-spacing:.08em;color:#e8dfc4;text-wrap:balance}
+.cel-more{align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.16)}
+.celc .cel-more b{font:800 italic 21px/1.05 var(--d);text-transform:uppercase;color:#fff}
+.celc .cel-more span:not(.lab){font:700 13px/1.25 var(--d);text-transform:uppercase;letter-spacing:.08em;color:#e8dfc4}
+.celc .cel-more .lab{color:var(--gold)}
+.cel-skip{position:absolute;top:8px;right:9px;z-index:4;padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.55);font:700 11px/1 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.1em;color:#fff}
+.celc.still{padding-top:12px;animation:none}.celc.still.champ{padding-top:16px}
+.cel-f{position:absolute;inset:0;z-index:5;display:block;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cel-sh{position:relative;overflow:hidden;margin-top:10px;border-radius:16px;border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);background:linear-gradient(120deg,color-mix(in srgb,var(--c1) 55%,#0c1210),#0c1210 82%)}
+.cel-shr{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left;animation:up .5s var(--dl,0s) var(--ease) both}
+.cel-shr+.cel-shr{border-top:1px solid rgba(255,255,255,.12)}
+.cel-ic{flex:none;position:relative;width:44px;height:44px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:rgba(0,0,0,.4);color:var(--gold)}
+.cel-shr.k-storm .cel-ic{background:repeating-linear-gradient(90deg,#2f8a4a 0 11px,#287c41 11px 22px)}
+.cel-shr .lab{display:block;color:var(--gold)}
+.cel-shr b{display:block;font:900 italic 22px/1.05 var(--d);text-transform:uppercase;color:#fff}
+.cel-shr .grow>span:last-child{display:block;font-size:13px;line-height:1.3;color:#d5ddd8}
+.cel-rc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+@keyframes celRush{from{transform:translateY(var(--fy));opacity:0}18%{opacity:1}to{transform:none}}
+@keyframes celHop{to{transform:translateY(-3px)}}
+@keyframes celBob{to{transform:translateY(-4px)}}
+@keyframes celJump{to{transform:translateY(-13px) rotate(5deg)}}
+@keyframes celHoist{from{transform:translateY(30px) scale(.5);opacity:0}}
+@keyframes celDrop{from{transform:translate(-50%,-150%)}}
+@media (prefers-reduced-motion:reduce){.celc,.cel-cr i,.celc .cel-fig,.celc .cel-fig.p-jump,.celc .cel-fig.p-lift,.celc .cel-mid .cel-cup,.cel-bnr,.cel-shr{animation:none!important}.cel-skip{display:none}}
+/* ---------- coordinators (16-staff.js) ---------- */
+.stf{margin-bottom:10px}.stf.on{border-color:var(--tc2);box-shadow:0 0 0 1px var(--tc2)}.stf.vac{border-style:dashed}
+.stf-h{display:flex;align-items:center;gap:12px}.stf-h .grow{flex:1;min-width:0}
+.stf-h h3{margin:3px 0 6px;font-size:23px}.stf h3{text-transform:uppercase}
+.stf-h .tag .ic{margin-right:4px}.stf-h .tag{margin:0 2px 4px 0}
+.stf-av{width:54px;height:54px;font-size:22px}
+.stf-pk{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.stf-pk li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:10px;background:var(--pn3)}
+.stf-pk li b{flex:none;font:800 15px/1.1 var(--d);text-transform:uppercase;letter-spacing:.03em}
+.stf-pk li span{font-size:13px;line-height:1.25;color:var(--mu);text-align:right}
+.stf-pk.tot{margin-top:0}.stf-pk.tot li span{color:var(--ink);text-align:left}
+.stf .mrow{margin-top:12px}.stf-hire{margin-top:12px;min-height:46px}
+.stf-gone{margin:0 0 12px}.stf-gone h3{margin-bottom:6px}.stf-gone p{margin:0;font-size:14px;line-height:1.4;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -1534,6 +1592,147 @@ if(typeof document!=='undefined'&&document.head&&document.createElement){const s
     const a=document.querySelector(`[data-slv="${k}"]`),h=document.querySelector(`[data-slh="${k}"]`);if(a){a.textContent=SLN[v];a.className=v===2?'':'on'}if(h)h.textContent=SLD[k].h[v]});
   document.addEventListener('change',e=>{const t=e.target,k=t&&t.dataset&&t.dataset.sl;if(!k||!SLD[k])return;act('set',k+':'+cl(Math.round(+t.value||0),0,4))});
 }else if(typeof globalThis!=='undefined')globalThis.__SL=SLD; // headless tests: the bypass switch and the tables
+/* ---------- coordinators lite (backlog #15) ----------
+   Two named assistants, an offensive and a defensive coordinator. Each has one archetype and two perks, all
+   visible before you hire. Their effects feed the same keys the head coach uses, through coachBonus (wrapped
+   once below), so they only ever touch the user's own team: game-day rating points, development, recruiting.
+   State: S.staff, created only by the onUpgrade below (safe on v1 saves at any phase).
+     oc, dc  {n,ar,pk:[k,k],lvl,xp,sal,y0} or null while the chair is empty. lvl 1-5, xp = wins toward the next
+             level, sal = yearly salary (paid from the budget when a season starts), y0 = first season on staff.
+     cand    {y,oc:[..3],dc:[..3]} the offseason candidates for season y+1 (made at season end)
+     gone    [{sd,n,t,y}] coordinators hired away this offseason (cleared when the next season starts)
+     tree    [{n,sd,t,y}] former assistants who became head coaches: the coaching tree, a small pitch bonus
+     paid    the season whose salaries have been paid
+   Flow: wins level them up. After a 9+ win season one of them may be hired as a head coach somewhere (the
+   carousel board shows it). The "Coordinators" offseason step offers three candidates per chair. An empty chair
+   is filled from within when the next season starts, so nothing breaks if the step is skipped. */
+const STF_SD={oc:'Offensive coordinator',dc:'Defensive coordinator'},STF_MAX=5,STF_POACH_W=9;
+const STF_AR={
+  call:{n:'Play-caller',ic:'list',fx:{oc:{gameOff:.4},dc:{gameDef:.4}}},
+  dev:{n:'Developer',ic:'team',fx:{oc:{growth:.04},dc:{growth:.04}}},
+  rec:{n:'Recruiter',ic:'recruit',fx:{oc:{recruitHours:3},dc:{recruitHours:3}}}};
+const STF_PK={ // s: o = offense only, d = defense only, b = either chair
+  run:{s:'o',n:'Ground Game',fx:{gameRun:.4}},air:{s:'o',n:'Air Attack',fx:{gamePass:.4}},
+  scr:{s:'o',n:'Opening Script',fx:{gameOff:.25}},qb:{s:'o',n:'Young Guns',fx:{growthYoung:.05}},
+  wall:{s:'d',n:'Run Stuffers',fx:{gameDefRun:.4}},nofly:{s:'d',n:'No-Fly Zone',fx:{gameDefPass:.4}},
+  plan:{s:'d',n:'Game Plan',fx:{gameDef:.25}},pups:{s:'d',n:'Scout Team',fx:{growthYoung:.05}},
+  ice:{s:'b',n:'Cool Head',fx:{composure:.4}},riv:{s:'b',n:'Rivalry Fire',fx:{rivalry:.4}},
+  stage:{s:'b',n:'Big Stage',fx:{post:.4}},road:{s:'b',n:'Road Miles',fx:{recruitHours:2}},
+  close:{s:'b',n:'Living Room Closer',fx:{recruitPitch:.03}},host:{s:'b',n:'Campus Host',fx:{visit:.06}},
+  iron:{s:'b',n:'Weight Room',fx:{growth:.03}}};
+const STF_TX={recruitHours:v=>`+${stfNum(v)} recruiting hours a week`,visit:v=>`+${stfPct(v)}% from campus visits`,recruitPitch:v=>`+${stfPct(v)}% interest from pitches`,
+  growth:v=>`+${stfPct(v)}% offseason development`,growthYoung:v=>`+${stfPct(v)}% development for underclassmen`,
+  gameOff:v=>`+${stfNum(v)} rating on offense`,gameRun:v=>`+${stfNum(v)} rating on run plays`,gamePass:v=>`+${stfNum(v)} rating on pass plays`,
+  gameDef:v=>`+${stfNum(v)} rating on defense`,gameDefRun:v=>`+${stfNum(v)} rating against the run`,gameDefPass:v=>`+${stfNum(v)} rating against the pass`,
+  composure:v=>`+${stfNum(v)} rating in a close fourth quarter`,rivalry:v=>`+${stfNum(v)} rating in rivalry games`,post:v=>`+${stfNum(v)} rating in the postseason`};
+const stfNum=v=>String(Math.round(v*100)/100),stfPct=v=>String(Math.round(v*1000)/10);
+const stfMul=l=>1+.15*(cl(l||1,1,STF_MAX)-1);      // level 5 is worth 1.6x level 1
+const stfNeed=l=>6+2*l;                            // wins to go from level l to l+1 (8, 10, 12, 14)
+const stfTree=()=>Math.min(3,((S.staff||{}).tree||[]).length)*.02; // recruiting pitch bonus from the coaching tree
+// One coordinator's effects as [[key,value,source]], at his current level. sd = 'oc' or 'dc'.
+function stfFx(c,sd){const out=[];if(!c)return out;const m=stfMul(c.lvl),A=STF_AR[c.ar];
+  const add=(fx,src)=>{for(const k in fx)out.push([k,k==='recruitHours'?Math.round(fx[k]*m):Math.round(fx[k]*m*1000)/1000,src])};
+  if(A)add(A.fx[sd]||{},A.n);for(const k of c.pk||[])if(STF_PK[k])add(STF_PK[k].fx,STF_PK[k].n);return out}
+function staffBonus(k){const st=S&&S.staff;if(!st)return 0;let v=0;
+  for(const sd of['oc','dc'])for(const f of stfFx(st[sd],sd))if(f[0]===k)v+=f[1];
+  if(k==='recruitPitch')v+=stfTree();return v}
+// The one wrap: everything that reads coachBonus now also gets the staff.
+const coachBonus0=coachBonus;
+coachBonus=function(k){return coachBonus0(k)+staffBonus(k)};
+const stfPayroll=()=>['oc','dc'].reduce((s,sd)=>s+((S.staff[sd]||{}).sal||0),0);
+const stfCap=()=>Math.max(20,Math.round(schoolBudget(S.u)*.3)); // what the AD lets you spend on two coordinators
+// Recruiting hours follow the staff the way they follow abilities: change the staff, move this week's hours.
+function stfHrs(fn){const h0=staffBonus('recruitHours'),r=fn(),d=Math.round(staffBonus('recruitHours')-h0);if(d&&S.hrs!=null)S.hrs=Math.max(0,S.hrs+d);return r}
+function stfName(){const st=S.staff||{},C=S.cc2||{},used=new Set([S.coach&&S.coach.n]);
+  for(const sd of['oc','dc']){if(st[sd])used.add(st[sd].n);for(const c of (st.cand&&st.cand[sd])||[])used.add(c.n)}
+  for(const h of Object.values(C.hc||{}))used.add(h.n);for(const f of C.fa||[])used.add(f.n);
+  for(let i=0;i<40;i++){const n=pick(FN)+' '+pick(LN);if(!used.has(n))return n}return pick(FN)+' '+pick(LN)}
+const stfPerks=sd=>Object.keys(STF_PK).filter(k=>STF_PK[k].s==='b'||STF_PK[k].s===sd[0]);
+function stfMake(sd,lvl,ar){return{n:stfName(),ar:ar||pick(Object.keys(STF_AR)),pk:shuf(stfPerks(sd)).slice(0,2),lvl,xp:0,sal:3+4*lvl+ri(0,2),y0:S.yr+1}}
+// The assistants a school starts with: named from the school, level 1, cheap. No random numbers, so an old save
+// always upgrades to the same two men.
+function stfDefault(sd,u){const o=sd==='oc',i=u*(o?11:19)+(o?2:9);
+  return{n:FN[i%FN.length]+' '+LN[(i*7+(o?3:17))%LN.length],ar:'call',pk:o?[u%2?'run':'air','road']:[u%2?'nofly':'wall','iron'],lvl:1,xp:0,sal:5,y0:S.yr}}
+// Three candidates per chair: a cheap one, a proven one and a star, one of each archetype.
+function stfCands(){const st=S.staff,big=T(S.u).pr>=78?1:0,c={y:S.yr,oc:[],dc:[]};st.cand=c;
+  for(const sd of['oc','dc']){const ars=shuf(Object.keys(STF_AR));[1,2,3+big].forEach((l,i)=>c[sd].push(stfMake(sd,l,ars[i])))}
+  return c}
+function stfHire(sd,i){const st=S.staff,L=st.cand&&st.cand[sd],c=L&&L[i];if(!c||S.ph!=='off')return false;
+  if(stfPayroll()-((st[sd]||{}).sal||0)+c.sal>stfCap())return false;
+  stfHrs(()=>{L.splice(i,1);st[sd]=c});news(`${tn(S.u)} hire ${esc(c.n)} as ${STF_SD[sd].toLowerCase()}.`);return true}
+// A coordinator leaves to be a head coach: he takes an open job on the carousel board (or a small school makes
+// room), and the user's coaching tree grows.
+function stfLeave(sd){const st=S.staff,c=st[sd],u=S.u;if(!c)return null;const C=S.cc2,bd=C&&C.bd&&C.bd.y===S.yr?C.bd:null;let to=null;
+  const rep=cl(Math.round(28+c.lvl*6+T(u).pr*.2),20,80);
+  if(bd){try{const tk=new Set(bd.of.concat(bd.hold==null?[]:[bd.hold],[u]));
+      let j=bd.j.filter(j=>!j.st&&!tk.has(j.id)&&T(j.id).pr<=T(u).pr+3).sort((a,b)=>T(b.id).pr-T(a.id).pr)[0];
+      if(!j){const on=new Set(bd.j.map(q=>q.id)),t=shuf(S.T.filter(t=>t.id!==u&&!on.has(t.id)&&t.pr<=T(u).pr)).sort((a,b)=>a.pr-b.pr)[0];if(t)j=ccVacate(t.id,'f',recs()[t.id])}
+      if(j){C.hc[j.id]={n:c.n,rep,y0:bd.y+1,bad:0};j.st=1;j.by=c.n;j.br=rep;j.fd=bd.d;j.tree=1;to=j.id;
+        C.log.unshift({y:bd.y,t:j.id,o:j.o,n:c.n});if(C.log.length>60)C.log.length=60}}catch(e){to=null}}
+  stfHrs(()=>{st[sd]=null});st.tree.unshift({n:c.n,sd,t:to,y:S.yr});if(st.tree.length>12)st.tree.length=12;
+  (st.gone||(st.gone=[])).push({sd,n:c.n,t:to,y:S.yr});
+  if(S.coach)S.coach.rep=cl((S.coach.rep||0)+2,0,100);
+  news(`Coaching tree: ${to!=null?tn(to)+' hire':'another school hires'} ${esc(c.n)}, ${tn(u)}'s ${STF_SD[sd].toLowerCase()}, as head coach.`);
+  return{sd,n:c.n,t:to}}
+// Odds that a coordinator is hired away. Zero unless the season had 9+ wins.
+const stfPoachP=(c,o)=>!c||!o||o.w<STF_POACH_W?0:cl(.04+.04*c.lvl+(o.w-STF_POACH_W)*.025+(o.champ===S.u?.08:0),0,.45);
+function stfPoach(o){const st=S.staff;if(!st||!o||o.w<STF_POACH_W)return null;
+  for(const sd of shuf(['oc','dc']))if(st[sd]&&R()<stfPoachP(st[sd],o))return stfLeave(sd); // one a year at most
+  return null}
+function stfWin(){const st=S.staff;if(!st)return;
+  for(const sd of['oc','dc']){const c=st[sd];if(!c||c.lvl>=STF_MAX)continue;c.xp=(c.xp||0)+1;
+    if(c.xp>=stfNeed(c.lvl))stfHrs(()=>{c.xp-=stfNeed(c.lvl);c.lvl++;news(`${STF_SD[sd]} ${esc(c.n)} reaches level ${c.lvl}. His perks grow.`)})}}
+function stfFill(){const st=S.staff;
+  for(const sd of['oc','dc']){if(st[sd])continue;stfHrs(()=>{const L=(st.cand&&st.cand[sd])||[],c=L.slice().sort((a,b)=>a.sal-b.sal)[0];
+      st[sd]=c&&stfPayroll()+c.sal<=stfCap()?c:{...stfDefault(sd,S.u),n:stfName(),y0:S.yr}});
+    news(`${tn(S.u)} promote ${esc(st[sd].n)} to ${STF_SD[sd].toLowerCase()}.`)}}
+on('userGameDone',(gm,g,won)=>{if(won)stfWin()});
+on('newSeason',()=>{const st=S.staff;if(!st)return; // a brand-new dynasty gets its staff from the upgrade, after this
+  stfFill();st.cand=null;st.gone=[];
+  if(st.paid!==S.yr){st.paid=S.yr;const n=Math.min(stfPayroll(),Math.max(0,Math.round(S.pts||0)));if(n>0)spendBudget('coord',n)}});
+// endSeason is hooked from the upgrade (first load), so it runs after the carousel has opened its board.
+let stfHooked=0;
+function stfEnd(o){const st=S.staff;if(!st||!o)return;st.gone=[];const p=stfPoach(o);stfCands();if(p)o.stf=p}
+onUpgrade(s=>{const st=s.staff??={};
+  st.oc=st.oc===undefined?stfDefault('oc',s.u):st.oc;st.dc=st.dc===undefined?stfDefault('dc',s.u):st.dc;
+  st.cand??=null;st.gone??=[];st.tree??=[];st.paid??=s.yr;
+  for(const sd of['oc','dc']){const c=st[sd];if(c){c.lvl=cl(c.lvl|0||1,1,STF_MAX);c.xp??=0;c.sal??=5;c.pk??=[];c.y0??=s.yr;if(!STF_AR[c.ar])c.ar='call'}}
+  if(s.ph==='off'&&s.off&&(!st.cand||st.cand.y!==s.yr))stfCands(); // a save from before coordinators, loaded in the offseason
+  if(!stfHooked){stfHooked=1;on('endSeason',stfEnd)}
+  if(typeof offStep==='function')offStep({k:'staff',n:'Coordinators',at:95,v:stfStepView})});
+
+/* ----- views ----- */
+const stfIni=n=>esc(String(n||'').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase());
+const stfPerkRows=(c,sd)=>`<ul class="stf-pk">${stfFx(c,sd).map(f=>`<li><b>${esc(f[2])}</b><span>${STF_TX[f[0]]?STF_TX[f[0]](f[1]):''}</span></li>`).join('')}</ul>`;
+function stfCard(c,sd,o={}){const A=STF_AR[c.ar]||STF_AR.call,mx=c.lvl>=STF_MAX;
+  return `<div class="card stf ${o.on?'on':''}"><div class="stf-h"><div class="av stf-av">${stfIni(c.n)}</div><div class="grow"><div class="lab">${o.lab||STF_SD[sd]}</div><h3>${esc(c.n)}</h3>
+    <span class="tag t">${ico(A.ic,13)} ${A.n}</span> <span class="tag">Level ${c.lvl}</span> <span class="tag y">${c.sal} a year</span></div></div>
+  ${stfPerkRows(c,sd)}
+  ${o.bar?`<div class="mrow"><span>${mx?'Top level':'Level '+(c.lvl+1)}</span><div class="meter y"><i style="width:${mx?100:cl((c.xp||0)/stfNeed(c.lvl)*100,0,100)}%"></i></div><b>${mx?'Max':(c.xp||0)+'/'+stfNeed(c.lvl)}</b></div><div class="mu sm" style="margin-top:4px">${mx?'He has nothing left to learn as an assistant.':'Wins level him up. Each level adds 15% to every perk.'}</div>`:''}${o.foot||''}</div>`}
+const stfTotals=()=>{const t={};for(const sd of['oc','dc'])for(const f of stfFx(S.staff[sd],sd))t[f[0]]=(t[f[0]]||0)+f[1];return t};
+function staffSeg(){const st=S.staff;if(!st)return '';const tot=stfTotals(),tr=st.tree||[],tb=stfTree(),w=S.ph==='off'&&S.off?S.off.w:recs()[S.u].w;
+  const chair=sd=>st[sd]?stfCard(st[sd],sd,{bar:1}):`<div class="card stf vac"><div class="lab">${STF_SD[sd]}</div><h3>Chair open</h3><p class="mu sm" style="margin:4px 0 0">Hire a replacement in the offseason's Coordinators step, or someone is promoted from within.</p></div>`;
+  return `${chair('oc')}${chair('dc')}
+  <h2>What your staff adds <span class="tag y" style="margin-left:auto">${stfPayroll()} of ${stfCap()} payroll</span></h2><div class="card"><ul class="stf-pk tot">${Object.keys(tot).map(k=>`<li><span>${STF_TX[k]?STF_TX[k](tot[k]):''}</span></li>`).join('')||'<li><span>No coordinators on staff.</span></li>'}</ul>
+  <p class="mu sm" style="margin:8px 0 0">These stack with your own archetype and abilities. Salaries come out of the yearly budget when the season starts.</p></div>
+  <h2>Coaching tree${tb?` <span class="tag g" style="margin-left:auto">+${stfPct(tb)}% pitches</span>`:''}</h2>${tr.length?`<div class="list">${tr.map(x=>`<div class="li">${x.t!=null&&S.T[x.t]?badge(x.t,30):''}<div class="grow"><div class="t">${esc(x.n)}</div><div class="s">${x.t!=null&&S.T[x.t]?'Head coach at '+tn(x.t):'Head coach'} since ${x.y+1} · your ${x.sd==='oc'?'OC':'DC'}</div></div><span class="tag">${x.y}</span></div>`).join('')}</div>`
+    :'<div class="card empty"><p class="mu" style="margin:0">No assistant of yours has become a head coach yet.</p></div>'}
+  <p class="mu sm">After a season with ${STF_POACH_W} or more wins, another school may hire one of your coordinators as its head coach. Each one who goes adds 2% to your recruiting pitches (up to 6%) and 2 reputation.${S.ph!=='off'?` You have ${w} win${w===1?'':'s'} this season.`:''}</p>`}
+function stfStepView(o,nx){const st=S.staff;if(!st)return nx();if(!st.cand||st.cand.y!==S.yr)stfCands();
+  const gone=st.gone||[],sd=UI.stfSd==='dc'||UI.stfSd==='oc'?UI.stfSd:(gone[0]&&!st[gone[0].sd]?gone[0].sd:!st.oc?'oc':!st.dc?'dc':'oc'),cur=st[sd],pay=stfPayroll(),cap=stfCap(),L=st.cand[sd]||[];
+  const lost=gone.map(x=>`<div class="ev stf-gone"><div class="lab">${ico('phone',16)} Hired away</div><h3>${esc(x.n)} is a head coach now</h3><p>${x.t!=null&&S.T[x.t]?tn(x.t)+' gave':'Another school gave'} your ${STF_SD[x.sd].toLowerCase()} his own program after your ${o.w}-win season. Your coaching tree grows: recruiting pitches now land ${stfPct(stfTree())}% harder and your reputation is up 2.</p></div>`).join('');
+  const now=cur?stfCard(cur,sd,{on:1,lab:cur.y0>S.yr?'Hired for '+(S.yr+1):'On staff'})
+    :`<div class="card stf vac"><div class="lab">${STF_SD[sd]}</div><h3>Chair open</h3><p class="mu sm" style="margin:4px 0 0">Pick one of the three below. If you leave it open, an assistant is promoted from within.</p></div>`;
+  const cands=L.map((c,i)=>{const tot=pay-((cur||{}).sal||0)+c.sal,ok=tot<=cap;
+    return stfCard(c,sd,{lab:['Up and comer','Proven hand','Big name'][Math.min(2,c.lvl-1)]||'Candidate',foot:`<button class="btn ${ok?'pri':''} wide stf-hire" data-a="stfhire" data-v="${sd}:${i}" ${ok?'':'disabled'}>${ok?(cur?'Hire and replace '+esc(cur.n.split(' ').pop()):'Hire'):'Over the payroll cap'}</button>`})}).join('');
+  return `<h1>Your coordinators</h1><p class="mu" style="margin:0 0 12px">Every perk is on the card: what you see is what you get. Payroll for ${S.yr+1}: <b class="Gd">${pay}</b> of ${cap}.</p>${lost}
+  <div class="seg">${['oc','dc'].map(k=>`<button class="${sd===k?'on':''}" data-a="stfsd" data-v="${k}">${k==='oc'?'Offense':'Defense'}${st[k]?'':' · open'}</button>`).join('')}</div>
+  ${now}<h2>Candidates</h2>${cands||'<div class="card empty"><p class="mu" style="margin:0">No one else is available this year.</p></div>'}${nx()}`}
+function stfAct(a,v){if(!S||!S.staff)return false;
+  if(a==='stfsd'){UI.stfSd=v==='dc'?'dc':'oc';UI.anim=1;render();return true}
+  if(a==='stfhire'){const [sd,i]=String(v).split(':');if(sd!=='oc'&&sd!=='dc')return true;const c=((S.staff.cand||{})[sd]||[])[+i];
+    if(stfHire(sd,+i)){save();render();toast(`${c.n} joins your staff`)}else toast('That hire does not fit the payroll');return true}
+  return false}
 /* ---------- dynasty setup & schedule ---------- */
 function newDynasty(coach,uid,cust){
   S={v:1,at:0,yr:2027,pid:0,u:uid,T:TD0.map((d,i)=>schoolTeam(i,i)),
@@ -3017,7 +3216,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='9517cb2f2ad7',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='abf31d74fab6',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -3200,7 +3399,7 @@ function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
   const ev=S.ev&&gm?`<div class="ev"><div class="lab">${ico('bolt',16)} Decision this week</div><h3>${S.ev.tx}</h3><div class="opts">${S.ev.o.map((o,i)=>`<button class="btn" data-a="ev" data-v="${i}">${esc(o)}</button>`).join('')}</div></div>`:'';
   const cm=commits().length,cp=standings(t.cf).indexOf(u)+1,ch=(S.prk[u]||99)-S.rk[u],L=S.lastRes;
   const dl=ch>0&&S.prk[u]?`<i class="dl up">▲${ch}</i>`:ch<0?`<i class="dl dn">▼${-ch}</i>`:'';
-  const recap=L?`<button class="card recap" data-a="go" data-v="t25"><div class="rhd"><span class="res ${L.won?'W':'L'}">${L.won?'W':'L'} ${L.us}-${L.them}</span><div class="grow"><div class="rt">vs ${tn(L.op)}${L.ot?' · OT':''}</div><div class="mu sm">${esc(L.lab)}${L.pts?' · +'+L.pts+' program pts':''}</div></div></div>
+  const recap=L?`<button class="card recap" data-a="go" data-v="t25"><div class="rhd"><span class="res ${L.won?'W':'L'}">${L.won?'W':'L'} ${L.us}-${L.them}</span><div class="grow"><div class="rt">vs ${tn(L.op)}${L.ot?' · OT':''}</div><div class="mu sm">${esc(L.lab)}${L.pts?' · +'+L.pts+' program pts':''}</div></div></div>${celRecap(L)}
     <div class="rst"><div><b>${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</b>${dl}<span>Top 25</span></div><div><b>${ordn(cp)}</b><span>${esc(cfs(t.cf))}</span></div><div><b>${recStr(u,rc)}</b><span>Record</span></div></div></button>`:'';
   const tile=(a,v,ic,val,l,sub)=>`<button class="tile" data-a="${a}" data-v="${v}"><span class="ti">${ico(ic,18)}</span><span class="arr">${ico('chev',16)}</span><span class="tv">${val}</span><span class="tl">${l}</span>${sub?`<span class="mu sm">${sub}</span>`:''}</button>`;
   const t1=tile('tab','recruit','recruit',S.ph==='off'?cu(cm):cu(S.hrs)+'<small>h</small>',S.ph==='off'?'Signed':'Recruiting hours',`${cm} commit${cm===1?'':'s'}`),t2=tile('tab','legacy','coin',cu(S.pts),'Program funds','Budget & upgrades');
@@ -3485,7 +3684,7 @@ function pickDetail(D,x,P){const id=x.id,tp=x.adt??1,A=ADT[tp],mem=D.T.filter(y=
   <div class="row3"><label class="field"><span>Short</span><input id="sab" maxlength="4" value="${v('ab',x.ab)}"></label><label class="field"><span>Main</span><input id="sc1" type="color" value="${v('c1',x.c1)}"></label><label class="field"><span>Trim</span><input id="sc2" type="color" value="${v('c2',x.c2)}"></label></div></div>`}
 /* ----- Program tab ----- */
 function programView(rc){const sg=UI.pseg||'coach';
-  return `<div class="seg">${[['coach','Coach'],['school','School'],['hist','History'],['set','Settings']].map(([k,n])=>`<button class="${sg===k?'on':''}" data-a="pseg" data-v="${k}">${n}</button>`).join('')}</div>`+({school:schoolSeg,hist:histSeg,set:setSeg}[sg]||coachSeg)(rc||recs())}
+  return `<div class="seg">${[['coach','Coach'],['staff','Staff'],['school','School'],['hist','History'],['set','Settings']].map(([k,n])=>`<button class="${sg===k?'on':''}" data-a="pseg" data-v="${k}">${n}</button>`).join('')}</div>`+({staff:staffSeg,school:schoolSeg,hist:histSeg,set:setSeg}[sg]||coachSeg)(rc||recs())}
 function radarSVG(){const ab=S.coach.ab||{},n=AX.length,cx=160,cy=124,R=80,ar=(ARCH[S.coach.ar]||{}).fx||{};
   const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [+(cx+Math.cos(a)*r).toFixed(1),+(cy+Math.sin(a)*r).toFixed(1)]},poly=f=>AX.map((_,i)=>pt(i,f(i)).join(',')).join(' ');
   const hv=AX.map((_,i)=>{const L=ABIL.filter(x=>x.c===i);return [L.reduce((s,x)=>s+(ab[x.k]||0),0),L.reduce((s,x)=>s+x.max,0)]}),av=AX.map((_,i)=>Object.keys(ar).some(k=>FXA[k]===i)?.32:.08);
@@ -3807,7 +4006,7 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
   if(g.over){const w=g.s[u]>g.s[oth(g,u)],L=gdLeaders(g),pog=L.pog,tro=gdTrophy(g),wt=T(w?u:oth(g,u));
     const champ=tro?`<div class="champ ${w?'W':'L'}" style="--c1:${esc(wt.c1)};--c2:${esc(lum(wt.c2)>.12?wt.c2:'#ffffff')}">${w?`<div class="cft" aria-hidden="true">${'<i></i>'.repeat(18)}</div>`:''}<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M14 6h20v10a10 10 0 0 1-20 0Z" fill="currentColor"/><path d="M14 9H7c0 7 3 10 8 11M34 9h7c0 7-3 10-8 11" fill="none" stroke="currentColor" stroke-width="3"/><path d="M21 26h6v7h-6zM15 33h18l2 8H13Z" fill="currentColor"/></svg><b>${esc(tro)}</b><span>${w?tn(u)+' lift the trophy':tn(oth(g,u))+' take it this time'}</span></div>`:'';
     const fs=id=>`<div class="fs ${g.s[id]>g.s[oth(g,id)]?'win':''}">${badge(id,54)}<b>${g.s[id]}</b><span>${esc(T(id).ab)}</span></div>`;
-    body=`${champ}<div class="fin ${w?'W':'L'}"><div class="lab">${esc(g.lab||'')}</div><div class="fsc">${fs(g.a)}<div class="fmid"><div class="big">${w?'Win':'Loss'}</div><div class="lab">Final${g.ot?' · OT':''}</div></div>${fs(g.h)}</div>${gdLine(g)}</div>
+    body=`${celCards(g,champ)}<div class="fin ${w?'W':'L'}"><div class="lab">${esc(g.lab||'')}</div><div class="fsc">${fs(g.a)}<div class="fmid"><div class="big">${w?'Win':'Loss'}</div><div class="lab">Final${g.ot?' · OT':''}</div></div>${fs(g.h)}</div>${gdLine(g)}</div>
     ${g.xp?`<div class="xpe">${gdIco('flame',18)}<b>+${g.xp} coach XP</b><span>earned on big moments</span></div>`:''}
     ${pog?`<div class="card pogc"><div class="lab Gd">Player of the game</div><div class="pgh"><span class="ob big" style="--o:${tier(pog.p.o)}">${pog.p.o}</span><div class="grow"><div class="pnm">${esc(pog.p.f+' '+pog.p.l)}</div><div class="mu sm">${pog.p.p} · ${YR[Math.min(4,pog.p.y)]||''}</div></div></div><div class="pgl">${L.line(pog)}</div></div>`:''}
     ${gdSheet(g)}${L.rows?gdDet('lead','Your leaders',`<div style="padding:0 2px 6px">${L.rows}</div>`):''}${gdDrives(g)}
@@ -3829,7 +4028,7 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
     ${gdDrives(g)}${gdDet('pbp','Play by play',`<div class="log">${g.log.slice(0,24).map(l=>`<div><em>${l.q} ${l.t}</em><span>${l.tx}</span></div>`).join('')}</div>`)}${gdOpts()}`}
   const intro=UI.intro&&!g.over?gdIntro(g,recs()):'',g3=g3Field(g); // 3D field host, or '' for the flat one (98-g3-1-core.js)
   const fx=(g.wx.now?`<div class="wxo ${g.wx.now===3?'snow':'rain'} ${g.wx.now===2?'hard':''}"></div>`:'')+(g.ko===2?'<div class="ngt"></div>':'');
-  return `<div class="gm"><div class="bug"><div class="sb">${tb(g.a,false)}${scr(g.a)}<div class="clk">${g.over?'FINAL':g.ot?'OT':clock(g.t)}<small>${g.over?(g.ot?'OT':''):g.ot?'Overtime':'Q'+g.q}</small></div>${scr(g.h)}${tb(g.h,true)}</div>${momb}${strip}${xs}</div><div class="fldw ${g3?'g3-on':''} ${F&&F.shake?'shake':''}">${g3||fieldSVG(g)+fx}${wipe}${xpp}</div><div class="gbody">${body}</div>${intro}</div>`}
+  return `<div class="gm"><div class="bug"><div class="sb">${tb(g.a,false)}${scr(g.a)}<div class="clk">${g.over?'FINAL':g.ot?'OT':clock(g.t)}<small>${g.over?(g.ot?'OT':''):g.ot?'Overtime':'Q'+g.q}</small></div>${scr(g.h)}${tb(g.h,true)}</div>${momb}${strip}${xs}</div><div class="fldw ${g3?'g3-on':''} ${F&&F.shake?'shake':''}">${g3||fieldSVG(g)+fx}${wipe}${xpp}${g.over?celField(g):''}</div><div class="gbody">${body}</div>${intro}</div>`}
 
 /* ----- weekly results show ----- */
 on('roundDone',()=>{try{if(!S||(S.opt&&S.opt.skipShow)){UI.show=null;return}
@@ -3857,7 +4056,7 @@ function gdShowView(){const sh=UI.show,u=S.u;sh.steps??=gdShowSteps(sh);const k=
       return `<div class="shr bye"><div class="shbye sm">${badge(u,40)}<div><b>${sh.ph==='reg'?'Bye week':'Watching from home'}</b><span>${sh.ph==='reg'?'Rested and ready. Here is what you missed.':'The games went on without you.'}</span></div></div></div>${ft?`<div class="shr"><div class="shf"><span class="tag y">Game of the week</span><span class="lab grow">Final${ft.ot?' · OT':''}${ft.n?' · '+esc(ft.n):ft.rv?' · Rivalry':''}</span></div><div class="shg">${side(ft.a,ft)}${side(ft.h,ft)}</div></div>`:''}`})();
     const oth2=sh.gs.filter(g=>g!==ug&&g!==sh.ft).sort((x,y)=>Math.min(x.rh,x.ra)-Math.min(y.rh,y.ra)).slice(0,ug?6:10);
     const sc=g=>{const hw=g.hs>g.as,r=(id,s,w)=>`<div class="${w?'w':''}">${badge(id,20)}<span>${rt(id,g)}${esc(T(id).ab)}</span><b>${s}</b></div>`;return `<div class="shc">${r(g.a,g.as,!hw)}${r(g.h,g.hs,hw)}${g.ot?'<em>OT</em>':''}</div>`};
-    body=`${top}${rbShowStrip(sh)}${flXpStrip(sh)}${stCards(sh)}${oth2.length?`<div class="lab shl">Scores around the country</div><div class="shcs">${oth2.map(sc).join('')}</div>`:!ug&&!sh.ft?`<div class="lab shl">No games were played this round</div>`:''}`}
+    body=`${top}${celShowStrip(sh)}${rbShowStrip(sh)}${flXpStrip(sh)}${stCards(sh)}${oth2.length?`<div class="lab shl">Scores around the country</div><div class="shcs">${oth2.map(sc).join('')}</div>`:!ug&&!sh.ft?`<div class="lab shl">No games were played this round</div>`:''}`}
   else if(k==='ups'){title='Upset alert';body=`<div class="shu">${sh.ups.map((g,i)=>{const hw=g.hs>g.as,w=hw?g.h:g.a,l=hw?g.a:g.h,ws=Math.max(g.hs,g.as),ls=Math.min(g.hs,g.as),rw=rk0(w,g),rl=rk0(l,g);
     return `<div class="upc" style="--dl:${(i*.22).toFixed(2)}s;--uc:${esc(T(w).c1)}">${badge(w,52)}<div class="grow"><div class="uh">${rw<=25?'#'+rw+' ':''}${tn(w)} <b>${ws}</b></div><div class="ul">#${rl} ${tn(l)} <b>${ls}</b>${g.ot?' · OT':''}</div><div class="ut">${rw>25?'Unranked '+esc(T(w).ab)+' stun':esc(T(w).ab)+' knock off'} the No. ${rl} team${w===g.a&&!g.n?' on the road':''}</div></div><span class="tag b">Upset</span></div>`}).join('')}</div>`}
   else if(k==='t25'){const P=gdPoll(),ids=S.T.map(t=>t.id).sort((a,b)=>(P.rk[a]||999)-(P.rk[b]||999)).slice(0,25),rc=recs();title=P.n;
@@ -4002,6 +4201,8 @@ function act(a,v){
   if(mmAct(a,v))return; // Big Moments, sim to quarter / half (97b-moments.js)
   if(gdAct(a,v))return;
   if(typeof awAct==='function'&&awAct(a,v))return; // awards, bracket reveal (96-awards-views.js) // game day: tempo, weekly show, options (94-gameday-ui.js)
+  if(stfAct(a,v))return; // coordinators: hire, chair toggle (16-staff.js)
+  if(celAct(a,v))return; // celebrations: one tap clears the field (97d-celebrate.js)
   if(typeof ccAct==='function'&&ccAct(a,v))return; // coaching carousel: interest calls, board days (71-carousel.js)
   if(recruitAct(a,v))return; // recruiting actions live in 91-recruit-views.js
   if(typeof rosterAct==='function'&&rosterAct(a,v))return;
@@ -4714,6 +4915,73 @@ on('newSeason',()=>{if(S.bth){S.bth.y=S.yr;S.bth.c={}}});
 function boothStrip(g){const b=g&&g.booth;if(!b||!b.l.length)return '';const e=b.l[0],fresh=e.n===b.n;
   return `<div class="bth ${fresh?'new':''}" aria-live="polite">${e.p?`<div class="bthl"><i>Play-by-play</i><span>${esc(e.p)}</span></div>`:''}${e.a?`<div class="bthl an"><i>Analyst</i><span>${esc(e.a)}</span></div>`:''}</div>`}
 onUpgrade(S=>{S.bth??={y:S.yr,r:[],c:{}};S.bth.r??=[];S.bth.c??={};if(S.live&&S.live.bx&&S.live.s&&S.live.booth&&!Array.isArray(S.live.booth.u))S.live.booth=null});
+/* ---------- celebrations: field storm, trophy hoist, title confetti (backlog #13) ----------
+   Three moments after a win in the user's game, all drawn in CSS so the flat field and the 3D view share them:
+     storm  fans flood the turf. Only after a HOME win (never a neutral site) over a top-10 team that was
+            ranked above the user at kickoff (an upset). celCalc is the one place that decides it.
+     hoist  the rivalry trophy, with its original name and the series record, after any rivalry win.
+     title  bowl, conference and national titles: a champions banner, confetti and the team celebrating.
+            This builds on the .champ trophy card of the final screen (94-gameday-ui.js) and takes its place.
+   Where they show: the final screen of a played game (a card above the score plus an overlay on the field),
+   one card in the weekly show (so simmed games get them too), and a line on the hub's result card.
+   Nothing here adds a tap: Continue works at once, and one tap on a celebration clears it (celskip).
+   State: none in the save beyond S.lastRes.cel, an optional note on the last-result object that finishUser
+   already replaces every game (read with ?., absent in old saves). No random numbers are used: the crowd is
+   laid out from a small hash, so the game's own random stream and seeded tests are untouched. */
+const CEL_CUP='<path d="M14 6h20v10a10 10 0 0 1-20 0Z" fill="currentColor"/><path d="M14 9H7c0 7 3 10 8 11M34 9h7c0 7-3 10-8 11" fill="none" stroke="currentColor" stroke-width="3"/><path d="M21 26h6v7h-6zM15 33h18l2 8H13Z" fill="currentColor"/>';
+const celCup=sz=>`<svg class="cel-cup" viewBox="0 0 48 48" width="${sz}" height="${sz}" aria-hidden="true">${CEL_CUP}</svg>`;
+// What a finished user game earns. gm = the schedule game, won = did the user win, lab = its label (gLabel).
+// Call it before the round completes: rankings and the rivalry series are still the ones from kickoff.
+function celCalc(gm,won,lab){if(!S||!gm||!won)return null;const u=S.u,op=oth(gm,u),o={};
+  const ru=S.rk[u]||99,ro=S.rk[op]||99;
+  if(gm.h===u&&!isNeu(gm)&&ro<=10&&ru>ro)o.storm={rk:ro};
+  if(gm.rv||T(u).riv===op){const r=rivalryRec(u,op),add=gm.rvr?0:1,s=rvStreak(r);let me=add,them=0;
+    if(r){me+=u===r.a?r.wa:r.wb;them=u===r.a?r.wb:r.wa}
+    o.hoist={tr:T(u).tr||'rivalry trophy',me,them,stk:gm.rvr?(s.id===u?s.n:1):(s.id===u?s.n+1:1),kept:gm.rvr?1:(!r||!r.m.length||rvHolder(r)===u?1:0)}}
+  const tro=gdTrophy({over:1,lab});if(tro)o.title={t:tro,nat:S.ph==='p4'||S.ph==='po3'?1:0};
+  if(!o.storm&&!o.hoist&&!o.title)return null;o.op=op;return o}
+on('userGameDone',(gm,g,won)=>{if(!S.lastRes)return;const c=celCalc(gm,won,S.lastRes.lab);if(c)S.lastRes.cel=c});
+// The live final screen: worked out once per game and kept in UI (never saved).
+function celLive(g){if(!g||!g.over||!S)return null;if(UI.cel&&UI.cel.g===g)return UI.cel;
+  let c=null;try{const gm=uGame();if(gm&&hasU(gm))c=celCalc(gm,g.s[S.u]>g.s[oth(g,S.u)],g.lab||gLabel(gm))}catch(e){}
+  UI.cel={g,c,t0:Date.now(),off:0};if(c)celRoar();return UI.cel}
+const celG3=g=>{const L=celLive(g);return !!(L&&L.c)}; // the 3D final drops its confetti for these too (98-g3-4-plays.js)
+// A late second roar for the party, if the crowd bed is playing (98-sfx.js). Inert without sound.
+function celRoar(){try{if(typeof sfxRoar!=='function'||!SFX.ac||!SFX.bed||!sfxOn())return;sfxT(()=>{if(S&&S.live&&S.live.over)sfxRoar(.26,4)},1800)}catch(e){}}
+const celHash=n=>{let a=(n*2654435761)>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}};
+// n fans, each rushing from the nearer stand to his own spot. H = the layer's height in px (for the run-in).
+function celCrowd(n,H,seed){const r=celHash(seed||7);let h='';
+  for(let i=0;i<n;i++){const x=3+r()*94,y=6+r()*86,top=y<50,fy=Math.round((top?-(y/100*H+14):((100-y)/100*H+14)));
+    h+=`<i class="${'abc'[i%3]}" style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--fy:${fy}px;--dl:${(r()*1.5).toFixed(2)}s"></i>`}
+  return `<div class="cel-cr" aria-hidden="true">${h}</div>`}
+const celConf=n=>`<div class="cft" aria-hidden="true">${'<i></i>'.repeat(n||18)}</div>`;
+// A little player in school colours. pose: v = both arms up, lift = holding the trophy overhead, jump = fist pump.
+function celFig(pose,c1,c2){const A={v:'M14 22 6 7M26 22 34 7',lift:'M14 22 12 5M26 22 28 5',jump:'M14 22 8 31M26 22 35 6'}[pose]||'M14 22 6 7M26 22 34 7',L=pose==='jump'?'M17 37 11 47M23 37 30 45':'M17 37 14 53M23 37 26 53';
+  return `<svg class="cel-fig p-${pose}" viewBox="0 0 40 56" width="40" height="56" aria-hidden="true"><path d="${L}" stroke="#eef2ee" stroke-width="5.5" stroke-linecap="round" fill="none"/><path d="${A}" stroke="${c1}" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="12.5" y="18" width="15" height="20" rx="4.5" fill="${c1}"/><path d="M15 26h10" stroke="${c2}" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="10.5" r="7.5" fill="${c1}" stroke="#0b130f" stroke-opacity=".35"/><path d="M20 3v15" stroke="${c2}" stroke-width="2.2"/></svg>`}
+function celScene(c,t){const c1=esc(lum(t.c1)>.07?t.c1:'#3a4a44'),c2=esc(lum(t.c2)>.12?t.c2:'#ffffff'),cup=c.title||c.hoist;
+  return `<div class="cel-sc">${c.storm?celCrowd(60,124,t.id+3):''}<div class="cel-team">${celFig('v',c1,c2)}<span class="cel-mid">${cup?celCup(34):''}${celFig(cup?'lift':'v',c1,c2)}</span>${celFig('jump',c1,c2)}</div>${c.title?`<div class="cel-bnr"><b>${c.title.nat?'National champions':'Champions'}</b></div>`:''}${c.title||c.hoist?celConf(c.title?18:9):''}</div>`}
+const celHoistLine=h=>`Series ${h.me}-${h.them} · ${h.stk>1?h.stk+' in a row':h.kept?'the streak starts':'the streak is over'}`;
+// Headline, kicker and line for a celebration, strongest first.
+function celText(c){const u=S.u,op=c.op,o=[];
+  if(c.title)o.push({k:'title',lab:c.title.nat?'National title':'Trophy game',h:esc(c.title.t),s:`${tn(u)} lift the trophy`});
+  if(c.storm)o.push({k:'storm',lab:'Upset at home',h:'Field storm',s:`Fans flood the turf as ${tn(u)} take down No. ${c.storm.rk} ${tn(op)}`});
+  if(c.hoist)o.push({k:'hoist',lab:'Rivalry trophy',h:esc(c.hoist.tr),s:`${c.hoist.kept?'It stays with':'It comes back to'} ${tn(u)} · ${celHoistLine(c.hoist)}`});
+  return o}
+// The card on the final screen. `fallback` is the plain trophy card (used for losses and once a celebration is cleared).
+function celCards(g,fallback){const L=celLive(g);if(!L||!L.c)return fallback||'';const c=L.c,t=T(S.u),X=celText(c),a=X[0],off=L.off,old=!off&&Date.now()-L.t0>3200;
+  const more=X.slice(1).map(x=>`<div class="cel-more"><span class="lab">${x.lab}</span><b>${x.h}</b><span>${x.s}</span></div>`).join('');
+  return `<div role="button" tabindex="0" class="celc k-${a.k} ${c.title?'champ W':''} ${off?'still':''} ${old?'old':''}" data-a="celskip" style="--c1:${esc(t.c1)};--c2:${esc(lum(t.c2)>.12?t.c2:'#ffffff')}" aria-label="${a.h}. Tap to skip the celebration">
+    ${off?(c.title?celCup(54):''):celScene(c,t)}<span class="lab cel-k">${a.lab}</span><b class="cel-h">${a.h}</b><span class="cel-s">${a.s}</span>${more}${off?'':'<em class="cel-skip">Tap to skip</em>'}</div>`}
+// The overlay on the field itself: the crowd on the turf, confetti in the air. '' once cleared.
+function celField(g){const L=celLive(g);if(!L||!L.c||L.off)return '';const c=L.c,t=T(S.u);if(!c.storm&&!c.title&&!c.hoist)return '';
+  return `<div role="button" class="cel-f ${Date.now()-L.t0>3200?'old':''}" data-a="celskip" style="--c1:${esc(t.c1)};--c2:${esc(lum(t.c2)>.12?t.c2:'#ffffff')}" aria-label="Skip the celebration">${c.storm?celCrowd(54,92,t.id+11):''}${c.title||c.hoist?celConf(18):''}</div>`}
+// Does the last result belong to the round this show is about?
+function celOfShow(sh){const L=S&&S.lastRes,c=L&&L.cel;if(!c||!sh||!sh.gs)return null;const u=S.u,ug=sh.gs.find(g=>g.h===u||g.a===u);
+  return ug&&oth(ug,u)===L.op&&(ug.h===u?ug.hs:ug.as)===L.us&&(ug.h===u?ug.as:ug.hs)===L.them?c:null}
+function celShowStrip(sh){try{const c=celOfShow(sh);if(!c)return '';const t=T(S.u);
+  return `<div class="cel-sh" style="--c1:${esc(t.c1)};--c2:${esc(lum(t.c2)>.12?t.c2:'#ffffff')}">${celText(c).map((x,i)=>`<div class="cel-shr k-${x.k}" style="--dl:${(.25+i*.18).toFixed(2)}s">${x.k==='storm'?`<span class="cel-ic">${celCrowd(14,40,t.id+i)}</span>`:`<span class="cel-ic">${celCup(26)}</span>`}<div class="grow"><span class="lab">${x.lab}</span><b>${x.h}</b><span>${x.s}</span></div></div>`).join('')}${c.title?celConf(12):''}</div>`}catch(e){return ''}}
+function celRecap(L){const c=L&&L.cel;if(!c)return '';try{return `<div class="cel-rc">${celText(c).map(x=>`<span class="tag y">${x.k==='storm'?'Field storm':x.k==='hoist'?x.h:'Champions'}</span>`).join('')}</div>`}catch(e){return ''}}
+function celAct(a,v){if(a!=='celskip')return false;if(UI.cel)UI.cel.off=1;if(typeof render==='function')render();return true}
 /* ---------- 3D game day: core (98-g3-*.js) ----------
    A real-time WebGL stadium, field, crowd and 22 procedural players that sits where the flat 2D field was.
    Three.js is fetched from a CDN the first time a game is opened; if the script or WebGL is missing the
@@ -5342,7 +5610,7 @@ function g3Formation(F){const oc=F.oc,dc=F.dc||'bl',run=oc==='ri'||oc==='ro'||oc
 // Put both teams on the ball for the current game state (hard cut, no animation).
 function g3Place(g){const u=S.u,P=G3.P,H=G3.home;G3.anim=null;
   if(g.over){const w=g.s[g.h]>g.s[g.a]?g.h:g.a;for(const p of P.rigs){const mine=p.team===w,sd=p.team===H?-1:1,r=p.j;p.tx=sd*(2.2+(r%3)*2.6)+(mine?0:sd*3);p.tz=(Math.floor(r/3)-1.5)*3.2+(r%2);p.face=sd<0?Math.PI/2:-Math.PI/2;p.look=null;p.wp=p.sv=null;p.snap=1;p.bulk=G3BULK.o[r];g3SetState(p,mine?'cele':'dej')}
-    G3.bs={k:'rest',x:0,y:.22,z:9,spin:0};G3.los.visible=G3.ltg.visible=false;G3.hyT=[w===H?1:.1,w===H?.1:1];g3Cam('final',{cut:1});if(G3.confFor!==G3.key&&gdTrophy(g)){G3.confFor=G3.key;g3Confetti(w)}return}
+    G3.bs={k:'rest',x:0,y:.22,z:9,spin:0};G3.los.visible=G3.ltg.visible=false;G3.hyT=[w===H?1:.1,w===H?.1:1];g3Cam('final',{cut:1});if(G3.confFor!==G3.key&&(gdTrophy(g)||celG3(g))){G3.confFor=G3.key;g3Confetti(w)}return}
   const o=g.pos,dir=o===u?1:-1,x0=g3BallX(g);if(G3.lastPos!==o||G3.lastKey!==G3.key){G3.bz=0;G3.lastPos=o;G3.lastKey=G3.key}const bz=G3.bz||0;
   const F=g3Formation({ytg:g.ytg}),O=g3Team(o),D=g3Team(oth(g,o));
   const put=(rs,list,sgn,bk)=>rs.forEach((p,i)=>{const[a,l,s]=list[i];p.tx=cl(x0+dir*a,-59.4,59.4);p.tz=cl(bz+dir*l,-25.4,25.4);p.face=sgn*dir*Math.PI/2;p.look=null;p.wp=p.sv=null;p.snap=1;p.bulk=bk[i];p.sp=0;g3SetState(p,s);p.st0=-9});
@@ -5740,7 +6008,7 @@ if(typeof document!=='undefined'){
   const start=d=>{S=(d&&okSave(d.S))?upgradeSave(d.S):loadLocal();if(S&&S.live)UI.prevX=null;render();cloudInit()};
   try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
   if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
-}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive,mmTrig,mmSim,mmAuto,saTargets,saRun,saBtn,rbSchool,rbTop,rbView,rbTabs,rbShowStrip,rbScan,rbBreaks,RBLOG,RBK,T:id=>T(id),flRattle,flSnapN,flMoves,flMvRows,flMvAct,flMvCard,boothStrip,bthWho,bthX:()=>[...BTH_X],ccHubCard,ccBoardView,ccDay,ccOffers,coachName,endSeason,homeView,stSync,stCards,stHub,STT,STK}}
+}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive,mmTrig,mmSim,mmAuto,saTargets,saRun,saBtn,rbSchool,rbTop,rbView,rbTabs,rbShowStrip,rbScan,rbBreaks,RBLOG,RBK,T:id=>T(id),flRattle,flSnapN,flMoves,flMvRows,flMvAct,flMvCard,boothStrip,bthWho,bthX:()=>[...BTH_X],ccHubCard,ccBoardView,ccDay,ccOffers,coachName,endSeason,homeView,stSync,stCards,stHub,STT,STK,staffBonus,coachBonus0,stfFx,stfPoach,stfPoachP,stfLeave,stfHire,stfCands,stfWin,stfFill,stfCap,stfPayroll,stfDefault,staffSeg,stfStepView,STF_AR,STF_PK,gLabel,celCalc,celField,celCards,celShowStrip,celRecap,gdGameView}}
 }
 </script>
 </body>
