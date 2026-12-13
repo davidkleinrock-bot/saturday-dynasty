@@ -26,7 +26,7 @@ function gdMeta(gm,keep){if(gm.wx&&gm.ko!=null)return gm;
   const wk=S.ph==='reg'?S.wk:40+S.ph.length*3+(S.ph.charCodeAt(2)||0),r=gdRng(((S.yr||0)*131+wk)*977+gm.h*61+gm.a*7+11),post=gdPostseason();
   let x=r();const ko=gdBig(gm)?(x<.62?2:x<.9?1:0):(x<.4?0:x<.78?1:2);
   const th=T(gm.h),reg=(th.rg??th.cf??0)%6,f=S.ph==='reg'?cl(S.wk/Math.max(8,S.sch.length-1),0,1):1.05;
-  const t=gdNeutral(gm)?Math.round(48+r()*28):Math.round(86-40*f+[-2,8,-8,-4,-5,4][reg]+(r()-.5)*16+[2,5,-5][ko]);
+  const t=gdNeutral(gm)?Math.round(48+r()*28):Math.min(96,Math.round(80-36*f+[-2,8,-8,-4,-5,4][reg]+(r()-.5)*16+[2,5,-5][ko]));
   let p=r()<.58?Math.round(r()*14):Math.round(15+r()*70);if(reg===4)p=Math.round(p*.6);
   const m={ko,wx:{t,p,w:Math.round(3+r()*r()*26)}};if(keep){gm.ko=m.ko;gm.wx=m.wx}return m}
 const gdTier=(gm,ko)=>ko===2||gdBig(gm)?2:ko===0&&!gdRanked(gm.h)&&!gdRanked(gm.a)?0:1;

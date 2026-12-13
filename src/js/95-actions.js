@@ -19,6 +19,7 @@ function act(a,v){
   if(a==='play'){const gm=uGame();if(!gm)return;const g=newGame(gm.h,gm.a);g.lab=gLabel(gm);S.live=g;UI.prevX=null;UI.anim=1;UI.flash=null;UI.gain=null;UI.tickN=1;UI.intro=1;save();render();if(typeof setTimeout!=='undefined'&&typeof document!=='undefined'&&document.body)setTimeout(()=>{if(UI.intro){UI.intro=0;render()}},gdIntroMs(g));return}
   if(a==='sim'){const gm=uGame();if(!gm)return;const g=newGame(gm.h,gm.a,true);simGame(g);finishUser(g);const r=S.lastRes;save();render();if(r)toast(`${r.won?'Won':'Lost'} ${r.us}-${r.them}`);return}
   if(a==='adv'){completeRound();save();render();return}
+  if(a==='simend'){let n=0;while(canSimEnd()&&n++<6)completeRound();UI.anim=1;save();render();return} // finished teams jump to the title game
   if(a==='skip'){UI.intro=0;render();return}
   if(S.live){const g=S.live;UI.intro=0;
     const pre={pos:g.pos,ytg:g.ytg,s:{...g.s},top:g.log[0]};
