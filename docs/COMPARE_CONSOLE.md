@@ -311,6 +311,9 @@ acceptance rules:
   output with an analyser). Not yet checked by ear on a real phone, so the mix may want tuning.
 
 **8. Weekly storylines and headlines** (I4 / E2.5, score 1.6)
+- *Status*: **done on branch `claude/storylines`**: `src/js/61-stories.js` (eight arc kinds: unbeaten watch, hot seat,
+  crown race, rivalry week, recruit battle, Cinderella, bubble watch, award race), cards on the first recap page, a hub
+  line, `S.st` via `onUpgrade`. Proven by `tools/test-stories.mjs`; phone shots from `tools/pw-stories.cjs`.
 - *Build*: story objects with a state that build across weeks: "Unbeaten watch", "Hot seat rumblings",
   "Crown race duel", "Rivalry trash talk", "Recruit battle with X", "Cinderella". Each opens, escalates
   and pays off with 1-2 headline cards per week in the recap and a hub line. The arc ends with a payoff
