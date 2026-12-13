@@ -301,6 +301,10 @@ acceptance rules:
   `UI.flash` wipe. Add a tab in `histSeg` (`92-program-views.js`).
 - *Accept*: a v1 save gains an empty record book filled from the existing `S.rec`. A forced 300-yard game
   sets a record and shows a banner once.
+- *Status*: done on branch `claude/record-book` (`src/js/56-records.js`, `tools/test-records.mjs`,
+  `tools/pw-records.cjs`). Books open with program history from before the dynasty so a record means
+  something on day one; CPU lines come from the awards module's stars (`starGame` hook). Also shows each
+  past season's stat line on the player card. Not done: no XP or recruiting effect for records.
 
 **10. Halftime adjustments and around-the-league scores** (I3 / E2, score 1.5)
 - *Build*: at halftime, pick 1 of 3 adjustments made from first-half stats (e.g. "Commit to the run",
