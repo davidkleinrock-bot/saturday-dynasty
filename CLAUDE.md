@@ -59,3 +59,21 @@ An original college football coaching game in one HTML page, built for phones fi
 7. After a change: `node tools/build.mjs && node tools/smoke.mjs 3 && node tools/test-v1-save.mjs`.
    Also load `index.html` in Playwright at a phone size (390x844) and click through what you changed;
    check the console for errors.
+
+## Career systems (coordinators, carousel, sliders)
+- `src/js/16-staff.js`: OC/DC in `S.staff` (`oc`, `dc`, `cand`, `tree`, `watch`, `left`, `log`). Each has one perk that feeds
+  `coachBonus()` (wrapped once here; new keys `redZoneOff`, `redZoneDef` read by `gameEdge`, and `growthQB`/`growthOff`/`growthDef`
+  read by `progressRoster`). Salaries are paid from the budget on `newSeason`; hiring only in the offseason within `staffCap()`.
+  Poaching only after 9+ wins. Event: `emit('staffWatch',{sd,c})` (late season, bigger schools asking about a coordinator).
+- `src/js/71-carousel.js`: every CPU school has a head coach in `S.cc2.hc[id]`; use `ccName(id)` for any school's head coach
+  (the user included; awards could switch `coachName` to it). Firings/retirements at `endSeason`, vacancies in `S.cc2.vac`,
+  filled over three days on the carousel step (`ccDay()`), the rest on `newSeason`. User job offers (`S.off.offers`) are always
+  open vacancies; a fired user always has at least one.
+  Events for sim-ahead / stories: `emit('jobOffer',{id,kind:'interest',wk})` when a bigger school calls in weeks 9-12
+  (hub card: Listen / Not interested, `ccInterest(id,yes)`), `emit('jobOffer',{ids,fired,kind:'end'})` at season end,
+  `emit('hotSeat',{id,cpu:1,n,rec})` for CPU coaches at week 8 and `emit('hotSeat',{id,user:1,sec,n})` when the user
+  lands on the hot seat (15-program.js), `emit('coachMove',{k,id,n})` for every fire/retire/leave/hire.
+- Sim sliders: `S.set.ups|inj|rrv|grw|cpa` (0-4, 2 = Normal = unchanged), `sld(k)` multiplier (15-program.js `SLD`),
+  wired in `37-sliders.js` (quickGame/injure/autoOff wrappers), `50-recruiting.js` and `35-roster.js`.
+- Views: `92b-career-views.js` (Program > Staff, offseason steps `staff` at 90 and `carousel` at 100, hub `careerHub()`,
+  `sliderCard()`). Tests: `tools/test-career.mjs`; the Upsets slider check is in `tools/engine-check2.mjs`.

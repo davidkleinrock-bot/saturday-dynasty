@@ -103,6 +103,15 @@ const gdWxNote=g=>{const w=g.wx,n=w.now;return n===3?'Snow: slick ball, short ki
 
 // A trophy game (bowl, conference title, national title) that has ended: what its winner is called. '' for any other game.
 function gdTrophy(g){const l=String(g.lab||'');if(!g.over||!l||/ · /.test(l)||/^Playoff|^Postseason$/.test(l))return '';return /championship$/i.test(l)?l.replace(/championship$/i,'champions'):l+' champions'}
+// Final whistle: school records set today, from the record book (56-records.js). Season marks count today's game on top
+// of the season so far (the book itself is updated when the game is closed).
+function gdRecBanner(g){try{if(typeof rbBook!=='function'||!S.rb||typeof RBK==='undefined')return '';const B=rbBook(S.u),u=S.u,out=[];
+  for(const id in g.ps){const s=g.ps[id],p=S.ros.find(q=>q.i==id);if(!p)continue;const nm=p.f+' '+p.l;
+    for(const k in RBK){const v=s[k]||0;if(!v)continue;const x=B.g[k];if(x&&v>x.v)out.push([v/x.v,`${nm}: ${rbF(v)} ${RBK[k].u}`,'Single game',x]);
+      const y=B.s[k],tot=((p.s||{})[k]||0)+v;if(y&&tot>y.v&&((p.s||{})[k]||0)<=y.v&&y.n!==nm)out.push([tot/y.v,`${nm}: ${rbF(tot)} ${RBK[k].u} this season`,'Single season',y])}}
+  const x=B.g.pts;if(x&&g.s[u]>x.v)out.push([g.s[u]/x.v,`${T(u).n}: ${g.s[u]} points`,'Single game',x]);
+  if(!out.length)return '';out.sort((a,b)=>b[0]-a[0]);
+  return `<div class="card gdrec"><div class="lab">${gdIco('flame',15)} School record${out.length>1?'s':''}</div>${out.slice(0,3).map(([,t,sc,x])=>`<div class="gdrr"><b>${esc(t)}</b><span>${sc} · old mark ${rbF(x.v)}${x.n?' by '+esc(x.n):''}${x.y?' ('+x.y+')':''}</span></div>`).join('')}</div>`}catch(e){return ''}}
 /* ----- play-call screen ----- */
 function gdVision(g){const u=S.u,op=oth(g,u),uo=g.pos===u;
   const chip=(l,mine,th,sub)=>{const d=mine-th,c=d>=2?'adv':d<=-2?'dis':'ev',ar=d>=6?'▲▲':d>=2?'▲':d<=-6?'▼▼':d<=-2?'▼':'●';return `<div class="vc ${c}"><span class="vl">${l}<small>${sub}</small></span><div class="vn"><b>${mine}</b><i>${ar}</i><b class="th">${th}</b></div></div>`};
@@ -139,7 +148,7 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
     const champ=tro?`<div class="champ ${w?'W':'L'}" style="--c1:${esc(wt.c1)};--c2:${esc(lum(wt.c2)>.12?wt.c2:'#ffffff')}">${w?`<div class="cft" aria-hidden="true">${'<i></i>'.repeat(18)}</div>`:''}<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M14 6h20v10a10 10 0 0 1-20 0Z" fill="currentColor"/><path d="M14 9H7c0 7 3 10 8 11M34 9h7c0 7-3 10-8 11" fill="none" stroke="currentColor" stroke-width="3"/><path d="M21 26h6v7h-6zM15 33h18l2 8H13Z" fill="currentColor"/></svg><b>${esc(tro)}</b><span>${w?tn(u)+' lift the trophy':tn(oth(g,u))+' take it this time'}</span></div>`:'';
     const fs=id=>`<div class="fs ${g.s[id]>g.s[oth(g,id)]?'win':''}">${badge(id,54)}<b>${g.s[id]}</b><span>${esc(T(id).ab)}</span></div>`;
     body=`${champ}<div class="fin ${w?'W':'L'}"><div class="lab">${esc(g.lab||'')}</div><div class="fsc">${fs(g.a)}<div class="fmid"><div class="big">${w?'Win':'Loss'}</div><div class="lab">Final${g.ot?' · OT':''}</div></div>${fs(g.h)}</div>${gdLine(g)}</div>
-    ${bthView(g)}${g.xp?`<div class="xpe">${gdIco('flame',18)}<b>+${g.xp} coach XP</b><span>earned on big moments</span></div>`:''}
+    ${gdRecBanner(g)}${bthView(g)}${g.xp?`<div class="xpe">${gdIco('flame',18)}<b>+${g.xp} coach XP</b><span>earned on big moments</span></div>`:''}
     ${pog?`<div class="card pogc"><div class="lab Gd">Player of the game</div><div class="pgh"><span class="ob big" style="--o:${tier(pog.p.o)}">${pog.p.o}</span><div class="grow"><div class="pnm">${esc(pog.p.f+' '+pog.p.l)}</div><div class="mu sm">${pog.p.p} · ${YR[Math.min(4,pog.p.y)]||''}</div></div></div><div class="pgl">${L.line(pog)}</div></div>`:''}
     ${gdSheet(g)}${L.rows?gdDet('lead','Your leaders',`<div style="padding:0 2px 6px">${L.rows}</div>`):''}${gdDrives(g)}
     <button class="btn pri go" style="margin-top:12px" data-a="done">Continue ${ico('chev',20)}</button>`}

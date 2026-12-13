@@ -74,7 +74,7 @@ console.log(`game day OK: v1 live game finished in ${n} calls${sawHalf?' (halfti
   g=fresh();X.act('sim2h');ok(g.q===3&&X.UI.half&&ev.halftime>=1,'sim to half stops at the halftime sheet');ok(g.tos[g.h]===3&&g.tos[g.a]===3,'fresh timeouts at the half');
   const pg=L.page();ok(/Halftime adjustment/.test(pg)&&(pg.match(/data-a="adj"/g)||[]).length===3,'three adjustments');ok(/Around the league/.test(pg),'around the league on the halftime sheet');
   const ao=X.lvAdjOpts(g);X.act('adj',ao[0].k);ok(g.adj===ao[0].k,'adjustment picked');X.act('gdhalf');
-  const lgs=X.lvLeague(g);ok(lgs.length>=4,'ticker games '+lgs.length);ok(lgs.every(x=>X.lvLgAt(x,3).p<=3),'ticker never shows a final');
+  const lgs=X.lvLeague(g);const oth3=X.S.sch[X.S.wk].filter(x=>x.h!==u&&x.a!==u).length;ok(lgs.length>=Math.min(8,oth3),'ticker games '+lgs.length+' of '+oth3);ok(lgs.every(x=>X.lvLgAt(x,3).p<=3),'ticker never shows a final');
   X.act('sim4q');ok(g.q===4||g.over,'sim to the fourth');ok(/disabled/.test(L.page())||g.over,'spent sim options are disabled');
   X.act('fin');ok(g.over&&ev.gameEnd>=1,'sim to end + gameEnd event');X.act('done');
   const rg=S.sch[S.wk-1]||[];let same=0;for(const x of lgs){const m=rg.find(y=>y.h===x.h&&y.a===x.a);if(m&&m.hs===x.hs&&m.as===x.as)same++}ok(same===lgs.length,'round results match the ticker ('+same+'/'+lgs.length+')');
@@ -93,3 +93,7 @@ console.log(`game day OK: v1 live game finished in ${n} calls${sawHalf?' (halfti
   while(S.ph!=='off'&&!(X.uGame()&&X.uGame().h!==u&&!X.uGame().n&&X.uGame().cf==null)){if(X.uGame())X.act('sim');else X.act('adv');X.UI.show=null}
   if(X.uGame()){g=fresh();if(g.cn>0){g.cmp[u]=-80;X.act('gdinfo');const p3=L.page();ok(/rtlc/.test(p3)&&/lvvis rtl/.test(p3)&&!/<span class="cl">/.test(p3),'road rattle shows');g.cmp[u]=0;X.act('gdinfo');ok(!/lvvis rtl/.test(L.page())&&/Settled/.test(L.page()),'rattle clears when settled')}}
   console.log(`levers OK: two-point ${(tw/N*100).toFixed(0)}%, onside ${(os/N*100).toFixed(0)}%, big moments ${games} games / ${snaps} snaps handed back / ${waits} auto sims, analyst context ${(ctxl/Math.max(1,al)*100).toFixed(0)}%, events ${JSON.stringify(ev)}`)}
+// 4. final screen: a forced record-setting game shows the school-record banner
+{const R=boot('../index.html'),X=R.T;X.newDynasty('Record Coach',20);while(!X.uGame())X.act('adv');X.act('play');X.act('skip');const g=X.S.live,qb=X.starters('QB')[0];
+  X.act('fin');if(qb&&X.S.rb){g.ps[qb.i]={...(g.ps[qb.i]||{}),py:900};X.act('gdinfo');ok(/School record/.test(R.page())&&/900 passing yards/.test(R.page()),'school record banner on the final screen')}
+  console.log('record banner OK')}

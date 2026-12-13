@@ -1130,3 +1130,8 @@ span.upb{background:none;border:0}
 .ifoot .iopt{flex:none;padding:0 10px;font-size:11px;letter-spacing:.06em}
 .intro .icol .in{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal;line-height:1.02;text-align:center}
 @media (prefers-reduced-motion:reduce){.lvvis.rtl .cvis{animation:none}.lvtm{animation:none}.lvtw{overflow-x:auto}.bth .bl,.lvbn,.lvw{animation:none}}
+
+/* final screen: school records set today */
+.gdrec{margin-top:10px;border-color:color-mix(in srgb,var(--gold) 55%,var(--ln));background:linear-gradient(170deg,color-mix(in srgb,var(--gold) 14%,var(--pn)),var(--pn) 70%)}
+.gdrec .lab{display:flex;align-items:center;gap:6px;color:var(--gold)}
+.gdrr{margin-top:8px}.gdrr b{display:block;font:800 18px/1.1 var(--d);text-transform:uppercase}.gdrr span{display:block;margin-top:2px;font-size:12.5px;color:var(--mu)}
