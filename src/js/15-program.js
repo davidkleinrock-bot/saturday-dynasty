@@ -121,7 +121,8 @@ function gradePrev(){return (S.gh||[]).find(h=>h.y<S.yr&&h.sid===S.u)}
 /* ----- hooks ----- */
 (gradeMods.home||(gradeMods.home=[])).push((id,ctx)=>S.coach&&id===S.u&&ctx&&ctx.rg!=null&&ctx.rg===S.coach.rg&&ctx.rg!==(T(id).rg??T(id).cf)?8:0);
 (gradeMods.cpres||(gradeMods.cpres=[])).push(id=>S.coach&&id===S.u?Math.min(12,(S.coach.lvl||1)-1):0);
-on('newSeason',()=>{const c=S.coach;c.sx=0;for(const t of S.T)t.adt??=adtFor(t);
+on('newSeason',()=>{const c=S.coach;c.sx=0;S.lastRes=null; // last year's bowl result should not headline week 0
+  for(const t of S.T)t.adt??=adtFor(t);
   if(!S.bud||S.bud.g!==S.yr)budgetYear();if(!S.ad||S.ad.y!==S.yr||S.ad.sid!==S.u)S.ad=newAD();
   if(!S.gh.length)S.gh.push({y:S.yr-1,sid:S.u,v:gradeSnap(S.u)})});
 on('userGameDone',(gm,g,won)=>{const c=S.coach,op=oth(gm,S.u),rk=S.rk[op]||99,my=S.rk[S.u]||99,A=ADT[adtOf(S.u)]||ADT[1];let x,d;
@@ -140,6 +141,18 @@ on('endSeason',o=>{const c=S.coach;
   if(o.clsRank<=5)c.t5=(c.t5||0)+1;o.unl=[];
   for(const k in ARCH){const a=ARCH[k];if(a.ok&&!c.unl.includes(k)&&a.ok(c)){c.unl.push(k);o.unl.push(k);news(`New coach archetype unlocked: ${a.n}.`)}}
   o.xp=c.sx;S.gh=S.gh.filter(h=>h.y!==S.yr);S.gh.unshift({y:S.yr,sid:S.u,v:gradeSnap(S.u)});if(S.gh.length>6)S.gh.length=6});
+// National signing day settles the class: the AD's class goal and the class XP are judged on the final rank,
+// not on the commits held when the season ended.
+const clsXP=r=>r<=5?140:r<=10?90:r<=25?45:0;
+on('classFinal',(rank,r0)=>{const o=S.off,c=S.coach;if(!o||!(rank>0))return;r0=r0||rank;let xp=0;
+  const dx=clsXP(rank)-clsXP(r0);if(dx>0)xp+=addXP(dx,`#${rank} recruiting class`);if(rank<=5&&r0>5)c.t5=(c.t5||0)+1;else if(rank>5&&r0<=5&&c.t5>0)c.t5--;
+  const ad=o.ad,A=ADT[(ad&&ad.tp)??adtOf(S.u)]||ADT[1];
+  if(ad&&ad.res)for(const r of ad.res){if(r.k!=='cls')continue;const g=S.ad&&S.ad.sid===S.u&&S.ad.g.find(x=>x.k==='cls'),n=g?g.n:+((r.tx.match(/\d+/)||[0])[0]);if(!n)continue;
+    const met=rank<=n;r.pr='#'+rank;if(met===!!r.met)continue;const w=r.f?5+Math.round(7*A.loss):8,d=met?w:-w;
+    r.met=met;r.st=met?1:-1;if(g)g.r=r.st;c.sec=cl(c.sec+d,0,100);ad.d+=d;ad.a=c.sec;if(met)xp+=addXP(r.f?60:110,'AD goal: '+r.tx)}
+  if(ad){const fired=!!setting('fire')&&(c.ten||0)>=2&&c.sec<A.thr;if(fired!==!!o.fired){o.fired=ad.fired=fired;const others=S.T.filter(t=>t.id!==S.u);
+    o.offers=fired?shuf(others.filter(t=>t.pr<o.prB-4)).slice(0,3).map(t=>t.id):[];if(fired&&!o.offers.length)o.offers=shuf(others).slice(0,3).map(t=>t.id)}}
+  if(xp)o.xp=(o.xp||0)+xp});
 onUpgrade(s=>{const c=s.coach;
   s.up??={str:0,rec:0};s.up.str??=0;s.up.rec??=0;
   c.ar??=(s.up.rec>s.up.str?'rec':'mot');c.rg??=(T(s.u).rg??T(s.u).cf??0)%REG.length;c.unl??=['rec','mot','tac'];c.ab??={};c.t5??=0;c.xpl??=[];c.sx??=0;c.sec??=60;c.ten??=0;
@@ -157,6 +170,6 @@ function startDynasty(su,sel,draft){const cu=su.cust||{},hx=x=>/^#[0-9a-f]{6}$/i
   newDynasty(su.n||'Coach',sel,{n:cu.n,m:cu.m,ab:cu.ab,c1:hx(cu.c1),c2:hx(cu.c2)});
   if(draft)for(const t of S.T){const o=draft.T[t.id];if(!o)continue;for(const k in o){const v=o[k];if(k==='id'||(v!=null&&typeof v==='object'))continue;if(t.id===sel&&['n','m','ab','c1','c2'].includes(k))continue;t[k]=v}}
   const c=S.coach;c.ar=ARCH[su.ar]?su.ar:'mot';c.rg=+su.rg||0;S.set={...SET0,...(su.set||{})};
-  S.ros=genRoster(T(sel));calcUR();upgradeSave(S);rankAll();S.prk={...S.rk};
+  S.ros=genRoster(T(sel));if(S.rw)S.rw.pid0=S.pid;calcUR();upgradeSave(S);rankAll();S.prk={...S.rk};
   S.pts=20;budgetYear();S.ad=newAD();S.gh=[{y:S.yr-1,sid:S.u,v:gradeSnap(S.u)}];S.hrs=hrsWk();newEvent();
   S.news=S.news.filter(n=>!/season kicks off/.test(n));news(`${S.yr} season kicks off. ${tn(S.u)} open the year ranked ${S.rk[S.u]<=25?'#'+S.rk[S.u]:'outside the top 25'}.`)}

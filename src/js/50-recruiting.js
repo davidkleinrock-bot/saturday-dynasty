@@ -92,6 +92,10 @@ function topRival(p){if(p.cm!=null&&p.cm!==S.u)return{id:p.cm,v:p.ci[p.cm]||0};r
 const myRank=p=>ranks(p).findIndex(x=>x.id===S.u)+1;
 const pct=(v,p)=>Math.round(cl(v/th(p)*100,0,100));
 function needMap(){const m={},off=offMode();for(const p of POS)m[p]=NEED[p]-S.ros.filter(x=>x.p===p&&(off?!x.wo:x.y<4)).length;for(const q of S.pool)if(q.cm===S.u&&!q.en)m[q.p]--;return m}
+// Scholarship sense: no more than two over the target count at a position (none over at K/P).
+const posHave=pos=>{const off=offMode();return S.ros.filter(x=>x.p===pos&&(off?!x.wo:x.y<4)).length+S.pool.filter(q=>q.cm===S.u&&!q.en&&q.p===pos).length};
+const posCap=pos=>NEED[pos]+(pos==='K'||pos==='P'?0:2);
+const posFull=p=>p.cm!==S.u&&posHave(p.p)>=posCap(p.p);
 const planCost=p=>(p.ac?RACT[p.ac].h:0)+(p.sl?RSELL[p.sl.t].h:0)+(p.sw?RCOST.sway:0);
 const hrsOn=p=>planCost(p)+(p.hw||0);
 function dropPlan(p){p.ac=0;p.sl=0;p.sw=0}
@@ -99,7 +103,8 @@ function rRange(p){if(p.sc>=3||p.en)return[p.o,p.o];const j=(p.i*7)%3-1;if(p.sc=
 // Class rankings. The pool only holds the prospects worth a recruiting battle; CPU schools round out an 18-man
 // class with depth signings at their usual level, so a full class is compared with a full class.
 function classRanks(){const cs={},n={};for(const p of S.pool)if(p.cm!=null){cs[p.cm]=(cs[p.cm]||0)+p.st**1.4*(p.tp?.6:1);n[p.cm]=(n[p.cm]||0)+1}
-  return S.T.map(t=>{const k=n[t.id]||0,me=t.id===S.u,fill=Math.max(0,18-k);return{id:t.id,s:(cs[t.id]||0)+fill*(me?1:cl(1.2+(t.pr-35)/62*1.9,1,3.2)**1.4),n:me?k:k+fill,k}}).sort((a,b)=>b.s-a.s||T(b.id).pr-T(a.id).pr)}
+  // Your class is rounded out the same way (depth signings and walk-ons at your level), so a half-built class in October is not ranked below a CPU school with no commits.
+  return S.T.map(t=>{const k=n[t.id]||0,fill=Math.max(0,18-k);return{id:t.id,s:(cs[t.id]||0)+fill*cl(1.2+(t.pr-35)/62*1.9,1,3.2)**1.4,n:k,k}}).sort((a,b)=>b.s-a.s||T(b.id).pr-T(a.id).pr)}
 const classRank=()=>classRanks().findIndex(x=>x.id===S.u)+1;
 const pnm=p=>`${p.st}★ ${p.p} ${esc(p.f+' '+p.l)}`;
 function rsum(k,p,tx){S.rw.pend.push({k,i:p?p.i:0,tx})}
@@ -140,7 +145,7 @@ function doNil(p,x){if(typeof budget!=='function'||typeof spendBudget!=='functio
 
 /* ----- the weekly step ----- */
 function stageStep(p,cnt){const u=S.u,W=S.rw,t=th(p);let a=ranks(p);if(!a.length)return;
-  const inU=()=>a.some(x=>x.id===u),room=()=>p.of&&dbOK(p)&&spotsLeft()>0&&(!p.tp||portalIn()<portalCap());
+  const inU=()=>a.some(x=>x.id===u),room=()=>p.of&&dbOK(p)&&spotsLeft()>0&&!posFull(p)&&(!p.tp||portalIn()<portalCap());
   // A cut keeps the top n schools. You squeeze in if you are close to the line; at the top 5 a school that has not
   // started on him yet is not shut out, at the top 3 everyone outside is.
   const cut=n=>{const ix=a.findIndex(x=>x.id===u);if(ix>=n&&a[ix].v>=.6*a[n-1].v){const me=a.splice(ix,1)[0];a.splice(n-1,0,me)}
@@ -188,7 +193,7 @@ function addSignee(p){const np=newPlayer(p.p,p.o,p.tp?p.y:1);np.f=p.f;np.l=p.l;n
 // National signing day: everyone left makes his choice, your late signees and transfers join the roster,
 // and prospects nobody signed walk on.
 function nationalSigningDay(){const W=S.rw,os=W.os,u=S.u;if(!os||os.done)return;resolveVisits(null);const here=os.u0===u;
-  for(const p of S.pool){if(p.cm==null){const t=th(p),w=ranks(p).find(x=>x.id===u?(here&&p.of&&dbOK(p)&&x.v>=.6*t&&spotsLeft()>0&&(!p.tp||portalIn()<portalCap())):x.v>=.45*t&&(p.st>2||p.tp||(p.i%3)>0));if(w)p.cm=w.id}
+  for(const p of S.pool){if(p.cm==null){const t=th(p),w=ranks(p).find(x=>x.id===u?(here&&p.of&&dbOK(p)&&x.v>=.6*t&&spotsLeft()>0&&!posFull(p)&&(!p.tp||portalIn()<portalCap())):x.v>=.45*t&&(p.st>2||p.tp||(p.i%3)>0));if(w)p.cm=w.id}
     if(p.cm!=null){p.sn=1;p.sg=4;if(!p.sd)p.sd=2}dropPlan(p);p.vw=0}
   let late=0,walk=0;
   if(here){for(const p of S.pool)if(p.cm===u&&!p.en){addSignee(p);late++}
@@ -196,13 +201,14 @@ function nationalSigningDay(){const W=S.rw,os=W.os,u=S.u;if(!os||os.done)return;
     for(const x of S.ros)if(x.wo){walk++;const ix=un.findIndex(p=>p.p===x.p);if(ix>=0){const p=un.splice(ix,1)[0];x.f=p.f;x.l=p.l;x.o=Math.min(p.o,62);x.pt=Math.max(x.o,Math.min(p.pt,84));x.st=Math.min(p.st,2);x.dt=p.dt;x.dv=p.dv;p.wk=1}}
     calcUR()}
   const cr=classRanks();W.cr=cr.slice(0,10);os.rank=cr.findIndex(x=>x.id===u)+1;os.late=late;os.walk=walk;os.done=1;W.sum=W.pend;W.pend=[];
+  if(S.off&&here)emit('classFinal',os.rank,S.off.clsRank);
   if(S.off&&here){S.off.cls=commits().map(p=>({n:p.f+' '+p.l,p:p.p,st:p.st,o:p.o,dt:p.dt,tp:p.tp?1:0}));S.off.clsRank=os.rank;S.off.walk=walk;S.off.nsd=1}
   news(`National signing day: ${tn(u)} sign the #${os.rank} class.`);}
 // endSeason calls this. Committed recruits are locked in and enroll; the rest are decided in the offseason weeks.
 function signingDay(){for(const p of S.pool)if(p.cm===S.u){p.sn=1;p.sg=4;dropPlan(p)}}
 on('endSeason',o=>{const W=S.rw,u=S.u;
-  for(const p of S.pool){p.vw=0;p.hw=0;if(p.cm!==u)continue;p.en=1;p.sn=1;p.sg=4;dropPlan(p);const np=S.ros.find(x=>x.i>W.pid0&&x.rid==null&&x.f===p.f&&x.l===p.l&&x.p===p.p);if(np){np.dt=p.dt;np.rid=p.i}}
-  for(const x of S.ros)if(x.i>W.pid0&&x.rid==null)x.wo=1;
+  for(const p of S.pool){p.vw=0;p.hw=0;if(p.cm!==u)continue;p.en=1;p.sn=1;p.sg=4;dropPlan(p);const np=S.ros.find(x=>x.rid===p.i)||S.ros.find(x=>x.i>W.pid0&&x.rid==null&&x.y===1&&x.f===p.f&&x.l===p.l&&x.p===p.p);if(np){np.dt=p.dt;np.rid=p.i}}
+  // walk-ons are flagged where endSeason creates them (x.wo); never guess from ids, a regenerated roster has new ids too
   genPortal();W.os={wk:0,done:0,u0:u};if(o)o.nsd=0;if(!W.esd){for(const p of S.pool)if(p.sn&&!p.sd&&p.cm!=null)p.sd=1;W.esd=1}
   W.sum=[];W.pend=[];startWeek(true)});
 on('userGameDone',(gm,g,won)=>resolveVisits({gm,won}));
@@ -211,12 +217,12 @@ on('newSeason',()=>{for(const x of S.ros)if(x.wo)delete x.wo});
 /* ----- assistants: a sensible plan for whatever hours are left (also the Auto-assign button) ----- */
 function autoRecruit(){const u=S.u,W=S.rw;if(!recOpen())return;const ps=teamPrestige(u),need=needMap(),hr=treg(T(u));
   for(const p of S.pool)if(p.b&&(p.lo||(p.sn&&p.cm!==u)))boardDrop(p);
-  const val=p=>p.st*10*starGap(p)+(need[p.p]>0?12:0)+(fitOf(u,p)-60)*.3+(dbOK(p)?0:-25)+(p.rg===hr?5:0)-Math.max(0,p.st-ps-1)*14+(p.tp?6:0)+(p.fav?30:0);
+  const val=p=>p.st*10*starGap(p)+(need[p.p]>0?12:0)+(fitOf(u,p)-60)*.3+(dbOK(p)?0:-25)+(p.rg===hr?5:0)-Math.max(0,p.st-ps-1)*14+(p.tp?6:0)+(p.fav?30:0)-(posFull(p)?60:0);
   if(boardN()<BOARD_MAX){const pok=portalIn()<portalCap(),av=S.pool.filter(p=>!p.b&&!p.lo&&p.cm==null&&!p.sn&&(!p.tp||pok)).map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0]);for(const [,p] of av){if(boardN()>=BOARD_MAX)break;p.b=1}}
   const pri=p=>{const t=th(p),me=p.ui/t,rv=topRival(p).v/t;return val(p)+45*Math.min(1,me)-(p.cm!=null&&p.cm!==u?18:0)-(rv>.8&&me<rv-.3?40:0)};
   const tg=S.pool.filter(p=>canWork(p)).map(p=>[pri(p),p]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
   for(const p of tg){S.hrs+=planCost(p);const sw=p.sw;dropPlan(p);if(sw&&S.hrs>=RCOST.sway){p.sw=sw;S.hrs-=RCOST.sway}}
-  let no=0;for(const p of tg)if(!p.of&&p.cm==null&&spotsLeft()>0&&no<12&&S.hrs>hrsBase()*.5&&!doOffer(p))no++;
+  let no=0;for(const p of tg)if(!p.of&&p.cm==null&&spotsLeft()>0&&!posFull(p)&&no<12&&S.hrs>hrsBase()*.5&&!doOffer(p))no++;
   const mine=tg.filter(p=>p.cm===u),hunt=tg.filter(p=>p.cm!==u&&p.of);
   for(const p of mine)setContact(p,'sm');
   if(visitCtx().ok)for(const p of hunt)if(!p.v&&visitors().length<VISMAX)doVisit(p);
@@ -229,6 +235,8 @@ function autoRecruit(){const u=S.u,W=S.rw;if(!recOpen())return;const ps=teamPres
 /* ----- upgrade: brings a v1 pool (mid-season or offseason) up to the v2 shape ----- */
 onUpgrade(S=>{const W=S.rw||(S.rw={});W.w??=1;W.sum??=[];W.pend??=[];W.esd??=0;W.auto??=0;W.rv??={};W.pid0??=S.pid;W.os??=null;
   if(S.ph==='off'&&S.off&&S.off.nsd==null)S.off.nsd=1;
+  // repair: an older build flagged a setup-flow roster as walk-ons at season end; real players are past their first year
+  if(S.ph==='off')for(const x of S.ros||[])if(x.wo&&(x.y>=2||(x.hist&&x.hist.length)||x.rid!=null))delete x.wo;
   for(const p of S.pool||[]){
     if(p.sg==null){const off=S.ph==='off';p.sc=p.sc?3:0;p.mo=(p.mo||[]).slice();for(const k of pickMo(p.st)){if(p.mo.length>=3)break;if(!p.mo.includes(k))p.mo.push(k)}
       p.gb=(p.dv??1)-1;p.dt=p.dv===2?(R()<.3?3:2):p.dv===1?(R()<.35?1:0):0;p.ci=p.ci||{};
