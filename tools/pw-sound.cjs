@@ -22,7 +22,7 @@ const root=path.resolve(__dirname,'..'),out=process.argv[2]?path.resolve(process
   await p.goto('file://'+root+'/index.html');await p.waitForTimeout(800);
   chk(!(await sfx()).ac,'page load: no AudioContext before a gesture');
   // ---- settings
-  await p.tap('[data-a=tab][data-v=legacy]');await p.waitForTimeout(250);await p.tap('[data-a=pseg][data-v=set]');await p.waitForTimeout(300);
+  await p.tap('[data-a=tab][data-v=legacy]');await p.waitForTimeout(250);await p.tap('.mn-row[data-v="legacy:set"]');await p.waitForTimeout(300);
   await p.evaluate(()=>document.querySelector('.sl-card').previousElementSibling.scrollIntoView({block:'start'}));await p.waitForTimeout(200);await shot('01-settings-sliders');
   const w=await p.evaluate(()=>({sw:document.documentElement.scrollWidth,vw:innerWidth,rows:[...document.querySelectorAll('.sl-in')].map(e=>Math.round(e.getBoundingClientRect().height)),tg:[...document.querySelectorAll('[data-a=sfxopt]')].map(e=>Math.round(e.getBoundingClientRect().height))}));
   chk(w.sw<=w.vw,'settings: no sideways scroll at 390px');chk(w.rows.length===5&&w.rows.every(h=>h>=44),'five sliders, each a 44px+ touch target ('+w.rows+')');chk(w.tg.length===2&&w.tg.every(h=>h>=44),'Sound and Haptics toggles are 44px+ ('+w.tg+')');

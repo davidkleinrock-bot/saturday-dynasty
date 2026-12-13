@@ -27,7 +27,7 @@ function mnFeat(tab,items){items=items.filter(Boolean);if(!items.length)return '
   <div class="mn-ft" style="transform:translateX(${-i*100}%)">${items.map((x,j)=>`<button class="mn-fs ${x.cls||''}" data-a="${x.a}" data-v="${esc(String(x.v??''))}" ${j===i?'':'tabindex="-1" aria-hidden="true"'} style="--fb:${esc(x.bg||'var(--tc)')}"><span class="mn-fv">${x.vis||''}</span><span class="mn-fx"><span class="lab">${x.k||''}</span><b>${x.t||''}</b><span class="mn-fd">${x.s||''}</span></span><span class="mn-fm">More${ico('chev',14)}</span></button>`).join('')}</div>
   ${n>1?`<div class="mn-dots">${items.map((_,j)=>`<button data-a="mnfc" data-v="${tab}:${j}" class="${j===i?'on':''}" aria-label="Story ${j+1} of ${n}"><i></i></button>`).join('')}</div>`:''}</div>`}
 // rows: {n name, s status line (html), v 'tab:key' for a sub page, or a/v for any action, ic icon, tag, tt tag tone, hot}
-const mnRow=r=>`<button class="mn-row ${r.hot?'hot':''}" data-a="${r.a||'mnrow'}" data-v="${esc(String(r.v))}"><span class="mn-ri">${ico(r.ic||'list',20)}</span><span class="grow"><b>${r.n}</b><small>${r.s||''}</small></span>${r.tag!=null&&r.tag!==''?`<span class="mn-rt ${r.tt||''}">${r.tag}</span>`:''}${ico('chev',18)}</button>`;
+const mnRow=r=>`<button class="mn-row ${r.hot?'mhot':''}" data-a="${r.a||'mnrow'}" data-v="${esc(String(r.v))}"><span class="mn-ri">${ico(r.ic||'list',20)}</span><span class="grow"><b>${r.n}</b><small>${r.s||''}</small></span>${r.tag!=null&&r.tag!==''?`<span class="mn-rt ${r.tt||''}">${r.tag}</span>`:''}${ico('chev',18)}</button>`;
 const mnRows=L=>`<div class="mn-rows">${L.filter(Boolean).map(mnRow).join('')}</div>`;
 const mnBig=(v,c)=>`<span class="mn-big ${c||''}">${v}</span>`;
 const mnVs=(a,b)=>`<span class="mn-vs">${badge(a,40)}<i>vs</i>${badge(b,40)}</span>`;
@@ -123,7 +123,7 @@ function lgHome(rc){const u=S.u,one=S.T.map(t=>t.id).sort((a,b)=>S.rk[a]-S.rk[b]
 
 /* ----- Records ----- */
 function recHome(rc){const c=S.coach,u=S.u,t=T(u),ch=S.champs[0],F=[];
-  F.push({k:'Trophy case',t:`${c.nt} national title${c.nt===1?'':'s'} · ${c.cc} conference`,s:`${c.yrs} season${c.yrs===1?'':'s'} · ${c.bw} bowl win${c.bw===1?'':'s'} · ${c.po} playoff trip${c.po===1?'':'s'}`,vis:mnBig(c.nt,'Gd'),a:'mnrow',v:'records:hist'});
+  F.push({k:'Trophy case',t:`${c.nt} national · ${c.cc} conference titles`,s:`${c.yrs} season${c.yrs===1?'':'s'} · ${c.bw} bowl win${c.bw===1?'':'s'} · ${c.po} playoff trip${c.po===1?'':'s'}`,vis:mnBig(c.nt,'Gd'),a:'mnrow',v:'records:hist'});
   if(ch)F.push({k:`${ch.y} champions`,t:esc(T(ch.id)?T(ch.id).n:ch.n),s:'Last season’s national champions.',vis:badge(ch.id,58),a:'mnrow',v:'records:hist',bg:T(ch.id).c1});
   if(t.tr&&t.riv!=null)F.push({k:'Rivalry',t:esc(t.tr),s:`vs ${tn(t.riv)} · your record ${c.rw}-${c.rl}`,vis:mnVs(u,t.riv),a:'mnrow',v:'records:hist',bg:T(t.riv).c1});
   const R0=S.rec[u]||{},rk=Object.keys(R0)[0];if(rk&&R0[rk])F.push({k:'School record',t:`${R0[rk].v.toLocaleString()} · ${esc(R0[rk].n)}`,s:`${R0[rk].y}`,vis:`<span class="mn-ico">${ico('pen',40)}</span>`,a:'mnrow',v:S.rb?'records:rb':'records:hist'});
@@ -136,7 +136,7 @@ function recHome(rc){const c=S.coach,u=S.u,t=T(u),ch=S.champs[0],F=[];
 /* ----- the status strip: what needs doing, what remains ----- */
 function mnStrip(tab){if(!S||!S.coach)return '';const c=S.coach,l=c.lvl||1,a=xpAt(l),b=xpAt(l+1),pc=cl((c.xp-a)/(b-a)*100,0,100),gm=uGame(),C=[];
   const cell=(a,v,val,lab,cls,lbl)=>`<button class="ms-c ${cls||''}" data-a="${a}" data-v="${esc(String(v))}" aria-label="${esc(lbl||mnTx(lab))}"><b>${val}</b><span>${lab}</span></button>`;
-  if(S.ev&&gm)C.push(cell('mnhub','ev',ico('bolt',18),'Decision','hot','Decision waiting: choose before kickoff'));
+  if(S.ev&&gm)C.push(cell('mnhub','ev',ico('bolt',18),'Decision','mhot','Decision waiting: choose before kickoff'));
   if(S.rw&&(S.ph!=='off'||isOffRec())&&recOpen())C.push(S.rw.auto?cell('tab','recruit',ico('head',18),'Assistants','','Recruiting: assistants are on'):cell('tab','recruit',`${S.hrs}<small>h</small>`,'Recruit left',S.hrs>=5?'y':'',`${S.hrs} recruiting hours left this week`));
   if(gm&&!(tab==='home'&&S.ph!=='off'&&(!mnSubOpen('home')||['game','ev'].includes(UI.hk||'game'))))C.push(cell('mnhub','game',`${badge(oth(gm,S.u),20)}<em>${vsAt(gm)} ${esc(T(oth(gm,S.u)).ab)}</em>`,S.ph==='reg'?wkLab(S.wk):'Next game','ng',`Next game ${vsAt(gm)} ${T(oth(gm,S.u)).n}`));
   if(c.cp>0)C.push(cell('pgo','coach',c.cp,`Coach pt${c.cp>1?'s':''}`,'y',`${c.cp} unspent coach points`));
@@ -177,6 +177,8 @@ function mnAct(a,v){if(!S||UI.menu||S.live)return false;
     UI.pg=null;UI.anim=1;render();mnScroll0();return true}
   // deep links that set a segment open that section's sub page; their own handlers do the rest
   if(a==='pgo'){if(v==='hist'){UI.tab='records';UI.pg='records';UI.hseg='hist';UI.anim=1;render();mnScroll0();return true}UI.pg='legacy';return false}
+  if(a==='ev'&&UI.pg==='home'&&UI.hk==='ev'){UI.pg=null;return false} // decision made: back to Coach Central
+  if(a==='play'||a==='sim'||a==='adv'||a==='simend'){if(UI.pg==='home')UI.pg=null;return false}
   if(a==='rportal'){UI.pg='recruit';return false}
   if(a==='ropen'){if(normTab()!=='recruit'){UI.tab='recruit'}const m=typeof document!=='undefined'&&document.getElementById&&document.getElementById('main');UI.rsy=m?m.scrollTop:0;return false}
   if(a==='go'){UI.pg='league';return false}
@@ -213,11 +215,11 @@ main.mn-main{padding-bottom:18px}
 .ms-c b em{font-style:normal;font-size:16px}.ms-c b svg{width:18px;height:18px}
 .ms-c>span{font:700 10.5px/1 var(--d);text-transform:uppercase;letter-spacing:.08em;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ms-c.y{border-color:color-mix(in srgb,var(--gold) 45%,var(--ln))}.ms-c.y b{color:var(--gold)}
-.ms-c.hot{background:color-mix(in srgb,var(--gold) 18%,var(--pn));border-color:var(--gold)}.ms-c.hot b{color:var(--gold)}
+.ms-c.mhot{background:color-mix(in srgb,var(--gold) 18%,var(--pn));border-color:var(--gold)}.ms-c.mhot b{color:var(--gold)}
 .ms-xp{flex:1.25 1 0}.ms-bar{display:block;width:80%;height:5px;border-radius:3px;background:var(--pn3);overflow:hidden}.ms-bar i{display:block;height:100%;background:var(--gold);border-radius:3px}
 .mn-fc{position:relative;border-radius:18px;overflow:hidden;background:var(--pn);border:1px solid var(--ln2);touch-action:pan-y;user-select:none;-webkit-user-select:none;box-shadow:0 10px 26px rgba(0,0,0,.45)}
 .mn-ft{display:flex;transition:transform .45s var(--ease)}
-.mn-fs{flex:0 0 100%;position:relative;display:flex;align-items:center;gap:14px;min-height:146px;padding:14px 16px 30px;text-align:left;color:var(--ink);background:linear-gradient(115deg,color-mix(in srgb,var(--fb) 62%,#000) 0%,color-mix(in srgb,var(--fb) 26%,var(--pn)) 55%,var(--pn) 100%)}
+.mn-fs{flex:0 0 100%;position:relative;display:flex;align-items:center;gap:14px;min-height:150px;padding:12px 16px 40px;text-align:left;color:var(--ink);background:linear-gradient(115deg,color-mix(in srgb,var(--fb) 62%,#000) 0%,color-mix(in srgb,var(--fb) 26%,var(--pn)) 55%,var(--pn) 100%)}
 .mn-fs::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.04) 22px 24px);pointer-events:none}
 .mn-fs>*{position:relative}
 .mn-fv{flex:none;width:92px;display:grid;place-items:center}.mn-fv .badge{filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
@@ -225,10 +227,10 @@ main.mn-main{padding-bottom:18px}
 .mn-fx .lab{display:flex;align-items:center;gap:5px;color:color-mix(in srgb,var(--tc2) 70%,#fff)}.mn-fx .lab svg{width:14px;height:14px}
 .mn-fx b{font:800 23px/1.02 var(--d);text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mn-fd{font-size:13.5px;line-height:1.3;color:#cfdad4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.mn-fm{position:absolute;right:12px;bottom:9px;display:flex;align-items:center;gap:2px;font:800 12px/1 var(--d);text-transform:uppercase;letter-spacing:.1em;color:var(--mu)}.mn-fm svg{width:14px;height:14px}
+.mn-fm{position:absolute;right:12px;bottom:15px;display:flex;align-items:center;gap:2px;font:800 12px/1 var(--d);text-transform:uppercase;letter-spacing:.1em;color:var(--mu)}.mn-fm svg{width:14px;height:14px}
 .mn-fs.gold .lab{color:var(--gold)}
-.mn-dots{position:absolute;left:8px;bottom:0;display:flex}
-.mn-dots button{width:26px;height:30px;display:grid;place-items:center}.mn-dots i{display:block;width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.3);transition:width .25s,background .25s}
+.mn-dots{position:absolute;left:4px;bottom:0;display:flex}
+.mn-dots button{width:44px;height:44px;display:grid;place-items:center}.mn-dots i{display:block;width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.3);transition:width .25s,background .25s}
 .mn-dots button.on i{width:20px;background:var(--tc2)}
 .mn-vs{display:flex;align-items:center;gap:2px}.mn-vs i{font:800 13px/1 var(--d);text-transform:uppercase;color:var(--gold);font-style:normal}.mn-vs .badge{width:40px}
 .mn-big{display:grid;place-items:center;min-width:76px;height:76px;padding:0 8px;border-radius:18px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.2);font:800 42px/1 var(--d);color:#fff}
@@ -241,7 +243,7 @@ main.mn-main{padding-bottom:18px}
 .mn-ri{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 30%,var(--pn3));color:var(--tc2)}
 .mn-row b{display:block;font:800 19px/1 var(--d);text-transform:uppercase;letter-spacing:.02em}
 .mn-row small{display:block;margin-top:4px;font-size:13px;line-height:1.2;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mn-row.hot{border-color:color-mix(in srgb,var(--gold) 55%,var(--ln));background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 12%,var(--pn2)),var(--pn))}.mn-row.hot .mn-ri{background:color-mix(in srgb,var(--gold) 25%,var(--pn3));color:var(--gold)}
+.mn-row.mhot{border-color:color-mix(in srgb,var(--gold) 55%,var(--ln));background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 12%,var(--pn2)),var(--pn))}.mn-row.mhot .mn-ri{background:color-mix(in srgb,var(--gold) 25%,var(--pn3));color:var(--gold)}
 .mn-rt{flex:none;min-width:26px;padding:5px 8px;border-radius:9px;background:var(--pn3);font:800 14px/1 var(--d);text-transform:uppercase;text-align:center}.mn-rt.y{background:var(--gold);color:#1a1200}.mn-rt.L{background:var(--loss);color:#2a0600}
 #app.lgl .mn-ri{background:#1d2733;color:#cfdbe7}#app.lgl .mn-dots button.on i{background:#cfdbe7}#app.lgl .mn-fx .lab{color:#cfdbe7}
 .rwk{margin-top:12px;padding:12px 12px 10px}
@@ -258,7 +260,8 @@ main.mn-main{padding-bottom:18px}
 .ndc.fx{margin-left:auto;display:flex;align-items:center;gap:4px}.ndc.fx svg{width:15px;height:15px}
 .rnote{margin:0 0 8px}
 .rneeds{flex-wrap:nowrap}.rneeds{overflow-x:auto;scrollbar-width:none;margin-left:-14px;margin-right:-14px;padding:2px 14px}.rneeds::-webkit-scrollbar{display:none}.rneeds>*{flex:none}
-.rpl{margin:10px 0 0;font-size:12.5px}.chips.rch .chip{padding:0 13px;font-size:15px}
+.rpi .rtrack{display:block;height:8px}.rpi .rtrack .th{box-shadow:0 0 0 2px var(--pn)}
+.rpln{margin:10px 0 0;font-size:12.5px}.chips.rch .chip{padding:0 13px;font-size:15px}
 .rpage{padding-bottom:6px}.rpage .pch{position:relative}
 .rpi{margin:12px 0 4px;padding:10px 12px 12px;border-radius:14px;background:var(--pn);border:1px solid var(--ln)}
 .rpil{display:flex;justify-content:space-between;margin-bottom:8px;font:700 14px/1 var(--d);text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}.rpil b{color:var(--ink)}

@@ -37,19 +37,22 @@ const ok=(c,m)=>{if(!c)throw new Error('FAIL: '+m);console.log('ok   '+m)};
   await tap('.dm-row .dm-rb',1200);ok((await p.textContent('header.top .nm')).includes('Georgia'),'switched to Georgia');
   ok(await p.evaluate(()=>!!localStorage.getItem('saturday-dynasty-v1')&&Object.keys(localStorage).filter(k=>k.startsWith('saturday-dynasty-slot-')).length===1),'open dynasty in the v1 key, the other packed in a slot key');
   // the slimmer hub: no league feed, one teaser
-  ok(!(await p.$('#main .feedc'))&&(await p.$$('#main .lg-tz')).length<=1,'hub has no league feed, at most one teaser');
+  ok(!(await p.$('#main .feedc'))&&await p.$('#main .mn-row[data-a=tab][data-v=league]'),'hub has no league feed, one row into the League');
   await shot('05-hub-slim');await p.evaluate(()=>{const m=document.getElementById('main');m.scrollTop=m.scrollHeight});await p.waitForTimeout(300);await shot('06-hub-slim-bottom');
   // the League layer
-  await tap('nav [data-v=league]',600);ok(await p.$('#app.lgl header.lgt'),'League layer has its own header and palette');
-  await shot('07-league-news');
-  await tap('.lg-seg [data-v=scores]',500);await shot('08-league-scores');
-  await tap('.lg-seg [data-v=t25]',500);await shot('09-league-top25');
-  await tap('.lg-seg [data-v=post]',500);await tap('.lg-seg [data-v=awards]',400);await tap('.lg-seg [data-v=records]',400);await shot('10-league-records');
-  await tap('.lg-seg [data-v=t25]',400);await tap('#main .list .li:not(.me)',500);ok(await p.$('.lg-bk'),'another school opens inside the League layer');
+  await tap('nav .sb-t[data-v=league]',600);ok(await p.$('#app.lgl header.lgt'),'League layer has its own header and palette');
+  ok(await p.$('#main .mn-fc')&&(await p.$$('#main .mn-row')).length===7,'League home: top stories card and seven menu rows');
+  await shot('07-league-home');
+  const lrow=async k=>{if(await p.$('.mn-sh .mn-bk'))await tap('.mn-sh .mn-bk',300);await tap(`.mn-row[data-v="league:${k}"]`,500)};
+  await lrow('news');await shot('07b-league-news');
+  await lrow('scores');await shot('08-league-scores');
+  await lrow('t25');await shot('09-league-top25');
+  await lrow('post');await lrow('awards');await lrow('records');await shot('10-league-records');
+  await lrow('t25');await tap('#main .list .li:not(.me)',500);ok((await p.textContent('.mn-sh .mn-bk')).trim()==='Back'&&await p.$('#app.lgl'),'another school opens inside the League layer');
+  await tap('.mn-sh .mn-bk',400);ok((await p.textContent('.mn-sh h1')).trim()==='Top 25','Back returns to the Top 25');
   await tap('.lg-you',500);ok(await p.$('header.top .mnb')&&!(await p.$('#app.lgl')),'My team button zooms back in');
   // your own schedule on the team side
-  await tap('nav [data-v=team]',400);await tap('[data-a=rseg][data-v=sch]',400);ok(await p.$('#main .sched, #main .list'),'Team > Schedule shows your schedule');
-  // a live game survives going to the menu and switching away and back
+  await tap('nav .sb-t[data-v=team]',400);await tap('.mn-row[data-v="team:sch"]',400);ok(await p.$('#main .list'),'Team > Schedule shows your schedule');
   await tap('nav [data-v=home]',400);for(let i=0;i<4&&!(await p.$('[data-a=play]'));i++){await p.evaluate(()=>{const b=document.querySelector('[data-a=adv]');b&&b.click()});await p.waitForTimeout(500);await p.evaluate(()=>{const x=document.querySelector('.shx');x&&x.click()});await p.waitForTimeout(300)}
   await tap('[data-a=play]',900);await p.evaluate(()=>{const s=document.querySelector('[data-a=skip]');s&&s.click()});await p.waitForTimeout(400);
   for(let i=0;i<6;i++){await p.evaluate(()=>{const c=document.querySelector('.call');c&&c.click()});await p.waitForTimeout(250)}

@@ -24,7 +24,8 @@ const root=path.resolve(__dirname,'..'),out=path.resolve(process.argv[2]||'/tmp/
   const toEl=async(p,sel)=>{await p.evaluate(s=>{const e=document.querySelector(s);if(e)e.scrollIntoView({block:'center'})},sel);await p.waitForTimeout(250)};
   let bad=[];
   // --- hub card ---
-  let p=await open(call);await toEl(p,'.cc-call');await full(p,'01-interest-card');bad=bad.concat(await small(p,'.cc-call .btn'));
+  let p=await open(call);if(!(await p.$('.mn-row.mhot[data-v="home:report"]')))errs.push('Coach Central does not flag the call on the Weekly report row');await p.tap('.mn-row[data-v="home:report"]');await p.waitForTimeout(400);await toEl(p,'.cc-call'); // the call sits on Coach Central > Weekly report
+  await full(p,'01-interest-card');bad=bad.concat(await small(p,'.cc-call .btn'));
   console.log('card text:',(await p.textContent('.cc-call')).replace(/\s+/g,' ').slice(0,220));
   const sec0=await p.evaluate(()=>JSON.parse(localStorage.getItem('saturday-dynasty-v1')).coach.sec);
   await p.tap('.cc-call [data-v$=":l"]');await p.waitForTimeout(400);await toEl(p,'.cc-wait');await full(p,'02-listening');
@@ -32,7 +33,7 @@ const root=path.resolve(__dirname,'..'),out=path.resolve(process.argv[2]||'/tmp/
   // the default sim loop with a call on the hub: taps from one hub to the next
   await p.close();p=await open(call);let taps=0;await p.tap('[data-a=sim]');taps++;await p.waitForTimeout(500);
   for(let i=0;i<12;i++){if(await p.$('[data-a=sim]')||await p.$('[data-a=adv]'))break;const nxt=await p.$('.fl-ft .btn.pri')||await p.$('.btn.pri');if(!nxt)break;await nxt.tap();taps++;await p.waitForTimeout(450)}
-  console.log('taps for a simmed week with a call waiting:',taps,'· card still there:',!!(await p.$('.cc-call')));if(taps>6)errs.push('sim loop took '+taps+' taps');await p.close();
+  console.log('taps for a simmed week with a call waiting:',taps,'· call still flagged:',!!(await p.$('.mn-row.mhot[data-v="home:report"]')));if(taps>6)errs.push('sim loop took '+taps+' taps');await p.close();
   // --- live board, coach who can stay ---
   p=await open(stay);await full(p,'03-board-day1');bad=bad.concat(await small(p,'#main .btn'));
   console.log('day 1 offers:',await p.$$eval('[data-a=job]',e=>e.length),'· jobs:',await p.$$eval('.cc-j',e=>e.length));

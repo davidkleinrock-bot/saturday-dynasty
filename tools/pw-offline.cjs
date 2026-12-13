@@ -49,7 +49,7 @@ const ok=(c,m)=>{if(!c){console.error('FAIL:',m);process.exitCode=1;throw new Er
   for(let i=0;i<4;i++){await p.evaluate(()=>{const q=s=>document.querySelector(s);const b=q('[data-a="shskip"]')||q('[data-a="sim"]')||q('[data-a="adv"]');b&&b.click()});await p.waitForTimeout(250)}
   const before=await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('saturday-dynasty-v1'));return{n:s.T[s.u].n,wk:s.wk,yr:s.yr,at:s.at}});console.log('   save before going offline:',JSON.stringify(before));
   // export from Program > Settings
-  await click(p,'[data-a="tab"][data-v="legacy"]');await p.waitForTimeout(200);await click(p,'[data-a="pseg"][data-v="set"]');await p.waitForTimeout(300);
+  await click(p,'[data-a="tab"][data-v="legacy"]');await p.waitForTimeout(200);await click(p,'.mn-row[data-v="legacy:set"]');await p.waitForTimeout(300);
   await p.evaluate(()=>document.querySelector('.xf').scrollIntoView({block:'center'}));await shot(p,'02-settings-transfer.png');
   const sizes=await p.evaluate(()=>[...document.querySelectorAll('.xf .btn')].map(b=>Math.round(b.getBoundingClientRect().height)));ok(sizes.length>=3&&sizes.every(h=>h>=44),'transfer buttons are 44px+: '+sizes);
   const [dl]=await Promise.all([p.waitForEvent('download'),click(p,'[data-xf="dl"]')]);const file=path.join(OUT||require('os').tmpdir(),dl.suggestedFilename());await dl.saveAs(file);
@@ -86,7 +86,7 @@ const ok=(c,m)=>{if(!c){console.error('FAIL:',m);process.exitCode=1;throw new Er
   ok(imp.n===before.n&&imp.wk===before.wk&&imp.yr===before.yr&&imp.v===2,'fresh install imported the .sdsave file: '+JSON.stringify(imp));await shot(q,'06-imported.png');
   // now paste the code while a dynasty exists: must ask first
   await q.evaluate(()=>{const s=JSON.parse(localStorage.getItem('saturday-dynasty-v1'));s.T[s.u].n='Changed Here';localStorage.setItem('saturday-dynasty-v1',JSON.stringify(s))});await q.reload();await enter(q);
-  await click(q,'[data-a="tab"][data-v="legacy"]');await q.waitForTimeout(150);await click(q,'[data-a="pseg"][data-v="set"]');await q.waitForTimeout(150);await click(q,'[data-xf="open"]');await q.waitForSelector('#xf-code');
+  await click(q,'[data-a="tab"][data-v="legacy"]');await q.waitForTimeout(150);await click(q,'.mn-row[data-v="legacy:set"]');await q.waitForTimeout(150);await click(q,'[data-xf="open"]');await q.waitForSelector('#xf-code');
   await q.fill('#xf-code','not a code');await click(q,'[data-xf="imp"]');await q.waitForTimeout(200);const bad=await q.$eval('#xf-msg',e=>e.textContent);ok(/didn't work|isn't/.test(bad),'junk refused with a message: '+bad);
   await q.fill('#xf-code',code);await click(q,'[data-xf="imp"]');await q.waitForSelector('[data-xf="yes"]');await q.waitForTimeout(300);await shot(q,'07-replace-confirm.png');
   ok(/Add this dynasty\?/.test(await q.textContent('#xf-sheet h3')),'asks "Add this dynasty?" (the current one is kept in the Dynasty menu)');

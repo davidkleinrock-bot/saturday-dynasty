@@ -38,7 +38,7 @@ const root=path.resolve(__dirname,'..'),out=path.resolve(process.argv[2]||'/tmp/
   need(await p.$eval('.celc',e=>e.getBoundingClientRect().height)>=44,'storm: the card is a 44px+ tap target');await wide(p,'storm');
   await p.tap('.cel-f');await p.waitForTimeout(300);need(!(await p.$('.cel-f'))&&!(await p.$('.cel-sc'))&&await p.$('.celc.still'),'storm: one tap clears it');await shot(p,'12-storm-cleared');
   await p.tap('[data-a=done]');await p.waitForTimeout(900);need(await p.$('.show .cel-sh'),'storm: the weekly show carries the celebration');await shot(p,'13-storm-show');
-  await p.tap('.shx');await p.waitForTimeout(400);need(await p.$('.recap .cel-rc'),'storm: the hub result card has the tag');await shot(p,'14-storm-hub');await p.context().close();
+  await p.tap('.shx');await p.waitForTimeout(400);await p.tap('.mn-row[data-v="home:report"]');await p.waitForTimeout(400);need(await p.$('.recap .cel-rc'),'storm: the hub result card has the tag');await shot(p,'14-storm-hub');await p.context().close();
   // straight to Continue without clearing: no extra tap
   p=await open(sStorm);await p.waitForTimeout(500);await p.tap('[data-a=done]');await p.waitForTimeout(600);need(await p.$('.show'),'Continue works at once, with the celebration still playing');await p.context().close();
   // reduced motion
@@ -56,7 +56,7 @@ const root=path.resolve(__dirname,'..'),out=path.resolve(process.argv[2]||'/tmp/
   need(await p.$$eval('[data-a=stfhire],[data-a=stfsd]',e=>e.every(x=>x.getBoundingClientRect().height>=44)),'coordinators step: 44px+ buttons');
   await p.tap('[data-a=stfhire]:not([disabled])');await p.waitForTimeout(400);need(await p.$('.stf.on'),'a tap hires the candidate');await p.evaluate(()=>document.getElementById('main').scrollTop=0);await shot(p,'42-coordinators-hired');
   await p.tap('[data-a=stfsd][data-v=dc]');await p.waitForTimeout(300);await shot(p,'43-coordinators-defense');await p.context().close();
-  p=await open(sSeg);await p.waitForTimeout(600);await p.tap('[data-a=tab][data-v=legacy]');await p.waitForTimeout(300);await p.tap('[data-a=pseg][data-v=staff]');await p.waitForTimeout(400);
+  p=await open(sSeg);await p.waitForTimeout(600);await p.tap('[data-a=tab][data-v=legacy]');await p.waitForTimeout(300);await p.tap('.mn-row[data-v="legacy:staff"]');await p.waitForTimeout(400);
   need((await p.$$('.stf')).length===2&&await p.$('.stf-pk.tot'),'Staff segment: both coordinators and the totals');await wide(p,'staff segment');need(await p.$$eval('.seg button',e=>e.every(x=>x.getBoundingClientRect().height>=44)),'five segment buttons, 44px tall');
   await shot(p,'50-staff-segment');await p.evaluate(()=>document.getElementById('main').scrollTop=520);await p.waitForTimeout(200);await shot(p,'51-staff-tree');
   // the weekly loop: sim, close the show

@@ -35,14 +35,14 @@ const root=path.resolve(__dirname,'..'),out=process.argv[2]?path.resolve(process
     if(!(await p.$('.rb-strip')))errs.push('no recap strip');await fits(p,'recap');
     await p.tap('[data-a=shskip]');await p.waitForTimeout(300);
     // record book
-    await p.tap('nav [data-v=legacy]');await p.waitForTimeout(300);await p.tap('[data-a=pseg][data-v=hist]');await p.waitForTimeout(300);await shot('04-history');
-    await p.tap('[data-a=hseg][data-v=rb]');await p.waitForTimeout(400);await shot('05-book');await fits(p,'book');
+    await p.tap('nav .sb-t[data-v=records]');await p.waitForTimeout(300);await p.tap('.mn-row[data-v="records:hist"]');await p.waitForTimeout(300);await shot('04-history');
+    await p.tap('.mn-sh .mn-bk');await p.waitForTimeout(300);await p.tap('.mn-row[data-v="records:rb"]');await p.waitForTimeout(400);await shot('05-book');await fits(p,'book');
     await p.tap('.rb-r summary');await p.waitForTimeout(250);await shot('05-book-open');
     const tap=await p.evaluate(()=>Math.min(...[...document.querySelectorAll('.rb-r summary,.rb-tabs button')].map(e=>e.getBoundingClientRect().height)));console.log('smallest tap target',tap);if(tap<44)errs.push('tap target under 44px: '+tap);
     await p.evaluate(()=>document.querySelector('.rb-ms').scrollIntoView({block:'center'}));await p.waitForTimeout(250);await shot('06-milestones');
-    await p.tap('[data-a=hseg][data-v=rbl]');await p.waitForTimeout(400);await shot('07-league');await fits(p,'league');
+    await p.tap('.mn-sh .mn-bk');await p.waitForTimeout(300);await p.tap('.mn-row[data-v="records:rbl"]');await p.waitForTimeout(400);await shot('07-league');await fits(p,'league');
     await p.evaluate(()=>{const h=[...document.querySelectorAll('h2')].find(x=>/Career/.test(x.textContent));if(h)h.scrollIntoView()});await p.waitForTimeout(250);await shot('07-league-career');
-    await p.tap('[data-a=hseg][data-v=hist]');await p.waitForTimeout(300);if(!(await p.$('.rb-go')))errs.push('no record book link in History');
+    await p.tap('.mn-sh .mn-bk');await p.waitForTimeout(300);await p.tap('.mn-row[data-v="records:hist"]');await p.waitForTimeout(300);if(!(await p.$('.rb-go')))errs.push('no record book link in History');
     // player card: season lines in the history block
     await p.tap('nav [data-v=team]');await p.waitForTimeout(400);
     const pid=await p.evaluate(()=>{const b=[...document.querySelectorAll('[data-a=pl]')];return b.length?b[0].dataset.v:null});

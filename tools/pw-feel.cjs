@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..'),out=process.argv[2]?path.resolve(process
   const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2});
   await ctx.addInitScript(s=>{if(!localStorage.getItem("saturday-dynasty-slots"))localStorage.setItem("saturday-dynasty-slots",JSON.stringify({v:1,act:null,L:[],open:1,del:[]})); // open straight to the dynasty (skip the Dynasty menu)
     if(!localStorage.getItem('saturday-dynasty-v1'))localStorage.setItem('saturday-dynasty-v1',s)},save);
-  const p=await ctx.newPage();const errs=[];p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
+  const p=await ctx.newPage();const errs=[];p.on('console',m=>{if(m.type()==='error'&&!/ERR_|Failed to load resource/.test(m.text()))errs.push(m.text())}) // the three.js CDN may be unreachable; the 2D field covers it;p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
   const shot=async n=>{if(out)await p.screenshot({path:out+n+'.png'})};
   await p.goto('file://'+root+'/index.html');await p.waitForTimeout(800);
   const cdp=await ctx.newCDPSession(p);
@@ -43,7 +43,7 @@ const root=path.resolve(__dirname,'..'),out=process.argv[2]?path.resolve(process
     console.log('week',w,ks.join(','));
     if(ks.includes('rec')){const one=await p.$('.fl-r1');console.log('  hub one-liner:',one?await one.textContent():'(visit card or none)');if(one&&!one1){one1=1;await shot('08-hub-oneline')}}}
   // settings
-  await p.tap('nav [data-v=legacy]');await p.waitForTimeout(300);await p.tap('[data-a=pseg][data-v=set]');await p.waitForTimeout(300);await shot('09-settings');
+  await p.tap('nav [data-v=legacy]');await p.waitForTimeout(300);await p.tap('.mn-row[data-v="legacy:set"]');await p.waitForTimeout(300);await shot('09-settings');
   await p.tap('.fl-set .tgl');await p.waitForTimeout(200);console.log('options after toggle',JSON.stringify(await p.evaluate(()=>JSON.parse(localStorage.getItem('saturday-dynasty-v1')).opt)));
   console.log('page width',await p.evaluate(()=>document.documentElement.scrollWidth));
   console.log('ERRORS',errs.length,errs.slice(0,5));await b.close();if(errs.length)process.exit(1)})().catch(e=>{console.error('FAILED',e);process.exit(1)});
