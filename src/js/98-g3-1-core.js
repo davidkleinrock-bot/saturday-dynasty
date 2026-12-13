@@ -7,7 +7,7 @@
    Shared files call in through: g3Field, g3IntroHost, g3AfterRender, g3Snap, g3Busy, g3Skip, g3Act, g3OptRow.
    Files: 1 core (loader, renderer, loop) · 2 stadium · 3 players · 4 plays · 5 camera, weather, entrance. */
 const G3_URLS=['https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
-const G3={st:0,can:null,R:null,raf:0,t:0,anim:null,intro:null,dyn:1,ms:0,msN:0,stat:{},dead:0};
+const G3={st:0,as:0,can:null,R:null,raf:0,t:0,anim:null,intro:null,dyn:1,ms:0,msN:0,stat:{},dead:0};
 const G3Q={high:{dpr:2,sh:2048,fans:15000,tex:4096,rain:2600,aniso:8,trees:260},low:{dpr:1.25,sh:0,fans:5200,tex:2048,rain:500,aniso:2,trees:90}};
 let THREE=null;
 onUpgrade(S=>{S.opt??={};if(!['high','low','2d'].includes(S.opt.gfx))S.opt.gfx='high'});
@@ -20,13 +20,19 @@ function g3Can(){if(G3.can!=null)return G3.can;G3.can=false;
   return G3.can}
 // Fetch three.js (main CDN, then the backup). Never throws; G3.st: 0 idle, 1 loading, 2 ready, -1 unavailable.
 function g3Load(){if(G3.st!==0||!g3Can())return;G3.st=1;let i=0;
-  const done=ok=>{G3.st=ok?2:-1;if(ok){THREE=window.THREE;G3.rev=+THREE.REVISION||0}try{if(S&&S.live)render()}catch(e){}};
+  const done=ok=>{G3.st=ok?2:-1;if(ok){THREE=window.THREE;G3.rev=+THREE.REVISION||0;if(G3.as===1)setTimeout(g3Ready,Math.max(50,4100-(Date.now()-G3.asT)))}g3Ready()};
   const next=()=>{if(window.THREE&&window.THREE.WebGLRenderer)return done(true);if(i>=G3_URLS.length)return done(false);
-    const s=document.createElement('script');s.src=G3_URLS[i++];s.async=true;s.crossOrigin='anonymous';
+    const s=document.createElement('script');s.src=G3_URLS[i++];s.async=true;try{s.fetchPriority='low'}catch(e){}s.crossOrigin='anonymous';
     s.onload=()=>{if(window.THREE&&window.THREE.WebGLRenderer)done(true);else next()};s.onerror=()=>{s.remove();next()};document.head.appendChild(s)};
   try{if(document.fonts&&document.fonts.load)document.fonts.load('800 40px "Saira Condensed"').catch(()=>{})}catch(e){}
   try{next()}catch(e){done(false)}}
-const g3On=()=>g3Mode()!=='2d'&&!G3.dead&&g3Can()&&(G3.st===0&&g3Load(),G3.st===2);
+// Something finished loading: if a game is on screen and nothing is mid-play, redraw so the field can switch to 3D.
+function g3Ready(){try{if(S&&S.live&&!G3.anim&&typeof document!=='undefined')render()}catch(e){}}
+// 3D is used once three.js is in and the player model has either arrived or had its few seconds; until then the flat field shows.
+const g3On=()=>g3Mode()!=='2d'&&!G3.dead&&g3Can()&&(G3.st===0&&g3Load(),G3.as===0&&g3AssetLoad(),G3.st===2&&(G3.as!==1||Date.now()-G3.asT>4000));
+// Warm both downloads as soon as the page is idle, so opening a game never waits on the network.
+function g3Preload(){try{if(typeof window==='undefined'||!g3Can()||(S&&S.opt&&S.opt.gfx==='2d'))return;g3Load();g3AssetLoad()}catch(e){}}
+if(typeof window!=='undefined'&&typeof document!=='undefined'&&window.addEventListener){const go=()=>(window.requestIdleCallback||(f=>setTimeout(f,400)))(g3Preload,{timeout:2500});if(document.readyState==='complete')setTimeout(go,0);else window.addEventListener('load',go)}
 // Markup for the two places the canvas can live. '' means "use the 2D version".
 function g3Field(g){return g3On()?`<div class="g3-host" id="g3h" aria-label="Field, ball at ${esc(spot(g))}"></div>`:''}
 function g3IntroHost(g){return g3On()&&(g.tier??1)>0?'<div class="g3-host g3-ih" id="g3i"></div>':''}
@@ -73,7 +79,7 @@ function g3Build(g){g3Dispose();const q=Object.assign({},G3Q[g3Mode()]||G3Q.high
   G3.maxAniso=Math.min(q.aniso,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);
   R.info.autoReset=false;g3Env(g);g3Stadium(g);g3Players(g);g3Fx(g);g3PostInit();
   G3.key=g3Key(g);G3.w=G3.h=0;G3.wx=-1;G3.shot=null;G3.idle0=performance.now();G3.seen=null;G3.kicked=0}
-const g3Key=g=>[g.h,g.a,g.ko,g.tier,g3Mode(),S.u,T(g.h).c1,T(g.h).c2,T(g.a).c1,T(g.h).ab].join('|');
+const g3Key=g=>[G3.as===2?1:0,g.h,g.a,g.ko,g.tier,g3Mode(),S.u,T(g.h).c1,T(g.h).c2,T(g.a).c1,T(g.h).ab].join('|');
 function g3Resize(host){const w=host.clientWidth||390,h=host.clientHeight||240,pr=Math.min(window.devicePixelRatio||1,G3.Q.dpr)*G3.dyn;
   if(w===G3.w&&h===G3.h&&pr===G3.pr)return;G3.w=w;G3.h=h;G3.pr=pr;G3.R.setPixelRatio(pr);G3.R.setSize(w,h,false);G3.cam.aspect=w/h;G3.cam.updateProjectionMatrix()}
 // Called after every render(): put the canvas into this render's host, or let go of everything when the game view is gone.
