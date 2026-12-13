@@ -90,7 +90,7 @@ function gdLeaders(g){const st=Object.entries(g.ps).map(([id,s])=>({p:S.ros.find
   return{pog:st.slice().sort((a,b)=>imp(b.s)-imp(a.s))[0],line,rows}}
 const gdDet=(k,title,inner,open)=>`<details class="pbp" data-k="${k}" ${(UI.dk||{})[k]??open?'open':''}><summary>${title}</summary>${inner}</details>`;
 const gdDrives=g=>g.drv&&g.drv.length?gdDet('drv','Drive chart',`<div class="drvs">${g.drv.slice().reverse().map(gdDriveRow).join('')}</div>`):'';
-const gdOpts=()=>{const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;return gdDet('gopt','Game day options',`<div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly show','No results recap after each week')}</div>${g3OptRow()}`)};
+const gdOpts=()=>{const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;return gdDet('gopt','Game day options',`<div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly show','No results recap after each week')}${sfxOptRows()}</div>${g3OptRow()}`)};
 const gdWxNote=g=>{const w=g.wx,n=w.now;return n===3?'Snow: slick ball, short kicks, deep shots suffer':n===2?'Downpour: fumbles up, passing and kicking down':n===1?'Rain: wet ball, kicks a touch shorter':w.w>=18?'Gusty: long kicks and deep balls are risky':w.t<=25?'Bitter cold: kicks carry a little less':'Good football weather'};
 
 /* ----- play-call screen ----- */

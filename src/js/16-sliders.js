@@ -10,7 +10,7 @@
    Helpers: slMul(k), slEdge(o,d), slAgg(g), slCard(). SLD.off=1 bypasses every slider (tests). */
 const SLN=['Low','Reduced','Standard','Raised','High'];
 const SLD={off:0,keys:['ups','inj','riv','grow','agg'],
-  ups:{n:'Upsets',m:[1.6,1.28,1,.78,.58],h:['Favourites almost always hold serve','Favourites win a little more often','Ratings and Saturdays, as tuned','Underdogs bite a little more often','Any given Saturday, anyone can lose']},
+  ups:{n:'Upsets',m:[1.6,1.28,1,.78,.58],h:['Favourites almost always hold serve','Favourites win a little more often','Upsets happen at the normal rate','Underdogs bite a little more often','Any given Saturday, anyone can lose']},
   inj:{n:'Injuries',m:[.4,.7,1,1.4,1.9],h:['Players rarely get hurt','Fewer injuries than normal','A normal season of knocks','More injuries than normal','Depth gets tested every week']},
   riv:{n:'Recruiting rivals',m:[.8,.9,1,1.1,1.22],h:['Other schools recruit slowly','Other schools ease off a little','Other schools recruit at full pace','Other schools push harder','Every prospect is a street fight']},
   grow:{n:'Player growth',m:[.7,.85,1,1.15,1.3],h:['Players improve slowly','Players improve a little slower','Players improve at the normal pace','Players improve a little faster','Players improve quickly']},
