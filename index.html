@@ -2341,7 +2341,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='0466782cb049',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='af9271511aa3',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -3520,7 +3520,7 @@ const lvAb=id=>esc(T(id).ab);
 function lvTicker(g,mode){if(g.over)return '';const gs=lvLeague(g);if(!gs.length)return '';const uq=mode==='grid'?2:g.q===2?1:3,rk=id=>(S.rk[id]||99)<=25?`<i>${S.rk[id]}</i>`:'';
   if(mode==='grid')return `<div class="card lvg"><div class="lab lvgh">Around the league <span>Halftime scores</span></div><div class="lvgs">${gs.slice(0,10).map(x=>{const s=lvLgAt(x,uq),w=s.a>s.h?'a':s.h>s.a?'h':'';return `<div class="lvgc ${x.c?'cf':''}"><div class="${w==='a'?'w':''}">${badge(x.a,18)}<span>${rk(x.a)}${lvAb(x.a)}</span><b>${s.a}</b></div><div class="${w==='h'?'w':''}">${badge(x.h,18)}<span>${rk(x.h)}${lvAb(x.h)}</span><b>${s.h}</b></div><em>${s.lab}${x.c?' · Conf':''}</em></div>`}).join('')}</div></div>`;
   const it=gs.map(x=>{const s=lvLgAt(x,uq);return `<span>${rk(x.a)}${lvAb(x.a)} <b>${s.a}</b> ${rk(x.h)}${lvAb(x.h)} <b>${s.h}</b> <em>${s.lab}</em></span>`}).join('');
-  return `<div class="lvt" aria-label="Around the league"><span class="lvtl">${g.q===2?'End of 1st':'End of 3rd'} · Around the league</span><div class="lvtw"><div class="lvtm" style="--n:${gs.length}">${it}${it}</div></div></div>`}
+  return `<div class="lvt" aria-label="Around the league"><span class="lvtl">Scores</span><div class="lvtw"><div class="lvtm" style="--n:${gs.length}">${it}${it}</div></div></div>`}
 function lvHalf(g){const op=lvAdjOpts(g),cur=g.adj;
   return `<div class="card lvadj"><div class="lab lvah">Halftime adjustment <span>${cur?'Locked in':'Pick one, or stay the course'}</span></div>${op.map(x=>`<button class="lva ${cur===x.k?'on':''}" data-a="adj" data-v="${x.k}" aria-pressed="${cur===x.k?'true':'false'}"><span class="lvas">${x.d?'Defense':'Offense'}</span><b>${esc(x.n)}</b><span class="lvaw">${esc(x.why)}</span><span class="lvat"><span class="lvu">${esc(x.up)}</span><span class="lvd">${esc(x.dn)}</span></span></button>`).join('')}</div>`}
 // road rattle: rattled on a loud road trip (with a little hysteresis so it does not flicker)
@@ -3976,7 +3976,7 @@ on('timeout',(g,x)=>{if(!g||g.quiet||g.sim)return;const ab=T(x.id).ab,c=clock(g.
   bthSay(g,[[0,bthPick(g,bthE('to',[`Timeout, ${ab}. They have ${x.left} left.`,`${ab} call time with ${c} on the clock.`,`That is a timeout on the ${ab} sideline, ${c} to go in ${q}.`,`${ab} stop it at ${c}. ${x.left} timeout${x.left===1?'':'s'} left.`,`Time out, ${ab}. The clock reads ${c}.`]))],
     [1,bthPick(g,bthE('toa',[x.saved>0?`Good use of it. That saves ${x.saved} seconds.`:null,x.saved>0?`${x.saved} seconds back on the clock. That could be a whole possession.`:null,g.cmp&&g.cmp[x.id]<0?`That is about settling everybody down. Catch your breath.`:null,g.cmp&&g.cmp[x.id]<0?`${ab} needed a breather. This place was getting to them.`:null,x.left===0?`That is their last one. They have to be smart from here.`:null,x.left===0?`No more timeouts for ${ab}. Every second counts now.`:null]))]])});
 on('bigMoment',(g,x)=>{if(!g||g.quiet)return;const k=x.k,kl=k.charAt(0).toLowerCase()+k.slice(1),sp=spot(g),c=clock(g.t),dn=g.ot?'overtime':'Q'+g.q,ab=T(g.pos).ab,sc=`${T(g.a).ab} ${g.s[g.a]}, ${T(g.h).ab} ${g.s[g.h]}`;
-  bthSay(g,[[0,bthPick(g,bthE('bm',[`Here we go. ${k}.`,`Buckle up: ${kl}.`,`This is the one you stay up for. ${k}.`,`Settle in, everybody. ${k}, ${c} to go.`,`${k}, and the whole stadium is standing.`,`We are back with ${kl}. ${sc}.`,`Big spot here: ${kl}.`,`${sc}, ${c} in ${dn}. ${k}.`]))],
+  bthSay(g,[[0,bthPick(g,bthE('bm',[`Here we go. ${k}.`,`Buckle up: ${kl}.`,`This is the one you stay up for. ${k}.`,`Settle in, everybody. ${k}, ${c} to go.`,`${k}, and the whole stadium is standing.`,`We are back, and it is ${kl}. ${sc}.`,`Big spot here: ${kl}.`,`${sc}, ${c} in ${dn}. ${k}.`]))],
     [1,bthPick(g,bthE('bma',[`${ab} ball at the ${sp}. ${c} to go${g.ot?' in overtime':''}.`,`${bthDn(g.down,g.ytg,g.dist)} at the ${sp}. This is where coaching shows up.`,`${sc}. One play can swing this whole night.`,`${ab} have the ball at the ${sp}, ${bthDn(g.down,g.ytg,g.dist).toLowerCase()}. Execution time.`,`Watch the matchups here. ${sc}, ${c} on the clock.`]))]])});
 on('halftime',(g,x)=>{if(!g||g.quiet)return;const u=S.u,L=g.s[u]-g.s[oth(g,u)],sc=`${T(g.a).ab} ${g.s[g.a]}, ${T(g.h).ab} ${g.s[g.h]}`;
   bthSay(g,[[0,bthPick(g,bthE('ht',[`That is the half. ${sc}.`,`Halftime here, and ${L>0?T(u).n+' lead':L<0?T(oth(g,u)).n+' lead':'we are all tied up'}. ${sc}.`,`Into the locker rooms we go. ${sc}.`]))],

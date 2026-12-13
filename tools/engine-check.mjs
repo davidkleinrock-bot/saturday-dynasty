@@ -29,7 +29,7 @@ if(S.live!==undefined&&T.S.T[0]&&res[2]!==res[0])chk(res[2]>res[0],'hurry-up run
 // 2b. late-game levers in CPU games: rare, sane, and the game length stays put
 {let n2=0,two=0,os=0,osr=0,kn=0,pl=0,pts=0;const M=Math.round(N/3);
   for(let i=0;i<M;i++){const[h,a]=pickPair();if(h===S.u||a===S.u){i--;continue}const g=T.newGame(h,a,false);g.lab='x';let c=0;
-    while(!g.over&&c++<600){T.play(g,T.autoOff(g),T.autoDef(g))}g.log.forEach(l=>{if(/go for two/.test(l.tx))two++;if(/nside|NSIDE/.test(l.tx)){os++;if(/RECOVER!/.test(l.tx))osr++}if(/takes a knee/.test(l.tx))kn++});pl+=g.bx[h].pl+g.bx[a].pl;pts+=g.s[h]+g.s[a];n2++}
+    while(!g.over&&c++<600){T.play(g,T.autoOff(g),T.autoDef(g))}g.log.forEach(l=>{if(/go for two/.test(l.tx))two++;if(/NSIDE KICK|Onside kick/.test(l.tx)){os++;if(/RECOVER!/.test(l.tx))osr++}if(/takes a knee/.test(l.tx))kn++});pl+=g.bx[h].pl+g.bx[a].pl;pts+=g.s[h]+g.s[a];n2++}
   console.log(`levers in ${n2} CPU games: two-point tries ${(two/n2).toFixed(2)}/game, onside ${(os/n2).toFixed(2)}/game (${os?(osr/os*100).toFixed(0):0}% recovered), kneels ${(kn/n2).toFixed(2)}/game, plays ${(pl/n2).toFixed(0)}/game, points ${(pts/n2/2).toFixed(1)}/team`);
   chk(two/n2<1.2,'CPU goes for two only by the chart ('+(two/n2).toFixed(2)+' per game)');chk(os/n2<.6,'onside kicks stay rare ('+(os/n2).toFixed(2)+' per game)');
   chk(pl/n2>=110&&pl/n2<=175,'snaps per game '+(pl/n2).toFixed(0)+' in 110-175')}
