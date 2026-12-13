@@ -1281,7 +1281,16 @@ const ABIL=[
 const DIFF=[{n:'Rookie',h:'Your team plays a bit above its ratings',e:3},{n:'Starter',h:'A fair fight every week',e:0},{n:'All-League',h:'Opponents play up to you',e:-2.5},{n:'Legend',h:'Every Saturday is a war',e:-5}];
 const CLK=[{n:'Full',m:1},{n:'Quick',m:1.5},{n:'Rapid',m:2.5}];
 const PORT=[[0,'Off'],[3,'3'],[6,'6'],[10,'10'],[99,'No cap']],PSPD=[[1,'Normal'],[1.25,'1.25x'],[1.5,'1.5x']];
-const SET0={diff:1,clk:0,fire:1,portal:6,prog:1};
+const SET0={diff:1,clk:0,fire:1,portal:6,prog:1,ups:2,inj:2,rrv:2,grw:2,cpa:2};
+/* Sim sliders (career2): five plain 0-4 sliders on top of the difficulty level; 2 is Normal and changes nothing.
+   sld(k) gives the multiplier for the current setting. Wired in 37-sliders.js (upsets, injuries, CPU play-calling),
+   50-recruiting.js (rivals' interest growth) and 35-roster.js (growth). */
+const SLD=[{k:'ups',n:'Upsets',h:'How often underdogs win around the league',lv:['Rare','Fewer','Normal','More','Wild'],m:[1.45,1.2,1,.82,.65]},
+  {k:'inj',n:'Injuries',h:'How often players get hurt',lv:['Rare','Fewer','Normal','More','Brutal'],m:[.5,.75,1,1.3,1.6]},
+  {k:'rrv',n:'Recruiting rivals',h:'How hard other schools chase your targets',lv:['Soft','Mild','Normal','Pushy','Ruthless'],m:[.82,.91,1,1.09,1.18]},
+  {k:'grw',n:'Player growth',h:'How fast players develop in season and in the offseason',lv:['Slow','Slower','Normal','Faster','Fast'],m:[.8,.9,1,1.1,1.2]},
+  {k:'cpa',n:'CPU aggression',h:'How often CPU coaches go for it on 4th down and take deep shots',lv:['Cautious','Careful','Normal','Bold','Reckless'],m:[-.6,-.3,0,.3,.6]}];
+const sld=k=>{const d=SLD.find(x=>x.k===k);return d?d.m[cl(Math.round(+setting(k)),0,4)]??d.m[2]:1};
 const ADT=[{n:'Patient',h:'Gives a rebuild time',thr:10,loss:1},{n:'Balanced',h:'Wants steady progress',thr:15,loss:1.5},{n:'Impatient',h:'Wants to win now',thr:22,loss:2.1}];
 const SGR=['win','trad','pro','brand','atm','fac','aca','camp','conf','cpres','stab'];
 const setting=k=>((S&&S.set)||SET0)[k]??SET0[k];
@@ -1307,6 +1316,7 @@ function gameEdge(g,o,d,oc){if(!S||!S.coach||!hasU(g))return 0;const b=coachBonu
   let x=(DIFF[setting('diff')]||DIFF[1]).e+(us?b('gameOff')+(run?b('gameRun'):pass?b('gamePass'):0):b('gameDef')+(run?b('gameDefRun'):pass?b('gameDefPass'):0));
   if(g.rv??(g.rv=(T(g.h).riv===g.a)?1:0))x+=b('rivalry');if(S.ph!=='reg')x+=b('post');
   if(g.q>=4&&Math.abs(g.s[g.h]-g.s[g.a])<=8)x+=b('composure');
+  if(g.ytg<=20)x+=us?b('redZoneOff'):b('redZoneDef'); // coordinator perks (16-staff.js)
   return (us?1:-1)*x/10}
 const clkMul=g=>g.quiet||!S||!hasU(g)?1:(CLK[setting('clk')]||CLK[0]).m;
 /* ----- budget ----- */
@@ -1320,9 +1330,11 @@ function buyUpgrade(k){const u=BUD[k];if(!u)return false;const l=u.lv();if(l>=u.
 function budgetYear(){const al=schoolBudget(S.u),carry=Math.min(Math.max(0,S.pts||0),Math.round(al*.5));S.pts=carry+al;S.bud={y:S.yr,g:S.yr,al,carry,sp:0,by:{}}}
 /* ----- athletic director ----- */
 const expW=id=>cl(6+(T(id).pr-62)/6,2.5,11.5);
+// Harder difficulty levels lower what the AD expects (wins), so a Legend rebuild is judged fairly.
+const diffExp=()=>[0,0,.7,1.5][setting('diff')]||0;
 function clsRankNow(){if(!S.pool)return S.T.length;return classRank()}   // recruiting's ranking (CPU classes are rounded out to a full class)
 function newAD(mid){const u=S.u,t=T(u),tp=adtOf(u),pr=t.pr,ex=Math.round(expW(u)),N=S.T.length,rv=t.riv!=null&&S.sch.flat().some(g=>g.rv&&hasU(g));
-  const fw=cl(ex-1+(tp===2?1:0),2,10),F=[{k:'win',n:fw}],X=[{k:'win',n:Math.min(12,fw+2)}];
+  const fw=cl(ex-1+(tp===2?1:0)-Math.round(diffExp()),2,10),F=[{k:'win',n:fw}],X=[{k:'win',n:Math.min(12,fw+2)}];
   if(rv)(pr>=76?F:X).push({k:'riv'});
   if(pr>=84){F.push({k:'rk',n:10});X.push({k:'po'},{k:'conf'})}else if(pr>=72){F.push({k:'rk',n:25},{k:'bowl'});X.push({k:'rk',n:10},{k:'conf'})}else{F.push({k:'bowl'});X.push({k:'rk',n:25})}
   const cn=Math.max(3,Math.round(N*(pr>=84?.12:pr>=72?.28:pr>=60?.45:.6)));F.push({k:'cls',n:cn});X.push({k:'cls',n:Math.max(3,Math.round(cn*.4))});
@@ -1371,7 +1383,7 @@ on('userGameDone',(gm,g,won)=>{const c=S.coach,op=oth(gm,S.u),rk=S.rk[op]||99,my
   else{x=8;d=-((gm.rv?2:0)+(my<=25&&rk>25?1:0)+(A.loss>1?1:0))}
   if(gm.rv&&S.ad)S.ad.rv=won?1:-1;
   c.sec=cl(c.sec+d,0,100);const n=addXP(x,won?'Win vs '+T(op).n:'Loss vs '+T(op).n);if(S.lastRes)S.lastRes.xp=n;
-  if(S.ad&&!S.ad.warn&&hotSeat()){S.ad.warn=1;news(`Hot seat: athletic director ${esc(adName(S.u))} is unhappy with the direction at ${tn(S.u)}.`)}});
+  if(S.ad&&!S.ad.warn&&hotSeat()){S.ad.warn=1;news(`Hot seat: athletic director ${esc(adName(S.u))} is unhappy with the direction at ${tn(S.u)}.`);emit('hotSeat',{id:S.u,user:1,sec:c.sec,n:c.n})}});
 on('roundDone',()=>{const ad=S.ad;if(!ad)return;
   if(typeof commits==='function'){let x=0;for(const p of commits())if(!ad.cm.includes(p.i)){ad.cm.push(p.i);x+=8*(p.st||2)}if(x)addXP(x,'Recruiting commits')}
   if(S.ph==='reg'&&S.wk===6&&!ad.mid&&ad.sid===S.u){ad.mid=1;const gs=adGoals(),ok=gs.filter(x=>x.st>=0).length;news(`Midseason check-in: AD ${esc(adName(S.u))} is ${S.coach.sec>=60?'pleased':S.coach.sec>=35?'watching closely':'losing patience'}. ${ok}/${gs.length} goals on track.`)}});
@@ -1414,6 +1426,76 @@ function startDynasty(su,sel,draft){const cu=su.cust||{},hx=x=>/^#[0-9a-f]{6}$/i
   S.ros=genRoster(T(sel));if(S.rw)S.rw.pid0=S.pid;calcUR();upgradeSave(S);rankAll();S.prk={...S.rk};
   S.pts=20;budgetYear();S.ad=newAD();S.gh=[{y:S.yr-1,sid:S.u,v:gradeSnap(S.u)}];S.hrs=hrsWk();newEvent();
   S.news=S.news.filter(n=>!/season kicks off/.test(n));news(`${S.yr} season kicks off. ${tn(S.u)} open the year ranked ${S.rk[S.u]<=25?'#'+S.rk[S.u]:'outside the top 25'}.`)}
+/* ---------- coordinators (career2) ----------
+   An Offensive and a Defensive Coordinator. Each has an original generated name, a rating (55-95), a level (1-10,
+   from XP earned with wins), an archetype and ONE visible perk that feeds coachBonus() (the wrapper below keeps the
+   original function and adds staff effects). Salaries come out of the program budget at the start of each season;
+   hiring is limited by the staff pool (a share of the yearly budget). After a 9+ win season bigger schools may poach
+   a coordinator (heads-up in the late season, a raise halves the risk); a coordinator who becomes a head coach grows
+   your coaching tree (+1% pitch each, up to 6). Hiring happens in the offseason ('staff' step, and Program > Staff).
+   State: S.staff={oc,dc,cand:[],tree,watch:{oc,dc},left:[],y,log:[]}
+   coordinator: {n,sd:'o'|'d',pk,r,lvl,xp,sal,yrs,rz (raise year)}
+   Public: staffBonus(k), perkVal(c), perkText(c), staffCap(), staffSal(), hireCoord(i), giveRaise(sd), poachOdds(c)
+   Events: emit('staffWatch',{sd,c}) when bigger schools start watching a coordinator (late season). */
+const STAR={call:'Play-caller',dev:'Developer',rec:'Recruiter'};
+const STPK={
+  air:{sd:'o',ar:'call',n:'Air Raid',k:'gamePass',u:'pt',h:'rating on pass plays'},
+  ground:{sd:'o',ar:'call',n:'Ground Control',k:'gameRun',u:'pt',h:'rating on run plays'},
+  rzo:{sd:'o',ar:'call',n:'Red Zone Chef',k:'redZoneOff',u:'rz',h:'rating inside the opponent 20'},
+  qb:{sd:'o',ar:'dev',n:'QB Whisperer',k:'growthQB',u:'qb',h:'offseason growth for quarterbacks'},
+  devo:{sd:'o',ar:'dev',n:'Skill Builder',k:'growthOff',u:'pc',h:'offseason growth on offense'},
+  reco:{sd:'o',ar:'rec',n:'Trail Boss',k:'recruitHours',u:'hr',h:'recruiting hours a week'},
+  cov:{sd:'d',ar:'call',n:'Coverage Guru',k:'gameDefPass',u:'pt',h:'rating against the pass'},
+  wall:{sd:'d',ar:'call',n:'Run Fits',k:'gameDefRun',u:'pt',h:'rating against the run'},
+  rzd:{sd:'d',ar:'call',n:'Red Zone Lockdown',k:'redZoneDef',u:'rz',h:'rating defending your 20'},
+  devd:{sd:'d',ar:'dev',n:'Defensive Developer',k:'growthDef',u:'pc',h:'offseason growth on defense'},
+  recd:{sd:'d',ar:'rec',n:'Area Recruiter',k:'recruitHours',u:'hr',h:'recruiting hours a week'}};
+const stQ=c=>cl((c.r-55)/35,0,1.2)+((c.lvl||1)-1)*.06; // 0 at a 55 rookie, ~1.5 at a 90 level 10
+function perkVal(c){if(!c)return 0;const P=STPK[c.pk];if(!P)return 0;const q=stQ(c);
+  switch(P.u){case'pt':return +(.3+.8*q).toFixed(1);case'rz':return +(1+2*q).toFixed(1);case'qb':return +(.1+.3*q).toFixed(2);case'pc':return +(.04+.12*q).toFixed(2);case'hr':return Math.round(2+5*q)}return 0}
+function perkText(c){const P=STPK[c.pk],v=perkVal(c);if(!P)return '';return (P.u==='qb'||P.u==='pc'?'+'+Math.round(v*100)+'% ':P.u==='hr'?'+'+v+' ':'+'+v+' ')+P.h}
+const stSalOf=(r,l)=>Math.round(8+(r-55)*.9+(l||1)*1.5);
+const staffCap=()=>Math.round((S.bud&&S.bud.al||schoolBudget(S.u))*.36);
+const staffSal=(skip)=>['oc','dc'].reduce((a,k)=>a+(k!==skip&&S.staff[k]?S.staff[k].sal:0),0);
+function mkCoord(sd,r,lvl,pk){const L=Object.keys(STPK).filter(k=>STPK[k].sd===sd);r=cl(Math.round(r),55,95);lvl=lvl||1;
+  return{n:pick(FN)+' '+pick(LN),sd,pk:pk&&STPK[pk]?pk:pick(L),r,lvl,xp:0,sal:stSalOf(r,lvl),yrs:0,rz:0}}
+function staffBonus(k){if(!S||!S.staff)return 0;let v=0;for(const sd of ['oc','dc']){const c=S.staff[sd];if(c&&STPK[c.pk]&&STPK[c.pk].k===k)v+=perkVal(c)}
+  if(k==='recruitPitch')v+=.01*Math.min(6,S.staff.tree||0);return v}
+{const cb0=coachBonus;coachBonus=function(k){return cb0(k)+staffBonus(k)}}
+// three candidates a side: a bargain, a solid pick and a star, priced against your staff pool
+function genCands(){const P=typeof teamPrestige==='function'?teamPrestige(S.u):3,base=56+P*3.2,out=[];
+  for(const sd of ['o','d'])for(const d of [-6,2,11]){const c=mkCoord(sd,base+d+ri(-3,3),d>8?ri(2,5):ri(1,3));c.y=S.yr;out.push(c)}
+  S.staff.cand=out}
+const poachOdds=c=>c?cl(.08+(c.r-65)*.01+((c.lvl||1)-1)*.015,0,.45)*(c.rz===S.yr?.5:1):0;
+function hireCoord(i){const st=S.staff,c=st.cand[i];if(!c||S.ph!=='off')return 'Hiring opens in the offseason.';const k=c.sd==='o'?'oc':'dc';
+  if(staffSal(k)+c.sal>staffCap())return 'Over your staff pool. Pick a cheaper coach.';const old=st[k];
+  st[k]={...c,yrs:0};delete st[k].y;st.cand.splice(i,1);if(old)st.log.unshift({y:S.yr,tx:`${old.n} (${k.toUpperCase()}) let go`});
+  st.log.unshift({y:S.yr,tx:`Hired ${c.n} as ${k==='oc'?'offensive':'defensive'} coordinator`});st.log.length=Math.min(st.log.length,12);
+  news(`${tn(S.u)} hire ${esc(c.n)} as ${k==='oc'?'offensive':'defensive'} coordinator.`);return ''}
+function giveRaise(sd){const c=S.staff[sd];if(!c||c.rz===S.yr)return 'Already done this year.';const amt=Math.max(5,Math.round(c.sal*.5));
+  if(!spendBudget('staff',amt))return `A raise costs ${amt} from this year's funds.`;c.sal=Math.round(c.sal*1.15);c.rz=S.yr;return ''}
+function stXP(c,n){if(!c||c.lvl>=10)return;c.xp+=n;while(c.xp>=100&&c.lvl<10){c.xp-=100;c.lvl++;c.r=Math.min(95,c.r+1)}}
+function defStaff(s){const P=s.T&&s.T[s.u]?s.T[s.u].pr:65,r=56+(P-50)*.45;const st={oc:mkCoord('o',r+ri(-3,3),ri(1,3)),dc:mkCoord('d',r+ri(-3,3),ri(1,3)),cand:[],tree:0,watch:{},left:[],y:s.yr,log:[]};
+  return st}
+onUpgrade(s=>{if(!s.T||s.u==null)return;const prev=S;S=s;try{s.staff??=defStaff(s);const st=s.staff;st.cand??=[];st.tree??=0;st.watch??={};st.left??=[];st.log??=[];
+  if(!st.oc&&s.ph!=='off')st.oc=mkCoord('o',62,1);if(!st.dc&&s.ph!=='off')st.dc=mkCoord('d',62,1);
+  if(s.ph==='off'&&!st.cand.length)genCands()}finally{S=prev}});
+/* ----- season flow ----- */
+on('userGameDone',(gm,g,won)=>{const st=S.staff;if(!st)return;for(const k of ['oc','dc'])stXP(st[k],won?12:4)});
+on('roundDone',(ph)=>{const st=S.staff;if(!st||ph!=='reg')return;const w=wkNo(S.wk);if(w<9||w>12)return;const r=recs()[S.u],gp=r.w+r.l;
+  if(r.w<7||r.w/Math.max(1,gp)<.7)return; // on pace for 9+ wins
+  for(const k of ['oc','dc']){const c=st[k];if(!c||st.watch[k]===S.yr||poachOdds(c)<.15)continue;st.watch[k]=S.yr;
+    news(`Bigger schools are asking about your ${k==='oc'?'offensive':'defensive'} coordinator ${esc(c.n)}.`);emit('staffWatch',{sd:k,c})}});
+// Season end: XP, poaching (only after 9+ wins). The carousel (71-carousel.js) finds the poached coaches a destination.
+on('endSeason',o=>{const st=S.staff;if(!st)return;const w=o.w||0;st.left=[];
+  for(const k of ['oc','dc']){const c=st[k];if(!c)continue;c.yrs++;stXP(c,w*3+(o.cc?20:0)+(/champions|Won the/.test(o.post||'')?15:0));
+    if(w>=9&&R()<poachOdds(c)){st.left.push({k,c,to:null,hc:0});st[k]=null}}
+  st.watch={};genCands()});
+// a vacancy you never filled gets an interim hire from the list at the start of the season
+on('newSeason',()=>{const st=S.staff;if(!st)return;for(const k of ['oc','dc'])if(!st[k]){const sd=k[0],L=st.cand.filter(c=>c.sd===sd).sort((a,b)=>a.sal-b.sal),c=L.find(c=>staffSal(k)+c.sal<=staffCap())||L[0]||mkCoord(sd,60,1);
+    st[k]={...c,yrs:0};delete st[k].y;news(`${tn(S.u)} name ${esc(c.n)} ${k==='oc'?'offensive':'defensive'} coordinator.`)}
+  st.cand=[];st.left=[];const sal=staffSal();if(sal>0&&S.bud){const pay=Math.min(Math.max(0,S.pts||0),sal);if(pay>0)spendBudget('staff',pay)}});
+if(typeof document==='undefined')globalThis.__ST={staffBonus,perkVal,perkText,staffCap,staffSal,hireCoord,giveRaise,poachOdds,genCands,mkCoord,STPK};
 /* ---------- dynasty setup & schedule ---------- */
 function newDynasty(coach,uid,cust){
   S={v:1,at:0,yr:2027,pid:0,u:uid,T:TD0.map((d,i)=>schoolTeam(i,i)),
@@ -1588,7 +1670,9 @@ function dvToDt(p){const d=p.dv??1,h=hsh(p.i||1);if(d===0)return 0;if(d===2)retu
 function ensureP(p){p.dt??=dvToDt(p);p.dv??=p.dt>=2?2:1;p.wr??=0;p.wf??=0;p.inj??=0;p.hc??=0;p.xp??=0;p.sxp??=0;p.sg??=0;p.gs??=0;p.rsd??=0;p.hist??=[];p.db??=DBK[Math.floor(hsh((p.i||1)*7+3)*DBK.length)];return p}
 function ensureAll(){if(!S)return;S.prac??={g:{},done:-1,rep:null};S.prac.g??={};S.dc??={};S.sub??=1;for(const p of S.ros||[])ensureP(p)}
 onUpgrade(ensureAll);
-function growthMult(){let m=1;if(typeof coachBonus==='function'){try{const b=+coachBonus('growth')||0;m*=1+(b>1?b/100:b)}catch(e){}}return m}
+function growthMult(){let m=1;if(typeof coachBonus==='function'){try{const b=+coachBonus('growth')||0;m*=1+(b>1?b/100:b)}catch(e){}}if(typeof sld==='function')m*=sld('grw');return m}
+// coordinator perks (16-staff.js): extra offseason growth by side of the ball, and for quarterbacks
+const posGrow=pos=>typeof coachBonus!=='function'?0:(+coachBonus(OW[pos]?'growthOff':DW[pos]?'growthDef':'')||0)+(pos==='QB'?+coachBonus('growthQB')||0:0);
 
 /* ----- effective rating & depth ----- */
 const planOf=p=>p.inj>0?'off':(p.pp&&PLAN[p.pp]?p.pp:(S.prac&&S.prac.g&&S.prac.g[grpOf(p.p)])||'lim');
@@ -1657,7 +1741,7 @@ on('preEndSeason',()=>{ensureAll();const tg=teamGP();S._rs=0;S._tro=[];
   if(S._tro.length)news(`${S._tro.length} ${tn(S.u)} player${S._tro.length>1?'s':''} entered the transfer portal.`)});
 function progressRoster(){const prog=[],tr={ups:[],gains:[],rs:S._rs||0},gm=growthMult()*(typeof coachBonus==='function'?1:1+.1*((S.up||{}).str||0));// coachBonus('growth') already counts strength staff/equipment
 
-  for(const p of S.ros){ensureP(p);const b=p.o,d0=p.dt,s0=b-(p.sg||0);const gain=Math.round((Math.max(0,p.pt-p.o)*.27*rf(.4,1.3)+rf(-1,2.5))*OFFM[p.dt]*gm*(p.y<=2&&typeof coachBonus==='function'?1+(+coachBonus('growthYoung')||0):1));p.o=cl(p.o+gain,38,p.pt);
+  for(const p of S.ros){ensureP(p);const b=p.o,d0=p.dt,s0=b-(p.sg||0);const gain=Math.round((Math.max(0,p.pt-p.o)*.27*rf(.4,1.3)+rf(-1,2.5))*OFFM[p.dt]*gm*(p.y<=2&&typeof coachBonus==='function'?1+(+coachBonus('growthYoung')||0):1)*(1+posGrow(p.p)));p.o=cl(p.o+gain,38,p.pt);
     const strong=((p.gs||0)>=6&&((p.sxp||0)>=40||(p.sg||0)>=2))||(p.sg||0)>=3;
     if(p.dt<3&&strong&&R()<[.3,.2,.12][p.dt]){p.dt++;if(p.dt>=2)p.dv=2;else if(p.dv===0)p.dv=1}
     p.hist.push({yr:S.yr,y:Math.max(1,p.y),o:s0,a:p.o,gp:p.gp||0,gs:p.gs||0,ln:typeof sline==='function'?sline(p):''});if(p.hist.length>6)p.hist.shift();
@@ -1694,6 +1778,30 @@ function rosterAct(a,v){ensureAll();const P=()=>S.ros.find(x=>x.i===+v);const do
   if(a==='prom'){const p=P();if(!p||!retainOpen()||p.promN===S.yr+1)return true;if(promLeft()<=0){toast('You can only make three promises a year');return true}p.promN=S.yr+1;return done(`You promised ${p.f} ${p.l} a starting job`)}
   if(a==='pmv'){const [id,to]=v.split(':');return movePos(+id,to)?done('Position changed'):true}
   return false}
+/* ---------- sim sliders (career2): wiring ----------
+   Definitions live in 15-program.js (SET0 keys ups/inj/rrv/grw/cpa, SLD, sld(k)). At the Normal setting every wrapper
+   below returns straight through without touching the random stream, so results match the game without sliders.
+   - Upsets: CPU v CPU games (quickGame) stretch or shrink the rating gap between the two schools for that game.
+   - Injuries: fewer (a share of injuries are shrugged off) or more (an extra roll after your games). Sports Science
+     (coachBonus('injury')) uses the same filter, so the ability finally does what it says.
+   - CPU aggression: the CPU play caller goes for it on 4th down / throws deep more or less often.
+   Recruiting rivals: rdiff in 50-recruiting.js. Player growth: growthMult in 35-roster.js. */
+{const qg0=quickGame;quickGame=function(gm){const k=sld('ups');if(k===1||hasU(gm))return qg0(gm);
+  const h=T(gm.h),a=T(gm.a),sv=[h.off,h.def,a.off,a.def],rh=(h.off+h.def)/2,ra=(a.off+a.def)/2,mid=(rh+ra)/2,dh=(k-1)*(rh-mid),da=(k-1)*(ra-mid);
+  h.off+=dh;h.def+=dh;a.off+=da;a.def+=da;try{return qg0(gm)}finally{[h.off,h.def,a.off,a.def]=sv}}}
+{const inj0=injure;injure=function(p,src,rep){const m=sld('inj')*(1-Math.min(.6,+coachBonus('injury')||0));if(m<1&&R()>m)return;return inj0(p,src,rep)}}
+on('userGameDone',(gm,g)=>{const m=sld('inj');if(m<=1||!S.ros)return;const pl=playedIds(g);
+  for(const p of S.ros)if(pl.has(p.i)&&!p.inj&&R()<.008*(m-1)*(OW[p.p]||DW[p.p]?1:0))injure(p,'game',S.prac&&S.prac.rep)});
+{const ao0=autoOff;autoOff=function(g){const c=ao0(g),a=sld('cpa');if(!a||g.pos===S.u)return c;
+  if(g.down===4&&!g.ot){if(a>0&&(c==='punt'||c==='fg')&&g.dist<=4&&g.ytg<=65&&R()<a*.5)return goCall(g);
+    if(a<0&&c!=='punt'&&c!=='fg'&&R()<-a*.6)return g.ytg+17<=50?'fg':'punt';return c}
+  if(a>0&&(c==='ps'||c==='ro')&&R()<a*.18)return 'pd';if(a<0&&c==='pd'&&R()<-a*.7)return 'ps';return c}}
+// the CPU's 4th-down tries and deep shots per game, for tools/engine-check2.mjs
+function cpuStyle(n){let go=0,deep=0,fourth=0,pl=0;const ids=S.T.map(t=>t.id).filter(i=>i!==S.u);
+  for(let i=0;i<n;i++){const g=newGame(ids[i%ids.length],ids[(i*7+3)%ids.length]===ids[i%ids.length]?ids[(i+1)%ids.length]:ids[(i*7+3)%ids.length],true);let c=0;
+    while(!g.over&&c++<500){const oc=autoOff(g);pl++;if(g.down===4){fourth++;if(oc!=='punt'&&oc!=='fg')go++}if(oc==='pd')deep++;play(g,oc,autoDef(g))}}
+  return{go:go/Math.max(1,fourth),deep:deep/Math.max(1,pl)}}
+if(typeof document==='undefined')globalThis.__SL={quickGame:gm=>quickGame(gm),cpuStyle,sld};
 /* ---------- weeks & postseason ---------- */
 function mergeStats(g){for(const id in g.ps){const p=S.ros.find(x=>x.i==id);if(!p)continue;for(const k in g.ps[id])p.s[k]=(p.s[k]||0)+g.ps[id][k]}const pl=playedIds(g);for(const p of S.ros)if(pl.has(p.i))p.gp=(p.gp||0)+1}
 function finishUser(g){const gm=uGame();if(!gm){S.live=null;return}gm.hs=g.s[gm.h];gm.as=g.s[gm.a];gm.ot=g.ot?1:0;mergeStats(g);
@@ -1829,7 +1937,7 @@ const dvOf=dt=>dt>=2?2:dt===1?1:R()<.2?0:1;
 function mkProspect(st,pos,rg,tp){const base=tp?[0,58,63,68,74,80][st]:[0,46,53,59,66,73][st],x=R(),gb=tp?0:x<.12?-1:x<.84?0:1,o=Math.round(base+rf(0,7)+gb*rf(4,7));
   const dx=R()-(st>=4?.08:0),dt=dx<.5?0:dx<.81?1:dx<.95?2:3,ci={};for(const c of pickCands(st,rg,6))ci[c.id]=rf(0,tp?10:18);
   const hw=HTWT[pos],p={i:++S.pid,f:pick(FN),l:pick(LN),p:pos,st,o,est:tp?o:base+3+ri(-2,2),pt:cl(o+(tp?ri(1,8):ri(8,24)),o,99),gb,dt,dv:dvOf(dt),mo:pickMo(st),rg,fit:+rf(.8,1.25).toFixed(2),pc:+(tp?rf(1.5,2.4):rf(.7,1.6)*(st<3?.8:1)).toFixed(2),
-    ar:ri(0,PARCH[pos].length-1),ht:hw[0]+ri(-2,2),wt:hw[1]+ri(-12,14),hn:ri(0,TOWNS.length-1),ui:0,ci,b:0,fav:0,of:0,v:0,vs:0,vw:0,sc:tp?2:0,pw:-1,cm:null,sg:0,sn:0,sd:0,en:0,lo:0,ac:0,sl:0,sw:0,hw:0,cw:0,mv:0,lg:0,nil:0};
+    ar:ri(0,PARCH[pos].length-1),ht:hw[0]+ri(-2,2),wt:hw[1]+ri(-12,14),hn:ri(0,TOWNS.length-1),ui:0,ci,b:0,fav:0,of:0,v:0,vs:0,vw:0,sc:tp?2:0,pw:-1,cm:null,sg:0,sn:0,sd:0,en:0,lo:0,ac:0,sl:0,sw:0,hw:0,cw:0,mv:0,lg:0,nil:0,wv:0};
   p.db=pickDb(p);if(tp){p.tp=1;p.y=ri(2,4)}return p}
 function genPool(){const W=S.rw;if(W&&W.os&&!W.os.done)nationalSigningDay();
   S.pool=[];const ps=[];for(const p of POS)for(let i=0;i<PW[p];i++)ps.push(p);const n=Math.round(S.T.length*4.2);
@@ -1923,24 +2031,27 @@ function stageStep(p,cnt){const u=S.u,W=S.rw,t=th(p);let a=ranks(p);if(!a.length
         if(w.id===u){rsum('c',p,`${pnm(p)} gave you his verbal commitment.`);news(`${'★'.repeat(p.st)} ${p.p} ${esc(p.f+' '+p.l)} commits to ${tn(u)}!`)}
         else if(p.b)rsum('x',p,`${pnm(p)} committed to ${tn(w.id)}.${inU()?' You can still flip him.':''}`)}}
   }else{const hv=p.cm===u?p.ui:(p.ci[p.cm]||0),ch=a.find(x=>x.id!==p.cm);
-    if(ch&&ch.v>hv+.07*t&&(ch.id!==u||room())){const from=p.cm;p.cm=ch.id;p.cw=W.w;cnt[from]--;cnt[ch.id]=(cnt[ch.id]||0)+1;
+    // warning signs: a rival within reach of his commitment; shown once per stretch on your board and in the summary
+    if(ch&&ch.v>hv-.04*t&&ch.v<=hv+.07*t){if(!p.wv){p.wv=W.w;if(p.cm===u)rsum('w',p,`Warning: ${pnm(p)} is wavering. ${tn(ch.id)} keep calling.`);else if(ch.id===u)rsum('w',p,`${pnm(p)} is wavering on ${tn(p.cm)}. Push now to flip him.`);else if(p.b)rsum('w',p,`${pnm(p)} is wavering on ${tn(p.cm)}; ${tn(ch.id)} are closing in.`);if(p.st>=4&&p.cm!==u&&ch.id!==u&&R()<.35)news(`Buzz: ${'★'.repeat(p.st)} ${p.p} ${esc(p.f+' '+p.l)} is wavering on his commitment to ${tn(p.cm)}.`)}}else if(ch&&ch.v<hv-.08*t)p.wv=0;
+    if(ch&&ch.v>hv+.06*t&&(ch.id!==u||room())){const from=p.cm;p.cm=ch.id;p.cw=W.w;cnt[from]--;cnt[ch.id]=(cnt[ch.id]||0)+1;
       if(ch.id===u){rsum('c',p,`Flipped! ${pnm(p)} left ${tn(from)} for you.`);news(`${p.p} ${esc(p.f+' '+p.l)} flips from ${tn(from)} to ${tn(u)}!`)}
       else if(from===u){rsum('x',p,`${pnm(p)} flipped to ${tn(ch.id)}. Win him back before he signs.`);news(`${p.p} ${esc(p.f+' '+p.l)} flips from ${tn(u)} to ${tn(ch.id)}.`)}
-      else if(p.b)rsum('x',p,`${pnm(p)} flipped from ${tn(from)} to ${tn(ch.id)}.`)}
+      else{if(p.b)rsum('x',p,`${pnm(p)} flipped from ${tn(from)} to ${tn(ch.id)}.`);if(p.st>=4)news(`Flip! ${'★'.repeat(p.st)} ${p.p} ${esc(p.f+' '+p.l)} leaves ${tn(from)} for ${tn(ch.id)}.`)}
+      p.wv=0;W.fl=(W.fl||0)+1}
     else if(p.cm===u&&p.db&&gN(u,p.db.k,p)<p.db.m-3){p.cm=null;p.sg=2;p.ui*=.7;cnt[u]--;rsum('x',p,`${pnm(p)} decommitted: your ${GN[p.db.k].toLowerCase()} grade fell below his dealbreaker.`);news(`${p.p} ${esc(p.f+' '+p.l)} reopens his recruitment.`)}
-    else if(W.w-p.cw>=3){p.sn=1;p.sg=4;const pc0=planCost(p);dropPlan(p);if(p.cm===u)rsum('h',p,`${pnm(p)} is a hard commit. He is locked in${pc0?' and his hours are freed up':''}.`);else if(p.b){rsum('x',p,`${pnm(p)} is locked in with ${tn(p.cm)}.`);p.b=0;p.fav=0}}}
+    else if(W.w-p.cw>=(p.st>=4?5:4)){p.sn=1;p.sg=4;const pc0=planCost(p);dropPlan(p);if(p.cm===u)rsum('h',p,`${pnm(p)} is a hard commit. He is locked in${pc0?' and his hours are freed up':''}.`);else if(p.b){rsum('x',p,`${pnm(p)} is locked in with ${tn(p.cm)}.`);p.b=0;p.fav=0}}}
 }
 function recruitWeek(){const W=S.rw,u=S.u,off=S.ph==='off';if(off&&!isOffRec())return;
   if(W.auto)autoRecruit();
   resolveVisits(null);
-  const pm=off?1.7:1,cnt={};for(const p of S.pool)if(p.cm!=null)cnt[p.cm]=(cnt[p.cm]||0)+1;
+  const pm=off?1.7:1,cnt={},rivK=typeof sld==='function'?sld('rrv'):1;for(const p of S.pool)if(p.cm!=null)cnt[p.cm]=(cnt[p.cm]||0)+1;
   for(const p of S.pool){if(p.sn)continue;const t=th(p),r0=p.b?myRank(p):0,g0=p.ui-rival(p).v;
     if(p.b&&!p.lo&&planCost(p)){const m=rMult(p);let g=0;
       if(p.ac)g+=RACT[p.ac].g*m*rf(.9,1.1);
       if(p.sl){const hit=p.mo.includes(p.sl.k),gf=.4+(gN(u,p.sl.k,p)-40)/50;g+=(p.sl.t==='hard'?(hit?14:-4):(hit?7:2))*gf*m}
       if(p.sw&&R()*100<swayOdds(p)){const ix=weakMo(p),old=p.mo[ix];p.mo[ix]=p.sw.k;p.sw=0;rsum('s',p,`Sway worked: ${pnm(p)} now cares about ${GN[p.mo[ix]].toLowerCase()} instead of ${GN[old].toLowerCase()}.`)}
       p.ui=Math.max(0,p.ui+g);p.lg=Math.round(g/t*100)}else p.lg=0;
-    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*rdiff().c*(1+.22*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
+    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*rdiff().c*rivK*(1+.22*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null?(p.cm!==+id?.85:.9):1)*((cnt[id]||0)>=24?.4:1)}
     stageStep(p,cnt);
     if(p.b){const r1=myRank(p),d=p.ui-rival(p).v-g0;p.mv=r0&&r1&&r1!==r0?(r1<r0?1:-1):d>.03*t?1:d<-.03*t?-1:0}
     p.hw=0}
@@ -2009,7 +2120,7 @@ onUpgrade(S=>{const W=S.rw||(S.rw={});W.w??=1;W.sum??=[];W.pend??=[];W.esd??=0;W
       p.vw=p.vs?W.w:0;p.vs=0}
     p.mo??=pickMo(p.st);p.db??=pickDb(p);p.dt??=0;p.dv??=dvOf(p.dt);p.gb??=0;p.pc??=+rf(.7,1.6).toFixed(2);p.fit??=1;p.ui??=0;p.ci??={};p.est??=p.o;p.rg??=0;
     p.ar??=ri(0,PARCH[p.p].length-1);p.ht??=HTWT[p.p][0]+ri(-2,2);p.wt??=HTWT[p.p][1]+ri(-12,14);p.hn??=ri(0,TOWNS.length-1);
-    p.sg??=0;p.sn??=0;p.sd??=0;p.en??=0;p.lo??=0;p.fav??=0;p.ac??=0;p.sl??=0;p.sw??=0;p.hw??=0;p.vw??=0;p.cw??=W.w;p.mv??=0;p.lg??=0;p.nil??=0;p.sc??=0;p.b??=0;p.of??=0;p.v??=0}
+    p.sg??=0;p.sn??=0;p.sd??=0;p.en??=0;p.lo??=0;p.fav??=0;p.ac??=0;p.sl??=0;p.sw??=0;p.hw??=0;p.vw??=0;p.cw??=W.w;p.mv??=0;p.lg??=0;p.nil??=0;p.wv??=0;p.sc??=0;p.b??=0;p.of??=0;p.v??=0}
   if(!(S.hrs>=0))S.hrs=0});
 /* ---------- awards, bracket reveal, rivalry series (round 2) ----------
    State (all created by onUpgrade below, safe on v1 saves at any phase):
@@ -2193,7 +2304,7 @@ function endSeason(){
   S.champs.unshift({y:S.yr,id:champ,n:T(champ).n});
   S.hist.unshift({y:S.yr,id:u,n:T(u).n,w:r.w,l:r.l,rk:S.rk[u],cc,post});
   news(`${tm(champ)} win the ${S.yr} national championship.`);
-  const prB=T(u).pr,exp=cl(6+(T(u).pr-62)/6,2.5,11.5),dw=r.w-exp;
+  const prB=T(u).pr,exp=cl(6+(T(u).pr-62)/6,2.5,11.5)-diffExp(),dw=r.w-exp;
   c.w+=r.w;c.l+=r.l;c.yrs++;c.ten++;if(cc)c.cc++;if(inPO)c.po++;if(champ===u)c.nt++;if(ub&&winner(ub)===u)c.bw++;
   const repB=c.rep;c.rep=cl(Math.round(c.rep+dw*2.2+(cc?4:0)+(inPO?5:0)+(champ===u?12:0)),0,100);
   for(const t of S.T){const q=rc[t.id],wp=q.w/Math.max(1,q.w+q.l);t.pr=cl(Math.round(t.pr+(wp-.5)*11+(S.cch.includes(t.id)?3:0)+((S.seed||[]).includes(t.id)?3:0)+(t.id===champ?6:0)+((S.bowls||[]).some(g=>winner(g)===t.id)?1:0)+(66-t.pr)*.12),35,97)}
@@ -2229,6 +2340,83 @@ function endSeason(){
 function takeJob(id){const old=S.u;T(old).off=S.ur.off;T(old).def=S.ur.def;news(`${esc(S.coach.n)} leaves ${tn(old)} to take over at ${tm(id)}.`);S.u=id;S.ros=genRoster(T(id));calcUR();S.coach.ten=0;S.coach.sec=55;S.coach.jobs.push(id)}
 function nextYear(){S.yr++;newSeason()}
 
+/* ---------- living coaching carousel (career2) ----------
+   Every CPU school has a named head coach with tenure, age and record (S.cc2.hc[id]); your school is coached by you.
+   endSeason: CPU coaches who badly miss expectations (two bad years, or one awful one; impatient ADs act sooner) are
+   fired, old coaches retire. Vacancies (S.cc2.vac) are filled over three "days" on the carousel offseason step: up-and-
+   coming head coaches from smaller schools move up (which opens their old job), coordinators get their first head job
+   (your poached coordinators included). Your job offers come only from real vacancies and can fill while you wait.
+   Late in the season (weeks 9-12) a bigger school whose coach is struggling may reach out if you are overachieving:
+   Listen (security -3, they become a near-certain offer if they make a change) or Not interested (+1).
+   State: S.cc2={hc:{id:{n,ten,age,w,l,lw,ll,dw,bad,ex,from}},vac:[{id,why,n,rec,st,by,from}],mv:[{y,tx}],int:[{id,y,st}],day,iy,hy}
+   Public: ccName(id) (head coach of any school, you included), ccVacancies(), ccDay(), ccOffers(o)
+   Events (for sim-ahead and stories): emit('jobOffer',{id,kind:'interest',wk}) in season, emit('jobOffer',{ids,fired,kind:'end'})
+   at season end; emit('hotSeat',{id,cpu:1,n,rec}) for CPU coaches at week 8 (15-program.js emits {id,user:1,sec} for you);
+   emit('coachMove',{k:'fire'|'retire'|'hire'|'leave',id,n}) for every move. */
+const CC_DAYS=3;
+const ccNm=()=>pick(FN)+' '+pick(LN);
+function ccNew(id,from){return{n:ccNm(),ten:0,age:ri(36,57),w:0,l:0,lw:0,ll:0,dw:0,bad:0,ex:expW(id),from:from||''}}
+const ccName=id=>id===S.u?S.coach.n:(S.cc2&&S.cc2.hc[id]?S.cc2.hc[id].n:(typeof coachName==='function'?coachName(id):'Coach'));
+let ccY=null; // ccFinish runs after the year rolls over; its moves belong to the offseason just ended
+function ccLog(tx,k,id,n){const C=S.cc2;C.mv.unshift({y:ccY??S.yr,tx,id,k});if(C.mv.length>90)C.mv.length=90;emit('coachMove',{k,id,n})}
+const ccBig=id=>T(id).pr>=76||T(id).cf===T(S.u).cf;
+function ccVacate(id,why,toId){const C=S.cc2,h=C.hc[id];if(!h||id===S.u)return null;const rec=h.lw+'-'+h.ll,v={id,why,n:h.n,rec,st:0,by:'',from:''};C.vac.push(v);delete C.hc[id];
+  if(why==='fired'){ccLog(`${T(id).n} fire ${h.n} after a ${rec} season (${h.ten} yr${h.ten===1?'':'s'}).`,'fire',id,h.n);if(ccBig(id))news(`${tn(id)} fire head coach ${esc(h.n)} after a ${rec} season.`)}
+  else if(why==='retired'){ccLog(`${h.n} retires after ${h.ten} seasons at ${T(id).n}.`,'retire',id,h.n);if(ccBig(id))news(`${esc(h.n)} retires after ${h.ten} seasons at ${tn(id)}.`)}
+  else ccLog(`${h.n} leaves ${T(id).n} for ${T(toId).n}.`,'leave',id,h.n);
+  return v}
+// fill one vacancy with a CPU hire; returns the hire's description
+function ccHire(v){const C=S.cc2,P=T(v.id).pr,u=S.u;
+  const ups=S.T.filter(t=>t.id!==u&&t.id!==v.id&&C.hc[t.id]&&t.pr<=P-6&&C.hc[t.id].ten>=2&&(C.hc[t.id].dw||0)>=1.5).sort((a,b)=>C.hc[b.id].dw-C.hc[a.id].dw);
+  let h,from;
+  if(ups.length&&R()<(P>=70?.55:.35)){const o=ups[Math.floor(R()*Math.min(3,ups.length))],x=C.hc[o.id];from=`head coach at ${o.n}`;h={...x,ten:0,w:0,l:0,bad:0,from};ccVacate(o.id,'left',v.id)}
+  else{const big=S.T.filter(t=>t.pr>P+2&&t.id!==u),b=big.length?pick(big):null,fm=R()<.25?'former head coach':`${pick(['offensive','defensive'])} coordinator at ${b?b.n:'a bigger school'}`;h=ccNew(v.id,fm);from=fm}
+  h.ex=expW(v.id);C.hc[v.id]=h;v.st=1;v.by=h.n;v.from=from;ccLog(`${T(v.id).n} hire ${h.n}, ${from}.`,'hire',v.id,h.n);if(ccBig(v.id))news(`${tn(v.id)} hire ${esc(h.n)}, ${esc(from)}.`);return h}
+const ccVacancies=()=>S.cc2?S.cc2.vac.filter(v=>!v.st&&v.id!==S.u):[];
+const ccExp=o=>cl(6+(o.prB-62)/6,2.5,11.5)-(typeof diffExp==='function'?diffExp():0);
+// offers come from open jobs only; a fired coach always gets at least one
+function ccOffers(o){const C=S.cc2,u=S.u,prB=o.prB??T(u).pr,c=S.coach,open=ccVacancies().map(v=>v.id),lis=C.int.filter(i=>i.y===S.yr&&i.st===1).map(i=>i.id).filter(id=>open.includes(id));
+  const good=o.w-ccExp(o)>=1||o.cc||(S.seed||[]).includes(u)||o.champ===u;let L=[];
+  const make=f=>{const c2=S.T.filter(t=>t.id!==u&&C.hc[t.id]&&f(t)).sort((a,b)=>(C.hc[a.id].dw||0)-(C.hc[b.id].dw||0))[0];if(!c2)return;ccVacate(c2.id,'fired');L.push(c2.id)};
+  if(o.fired){L=open.filter(id=>T(id).pr<prB-2).sort((a,b)=>T(b).pr-T(a).pr).slice(0,3);if(!L.length)make(t=>t.pr<prB-4);if(!L.length)make(()=>true)}
+  else{if(good){L=[...lis,...shuf(open.filter(id=>T(id).pr>=prB+2&&T(id).pr<=c.rep+40))];if(!L.length&&R()<.65)make(t=>t.pr>=prB+2&&t.pr<=c.rep+40&&(C.hc[t.id].dw||0)<1)}else L=lis}
+  return [...new Set(L)].slice(0,3)}
+function ccDay(){const C=S.cc2,o=S.off;if(!C||!o||(C.day||0)>=CC_DAYS-1)return 0;C.day=(C.day||0)+1;const p=[.4,.45,.6][C.day]||.5;let n=0;
+  for(const v of ccVacancies()){const off=o.offers.includes(v.id);if(off&&o.fired&&o.offers.filter(id=>ccVacancies().some(x=>x.id===id)).length<=1)continue;
+    if(R()<p*(off?.8:1)){ccHire(v);n++;if(off){o.offers=o.offers.filter(id=>id!==v.id);news(`${tn(v.id)} filled their opening while you waited.`)}}}
+  return n}
+function ccFinish(){const C=S.cc2;let g=0;ccY=S.yr-1;try{ccFinish2(C,g)}finally{ccY=null}}
+function ccFinish2(C,g){while(ccVacancies().length&&g++<80)ccHire(ccVacancies()[0]);
+  if(C.hc[S.u]){ccLog(`${C.hc[S.u].n} is out at ${T(S.u).n} as ${S.coach.n} takes over.`,'leave',S.u,C.hc[S.u].n);delete C.hc[S.u]}
+  for(const t of S.T)if(t.id!==S.u&&!C.hc[t.id]){const h=ccNew(t.id,'new hire');C.hc[t.id]=h;if(!(S.coach.jobs||[]).includes(t.id)){h.ten=ri(1,8);continue}ccLog(`${t.n} hire ${h.n} to replace ${S.coach.n}.`,'hire',t.id,h.n);news(`${tn(t.id)} hire ${esc(h.n)} as head coach.`)}
+  for(const t of S.T)if(C.hc[t.id])C.hc[t.id].ex=expW(t.id);C.vac=[];C.day=0;C.int=C.int.filter(i=>i.y>=S.yr-1)}
+onUpgrade(s=>{if(!s.T)return;const prev=S;S=s;try{const C=s.cc2??={hc:{},vac:[],mv:[],int:[],day:0,iy:0,hy:0};C.hc??={};C.vac??=[];C.mv??=[];C.int??=[];C.day??=0;
+  for(const t of s.T)if(t.id!==s.u&&!C.hc[t.id]){const h=ccNew(t.id);if(typeof coachName==='function')h.n=coachName(t.id);h.ten=ri(1,10);h.age=ri(40,64);const ex=expW(t.id);h.w=Math.round(ex*h.ten);h.l=12*h.ten-h.w;h.lw=Math.round(ex);h.ll=12-h.lw;C.hc[t.id]=h}}finally{S=prev}});
+/* ----- season hooks ----- */
+on('roundDone',(ph)=>{const C=S.cc2;if(!C||ph!=='reg')return;const w=wkNo(S.wk),rc=recs(),u=S.u,gp=rc[u].w+rc[u].l;
+  if(w===8&&C.hy!==S.yr){C.hy=S.yr;const L=S.T.filter(t=>t.id!==u&&C.hc[t.id]&&C.hc[t.id].ten>=2).map(t=>({t,d:rc[t.id].w-C.hc[t.id].ex*(rc[t.id].w+rc[t.id].l)/12})).sort((a,b)=>a.d-b.d).slice(0,2);
+    for(const {t,d} of L)if(d<-1.5){const h=C.hc[t.id],r=rc[t.id].w+'-'+rc[t.id].l;news(`Hot seat: ${esc(h.n)} at ${tn(t.id)} (${r}).`);emit('hotSeat',{id:t.id,cpu:1,n:h.n,rec:r})}}
+  if(w<9||w>12||C.iy===S.yr||!gp)return;const ex=expW(u)*gp/12,over=rc[u].w-ex>=1.5||(S.rk[u]<=12&&T(u).pr<84);if(!over||R()>.45)return;
+  const L=S.T.filter(t=>t.id!==u&&C.hc[t.id]&&t.pr>=T(u).pr+4&&t.pr<=S.coach.rep+45&&rc[t.id].w-C.hc[t.id].ex*(rc[t.id].w+rc[t.id].l)/12<=-1).sort((a,b)=>b.pr-a.pr).slice(0,R()<.35?2:1);
+  if(!L.length)return;C.iy=S.yr;for(const t of L){C.int.push({id:t.id,y:S.yr,st:0});news(`Word around the league: ${tn(t.id)} have reached out about ${esc(S.coach.n)}.`);emit('jobOffer',{id:t.id,kind:'interest',wk:w})}});
+function ccInterest(id,yes){const C=S.cc2,x=C&&C.int.find(i=>i.id===id&&i.y===S.yr&&i.st===0);if(!x)return false;x.st=yes?1:-1;const c=S.coach;
+  if(yes){c.sec=cl(c.sec-3,0,100);news(`${tn(S.u)}'s AD hears that ${esc(c.n)} took a call from ${tn(id)}.`)}else c.sec=cl(c.sec+1,0,100);return true}
+on('endSeason',o=>{const C=S.cc2;if(!C||!o)return;const rc=recs(),u=S.u;C.vac=[];C.day=0;
+  for(const t of S.T){if(t.id===u)continue;const h=C.hc[t.id]||(C.hc[t.id]=ccNew(t.id)),r=rc[t.id];h.w+=r.w;h.l+=r.l;h.lw=r.w;h.ll=r.l;h.ten++;h.age++;
+    const dw=r.w-(h.ex??expW(t.id));h.dw=+dw.toFixed(1);h.bad=dw<=-1.5?(h.bad||0)+1:0;let pf=0;
+    if(h.ten>=2){if(dw<=-4)pf=.7;else if(dw<=-2.5)pf=.3;if(h.bad>=2)pf+=.25;if(h.bad>=3)pf+=.3}else if(dw<=-5)pf=.2;
+    pf*=[.7,1,1.35][t.adt??1];if(C.int.some(i=>i.id===t.id&&i.y===S.yr&&i.st===1))pf=Math.max(pf,.85);
+    if(R()<pf)ccVacate(t.id,'fired');else if(h.age>=67||(h.age>=62&&R()<.18))ccVacate(t.id,'retired')}
+  // your poached coordinators: a head job at a smaller school if one is open, else a coordinator job at a bigger one
+  const st=S.staff;if(st&&st.left)for(const l of st.left){const v=ccVacancies().filter(v=>T(v.id).pr<T(u).pr).sort((a,b)=>T(b.id).pr-T(a.id).pr)[0];
+    if(v){const h=ccNew(v.id,`${l.k==='oc'?'offensive':'defensive'} coordinator at ${T(u).n}`);h.n=l.c.n;C.hc[v.id]=h;v.st=1;v.by=h.n;v.from=h.from;l.to=v.id;l.hc=1;st.tree=(st.tree||0)+1;
+      ccLog(`${T(v.id).n} hire ${h.n}, ${h.from}.`,'hire',v.id,h.n);news(`Your ${l.k==='oc'?'offensive':'defensive'} coordinator ${esc(l.c.n)} leaves to become head coach at ${tn(v.id)}.`)}
+    else{const big=S.T.filter(t=>t.id!==u&&t.pr>T(u).pr+2),b=big.length?pick(big):pick(S.T.filter(t=>t.id!==u));l.to=b.id;l.hc=0;news(`${tn(b.id)} hire away your ${l.k==='oc'?'offensive':'defensive'} coordinator ${esc(l.c.n)}.`)}}
+  o.offers=ccOffers(o);o.ccF=!!o.fired;if(o.offers.length)emit('jobOffer',{ids:o.offers.slice(),fired:!!o.fired,kind:'end'})});
+// signing day can change whether you were fired (15-program.js classFinal); offers follow the real vacancies
+on('classFinal',()=>{const o=S.off;if(!o||!S.cc2||o.ccF===!!o.fired)return;o.ccF=!!o.fired;o.offers=ccOffers(o);if(o.offers.length)emit('jobOffer',{ids:o.offers.slice(),fired:!!o.fired,kind:'end'})});
+on('newSeason',()=>{if(S.cc2)ccFinish()});
+if(typeof document==='undefined')globalThis.__CC={ccName,ccVacancies,ccDay,ccOffers,ccInterest,ccFinish};
 /* ---------- saving ---------- */
 let DB=null,UID=null,cloudOK=false,inflight=false,pend=false,ctimer=null;
 function save(){if(!S)return;S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush()}
@@ -2250,7 +2438,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='451a54f1a3ff',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='7a9ee8e2698a',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -2548,7 +2736,7 @@ const GBN={'-1':'Bust','0':'As advertised','1':'Gem'};
 function stChip(p){const u=S.u;if(p.cm===u)return `<em class="rstg ${p.sn?'s4':'s3'}">${p.sd?'Signed':p.sn?'Hard commit':'Verbal'}</em>`;if(p.cm!=null)return `<em class="rstg sx">${p.sn?'Signed':'Verbal'} ${esc(T(p.cm).ab)}</em>`;if(p.lo)return '<em class="rstg sx">Locked out</em>';return `<em class="rstg s${p.sg}">${RSTG[p.sg]}</em>`}
 const rtxt=p=>{const r=rRange(p);return r[0]===r[1]?''+r[0]:r[0]+'-'+r[1]};
 function prow(p,find){const u=S.u,rv=topRival(p),mine=p.cm===u,me=mine&&p.sn?100:pct(p.ui,p),them=pct(rv.v,p),h=hrsOn(p),need=UI.rneed&&UI.rneed[p.p]>0&&p.cm==null;
-  const tags=(need?'<i class="mk n">Need</i>':'')+(p.of&&p.cm==null?'<i class="mk">Offer</i>':'')+(p.vw&&p.vw===S.rw.w?'<i class="mk y">Visit</i>':'')+(p.tp?`<i class="mk">${YR[p.y]||'TR'} transfer</i>`:'');
+  const tags=(need?'<i class="mk n">Need</i>':'')+(p.of&&p.cm==null?'<i class="mk">Offer</i>':'')+(p.vw&&p.vw===S.rw.w?'<i class="mk y">Visit</i>':'')+(p.tp?`<i class="mk">${YR[p.y]||'TR'} transfer</i>`:'')+(p.wv&&p.cm!=null&&!p.sn?'<i class="mk y">Wavering</i>':'');
   const mv=p.b&&p.mv&&!p.sn?`<i class="dl ${p.mv>0?'up':'dn'}">${p.mv>0?'▲':'▼'}</i>`:'';
   const right=find?`<button class="radd" data-a="rb" data-v="${p.i}" aria-label="Add to board">${ico('plus',22)}</button>`:`<span class="rhr ${h?'on':''}"><b>${h||'–'}</b><small>hrs</small></span>`;
   return `<div class="prw ${mine?'mine':''} ${p.lo||(p.cm!=null&&!mine)?'gone':''}" role="button" tabindex="0" data-a="ropen" data-v="${p.i}"><span class="rpos"><b>${p.p}</b><i>${'★'.repeat(p.st)}</i></span><span class="rmid"><span class="rnm">${p.fav?'<u>★</u>':''}<span>${esc(p.f+' '+p.l)}</span>${mv}</span>
@@ -2557,7 +2745,7 @@ function rfilters(){const sel=(k,lab,opts)=>`<select class="rsel" data-rf="${k}"
   return `<div class="rfil">${sel('rp','Position',[['All','Position'],...POS.map(p=>[p,p])])}${sel('rs','Stars',[[0,'Stars'],[5,'5 star'],[4,'4 star'],[3,'3 star'],[2,'2 star'],[1,'1 star']])}${sel('rrg','Region',[[-1,'Region'],...REG.map((r,i)=>[i,r])])}${sel('rsg','Stage',[[-1,'Stage'],[0,'Open'],[1,'Top 5'],[2,'Top 3'],[3,'Committed'],[9,'Transfers']])}</div>`}
 function rpass(p){const sgf=UI.rsg==null?-1:+UI.rsg;return(!UI.rp||UI.rp==='All'||p.p===UI.rp)&&(!+UI.rs||p.st===+UI.rs)&&(UI.rrg==null||+UI.rrg<0||p.rg===+UI.rrg)&&(sgf<0||(sgf===9?!!p.tp:sgf===3?p.cm!=null:p.cm==null&&p.sg===sgf))}
 const rfiltered=()=>(UI.rp&&UI.rp!=='All')||+UI.rs||(UI.rrg!=null&&+UI.rrg>=0)||(UI.rsg!=null&&+UI.rsg>=0);
-function sumCard(max){const W=S.rw,L=W.sum||[];if(!L.length)return '';const ord={c:0,h:1,x:2,l:3,e:4,v:5,s:6,t:7},cls={c:'W',h:'W',x:'L',l:'L',e:'Gd',v:'',s:'Gd',t:''},ic={c:'✓',h:'🔒',x:'✕',l:'✕',e:'✎',v:'⌂',s:'↻',t:'▲'};
+function sumCard(max){const W=S.rw,L=W.sum||[];if(!L.length)return '';const ord={c:0,h:1,w:2,x:3,l:4,e:5,v:6,s:7,t:8},cls={c:'W',h:'W',w:'Gd',x:'L',l:'L',e:'Gd',v:'',s:'Gd',t:''},ic={c:'✓',h:'🔒',w:'!',x:'✕',l:'✕',e:'✎',v:'⌂',s:'↻',t:'▲'};
   const all=UI.rsumAll||L.length<=max,items=L.slice().sort((a,b)=>ord[a.k]-ord[b.k]).slice(0,all?99:max);
   return `<div class="card rsum"><div class="lab">Recruiting movement · last week</div><ul>${items.map(x=>`<li ${x.i?`data-a="ropen" data-v="${x.i}"`:''}><b class="${cls[x.k]||''}">${ic[x.k]==='🔒'?ico('pen',14):ic[x.k]}</b><span>${x.tx}</span></li>`).join('')}</ul>${all?'':`<button class="btn sm gh wide" data-a="rsumall">Show all ${L.length}</button>`}</div>`}
 function dtChip(p){return S.rw.rv[p.i]?`<span class="dtc d${p.dt}">${DTN[p.dt]}</span>`:'<span class="dtc q">?</span>'}
@@ -2717,7 +2905,7 @@ function pickDetail(D,x,P){const id=x.id,tp=x.adt??1,A=ADT[tp],mem=D.T.filter(y=
   <div class="row3"><label class="field"><span>Short</span><input id="sab" maxlength="4" value="${v('ab',x.ab)}"></label><label class="field"><span>Main</span><input id="sc1" type="color" value="${v('c1',x.c1)}"></label><label class="field"><span>Trim</span><input id="sc2" type="color" value="${v('c2',x.c2)}"></label></div></div>`}
 /* ----- Program tab ----- */
 function programView(rc){const sg=UI.pseg||'coach';
-  return `<div class="seg">${[['coach','Coach'],['school','School'],['hist','History'],['set','Settings']].map(([k,n])=>`<button class="${sg===k?'on':''}" data-a="pseg" data-v="${k}">${n}</button>`).join('')}</div>`+({school:schoolSeg,hist:histSeg,set:setSeg}[sg]||coachSeg)(rc||recs())}
+  return `<div class="seg">${[['coach','Coach'],['school','School'],['staff','Staff'],['hist','History'],['set','Settings']].map(([k,n])=>`<button class="${sg===k?'on':''}" data-a="pseg" data-v="${k}">${n}</button>`).join('')}</div>`+({school:schoolSeg,staff:staffSeg,hist:histSeg,set:setSeg}[sg]||coachSeg)(rc||recs())}
 function radarSVG(){const ab=S.coach.ab||{},n=AX.length,cx=160,cy=124,R=80,ar=(ARCH[S.coach.ar]||{}).fx||{};
   const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [+(cx+Math.cos(a)*r).toFixed(1),+(cy+Math.sin(a)*r).toFixed(1)]},poly=f=>AX.map((_,i)=>pt(i,f(i)).join(',')).join(' ');
   const hv=AX.map((_,i)=>{const L=ABIL.filter(x=>x.c===i);return [L.reduce((s,x)=>s+(ab[x.k]||0),0),L.reduce((s,x)=>s+x.max,0)]}),av=AX.map((_,i)=>Object.keys(ar).some(k=>FXA[k]===i)?.32:.08);
@@ -2756,16 +2944,15 @@ function histSeg(){const c=S.coach,R0=S.rec[S.u]||{},rk={py:'Passing yards',pt:'
   <h2>Record book</h2>${Object.keys(R0).length?`<div class="list">${Object.entries(rk).filter(([k])=>R0[k]).map(([k,n])=>`<div class="li"><div class="grow"><div class="t">${n}</div><div class="s">${esc(R0[k].n)}, ${R0[k].y}</div></div><span class="num">${R0[k].v.toLocaleString()}</span></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Records are set at the end of each season.</p></div>'}
   <h2>Champions</h2>${S.champs.length?`<div class="list">${S.champs.slice(0,20).map(x=>`<div class="li ${x.id===S.u?'me':''}"><span class="rk" style="width:44px">${x.y}</span>${badge(x.id,28)}<div class="grow t">${esc(T(x.id)?T(x.id).n:x.n)}</div></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Crowned after the first playoff.</p></div>'}`}
 function setSeg(){const t=T(UI.edit??S.u),dk=UI.dk||{};
-  return `<h2>League settings</h2><div class="card">${setRows(S.set,'set')}</div>${flSetOpts()}
+  return `<h2>League settings</h2><div class="card">${setRows(S.set,'set')}</div>${typeof sliderCard==='function'?sliderCard():''}${flSetOpts()}
   ${typeof xferCard==='function'?xferCard():''}
   <details class="set" data-k="edit" ${dk.edit||UI.edit!=null?'open':''}><summary>Edit a school</summary><div><label class="field"><span>School to edit</span><select id="eid">${S.T.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(x.n)}${x.id===S.u?' (yours)':''}</option>`).join('')}</select></label><label class="field"><span>School</span><input id="en" maxlength="22" value="${esc(t.n)}"></label>
   <div class="row3"><label class="field"><span>Short</span><input id="eab" maxlength="4" value="${esc(t.ab)}"></label><label class="field"><span>Main</span><input id="ec1" type="color" value="${esc(t.c1)}"></label><label class="field"><span>Trim</span><input id="ec2" type="color" value="${esc(t.c2)}"></label></div><button class="btn pri wide" data-a="saveTeam">Save school</button></div></details>
-  <details class="set" data-k="save" ${dk.save?'open':''}><summary>Save file</summary><div><p class="mu sm">Your dynasty saves to your account after every game. A save code is a spare copy you can keep anywhere.</p><button class="btn sm" data-a="copy">Copy save code</button><label class="field" style="margin-top:12px"><span>Paste a save code</span><textarea id="code" spellcheck="false"></textarea></label><button class="btn sm" data-a="load">Load save code</button>
-  <div style="border-top:1px solid var(--ln);margin-top:16px;padding-top:14px"><div class="lab" style="margin-bottom:8px">Start over</div><button class="btn sm" data-a="reset" style="${UI.reset?'background:#a4161a;color:#fff;border-color:#a4161a':''}">${UI.reset?'Tap again to erase':'Erase this dynasty'}</button></div></div></details>`}
+  <details class="set" data-k="reset" ${dk.reset||UI.reset?'open':''}><summary>Start over</summary><div><p class="mu sm">Erases this dynasty on this device and in your account. Use Move your dynasty first if you want a copy.</p><button class="btn sm" data-a="reset" style="${UI.reset?'background:#a4161a;color:#fff;border-color:#a4161a':''}">${UI.reset?'Tap again to erase':'Erase this dynasty'}</button></div></details>`}
 /* ----- hub card, offseason AD review, nav dot ----- */
 function progHubCard(){if(!S.ad||!S.coach)return '';const c=S.coach,hot=hotSeat(),tp=adtOf(S.u),l=c.lvl||1,pc=cl((c.xp-xpAt(l))/(xpAt(l+1)-xpAt(l))*100,0,100),L=S.lastRes;
   return `<button class="card adc" data-a="pgo" data-v="${c.cp>0?'coach':'school'}"><div class="adh"><span class="lab">Job security</span>${hot?'<span class="tag b">Hot seat</span>':adTag(tp)}<b class="${c.sec<30?'L':''}">${c.sec}</b></div><div class="meter ${c.sec<30?'r':c.sec<50?'y':''}"><i style="width:${c.sec}%"></i></div>
-  ${goalRows(adGoals())}<div class="xpl"><span class="tag t">Lv ${l}</span><div class="meter y"><i style="width:${pc}%"></i></div>${c.cp>0?`<span class="tag y">${c.cp} coach pt${c.cp>1?'s':''}</span>`:L&&L.xp?`<span class="mu sm">+${L.xp} XP</span>`:''}</div></button>`}
+  ${goalRows(adGoals())}<div class="xpl"><span class="tag t">Lv ${l}</span><div class="meter y"><i style="width:${pc}%"></i></div>${c.cp>0?`<span class="tag y">${c.cp} coach pt${c.cp>1?'s':''}</span>`:L&&L.xp?`<span class="mu sm">+${L.xp} XP</span>`:''}</div></button>${typeof careerHub==='function'?careerHub():''}`}
 function progAdReview(){const o=S.off,r=o&&o.ad;if(!r)return '';const A=ADT[r.tp]||ADT[1];
   return `<div class="card" style="margin-bottom:10px"><div class="lab">AD review · ${A.n} · ${esc(adName(S.u))}</div><div style="display:flex;align-items:baseline;gap:10px;margin:6px 0 2px"><span class="num" style="font-size:40px">${r.a}</span><b class="${r.d>=0?'W':'L'}" style="font-size:20px">${r.d>=0?'+':''}${r.d}</b><span class="mu sm">job security</span></div>${goalRows(r.res)}
   ${o.xp?`<div class="mu sm" style="margin-top:10px">+${o.xp.toLocaleString()} coach XP this season · Level ${S.coach.lvl}</div>`:''}${(o.unl||[]).map(k=>`<div style="margin-top:8px"><span class="tag y">Unlocked archetype: ${ARCH[k].n}</span></div>`).join('')}</div>`}
@@ -2780,6 +2967,7 @@ function progAct(a,v){
     if(a==='start'){if(UI.sel==null||!UI.su)return true;grabSetup();startDynasty(UI.su,UI.sel,UI.draft);UI.draft=null;UI.su=null;UI.tab='home';UI.pseg='coach';UI.anim=1;save();render();return true}
     return false}
   if(S.live)return false;
+  if(typeof careerAct==='function'&&careerAct(a,v))return true;
   if(a==='pseg'){UI.pseg=v;if(v==='school'&&S.bud)S.bud.seen=1;UI.anim=1;render();return true}
   if(a==='pgo'){UI.tab='legacy';UI.pseg=v;if(v==='school'&&S.bud)S.bud.seen=1;UI.open=null;UI.anim=1;render();const m=typeof document!=='undefined'&&document.getElementById('main');if(m)m.scrollTop=0;return true}
   if(a==='ab'){const x=ABIL.find(z=>z.k===v);if(x&&buyAbility(v)){save();render();toast(`${x.n} is now tier ${S.coach.ab[v]}`)}return true}
@@ -2825,6 +3013,76 @@ const PCSS=`.sus{display:flex;gap:6px;margin:14px 0 0}.sus button{flex:1;min-hei
 .ti2{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 20%,var(--pn3));color:var(--gold)}
 .av.adv{font-size:22px;background:var(--pn3);color:var(--ink);border-color:var(--ln2)}`;
 if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=PCSS;document.head.appendChild(st)}
+/* ---------- career views (career2): staff, coaching carousel step, hub nudges, sim sliders ----------
+   Hooked from 92-program-views.js: programView 'staff' segment (staffSeg), progHubCard (careerHub), setSeg (sliderCard),
+   progAct (careerAct). Offseason steps: 'staff' at 90 (coordinators) and 'carousel' at 100 (replaces the old one). */
+const SDN={oc:'Offensive',dc:'Defensive'};
+function coordCard(k,c){const st=S.staff;if(!c)return `<div class="card stc vac"><div class="sth"><div class="av sta">${k.toUpperCase()}</div><div class="grow"><div class="lab">${SDN[k]} coordinator</div><h3>Vacant</h3><span class="mu sm">${S.ph==='off'?'Hire from the list below.':'An interim will be named.'}</span></div></div></div>`;
+  const P=STPK[c.pk]||{},w=st.watch&&st.watch[k]===S.yr,amt=Math.max(5,Math.round(c.sal*.5));
+  return `<div class="card stc"><div class="sth"><div class="av sta">${k.toUpperCase()}</div><div class="grow"><div class="lab">${SDN[k]} coordinator</div><h3>${esc(c.n)}</h3><span class="tag t">${STAR[P.ar]||''}</span> <span class="tag">Level ${c.lvl}</span></div><div class="str"><b>${c.r}</b><span>Rating</span></div></div>
+  <div class="perk"><b>${esc(P.n||'')}</b><span>${esc(perkText(c))}</span></div>
+  <div class="mrow"><span>XP</span><div class="meter y"><i style="width:${c.lvl>=10?100:Math.round(c.xp)}%"></i></div><b>${c.lvl>=10?'Max':'Lv '+(c.lvl+1)}</b></div>
+  <div class="mu sm" style="margin-top:4px">Salary ${c.sal} a year · ${c.yrs} season${c.yrs===1?'':'s'} with you · perk grows with rating and level</div>
+  ${w?`<div class="hot">Bigger schools are watching. ${Math.round(poachOdds(c)*100)}% chance he leaves after a 9+ win season.</div><button class="btn sm wide" style="margin-top:8px" data-a="straise" data-v="${k}" ${c.rz===S.yr?'disabled':''}>${c.rz===S.yr?'Raise given: risk halved':`Give a raise (${amt} funds): halves the risk`}</button>`:''}</div>`}
+function candRow(c,i){const k=c.sd==='o'?'oc':'dc',P=STPK[c.pk]||{},over=staffSal(k)+c.sal>staffCap();
+  return `<div class="cnd"><div class="grow"><div class="t">${esc(c.n)} <span class="tag">${STAR[P.ar]||''}</span></div><div class="s"><b>${esc(P.n||'')}</b>: ${esc(perkText(c))}</div><div class="s">Rating ${c.r} · Level ${c.lvl} · ${c.sal} a year${over?' · <span class="L">over your pool</span>':''}</div></div><button class="btn sm ${over?'':'pri'}" data-a="sthire" data-v="${i}" ${over?'disabled':''}>Hire</button></div>`}
+function staffBody(){const st=S.staff;if(!st)return '';const cap=staffCap(),used=staffSal(),off=S.ph==='off';
+  const cand=k=>st.cand.map((c,i)=>[c,i]).filter(([c])=>c.sd===k[0]);
+  return `<div class="card"><div class="mrow"><span>Staff pool</span><div class="meter ${used>cap?'r':''}"><i style="width:${cl(used/Math.max(1,cap)*100,0,100)}%"></i></div><b>${used}/${cap}</b></div>
+  <p class="mu sm" style="margin:6px 0 0">Salaries are paid from the budget at the start of each season. The pool is about a third of your yearly budget.${st.tree?` Coaching tree: ${st.tree} former coordinator${st.tree>1?'s are head coaches':' is a head coach'} (+${Math.min(6,st.tree)}% recruiting pitch).`:''}</p></div>
+  ${coordCard('oc',st.oc)}${coordCard('dc',st.dc)}
+  ${off?['oc','dc'].map(k=>`<h2>${SDN[k]} candidates</h2><div class="list">${cand(k).map(([c,i])=>candRow(c,i)).join('')||'<div class="li">No candidates left</div>'}</div>`).join(''):`<p class="mu sm" style="text-align:center;margin-top:10px">Hiring opens in the offseason. Coordinators earn XP with every game and level up after good seasons.</p>`}
+  ${st.log.length?`<h2>Staff moves</h2><div class="list">${st.log.slice(0,5).map(x=>`<div class="li"><div class="grow"><div class="t" style="font-size:15px">${esc(x.tx)}</div><div class="s">${x.y}</div></div></div>`).join('')}</div>`:''}`}
+function staffSeg(){return staffBody()}
+offStep({k:'staff',n:'Coordinators',at:90,v:(o,nx)=>{const st=S.staff,L=(st&&st.left)||[];
+  return `${L.map(l=>`<div class="card stc" style="display:flex;align-items:center;gap:12px">${l.to!=null?badge(l.to,44):''}<div class="grow"><div class="lab">${l.hc?'Your coaching tree grows':'Poached'}</div><h3 style="margin:4px 0 2px">${esc(l.c.n)}</h3><div class="mu sm">Your ${SDN[l.k].toLowerCase()} coordinator ${l.hc?'is the new head coach at':'leaves for'} ${l.to!=null?tn(l.to):'a bigger school'}.</div></div></div>`).join('')}
+  ${!L.length?'<p class="mu sm" style="margin:0 0 10px">Keep your coordinators, or replace one with a candidate below. Better coaches cost more.</p>':''}${staffBody()}${nx()}`}});
+/* ----- coaching carousel step ----- */
+function carouselBody(o){const C=S.cc2,day=C.day||0,vac=C.vac.filter(v=>v.id!==S.u),open=vac.filter(v=>!v.st),mv=C.mv.filter(m=>m.y===S.yr),all=UI.ccAll;
+  const offers=o.offers.filter(id=>!vac.some(v=>v.id===id&&v.st));
+  return `${offers.length?`<h2>${o.fired?'Schools interested':'Job offers'}</h2>${offers.map(id=>{const x=T(id);return `<div class="card" style="display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,color-mix(in srgb,${esc(x.c1)} 40%,var(--pn2)),var(--pn))">${badge(id,50)}<div style="flex:1;min-width:0"><h3>${tn(id)}</h3><div class="mu sm">${esc(cfs(x.cf))} · <span class="stars">${'★'.repeat(pstar(x.pr))}</span> · ${ovr(id)} ovr</div></div><button class="btn sm pri" data-a="job" data-v="${id}">Take job</button></div>`}).join('')}`:`<p class="mu" style="text-align:center;margin-top:12px">${o.fired?'No offers yet.':'No other schools called this year.'}</p>`}
+  <h2>Open jobs <span class="tag" style="margin-left:auto">Day ${day+1} of ${CC_DAYS}</span></h2>
+  ${vac.length?`<div class="list">${vac.map(v=>`<div class="li ${offers.includes(v.id)?'me':''}">${badge(v.id,30)}<div class="grow"><div class="t">${tn(v.id)}</div><div class="s">${v.st?`Hired ${esc(v.by)}, ${esc(v.from)}`:`${v.why==='fired'?'Fired':v.why==='retired'?'Retired':'Left'}: ${esc(v.n)}${v.why!=='left'?' ('+esc(v.rec)+')':''}`}</div></div><span class="tag ${v.st?'':'y'}">${v.st?'Filled':'Open'}</span></div>`).join('')}</div>`:'<p class="mu sm">Every head coach kept his job this year.</p>'}
+  ${open.length&&day<CC_DAYS-1?`<button class="btn wide" style="margin-top:10px" data-a="ccday">Wait a day ${ico('ff',18)}</button><p class="mu sm" style="margin:6px 0 0">Schools fill their openings each day you wait${offers.length?', your offers included':''}.</p>`:''}
+  ${mv.length?`<h2>Around the league</h2><div class="list">${mv.slice(0,all?99:5).map(m=>`<div class="li"><div class="grow"><div class="t" style="font-size:15px;line-height:1.2">${esc(m.tx)}</div></div><span class="tag ${m.k==='fire'?'b':m.k==='hire'?'g':''}">${m.k==='fire'?'Fired':m.k==='hire'?'Hired':m.k==='retire'?'Retired':'Moved'}</span></div>`).join('')}</div>${mv.length>5&&!all?`<button class="btn sm gh wide" data-a="ccall">Show all ${mv.length} moves</button>`:''}`:''}`}
+offStep({k:'carousel',n:'Coaching carousel',at:100,v:(o,nx)=>{const rv=typeof progAdReview==='function'?progAdReview():'';
+  return `${rv}<div class="card"${rv&&!o.fired?' style="padding:10px 14px"':''}>${rv&&!o.fired?'':`<div class="lab">${o.fired?'Fired':'Job security'}</div><h1 style="margin:6px 0 4px" class="${o.fired?'L':''}">${o.fired?"You've been let go":S.coach.sec+' / 100'}</h1>`}<p class="mu" style="margin:0">${o.fired?'Pick a new school to keep your career going.':S.coach.sec<30?'The boosters are restless.':o.ad&&o.ad.d<0?'The AD expects more next season.':'The administration likes the direction.'}</p></div>
+  ${S.cc2?carouselBody(o):''}
+  ${o.fired?'':`<button class="btn pri go" style="margin-top:14px" data-a="stay">Stay for ${S.yr+1} ${ico('chev',20)}</button>`}`}});
+/* ----- hub: job interest, and nudges for things that pile up unseen ----- */
+function careerHub(){if(!S||S.live)return '';const C=S.cc2,c=S.coach,rows=[];
+  const pend=C?C.int.filter(i=>i.y===S.yr&&i.st===0&&S.ph!=='off'):[];
+  const cards=pend.map(i=>`<div class="card cci" style="background:linear-gradient(120deg,color-mix(in srgb,${esc(T(i.id).c1)} 38%,var(--pn2)),var(--pn))"><div style="display:flex;align-items:center;gap:12px">${badge(i.id,44)}<div class="grow"><div class="lab">A bigger school calls</div><h3 style="margin:4px 0 2px">${tn(i.id)}</h3><div class="mu sm">Their coach is struggling and they like what you are building. Listening shows up at home.</div></div></div>
+    <div class="two"><button class="btn" data-a="ccint" data-v="${i.id}:0">Not interested</button><button class="btn pri" data-a="ccint" data-v="${i.id}:1">Listen</button></div></div>`).join('');
+  const lis=C?C.int.filter(i=>i.y===S.yr&&i.st===1&&S.ph!=='off'):[];for(const i of lis)rows.push([`You are listening to ${tn(i.id)}`,'','']);
+  if(S.rw&&!S.rw.auto&&(S.ph!=='off'||(typeof isOffRec==='function'&&isOffRec()))&&S.hrs>=10&&S.pool.some(p=>p.b&&p.cm==null&&!p.lo&&!p.sn&&!planCost(p)))rows.push([`${S.hrs} recruiting hours unassigned`,'rauto','','Assign']);
+  if((c.cp||0)>=2)rows.push([`${c.cp} coach points to spend`,'pgo','coach','Spend']);
+  const st=S.staff;if(st&&S.ph!=='off')for(const k of ['oc','dc'])if(st.watch&&st.watch[k]===S.yr&&st[k]&&st[k].rz!==S.yr)rows.push([`Schools are asking about your ${k.toUpperCase()} ${esc(st[k].n)}`,'pgo','staff','Staff']);
+  return cards+(rows.length?`<div class="card todo">${rows.map(([t,a,v,b])=>`<div class="tdr"><span class="grow">${t}</span>${a?`<button class="btn sm" data-a="${a}" data-v="${v}">${b}</button>`:''}</div>`).join('')}</div>`:'')}
+/* ----- settings: sim sliders ----- */
+function sliderCard(){return `<h2>Sim sliders</h2><div class="card">${SLD.map(d=>{const v=cl(+setting(d.k),0,4);return `<div class="sldr"><div class="slh"><span class="lab">${d.n}</span><b id="slv-${d.k}">${d.lv[v]}</b></div><input type="range" min="0" max="4" step="1" value="${v}" data-sl="${d.k}" aria-label="${d.n}"><p class="mu sm">${d.h}</p></div>`}).join('')}
+  <p class="mu sm" style="margin:4px 0 10px">Normal keeps the game as tuned. Sliders sit on top of the difficulty level and can change any time.</p><button class="btn sm" data-a="slreset">Reset to Normal</button></div>`}
+if(typeof document!=='undefined'){const slv=e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.sl||!S||!S.set)return null;const d=SLD.find(x=>x.k===t.dataset.sl);if(!d)return null;const v=cl(+t.value,0,4),b=document.getElementById('slv-'+d.k);if(b)b.textContent=d.lv[v];return[d,v]};
+  document.addEventListener('input',slv);document.addEventListener('change',e=>{const r=slv(e);if(!r)return;S.set[r[0].k]=r[1];save()})}
+/* ----- actions (from progAct) ----- */
+function careerAct(a,v){
+  if(a==='ccday'){const n=ccDay();UI.anim=1;save();render();toast(n?`${n} job${n>1?'s':''} filled overnight`:'Nobody hired today');return true}
+  if(a==='ccall'){UI.ccAll=1;render();return true}
+  if(a==='ccint'){const [id,y]=String(v).split(':');if(ccInterest(+id,y==='1')){save();render();toast(y==='1'?'You took the call':'You told them no')}return true}
+  if(a==='sthire'){const e=hireCoord(+v);if(e)toast(e);else{save();render();toast('Coordinator hired')}return true}
+  if(a==='straise'){const e=giveRaise(v);if(e)toast(e);else{save();render();toast('Raise given')}return true}
+  if(a==='slreset'){for(const d of SLD)S.set[d.k]=2;save();render();toast('Sliders reset');return true}
+  return false}
+const CCSS=`.stc .sth{display:flex;align-items:center;gap:12px}.stc .sth .grow{flex:1;min-width:0}.stc h3{margin:4px 0 6px}.av.sta{font-size:20px;background:var(--pn3);color:var(--gold);border-color:var(--ln2)}
+.str{flex:none;text-align:center}.str b{display:block;font:800 30px/1 var(--d)}.str span{font:700 10px/1 var(--d);text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}
+.perk{margin:10px 0 4px;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--gold) 12%,var(--pn3));border:1px solid var(--ln)}.perk b{display:block;font:800 16px/1.1 var(--d);text-transform:uppercase;color:var(--gold)}.perk span{font-size:14px}
+.stc.vac{opacity:.8;border-style:dashed}
+.cnd{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--pn);border:1px solid var(--ln);margin-bottom:6px}.cnd .grow{flex:1;min-width:0}.cnd .t{font:800 17px/1.1 var(--d);text-transform:uppercase}.cnd .s{font-size:13px;color:var(--mu);margin-top:3px}.cnd .s b{color:var(--ink)}.cnd .btn{flex:none;min-height:44px;min-width:64px}
+.cci{margin-top:12px}.cci .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.cci .btn{min-height:46px}
+.todo{margin-top:12px;padding:6px 14px}.tdr{display:flex;align-items:center;gap:10px;min-height:48px;font:700 15px/1.2 var(--d);text-transform:uppercase;letter-spacing:.02em}.tdr+.tdr{border-top:1px solid var(--ln)}.tdr .grow{flex:1;min-width:0}.tdr .btn{flex:none;min-height:44px}
+.sldr{margin-bottom:6px}.slh{display:flex;align-items:baseline;justify-content:space-between}.slh b{font:800 16px/1 var(--d);text-transform:uppercase;color:var(--gold)}
+.sldr input[type=range]{width:100%;height:44px;margin:2px 0 0;accent-color:var(--gold);background:transparent}.sldr p{margin:0 0 8px}`;
+if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=CCSS;document.head.appendChild(st)}
 /* ---------- team tab: roster, depth chart, practice, player card; offseason training & position steps (Workstream D) ---------- */
 const yrl=p=>(p.rsd?'RS ':'')+YR[cl(p.y|0,1,4)];
 const xc=(t,c)=>`<span class="xc ${c||''}">${t}</span>`;

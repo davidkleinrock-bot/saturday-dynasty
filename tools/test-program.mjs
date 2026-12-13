@@ -11,7 +11,7 @@ const views=T=>{for(const s of ['coach','school','hist','set']){T.UI.pseg=s;T.vi
  ok(c.ar&&c.unl.length===3&&c.lvl>=1&&c.xp>=0,'coach defaults');ok(S.set&&S.set.fire===1&&S.set.diff===1,'settings defaults');
  ok(S.ad&&S.ad.g.length===3&&S.ad.g.some(g=>g.f),'AD goals: '+JSON.stringify(S.ad&&S.ad.g));ok(T.budget().left>0&&T.budget().yearly>0,'budget');
  ok(S.T.every(t=>t.adt>=0&&t.adt<=2),'AD temperament on every school');
- const b=T.budget().left;ok(T.spendBudget('nil',10)&&T.budget().left===b-10&&T.budget().spent===10,'spendBudget');ok(!T.spendBudget('nil',1e6),'overspend refused');
+ const b=T.budget().left,sp0=T.budget().spent;ok(T.spendBudget('nil',10)&&T.budget().left===b-10&&T.budget().spent===sp0+10,'spendBudget');ok(!T.spendBudget('nil',1e6),'overspend refused');
  c.ar='tac';ok(Math.abs(T.coachBonus('gameOff')-.8)<1e-9,'tactician bonus');c.cp=1;ok(T.buyAbility('ground')&&c.ab.ground===1&&c.cp===0,'buy ability');ok(!T.buyAbility('ground'),'no points');
  c.ar='rec';const h=T.coachBonus('recruitHours');ok(h>=8,'recruiter hours');
  // XP accrues over a season, goals evaluate at season end
