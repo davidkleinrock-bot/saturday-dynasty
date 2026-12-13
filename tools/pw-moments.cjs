@@ -35,6 +35,6 @@ if(out)fs.mkdirSync(out,{recursive:true});
   if(await has('[data-a=sa]')){await tap('[data-a=sa]');await shot('s01-sheet');const opts=await p.$$eval('[data-a=sago]',b=>b.map(x=>x.dataset.v));console.log('sim-to options',opts.join(','));
     if(opts.includes('reg')){await tap('[data-a=sago][data-v=reg]');await p.waitForTimeout(300);await shot('s02-recap');const rec=await p.$('.sa-rec');console.log('recap:',rec?(await rec.textContent()).replace(/\s+/g,' ').slice(0,300):'none');
       await p.evaluate(()=>{const s=document.querySelector('.sa-rec');if(s)s.scrollTop=9999});await shot('s03-recap-bottom');
-      if(await has('[data-a=sadone]'))await tap('[data-a=sadone]');await shot('s04-hub-after')}}
+      if(await has('.sa-done'))await tap('.sa-done');await shot('s04-hub-after')}}
   console.log('page width',await p.evaluate(()=>document.documentElement.scrollWidth));
   console.log('ERRORS',errs.length,errs.slice(0,5));await b.close();if(errs.length)process.exit(1)})().catch(e=>{console.error('FAILED',e);process.exit(1)});

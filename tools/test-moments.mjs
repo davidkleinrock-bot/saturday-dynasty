@@ -50,7 +50,7 @@ T.act('mmh');ok(g.q===3&&T.UI.half===1&&/Halftime report/.test(f.page()),'sim to
 ok(/data-a="mmq"/.test(f.page())&&!/data-a="mmh"/.test(f.page()),'second half shows Sim to end of quarter only');
 T.act('mmq');ok(g.q===4,'sim to end of Q3');T.act('mmq');ok(g.over||g.ot,'sim to end of Q4 ends regulation');
 if(!g.over){ok(!/data-a="mmq"/.test(f.page()),'no quarter buttons in overtime');T.act('fin')}
-ok(emits===e,'still no emits');ok(g.over,'game over');T.act('done');ok(!S.live,'game closed');
+ok(emits===e,'still no emits (Sim to end included)');ok(g.over,'game over');T.act('done');ok(!S.live,'game closed');
 // an old v1 save caught in a live game takes the option
 const old=boot('../original/index.v1.html');old.T.newDynasty('Old Coach',5);old.T.act('play');for(let i=0;i<15;i++)old.T.act('auto');
 const nu=boot('../index.html');nu.store['saturday-dynasty-v1']=JSON.stringify(old.T.S);nu.T.S=nu.T.loadLocal();const S2=nu.T.S;
