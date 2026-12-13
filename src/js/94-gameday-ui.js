@@ -90,7 +90,7 @@ function gdLeaders(g){const st=Object.entries(g.ps).map(([id,s])=>({p:S.ros.find
   return{pog:st.slice().sort((a,b)=>imp(b.s)-imp(a.s))[0],line,rows}}
 const gdDet=(k,title,inner,open)=>`<details class="pbp" data-k="${k}" ${(UI.dk||{})[k]??open?'open':''}><summary>${title}</summary>${inner}</details>`;
 const gdDrives=g=>g.drv&&g.drv.length?gdDet('drv','Drive chart',`<div class="drvs">${g.drv.slice().reverse().map(gdDriveRow).join('')}</div>`):'';
-const gdOpts=()=>{const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;return gdDet('gopt','Game day options',`<div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly show','No results recap after each week')}</div>${g3OptRow()}`)};
+const gdOpts=()=>{const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;return gdDet('gopt','Game day options',`<div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly show','No results recap after each week')}${tg('moments','Big Moments only','Sim to the big moments, call those yourself')}</div>${g3OptRow()}`)};
 const gdWxNote=g=>{const w=g.wx,n=w.now;return n===3?'Snow: slick ball, short kicks, deep shots suffer':n===2?'Downpour: fumbles up, passing and kicking down':n===1?'Rain: wet ball, kicks a touch shorter':w.w>=18?'Gusty: long kicks and deep balls are risky':w.t<=25?'Bitter cold: kicks carry a little less':'Good football weather'};
 
 // A trophy game (bowl, conference title, national title) that has ended: what its winner is called. '' for any other game.
@@ -145,9 +145,10 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
     const card=(a,k,nm,h,col,st)=>`<button class="call ${st?'st':''} ${k===sg2?'sg':''}" style="--k:${col}" data-a="${a}" data-v="${k}"><span class="ty">${TY[k]}</span>${k===sg2?'<span class="cl">Coach likes</span>':''}${pdiag(k)}<b>${nm}</b><span class="h">${h}</span></button>`;
     const sp=c4?card('oc','punt','Punt','Flip the field','#ffc940',1)+(fgd<=60?card('oc','fg','Field goal',fgd+' yards · '+Math.round(gdFgPct(g,u,fgd)*100)+'%','#ffc940',1):''):'';
     const calls=uo?sp+Object.entries(PL).map(([k,p])=>card('oc',k,p.n,p.h,OK[k])).join(''):Object.entries(DC).map(([k,p])=>card('dc',k,p.n,p.h,DK[k])).join('');
-    body=`${tick}${UI.drv?gdDriveRow(UI.drv):''}${gdVision(g)}${gdInfoCard(g)}
-    <div class="pbh"><span class="lab">${uo?'Offense · call a play':'Defense · call a front'}</span><span class="lab" style="color:var(--mu)">${g.ot?'OT':'Q'+g.q} · ${dn} &amp; ${ds}</span></div>${uo?gdTempoBar(g):''}<div class="calls ${uo?'o3':''}">${calls}</div>
-    <div class="tools"><button class="btn" data-a="auto">${ico('head',18)}Coach's pick</button><button class="btn" data-a="drive">${ico('ff',18)}Sim drive</button><button class="btn" data-a="fin">${ico('end',18)}Sim to end</button></div>
+    const gate=mmGate(g); // Big Moments: no moment right now, one button instead of the cards (97b-moments.js)
+    body=`${mmBanner(g)}${tick}${UI.drv?gdDriveRow(UI.drv):''}${gdVision(g)}${gdInfoCard(g)}
+    <div class="pbh"><span class="lab">${gate?'Big Moments':uo?'Offense · call a play':'Defense · call a front'}</span><span class="lab" style="color:var(--mu)">${g.ot?'OT':'Q'+g.q} · ${dn} &amp; ${ds}</span></div>${gate||`${uo?gdTempoBar(g):''}<div class="calls ${uo?'o3':''}">${calls}</div>`}
+    ${mmTools(g)}
     ${gdDrives(g)}${gdDet('pbp','Play by play',`<div class="log">${g.log.slice(0,24).map(l=>`<div><em>${l.q} ${l.t}</em><span>${l.tx}</span></div>`).join('')}</div>`)}${gdOpts()}`}
   const intro=UI.intro&&!g.over?gdIntro(g,recs()):'',g3=g3Field(g); // 3D field host, or '' for the flat one (98-g3-1-core.js)
   const fx=(g.wx.now?`<div class="wxo ${g.wx.now===3?'snow':'rain'} ${g.wx.now===2?'hard':''}"></div>`:'')+(g.ko===2?'<div class="ngt"></div>':'');

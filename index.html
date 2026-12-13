@@ -1540,7 +1540,7 @@ function play(g,oc,dc,opts){
       else if(g.ytg-y>=100){g.s[d]+=2;tx+=' Safety!';give(g,d,65)}
       else{g.ytg-=y;if(y>=g.dist&&!inc){g.down=1;g.dist=Math.min(10,g.ytg);if(y>0)tx+=' First down.'}else{g.down++;if(!inc)g.dist-=y;if(g.down>4){tx+=' Turnover on downs.';give(g,d,100-g.ytg)}}}}}
   lg(g,tx);g.lastTx=tx;sec=gdClock(sec,G);tick(g,sec);gdPost(g,G,tx,sec,oc);
-  if(!g.quiet)emit('play',g,{o,d,oc,dc,ytg:G.ytg,down:G.down,y,tx}); // what just happened, for the 3D field (98-g3-*.js)
+  if(!g.quiet&&!g.ns)emit('play',g,{o,d,oc,dc,ytg:G.ytg,down:G.down,y,tx}); // what just happened, for the 3D field (98-g3-*.js)
   if(g.over)lg(g,`Final: ${T(g.a).ab} ${g.s[g.a]}, ${T(g.h).ab} ${g.s[g.h]}${g.ot?' (OT)':''}.`);
 }
 function autoOff(g){const o=g.pos,d=oth(g,o),lead=g.s[o]-g.s[d],fgd=g.ytg+17,late=g.q===4&&g.t<360&&!g.ot;
@@ -2249,7 +2249,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='ca4d2b865da5',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='777f5b42fdbf',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -2401,7 +2401,8 @@ function render0(){const app=document.getElementById('app');if(!S){app.innerHTML
   <main id="main" class="${an?'enter':''} ${tab==='home'&&!off?'has-cta':''}">${body}</main>${tab==='home'&&!off?ctaBar():''}
   <nav>${[['home','Hub'],['season','Season'],['recruit','Recruit'],['team','Team'],['legacy','Program']].map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}" aria-label="${n}">${ico(k==='home'?'home':k,24)}<span>${n}</span>${navDot(k,tab)}</button>`).join('')}</nav>${sheet}`;
   gdAfterRender(app); // weekly results show (94-gameday-ui.js)
-  if(typeof awAfterRender==='function')awAfterRender(app,tab,off); // bracket reveal, awards night, award watch (96-awards-views.js)
+  if(typeof awAfterRender==='function')awAfterRender(app,tab,off);
+  saAfterRender(app,tab,off); // "Sim to…" sheet and the while-you-were-away recap (96b-simahead.js)
   UI.anim=0;if(an)countUp()}
 function badgeRaw(d,sz){const fg=txtOn(d[3]);return `<svg class="badge" width="${sz}" height="${Math.round(sz*1.15)}" viewBox="0 0 60 69" aria-hidden="true"><path d="M30 2 56 10v24c0 17-11 27-26 33C15 61 4 51 4 34V10Z" fill="${d[3]}" stroke="${d[4]}" stroke-width="4"/><path d="M30 8 50 14v20c0 13-8 21-20 26" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3"/><text x="30" ${abFit(d[2])} text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" fill="${fg}">${esc(d[2])}</text></svg>`}
 function setupView(){const sel=UI.sel,cf=UI.scf||0,d=sel!=null?TD0[sel]:null;
@@ -2519,8 +2520,8 @@ function gameView(){return S.live?gdGameView():""}
 
 function phaseChip(){if(S.ph==='off')return 'Offseason';if(S.ph==='reg'){const left=S.sch.length-S.wk-1;return wkLab(S.wk)+' · '+(left<=0?'Rivalry week':left+' to title week')}if(S.ph==='ccg')return 'Conference title week';return S.ph==='p1'?'Bowls · Playoff R1':'Playoff · '+phShort()}
 function navDot(k,tab){if(k===tab)return '';if(k==='home'&&S.ev&&uGame())return '<i class="dot"></i>';if(k==='recruit'&&S.ph!=='off'&&S.hrs>=5&&S.pool.some(p=>p.b&&p.cm==null))return '<i class="dot"></i>';if(k==='legacy'&&progDot())return '<i class="dot"></i>';return ''}
-function ctaBar(){const u=S.u,gm=uGame();if(gm){const op=oth(gm,u);return `<div class="cta"><div class="nx">${badge(op,30)}<div class="grow"><div class="lab">${S.ph==='reg'?wkLab(S.wk):esc(gLabel(gm))}${gm.rv?' · Rivalry':''}</div><b>${vsAt(gm)} ${tagOf(op)}${tn(op)}</b></div></div><button class="btn gh" data-a="sim">Sim</button><button class="btn pri" data-a="play">${ico('play',20)}Play</button></div>`}
-  return `<div class="cta"><div class="nx"><div class="grow"><div class="lab">${esc(roundName())}</div><b>${esc(uIdle().c||uIdle().t)}</b></div></div>${canSimEnd()?`<button class="btn gh" data-a="simend" aria-label="Sim to the title game">${ico('ff',18)}Title</button>`:''}<button class="btn pri" data-a="adv">${ico('ff',20)}Sim ${S.ph==='reg'?'week':'round'}</button></div>`}
+function ctaBar(){const u=S.u,gm=uGame();if(gm){const op=oth(gm,u);return `<div class="cta"><div class="nx">${badge(op,30)}<div class="grow"><div class="lab">${S.ph==='reg'?wkLab(S.wk):esc(gLabel(gm))}${gm.rv?' · Rivalry':''}</div><b>${vsAt(gm)} ${tagOf(op)}${tn(op)}</b></div></div><button class="btn gh" data-a="sim">Sim</button>${saBtn()}<button class="btn pri" data-a="play">${ico('play',20)}Play</button></div>`}
+  return `<div class="cta"><div class="nx"><div class="grow"><div class="lab">${esc(roundName())}</div><b>${esc(uIdle().c||uIdle().t)}</b></div></div>${saBtn()}${canSimEnd()?`<button class="btn gh" data-a="simend" aria-label="Sim to the title game">${ico('ff',18)}Title</button>`:''}<button class="btn pri" data-a="adv">${ico('ff',20)}Sim ${S.ph==='reg'?'week':'round'}</button></div>`}
 /* QA pass: neutral sites read 'vs'; postseason lists use playoff seeds; an honest line for a week without a game. */
 const isNeu=gm=>typeof gdNeutral==='function'&&gdNeutral(gm),vsAt=gm=>gm.h===S.u||isNeu(gm)?'vs':'@';
 const tagOf=id=>isPost()&&seedOf(id)?'<span class="qsd">'+seedOf(id)+'</span>':rkTag(id);
@@ -2996,7 +2997,7 @@ function gdLeaders(g){const st=Object.entries(g.ps).map(([id,s])=>({p:S.ros.find
   return{pog:st.slice().sort((a,b)=>imp(b.s)-imp(a.s))[0],line,rows}}
 const gdDet=(k,title,inner,open)=>`<details class="pbp" data-k="${k}" ${(UI.dk||{})[k]??open?'open':''}><summary>${title}</summary>${inner}</details>`;
 const gdDrives=g=>g.drv&&g.drv.length?gdDet('drv','Drive chart',`<div class="drvs">${g.drv.slice().reverse().map(gdDriveRow).join('')}</div>`):'';
-const gdOpts=()=>{const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;return gdDet('gopt','Game day options',`<div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly show','No results recap after each week')}</div>${g3OptRow()}`)};
+const gdOpts=()=>{const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;return gdDet('gopt','Game day options',`<div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly show','No results recap after each week')}${tg('moments','Big Moments only','Sim to the big moments, call those yourself')}</div>${g3OptRow()}`)};
 const gdWxNote=g=>{const w=g.wx,n=w.now;return n===3?'Snow: slick ball, short kicks, deep shots suffer':n===2?'Downpour: fumbles up, passing and kicking down':n===1?'Rain: wet ball, kicks a touch shorter':w.w>=18?'Gusty: long kicks and deep balls are risky':w.t<=25?'Bitter cold: kicks carry a little less':'Good football weather'};
 
 // A trophy game (bowl, conference title, national title) that has ended: what its winner is called. '' for any other game.
@@ -3051,9 +3052,10 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
     const card=(a,k,nm,h,col,st)=>`<button class="call ${st?'st':''} ${k===sg2?'sg':''}" style="--k:${col}" data-a="${a}" data-v="${k}"><span class="ty">${TY[k]}</span>${k===sg2?'<span class="cl">Coach likes</span>':''}${pdiag(k)}<b>${nm}</b><span class="h">${h}</span></button>`;
     const sp=c4?card('oc','punt','Punt','Flip the field','#ffc940',1)+(fgd<=60?card('oc','fg','Field goal',fgd+' yards · '+Math.round(gdFgPct(g,u,fgd)*100)+'%','#ffc940',1):''):'';
     const calls=uo?sp+Object.entries(PL).map(([k,p])=>card('oc',k,p.n,p.h,OK[k])).join(''):Object.entries(DC).map(([k,p])=>card('dc',k,p.n,p.h,DK[k])).join('');
-    body=`${tick}${UI.drv?gdDriveRow(UI.drv):''}${gdVision(g)}${gdInfoCard(g)}
-    <div class="pbh"><span class="lab">${uo?'Offense · call a play':'Defense · call a front'}</span><span class="lab" style="color:var(--mu)">${g.ot?'OT':'Q'+g.q} · ${dn} &amp; ${ds}</span></div>${uo?gdTempoBar(g):''}<div class="calls ${uo?'o3':''}">${calls}</div>
-    <div class="tools"><button class="btn" data-a="auto">${ico('head',18)}Coach's pick</button><button class="btn" data-a="drive">${ico('ff',18)}Sim drive</button><button class="btn" data-a="fin">${ico('end',18)}Sim to end</button></div>
+    const gate=mmGate(g); // Big Moments: no moment right now, one button instead of the cards (97b-moments.js)
+    body=`${mmBanner(g)}${tick}${UI.drv?gdDriveRow(UI.drv):''}${gdVision(g)}${gdInfoCard(g)}
+    <div class="pbh"><span class="lab">${gate?'Big Moments':uo?'Offense · call a play':'Defense · call a front'}</span><span class="lab" style="color:var(--mu)">${g.ot?'OT':'Q'+g.q} · ${dn} &amp; ${ds}</span></div>${gate||`${uo?gdTempoBar(g):''}<div class="calls ${uo?'o3':''}">${calls}</div>`}
+    ${mmTools(g)}
     ${gdDrives(g)}${gdDet('pbp','Play by play',`<div class="log">${g.log.slice(0,24).map(l=>`<div><em>${l.q} ${l.t}</em><span>${l.tx}</span></div>`).join('')}</div>`)}${gdOpts()}`}
   const intro=UI.intro&&!g.over?gdIntro(g,recs()):'',g3=g3Field(g); // 3D field host, or '' for the flat one (98-g3-1-core.js)
   const fx=(g.wx.now?`<div class="wxo ${g.wx.now===3?'snow':'rain'} ${g.wx.now===2?'hard':''}"></div>`:'')+(g.ko===2?'<div class="ngt"></div>':'');
@@ -3225,6 +3227,8 @@ function act(a,v){
   if(g3Busy()){g3Skip();return} // a tap during a 3D play skips to its result (98-g3-1-core.js)
   if(g3Act(a,v))return;
   if(flAct(a,v))return; // recap swipe/back (97-feel.js)
+  if(saAct(a,v))return; // hub "Sim to…" (96b-simahead.js)
+  if(mmAct(a,v))return; // Big Moments, sim to quarter / half (97b-moments.js)
   if(gdAct(a,v))return;
   if(typeof awAct==='function'&&awAct(a,v))return; // awards, bracket reveal (96-awards-views.js) // game day: tempo, weekly show, options (94-gameday-ui.js)
   if(recruitAct(a,v))return; // recruiting actions live in 91-recruit-views.js
@@ -3240,7 +3244,7 @@ function act(a,v){
   if(a==='skip'){UI.intro=0;render();return}
   if(S.live){const g=S.live;UI.intro=0;
     const pre={pos:g.pos,ytg:g.ytg,s:{...g.s},top:g.log[0]};
-    if(a==='oc'){play(g,v,autoDef(g))}else if(a==='dc'){play(g,autoOff(g),v)}else if(a==='auto'){play(g,autoOff(g),autoDef(g))}else if(a==='drive'){simDrive(g)}else if(a==='fin'){simGame(g)}
+    if(a==='oc'){play(g,v,autoDef(g))}else if(a==='dc'){play(g,autoOff(g),v)}else if(a==='auto'){play(g,autoOff(g),autoDef(g))}else if(a==='drive'||a==='fin'){g.ns=1;try{a==='drive'?simDrive(g):simGame(g)}finally{delete g.ns}} // g.ns: no 3D emits for snaps nobody sees
     else if(a==='done'){finishUser(g);UI.tab='home';UI.prevX=null;UI.anim=1;save();render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
     if(['oc','dc','auto','drive'].includes(a))playFlash(g,pre);else{UI.flash=null;UI.gain=null;UI.tickN=1}
     save();if(a!=='drive'&&a!=='fin'&&g3Snap(g,pre,a))return; // the 3D field plays the snap out, then renders
@@ -3400,6 +3404,104 @@ const AWCSS=`.aw-ov{position:absolute;inset:0;z-index:45;display:flex;flex-direc
 @keyframes awPop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.aw-ov,.aw-row,.aw-call,.aw-sd.nw,.aw-you,.aw-cheer{animation:none}}`;
 if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=AWCSS;document.head.appendChild(st)}
+/* ---------- sim ahead with smart stops (backlog #2) ----------
+   A "Sim to…" sheet on the hub (button in ctaBar, 90-views.js): next ranked or rivalry game, the first
+   committee ranking, the end of the regular season, or early signing day. It plays weeks in a loop the way the
+   Sim button does (quick-sim your game + finishUser, or completeRound on a bye) and stops early on anything
+   that needs you:
+     ev    a weekly decision with a real cost is waiting (a banged-up starter, rivalry week)
+     flip  one of your commits flipped or decommitted
+     inj   a starter is out 3+ weeks
+     ad    hot-seat news from the athletic director (hot seat warning, or a "losing patience" check-in)
+     visit a recruit you brought in on a visit made his call
+   The weekly shows are folded into one "While you were away" card listing every result.
+   No saved state: UI.sa (sheet open), UI.saRec (the recap), UI.saMute (test hook: stop kinds to ignore). */
+const SA_COST=['injury','rival'];
+const saWk=()=>S.ph==='reg'?wkLab(S.wk):roundName();
+const saBig=gm=>!!gm&&(!!gm.rv||(S.rk[oth(gm,S.u)]||99)<=25);
+function saNextBig(){if(S.ph!=='reg')return null;for(let w=S.wk+1;w<S.sch.length;w++){const gm=(S.sch[w]||[]).find(hasU);if(saBig(gm))return{w,gm}}return null}
+// What the sheet offers right now. done() is checked before each week after the first.
+function saTargets(){if(!S||S.live||S.ph==='off')return [];const out=[],u=S.u;
+  if(S.ph==='reg'){const nb=saNextBig();if(nb){const op=oth(nb.gm,u);out.push({k:'big',ic:'rank',t:'Next big game',s:`${wkLab(nb.w)}: ${nb.gm.h===u?'vs':'at'} ${rkTag(op)}${tn(op)}${nb.gm.rv?' · Rivalry':''}`,done:n=>n>0&&saBig(uGame())||S.ph!=='reg'})}
+    if(!crPub()){const w=S.sch.findIndex((_,i)=>wkNo(i)===9);if(w>=S.wk)out.push({k:'cr',ic:'list',t:'First committee ranking',s:`Released after ${wkLab(w)}`,done:()=>crPub()||S.ph!=='reg'})}
+    const left=S.sch.length-S.wk;out.push({k:'reg',ic:'season',t:'End of the regular season',s:`${left} week${left===1?'':'s'} left, then title week`,done:()=>S.ph!=='reg'})}
+  if(S.rw&&!S.rw.esd&&(S.ph==='reg'||S.ph==='ccg'))out.push({k:'sign',ic:'recruit',t:'Early signing day',s:S.ph==='reg'?'Through title week, your commits sign':'After title week, your commits sign',done:()=>!!S.rw.esd||S.ph==='off'});
+  return out}
+// What the week might change that needs the user, captured before it is played.
+function saSnap(){const u=S.u,st=new Map();for(const p of POS)for(const x of starters(p))st.set(x.i,x.inj||0);
+  return{cm:new Set(S.pool.filter(p=>p.cm===u&&!p.en).map(p=>p.i)),st,warn:S.ad?S.ad.warn||0:0,mid:S.ad?S.ad.mid||0:0,vis:typeof visitors==='function'?visitors().map(p=>({p,cm:p.cm,lo:p.lo})):[]}}
+const saMuted=k=>!!(UI.saMute&&UI.saMute.includes(k));
+function saPre(){const ev=S.ev;if(ev&&uGame()&&SA_COST.includes(ev.k)&&!saMuted('ev'))return{k:'ev',t:ev.k==='rival'?'Rivalry week decision':'A decision with a cost',s:ev.tx,go:'home',gl:'Decide on the hub'};return null}
+function saPost(sn){const u=S.u,nm=p=>`${p.p} ${esc(p.f+' '+p.l)}`;
+  const fl=S.pool.filter(p=>sn.cm.has(p.i)&&p.cm!==u);
+  if(fl.length&&!saMuted('flip'))return{k:'flip',t:fl.length>1?fl.length+' commits flipped':'A commit flipped',s:fl.map(p=>`${pnm(p)} ${p.cm!=null?'flipped to '+tn(p.cm):'reopened his recruitment'}.`).join(' '),go:'recruit',gl:'Go win him back'};
+  const inj=S.ros.filter(x=>sn.st.has(x.i)&&(x.inj||0)>=3&&sn.st.get(x.i)<3);
+  if(inj.length&&!saMuted('inj'))return{k:'inj',t:inj.length>1?inj.length+' starters hurt':'Starter hurt',s:inj.map(x=>`${nm(x)} is out ${x.inj} weeks${x.ijn?' ('+esc(String(x.ijn).toLowerCase())+')':''}.`).join(' '),go:'team',gl:'Check the depth chart'};
+  if(S.ad&&!saMuted('ad')){if(S.ad.warn&&!sn.warn)return{k:'ad',t:'Hot seat',s:`Athletic director ${esc(adName(u))} is unhappy with the direction at ${tn(u)}.`,go:'legacy',gl:'See your AD goals'};
+    if(S.ad.mid&&!sn.mid&&S.coach.sec<35)return{k:'ad',t:'The AD is losing patience',s:`Midseason check-in: ${esc(adName(u))} wants results.`,go:'legacy',gl:'See your AD goals'}}
+  const vd=sn.vis.filter(v=>v.p.cm!==v.cm||(v.p.lo&&!v.lo));
+  if(vd.length&&!saMuted('visit'))return{k:'visit',t:'Visit decision',s:vd.map(v=>`${pnm(v.p)} ${v.p.cm===u?'committed to you':v.p.cm!=null?'committed to '+tn(v.p.cm):'cut you from his list'} after his visit.`).join(' '),go:'recruit',gl:'Open recruiting'};
+  return null}
+// One week, exactly as the hub's Sim / Sim week buttons play it.
+function saWeek(){const lab=saWk(),gm=uGame();
+  if(gm){const home=gm.h===S.u,g=newGame(gm.h,gm.a,true);simGame(g);finishUser(g);const r=S.lastRes||{};return{lab,op:r.op,home,us:r.us,them:r.them,won:r.won,ot:r.ot?1:0,rk:r.rk||99}}
+  completeRound();return{lab,bye:1}}
+function saRun(k){const tg=saTargets().find(x=>x.k===k);UI.sa=0;if(!tg)return null;const u=S.u,rc0=recs()[u],rec={k,t:tg.t,res:[],stop:null,r0:rc0.w+'-'+rc0.l,rk0:S.rk[u]||99,top:S.news[0]};let n=0;
+  while(n<40){if(S.ph==='off'){rec.end=1;break}
+    if(tg.done(n)&&n>0)break;
+    if(n>0){const s=saPre();if(s){rec.stop=s;break}}
+    const sn=saSnap();rec.res.push(saWeek());n++;
+    const s=saPost(sn);if(s){rec.stop=s;break}}
+  const rc1=recs()[u]||rc0;rec.r1=rc1.w+'-'+rc1.l;rec.rk1=S.rk[u]||99;rec.news=[];for(const x of S.news){if(x===rec.top)break;rec.news.push(x)}delete rec.top;
+  rec.reached=!rec.stop;UI.show=null;UI.saRec=rec;UI.tab='home';UI.anim=1;save();render();return rec}
+/* ----- views ----- */
+function saBtn(){return saTargets().length?`<button class="btn gh sa-b" data-a="sa" aria-label="Sim ahead">${ico('ff',18)}<span>Sim to</span></button>`:''}
+function saSheet(){const ts=saTargets();
+  return `<div class="shade" data-a="sax"></div><div class="psheet sa-sh" role="dialog" aria-label="Sim ahead"><div class="grab"></div><div class="lab">Sim ahead</div><div class="sa-h">Sim to…</div>
+  <div class="sa-opts">${ts.map(t=>`<button class="sa-o" data-a="sago" data-v="${t.k}"><span class="sa-i">${ico(t.ic,22)}</span><span class="sa-t"><b>${esc(t.t)}</b><small>${t.s}</small></span>${ico('chev',18)}</button>`).join('')}</div>
+  <p class="sa-note">${ico('eye',16)}<span>Stops early when something needs you: a decision with a cost, a commit flipping, a starter out 3+ weeks, hot-seat news or a visit decision.</span></p>
+  <button class="btn sa-x" data-a="sax">Cancel</button></div>`}
+function saRecView(){const r=UI.saRec,u=S.u,st=r.stop,rk=x=>x<=25?'#'+x:'NR',d=r.rk0-r.rk1;
+  const row=x=>x.bye?`<div class="sa-r bye"><span class="sa-w">${esc(x.lab)}</span><span class="sa-g">Bye week</span></div>`:`<div class="sa-r ${x.won?'W':'L'}"><span class="sa-w">${esc(x.lab)}</span>${badge(x.op,22)}<span class="sa-g">${x.home?'vs':'at'} ${x.rk<=25?'#'+x.rk+' ':''}${tn(x.op)}</span><span class="res ${x.won?'W':'L'}">${x.won?'W':'L'} ${x.us}-${x.them}${x.ot?' OT':''}</span></div>`;
+  return `<div class="shade" data-a="sadone"></div><div class="psheet sa-rec" role="dialog" aria-label="While you were away"><div class="grab"></div><div class="lab">While you were away</div><div class="sa-h">${st?'Stopped early':'Made it'}: ${esc(st?st.t:r.t)}</div>
+  <div class="sa-sum">${badge(u,40)}<div class="sa-sv"><b>${r.r0} → ${r.r1}</b><span>Record</span></div><div class="sa-sv"><b>${rk(r.rk0)} → ${rk(r.rk1)}${d>0?` <i class="dl up">▲${d}</i>`:d<0&&r.rk1<=25?` <i class="dl dn">▼${-d}</i>`:''}</b><span>Ranking</span></div><div class="sa-sv"><b>${r.res.length}</b><span>Week${r.res.length===1?'':'s'}</span></div></div>
+  ${st?`<div class="sa-stop"><div class="lab">${ico('bolt',16)} Needs you</div><b>${esc(st.t)}</b><p>${st.s}</p>${st.go?`<button class="btn" data-a="sajump" data-v="${st.go}">${esc(st.gl||'Take a look')} ${ico('chev',18)}</button>`:''}</div>`:''}
+  <div class="lab sa-l">Results</div><div class="sa-res">${r.res.map(row).join('')||'<div class="mu sm">No games played.</div>'}</div>
+  ${r.news.length?`<div class="lab sa-l">Around the program</div><ul class="sa-news">${r.news.slice(0,10).map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+  <button class="btn pri go sa-done" data-a="sadone">${st?'Got it':'Back to the hub'} ${ico('chev',20)}</button></div>`}
+function saAfterRender(app,tab,off){if(!S||S.live||!app||!app.insertAdjacentHTML||tab!=='home'||off){if(S&&S.live)UI.sa=0;return}
+  try{if(UI.saRec)app.insertAdjacentHTML('beforeend',saRecView());else if(UI.sa)app.insertAdjacentHTML('beforeend',saSheet())}catch(e){UI.saRec=null;UI.sa=0;if(typeof console!=='undefined')console.error(e)}}
+function saAct(a,v){if(!S)return false;
+  if(a==='sa'){UI.sa=UI.sa?0:1;UI.saRec=null;render();return true}
+  if(a==='sax'){UI.sa=0;render();return true}
+  if(a==='sago'){saRun(v);return true}
+  if(a==='sadone'){UI.saRec=null;UI.anim=1;render();return true}
+  if(a==='sajump'){UI.saRec=null;UI.sa=0;act('tab',['home','recruit','team','legacy','season'].includes(v)?v:'home');return true}
+  return false}
+const SACSS=`.cta .btn.sa-b{flex-direction:column;gap:2px;padding:0 9px;font-size:11px;letter-spacing:.08em;min-width:50px}
+.sa-h{margin:6px 0 12px;font:800 28px/1 var(--d);text-transform:uppercase}
+.sa-opts{display:grid;gap:8px}
+.sa-o{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 12px;border-radius:14px;text-align:left;background:linear-gradient(180deg,var(--pn2),var(--pn));border:1px solid var(--ln2);color:var(--ink)}
+.sa-o:active{transform:scale(.98)}.sa-o>svg{flex:none;color:var(--mu)}
+.sa-i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:color-mix(in srgb,var(--tc) 30%,var(--pn3));color:var(--tc2)}
+.sa-t{flex:1;min-width:0}.sa-t b{display:block;font:800 19px/1.05 var(--d);text-transform:uppercase;letter-spacing:.02em}.sa-t small{display:block;margin-top:3px;font-size:13.5px;color:var(--mu)}
+.sa-note{display:flex;gap:8px;align-items:flex-start;margin:12px 2px;font-size:13px;line-height:1.35;color:var(--mu)}.sa-note svg{flex:none;margin-top:1px}
+.sa-x{width:100%}
+.sa-sum{display:flex;align-items:center;gap:14px;padding:12px;border-radius:14px;background:linear-gradient(130deg,color-mix(in srgb,var(--tc) 40%,var(--pn3)),var(--pn) 75%);border:1px solid var(--ln2)}
+.sa-sv{flex:1;min-width:0}.sa-sv b{display:block;font:800 19px/1 var(--d);white-space:nowrap}.sa-sv span{display:block;margin-top:4px;font:700 11px/1 var(--d);text-transform:uppercase;letter-spacing:.1em;color:var(--mu)}
+.sa-sv .dl{font-style:normal;font-size:13px}.sa-sv .dl.up{color:var(--win)}.sa-sv .dl.dn{color:var(--loss)}
+.sa-stop{margin-top:10px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 18%,var(--pn2)),var(--pn));border:1px solid color-mix(in srgb,var(--gold) 50%,var(--ln))}
+.sa-stop .lab{display:flex;align-items:center;gap:6px;color:var(--gold)}.sa-stop>b{display:block;margin-top:6px;font:800 21px/1.05 var(--d);text-transform:uppercase}
+.sa-stop p{margin:6px 0 10px;font-size:14.5px;line-height:1.35}.sa-stop .btn{width:100%}
+.sa-l{margin:14px 2px 6px}
+.sa-res{display:grid;gap:4px}
+.sa-r{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-radius:11px;background:var(--pn);border:1px solid var(--ln)}
+.sa-r.bye{color:var(--mu)}.sa-w{flex:none;width:62px;font:700 12px/1 var(--d);text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.sa-g{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sa-r .res{flex:none}
+.sa-news{margin:0;padding:0 2px 0 18px;display:grid;gap:6px;font-size:14px;line-height:1.35;color:var(--ink)}.sa-news li::marker{color:var(--mu2)}
+.sa-done{width:100%;margin-top:14px}`;
+if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=SACSS;document.head.appendChild(st)}
 /* ---------- feel (round 2): composure, blowout management, one swipeable weekly recap ----------
    Engine hooks (called from 94-gameday.js / 30-engine.js / 90-views.js):
      flGT(g,id)        0..1 how far team id has called off the dogs (leading big, second string in)
@@ -3516,7 +3618,7 @@ function flHubRecruit(){const full=recruitHubCard();try{flGradeWeek()}catch(e){}
 
 /* ===== 4. settings ===== */
 function flSetOpts(){const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;
-  return `<h2>Game day</h2><div class="card fl-set"><div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly recap','No results show after each week')}</div>${g3OptRow()}</div>`}
+  return `<h2>Game day</h2><div class="card fl-set"><div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly recap','No results show after each week')}${tg('moments','Big Moments only','Sim to the big moments, call those yourself')}</div>${g3OptRow()}</div>`}
 
 /* ===== actions, swipe ===== */
 function flAct(a,v){const sh=UI.show;
@@ -3540,6 +3642,63 @@ if(typeof document!=='undefined'&&document.addEventListener){
 onUpgrade(S=>{const F=S.fl||(S.fl={});F.xp0??=(S.coach&&S.coach.xp)||0;
   if(!F.gw){let v=null;try{v=gradeSnap(S.u)}catch(e){}F.gw={wk:S.wkey||0,sid:S.u,v,d:[]}}
   if(S.live&&S.live.bx&&S.live.s&&!S.live.cmp){const g=S.live;g.cmp={[g.h]:0,[g.a]:0}}});
+/* ---------- big moments + sim to quarter / half (backlog #1) ----------
+   S.opt.moments 1 = "Big Moments only": the game sims snaps on its own (the same auto callers simDrive uses)
+   until one of these holds, then hands you the play call with a banner:
+     4th quarter within 8 · the opponent in your red zone · your red-zone trip · the two-minute warning of
+     either half · overtime.
+   While a moment holds you call every snap. When it is over the play cards give way to one button that sims
+   to the next moment. Sim to end of quarter / Sim to half sit in the tools row next to Sim drive.
+   Snaps simmed here set g.ns, so play() emits nothing: the 3D layer only ever gets the snaps you are shown.
+   UI only state: UI.mm {n,du,dop,g} what the last auto-sim covered. Saved state: S.opt.moments. */
+onUpgrade(S=>{S.opt??={};S.opt.moments??=0});
+const mmOn=()=>!!(S&&S.opt&&S.opt.moments);
+// The trigger that holds right now, or null. Order = banner priority.
+function mmTrig(g){if(!g||g.over||!hasU(g))return null;const u=S.u,op=oth(g,u),d=g.s[u]-g.s[op],sc=d>0?'up '+d:d<0?'down '+(-d):'tied',ab=esc(T(op).ab);
+  if(g.ot)return{k:'ot',t:'Overtime',s:(g.pos===u?'Your ball at the 25':ab+' ball at the 25')+' · '+sc};
+  if(g.q===4&&Math.abs(d)<=8)return{k:'q4',t:'4th quarter, '+sc,s:clock(g.t)+' to play'};
+  if((g.q===2||g.q===4)&&g.t<=120)return{k:'2m',t:'Two-minute warning',s:(g.q===2?'End of the half':'End of the game')+' · '+sc};
+  if(g.ytg<=20&&g.pos===u)return{k:'rz',t:'Red zone trip',s:'Ball at the '+ab+' '+g.ytg+' · '+sc};
+  if(g.ytg<=20)return{k:'rd',t:'They are in your red zone',s:ab+' ball at your '+g.ytg+' · '+sc};
+  return null}
+// Sim snaps until stop(g) or the final whistle. Auto callers, huddle tempo, no 'play' emits.
+function mmSim(g,stop){const u=S.u,op=oth(g,u),s0={...g.s},q0=g.q,top=g.log[0];let n=0;g.ns=1;
+  try{while(!g.over&&n<700&&!stop(g)){play(g,autoOff(g),autoDef(g),{tempo:0});n++}if(!g.over&&n>=700)simGame(g)}finally{delete g.ns}
+  let k=0;for(const l of g.log){if(l===top)break;k++}
+  UI.flash=null;UI.gain=null;UI.pop=null;UI.tickN=Math.max(1,Math.min(3,k));UI.drv=null;UI.drN=g.drN||0;UI.prevX=null;
+  UI.half=q0<=2&&g.q>=3&&!g.over&&!g.ot?1:0;
+  return{n,du:g.s[u]-s0[u],dop:g.s[op]-s0[op]}}
+function mmAuto(g){const r=mmSim(g,x=>!!mmTrig(x));UI.mm={...r,g};return r}
+function mmAct(a,v){
+  if(a==='gdopt'&&v==='moments'){S.opt??={};S.opt.moments=S.opt.moments?0:1;save();render();toast(S.opt.moments?'Big Moments on: the game sims to the moments that matter':'Big Moments off: you call every snap');return true}
+  if(a==='play'&&mmOn()&&!S.live&&!UI.mmIn){UI.mmIn=1;try{act('play')}finally{UI.mmIn=0}const g=S.live;if(g&&!g.over){mmAuto(g);save();render()}return true}
+  if(!S.live)return false;const g=S.live;
+  if(a==='mmgo'){if(g.over)return true;UI.intro=0;mmAuto(g);save();render();return true}
+  if(a==='mmq'){if(g.over||g.ot)return true;UI.intro=0;UI.mm=null;const q=g.q;mmSim(g,x=>x.q!==q||x.ot>0);save();render();return true}
+  if(a==='mmh'){if(g.over||g.ot||g.q>2)return true;UI.intro=0;UI.mm=null;mmSim(g,x=>x.q>=3||x.ot>0);save();render();return true}
+  if(a==='gdhalf'&&mmOn()&&!g.over&&!mmTrig(g)){UI.half=0;UI.drv=null;mmAuto(g);save();render();return true} // second half: straight on to the next moment
+  if(['oc','dc','auto','drive','fin'].includes(a))UI.mm=null;
+  return false}
+/* ----- view helpers (called from gdGameView in 94-gameday-ui.js) ----- */
+function mmBanner(g){if(!mmOn())return '';const t=mmTrig(g);if(!t)return '';const m=UI.mm&&UI.mm.g===g&&UI.mm.n?UI.mm:null,u=S.u,op=oth(g,u);
+  return `<div class="mm-ban k-${t.k}" role="status"><span class="mm-ic">${ico('bolt',18)}</span><div class="mm-tx"><b>Big moment: ${esc(t.t)}</b><span>${esc(t.s)}${m?` · simmed ${m.n} play${m.n===1?'':'s'}${m.du||m.dop?` (${esc(T(u).ab)} +${m.du}, ${esc(T(op).ab)} +${m.dop})`:''}`:''}</span></div></div>`}
+// Big Moments on and nothing big right now: one button instead of the play cards.
+function mmGate(g){if(!mmOn()||g.over||mmTrig(g))return '';
+  return `<div class="mm-card"><div class="lab">${ico('bolt',14)} Big Moments</div><b>Moment over</b><span>Next stop: the 4th quarter within 8, a red-zone trip either way, the two-minute warning or overtime.</span><button class="btn pri go" data-a="mmgo">${ico('ff',20)}Next big moment</button></div>`}
+function mmTools(g){const q=!g.ot&&g.q!==2,h=!g.ot&&g.q<=2,n=(q?1:0)+(h?1:0);
+  return `<div class="tools ${n===2?'t5':n===1?'t4':''}"><button class="btn" data-a="auto">${ico('head',18)}Coach's pick</button><button class="btn" data-a="drive">${ico('ff',18)}Sim drive</button><button class="btn" data-a="fin">${ico('end',18)}Sim to end</button>${q?`<button class="btn" data-a="mmq">${ico('ff',18)}Sim to end of Q${g.q}</button>`:''}${h?`<button class="btn" data-a="mmh">${ico('ff',18)}Sim to half</button>`:''}</div>`}
+const MMCSS=`.tools.t5,.tools.t4{grid-template-columns:repeat(6,minmax(0,1fr))}.tools.t5 .btn,.tools.t4 .btn{grid-column:span 2}.tools.t5 .btn:nth-child(n+4){grid-column:span 3}.tools.t4 .btn:nth-child(4){grid-column:span 6}
+.tools.t5 .btn:nth-child(n+4),.tools.t4 .btn:nth-child(4){flex-direction:row;min-height:46px;gap:6px}
+.mm-ban{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 22%,var(--pn2)),var(--pn));border:1px solid color-mix(in srgb,var(--gold) 55%,var(--ln));animation:mmIn .35s var(--ease) both}
+.mm-ban .mm-ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--gold);color:#1a1300}
+.mm-ban .mm-tx{min-width:0}.mm-ban b{display:block;font:800 18px/1.05 var(--d);text-transform:uppercase;letter-spacing:.02em;color:var(--gold)}
+.mm-ban span{display:block;margin-top:3px;font-size:13px;color:var(--mu)}
+.mm-card{display:grid;gap:6px;padding:14px;border-radius:var(--r);background:linear-gradient(180deg,var(--pn2),var(--pn));border:1px solid var(--ln2)}
+.mm-card .lab{display:flex;align-items:center;gap:6px;color:var(--gold)}.mm-card b{font:800 24px/1 var(--d);text-transform:uppercase}
+.mm-card span{font-size:14px;color:var(--mu);line-height:1.3}.mm-card .btn{margin-top:6px;min-height:52px}
+@keyframes mmIn{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.mm-ban{animation:none}}`;
+if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=MMCSS;document.head.appendChild(st)}
 /* ---------- 3D game day: core (98-g3-*.js) ----------
    A real-time WebGL stadium, field, crowd and 22 procedural players that sits where the flat 2D field was.
    Three.js is fetched from a CDN the first time a game is opened; if the script or WebGL is missing the
@@ -4432,7 +4591,7 @@ if(typeof document!=='undefined'){
   const start=d=>{S=(d&&okSave(d.S))?upgradeSave(d.S):loadLocal();if(S&&S.live)UI.prevX=null;render();cloudInit()};
   try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
   if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
-}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive}}
+}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive,mmTrig,mmSim,mmAuto,saTargets,saRun,saBtn}}
 }
 </script>
 </body>
