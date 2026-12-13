@@ -47,7 +47,9 @@ const fitMul=g=>cl((g-40)/30,.35,2);
 const starGap=p=>cl(1-.35*Math.max(0,p.st-teamPrestige(S.u)-.5),.3,1);
 // Difficulty: your pull per hour shrinks and rival schools push harder as the setting rises.
 const RDIFF=[{u:1.1,c:.92},{u:1,c:1},{u:.94,c:1.05},{u:.88,c:1.1}];const rdiff=()=>RDIFF[typeof setting==='function'?setting('diff'):1]||RDIFF[1];
-function rMult(p){return rdiff().u*(.85+S.coach.rep/200)*p.fit*starGap(p)*fitMul(fitOf(S.u,p))*(dbOK(p)?1:.35)*(1+(p.nil||0)*.08)*(1+cbon('recruitPitch'))}
+// Thin roster, real playing time: a program well short of bodies pitches early snaps harder (keeps a Legend rebuild recoverable).
+function thinK(){const back=S.ros.length-(offMode()?walkOns():leaving());return 1+cl((46-back)/10,0,1)*.45}
+function rMult(p){return thinK()*rdiff().u*(.85+S.coach.rep/200)*p.fit*starGap(p)*fitMul(fitOf(S.u,p))*(dbOK(p)?1:.35)*(1+(p.nil||0)*.08)*(1+cbon('recruitPitch'))}
 // A recruit sees less playing time when you already hold commits at his position.
 (gradeMods.pt||(gradeMods.pt=[])).push((id,c)=>{if(id!==S.u||!c||!c.ci||!S.pool)return 0;let n=0;for(const q of S.pool)if(q.cm===S.u&&!q.en&&q.p===c.p&&q.i!==c.i&&q.o>=c.o-3)n++;return -10*n});
 // v1 helpers kept for other files: 1-5 school grade for a topic, and its letter.
@@ -65,7 +67,7 @@ const dvOf=dt=>dt>=2?2:dt===1?1:R()<.2?0:1;
 function mkProspect(st,pos,rg,tp){const base=tp?[0,58,63,68,74,80][st]:[0,46,53,59,66,73][st],x=R(),gb=tp?0:x<.12?-1:x<.84?0:1,o=Math.round(base+rf(0,7)+gb*rf(4,7));
   const dx=R()-(st>=4?.08:0),dt=dx<.5?0:dx<.81?1:dx<.95?2:3,ci={};for(const c of pickCands(st,rg,6))ci[c.id]=rf(0,tp?10:18);
   const hw=HTWT[pos],p={i:++S.pid,f:pick(FN),l:pick(LN),p:pos,st,o,est:tp?o:base+3+ri(-2,2),pt:cl(o+(tp?ri(1,8):ri(8,24)),o,99),gb,dt,dv:dvOf(dt),mo:pickMo(st),rg,fit:+rf(.8,1.25).toFixed(2),pc:+(tp?rf(1.5,2.4):rf(.7,1.6)*(st<3?.8:1)).toFixed(2),
-    ar:ri(0,PARCH[pos].length-1),ht:hw[0]+ri(-2,2),wt:hw[1]+ri(-12,14),hn:ri(0,TOWNS.length-1),ui:0,ci,b:0,fav:0,of:0,v:0,vs:0,vw:0,sc:tp?2:0,pw:-1,cm:null,sg:0,sn:0,sd:0,en:0,lo:0,ac:0,sl:0,sw:0,hw:0,cw:0,mv:0,lg:0,nil:0};
+    ar:ri(0,PARCH[pos].length-1),ht:hw[0]+ri(-2,2),wt:hw[1]+ri(-12,14),hn:ri(0,TOWNS.length-1),ui:0,ci,b:0,fav:0,of:0,v:0,vs:0,vw:0,sc:tp?2:0,pw:-1,cm:null,sg:0,sn:0,sd:0,en:0,lo:0,ac:0,sl:0,sw:0,hw:0,cw:0,mv:0,lg:0,nil:0,wv:0};
   p.db=pickDb(p);if(tp){p.tp=1;p.y=ri(2,4)}return p}
 function genPool(){const W=S.rw;if(W&&W.os&&!W.os.done)nationalSigningDay();
   S.pool=[];const ps=[];for(const p of POS)for(let i=0;i<PW[p];i++)ps.push(p);const n=Math.round(S.T.length*4.2);
@@ -159,24 +161,27 @@ function stageStep(p,cnt){const u=S.u,W=S.rw,t=th(p);let a=ranks(p);if(!a.length
         if(w.id===u){rsum('c',p,`${pnm(p)} gave you his verbal commitment.`);news(`${'★'.repeat(p.st)} ${p.p} ${esc(p.f+' '+p.l)} commits to ${tn(u)}!`)}
         else if(p.b)rsum('x',p,`${pnm(p)} committed to ${tn(w.id)}.${inU()?' You can still flip him.':''}`)}}
   }else{const hv=p.cm===u?p.ui:(p.ci[p.cm]||0),ch=a.find(x=>x.id!==p.cm);
-    if(ch&&ch.v>hv+.07*t&&(ch.id!==u||room())){const from=p.cm;p.cm=ch.id;p.cw=W.w;cnt[from]--;cnt[ch.id]=(cnt[ch.id]||0)+1;
+    // warning signs: a rival within reach of his commitment; shown once per stretch on your board and in the summary
+    if(ch&&ch.v>hv-.04*t&&ch.v<=hv+.07*t){if(!p.wv){p.wv=W.w;if(p.cm===u)rsum('w',p,`Warning: ${pnm(p)} is wavering. ${tn(ch.id)} keep calling.`);else if(ch.id===u)rsum('w',p,`${pnm(p)} is wavering on ${tn(p.cm)}. Push now to flip him.`);else if(p.b)rsum('w',p,`${pnm(p)} is wavering on ${tn(p.cm)}; ${tn(ch.id)} are closing in.`);if(p.st>=4&&p.cm!==u&&ch.id!==u&&R()<.35)news(`Buzz: ${'★'.repeat(p.st)} ${p.p} ${esc(p.f+' '+p.l)} is wavering on his commitment to ${tn(p.cm)}.`)}}else if(ch&&ch.v<hv-.08*t)p.wv=0;
+    if(ch&&ch.v>hv+.06*t&&(ch.id!==u||room())){const from=p.cm;p.cm=ch.id;p.cw=W.w;cnt[from]--;cnt[ch.id]=(cnt[ch.id]||0)+1;
       if(ch.id===u){rsum('c',p,`Flipped! ${pnm(p)} left ${tn(from)} for you.`);news(`${p.p} ${esc(p.f+' '+p.l)} flips from ${tn(from)} to ${tn(u)}!`)}
       else if(from===u){rsum('x',p,`${pnm(p)} flipped to ${tn(ch.id)}. Win him back before he signs.`);news(`${p.p} ${esc(p.f+' '+p.l)} flips from ${tn(u)} to ${tn(ch.id)}.`)}
-      else if(p.b)rsum('x',p,`${pnm(p)} flipped from ${tn(from)} to ${tn(ch.id)}.`)}
+      else{if(p.b)rsum('x',p,`${pnm(p)} flipped from ${tn(from)} to ${tn(ch.id)}.`);if(p.st>=4)news(`Flip! ${'★'.repeat(p.st)} ${p.p} ${esc(p.f+' '+p.l)} leaves ${tn(from)} for ${tn(ch.id)}.`)}
+      p.wv=0;W.fl=(W.fl||0)+1}
     else if(p.cm===u&&p.db&&gN(u,p.db.k,p)<p.db.m-3){p.cm=null;p.sg=2;p.ui*=.7;cnt[u]--;rsum('x',p,`${pnm(p)} decommitted: your ${GN[p.db.k].toLowerCase()} grade fell below his dealbreaker.`);news(`${p.p} ${esc(p.f+' '+p.l)} reopens his recruitment.`)}
-    else if(W.w-p.cw>=3){p.sn=1;p.sg=4;const pc0=planCost(p);dropPlan(p);if(p.cm===u)rsum('h',p,`${pnm(p)} is a hard commit. He is locked in${pc0?' and his hours are freed up':''}.`);else if(p.b){rsum('x',p,`${pnm(p)} is locked in with ${tn(p.cm)}.`);p.b=0;p.fav=0}}}
+    else if(W.w-p.cw>=(p.st>=4?5:4)){p.sn=1;p.sg=4;const pc0=planCost(p);dropPlan(p);if(p.cm===u)rsum('h',p,`${pnm(p)} is a hard commit. He is locked in${pc0?' and his hours are freed up':''}.`);else if(p.b){rsum('x',p,`${pnm(p)} is locked in with ${tn(p.cm)}.`);p.b=0;p.fav=0}}}
 }
 function recruitWeek(){const W=S.rw,u=S.u,off=S.ph==='off';if(off&&!isOffRec())return;
   if(W.auto)autoRecruit();
   resolveVisits(null);
-  const pm=off?1.7:1,cnt={};for(const p of S.pool)if(p.cm!=null)cnt[p.cm]=(cnt[p.cm]||0)+1;
+  const pm=off?1.7:1,cnt={},rivK=typeof sld==='function'?sld('rrv'):1;for(const p of S.pool)if(p.cm!=null)cnt[p.cm]=(cnt[p.cm]||0)+1;
   for(const p of S.pool){if(p.sn)continue;const t=th(p),r0=p.b?myRank(p):0,g0=p.ui-rival(p).v;
     if(p.b&&!p.lo&&planCost(p)){const m=rMult(p);let g=0;
       if(p.ac)g+=RACT[p.ac].g*m*rf(.9,1.1);
       if(p.sl){const hit=p.mo.includes(p.sl.k),gf=.4+(gN(u,p.sl.k,p)-40)/50;g+=(p.sl.t==='hard'?(hit?14:-4):(hit?7:2))*gf*m}
       if(p.sw&&R()*100<swayOdds(p)){const ix=weakMo(p),old=p.mo[ix];p.mo[ix]=p.sw.k;p.sw=0;rsum('s',p,`Sway worked: ${pnm(p)} now cares about ${GN[p.mo[ix]].toLowerCase()} instead of ${GN[old].toLowerCase()}.`)}
       p.ui=Math.max(0,p.ui+g);p.lg=Math.round(g/t*100)}else p.lg=0;
-    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*rdiff().c*(1+.22*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
+    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*rdiff().c*rivK*(1+.22*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null?(p.cm!==+id?.85:.9):1)*((cnt[id]||0)>=24?.4:1)}
     stageStep(p,cnt);
     if(p.b){const r1=myRank(p),d=p.ui-rival(p).v-g0;p.mv=r0&&r1&&r1!==r0?(r1<r0?1:-1):d>.03*t?1:d<-.03*t?-1:0}
     p.hw=0}
@@ -189,7 +194,12 @@ function startWeek(off){let h=off?hrsWk(true):hrsBase();const act=S.pool.filter(
 function earlySigning(){const W=S.rw,u=S.u;let n=0,all=0;for(const p of S.pool)if(p.sn&&!p.sd&&p.cm!=null){p.sd=1;all++;if(p.cm===u)n++}W.esd=1;W.esdN=n;
   rsum('e',null,`Early signing day: ${n} of your commits signed. ${all} signed across the country.`);news(`Early signing day: ${n?n+' recruit'+(n>1?'s':'')+' signed with '+tn(u):tn(u)+' signed nobody early'}.`)}
 function addSignee(p){const np=newPlayer(p.p,p.o,p.tp?p.y:1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;np.dt=p.dt;np.rid=p.i;if(p.tp)np.tr=1;if(typeof ensureP==='function')ensureP(np);
-  let ix=S.ros.findIndex(x=>x.wo&&x.p===p.p);if(ix<0&&S.ros.length>=ROSTER_MAX)ix=S.ros.findIndex(x=>x.wo&&S.ros.filter(y=>y.p===x.p).length>NEED[x.p]);if(ix>=0)S.ros.splice(ix,1);S.ros.push(np);p.en=1}
+  let ix=S.ros.findIndex(x=>x.wo&&x.p===p.p);if(ix<0&&S.ros.length>=ROSTER_MAX)ix=S.ros.findIndex(x=>x.wo&&S.ros.filter(y=>y.p===x.p).length>NEED[x.p]);
+  // still full (no spare walk-on): the weakest walk-on goes, else the weakest non-starter at a position over its target count
+  if(ix<0&&S.ros.length>=ROSTER_MAX){const L=S.ros.map((x,i)=>[x,i]);let c=L.filter(([x])=>x.wo).sort((a,b)=>a[0].o-b[0].o)[0];
+    if(!c){c=L.filter(([x])=>S.ros.filter(y=>y.p===x.p).length>NEED[x.p]).sort((a,b)=>a[0].o-b[0].o)[0];if(c&&S.off&&S.off.deps)S.off.deps.push({n:c[0].f+' '+c[0].l,p:c[0].p,o:c[0].o,why:'Released (64-man roster limit)'})}
+    if(c)ix=c[1]}
+  if(ix>=0)S.ros.splice(ix,1);S.ros.push(np);p.en=1}
 // National signing day: everyone left makes his choice, your late signees and transfers join the roster,
 // and prospects nobody signed walk on.
 function nationalSigningDay(){const W=S.rw,os=W.os,u=S.u;if(!os||os.done)return;resolveVisits(null);const here=os.u0===u;
@@ -245,5 +255,5 @@ onUpgrade(S=>{const W=S.rw||(S.rw={});W.w??=1;W.sum??=[];W.pend??=[];W.esd??=0;W
       p.vw=p.vs?W.w:0;p.vs=0}
     p.mo??=pickMo(p.st);p.db??=pickDb(p);p.dt??=0;p.dv??=dvOf(p.dt);p.gb??=0;p.pc??=+rf(.7,1.6).toFixed(2);p.fit??=1;p.ui??=0;p.ci??={};p.est??=p.o;p.rg??=0;
     p.ar??=ri(0,PARCH[p.p].length-1);p.ht??=HTWT[p.p][0]+ri(-2,2);p.wt??=HTWT[p.p][1]+ri(-12,14);p.hn??=ri(0,TOWNS.length-1);
-    p.sg??=0;p.sn??=0;p.sd??=0;p.en??=0;p.lo??=0;p.fav??=0;p.ac??=0;p.sl??=0;p.sw??=0;p.hw??=0;p.vw??=0;p.cw??=W.w;p.mv??=0;p.lg??=0;p.nil??=0;p.sc??=0;p.b??=0;p.of??=0;p.v??=0}
+    p.sg??=0;p.sn??=0;p.sd??=0;p.en??=0;p.lo??=0;p.fav??=0;p.ac??=0;p.sl??=0;p.sw??=0;p.hw??=0;p.vw??=0;p.cw??=W.w;p.mv??=0;p.lg??=0;p.nil??=0;p.wv??=0;p.sc??=0;p.b??=0;p.of??=0;p.v??=0}
   if(!(S.hrs>=0))S.hrs=0});

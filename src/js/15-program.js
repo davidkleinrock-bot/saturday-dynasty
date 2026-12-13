@@ -40,7 +40,16 @@ const ABIL=[
 const DIFF=[{n:'Rookie',h:'Your team plays a bit above its ratings',e:3},{n:'Starter',h:'A fair fight every week',e:0},{n:'All-League',h:'Opponents play up to you',e:-2.5},{n:'Legend',h:'Every Saturday is a war',e:-5}];
 const CLK=[{n:'Full',m:1},{n:'Quick',m:1.5},{n:'Rapid',m:2.5}];
 const PORT=[[0,'Off'],[3,'3'],[6,'6'],[10,'10'],[99,'No cap']],PSPD=[[1,'Normal'],[1.25,'1.25x'],[1.5,'1.5x']];
-const SET0={diff:1,clk:0,fire:1,portal:6,prog:1};
+const SET0={diff:1,clk:0,fire:1,portal:6,prog:1,ups:2,inj:2,rrv:2,grw:2,cpa:2};
+/* Sim sliders (career2): five plain 0-4 sliders on top of the difficulty level; 2 is Normal and changes nothing.
+   sld(k) gives the multiplier for the current setting. Wired in 37-sliders.js (upsets, injuries, CPU play-calling),
+   50-recruiting.js (rivals' interest growth) and 35-roster.js (growth). */
+const SLD=[{k:'ups',n:'Upsets',h:'How often underdogs win around the league',lv:['Rare','Fewer','Normal','More','Wild'],m:[1.45,1.2,1,.82,.65]},
+  {k:'inj',n:'Injuries',h:'How often players get hurt',lv:['Rare','Fewer','Normal','More','Brutal'],m:[.5,.75,1,1.3,1.6]},
+  {k:'rrv',n:'Recruiting rivals',h:'How hard other schools chase your targets',lv:['Soft','Mild','Normal','Pushy','Ruthless'],m:[.82,.91,1,1.09,1.18]},
+  {k:'grw',n:'Player growth',h:'How fast players develop in season and in the offseason',lv:['Slow','Slower','Normal','Faster','Fast'],m:[.8,.9,1,1.1,1.2]},
+  {k:'cpa',n:'CPU aggression',h:'How often CPU coaches go for it on 4th down and take deep shots',lv:['Cautious','Careful','Normal','Bold','Reckless'],m:[-.6,-.3,0,.3,.6]}];
+const sld=k=>{const d=SLD.find(x=>x.k===k);return d?d.m[cl(Math.round(+setting(k)),0,4)]??d.m[2]:1};
 const ADT=[{n:'Patient',h:'Gives a rebuild time',thr:10,loss:1},{n:'Balanced',h:'Wants steady progress',thr:15,loss:1.5},{n:'Impatient',h:'Wants to win now',thr:22,loss:2.1}];
 const SGR=['win','trad','pro','brand','atm','fac','aca','camp','conf','cpres','stab'];
 const setting=k=>((S&&S.set)||SET0)[k]??SET0[k];
@@ -66,6 +75,7 @@ function gameEdge(g,o,d,oc){if(!S||!S.coach||!hasU(g))return 0;const b=coachBonu
   let x=(DIFF[setting('diff')]||DIFF[1]).e+(us?b('gameOff')+(run?b('gameRun'):pass?b('gamePass'):0):b('gameDef')+(run?b('gameDefRun'):pass?b('gameDefPass'):0));
   if(g.rv??(g.rv=(T(g.h).riv===g.a)?1:0))x+=b('rivalry');if(S.ph!=='reg')x+=b('post');
   if(g.q>=4&&Math.abs(g.s[g.h]-g.s[g.a])<=8)x+=b('composure');
+  if(g.ytg<=20)x+=us?b('redZoneOff'):b('redZoneDef'); // coordinator perks (16-staff.js)
   return (us?1:-1)*x/10}
 const clkMul=g=>g.quiet||!S||!hasU(g)?1:(CLK[setting('clk')]||CLK[0]).m;
 /* ----- budget ----- */
@@ -79,9 +89,11 @@ function buyUpgrade(k){const u=BUD[k];if(!u)return false;const l=u.lv();if(l>=u.
 function budgetYear(){const al=schoolBudget(S.u),carry=Math.min(Math.max(0,S.pts||0),Math.round(al*.5));S.pts=carry+al;S.bud={y:S.yr,g:S.yr,al,carry,sp:0,by:{}}}
 /* ----- athletic director ----- */
 const expW=id=>cl(6+(T(id).pr-62)/6,2.5,11.5);
+// Harder difficulty levels lower what the AD expects (wins), so a Legend rebuild is judged fairly.
+const diffExp=()=>[0,0,.5,1.1][setting('diff')]||0;
 function clsRankNow(){if(!S.pool)return S.T.length;return classRank()}   // recruiting's ranking (CPU classes are rounded out to a full class)
 function newAD(mid){const u=S.u,t=T(u),tp=adtOf(u),pr=t.pr,ex=Math.round(expW(u)),N=S.T.length,rv=t.riv!=null&&S.sch.flat().some(g=>g.rv&&hasU(g));
-  const fw=cl(ex-1+(tp===2?1:0),2,10),F=[{k:'win',n:fw}],X=[{k:'win',n:Math.min(12,fw+2)}];
+  const fw=cl(ex-1+(tp===2?1:0)-Math.round(diffExp()),2,10),F=[{k:'win',n:fw}],X=[{k:'win',n:Math.min(12,fw+2)}];
   if(rv)(pr>=76?F:X).push({k:'riv'});
   if(pr>=84){F.push({k:'rk',n:10});X.push({k:'po'},{k:'conf'})}else if(pr>=72){F.push({k:'rk',n:25},{k:'bowl'});X.push({k:'rk',n:10},{k:'conf'})}else{F.push({k:'bowl'});X.push({k:'rk',n:25})}
   const cn=Math.max(3,Math.round(N*(pr>=84?.12:pr>=72?.28:pr>=60?.45:.6)));F.push({k:'cls',n:cn});X.push({k:'cls',n:Math.max(3,Math.round(cn*.4))});
@@ -130,7 +142,7 @@ on('userGameDone',(gm,g,won)=>{const c=S.coach,op=oth(gm,S.u),rk=S.rk[op]||99,my
   else{x=8;d=-((gm.rv?2:0)+(my<=25&&rk>25?1:0)+(A.loss>1?1:0))}
   if(gm.rv&&S.ad)S.ad.rv=won?1:-1;
   c.sec=cl(c.sec+d,0,100);const n=addXP(x,won?'Win vs '+T(op).n:'Loss vs '+T(op).n);if(S.lastRes)S.lastRes.xp=n;
-  if(S.ad&&!S.ad.warn&&hotSeat()){S.ad.warn=1;news(`Hot seat: athletic director ${esc(adName(S.u))} is unhappy with the direction at ${tn(S.u)}.`)}});
+  if(S.ad&&!S.ad.warn&&hotSeat()){S.ad.warn=1;news(`Hot seat: athletic director ${esc(adName(S.u))} is unhappy with the direction at ${tn(S.u)}.`);emit('hotSeat',{id:S.u,user:1,sec:c.sec,n:c.n})}});
 on('roundDone',()=>{const ad=S.ad;if(!ad)return;
   if(typeof commits==='function'){let x=0;for(const p of commits())if(!ad.cm.includes(p.i)){ad.cm.push(p.i);x+=8*(p.st||2)}if(x)addXP(x,'Recruiting commits')}
   if(S.ph==='reg'&&S.wk===6&&!ad.mid&&ad.sid===S.u){ad.mid=1;const gs=adGoals(),ok=gs.filter(x=>x.st>=0).length;news(`Midseason check-in: AD ${esc(adName(S.u))} is ${S.coach.sec>=60?'pleased':S.coach.sec>=35?'watching closely':'losing patience'}. ${ok}/${gs.length} goals on track.`)}});
