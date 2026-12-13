@@ -32,7 +32,7 @@ function newStar(t,p,y){const r=SKILL.includes(p)||p==='OL'?t.off:DEFP.includes(
 function genStars(id){const t=T(id);return STP.map(p=>newStar(t,p))}
 // Credits one game to a CPU school's stars from its box score (py/ry/to) and the turnovers its defence forced.
 function creditStars(id,pts,py,ry,to,fto,opp){const L=S.aw&&S.aw.st[id];if(!L||id===S.u)return;const by={};for(const x of L)(by[x.p]||(by[x.p]=[])).push(x);
-  const add=(x,k,v)=>{if(x&&v)x.s[k]=(x.s[k]||0)+v},g=(p,i)=>(by[p]||[])[i||0];
+  const G=new Map(),add=(x,k,v)=>{if(x&&v){x.s[k]=(x.s[k]||0)+v;let d=G.get(x);if(!d)G.set(x,d={});d[k]=(d[k]||0)+v}},g=(p,i)=>(by[p]||[])[i||0];   // G: each star's line for this game (record book, 56-records.js)
   for(const x of L)add(x,'gp',1);
   const qb=g('QB'),rb=g('RB'),w1=g('WR'),w2=g('WR',1),te=g('TE'),lb=g('LB'),cb=g('CB'),sf=g('S'),d1=g('DL'),d2=g('DL',1);
   const mg=pts-(opp|0),f=mg>=28?.68:mg>=17?.84:1;   // starters sit late in blowouts
@@ -44,7 +44,8 @@ function creditStars(id,pts,py,ry,to,fto,opp){const L=S.aw&&S.aw.st[id];if(!L||i
   for(let i=0;i<td;i++){if(R()>f)continue;if(R()<ps){add(qb,'pt',1);const r=R();add(r<.38?w1:r<.55?w2:r<.67?te:r<.72?rb:null,'ct',1)}else{const r=R();add(r<.62?rb:r<.74?qb:null,'rt',1)}}
   for(let i=0;i<(to|0);i++)if(R()<.6)add(qb,'pi',1);
   for(let i=0;i<(fto|0);i++){const r=R();if(r<.6){const x=R();add(x<.36?cb:x<.6?sf:x<.74?lb:null,'di',1)}else{const x=R();add(x<.3?d1:x<.45?lb:x<.55?d2:null,'ff',1)}}
-  const sk=Math.round(rf(0,3.6)+(T(id).def-72)/14);for(let i=0;i<sk;i++){const x=R();add(x<.32?d1:x<.52?d2:x<.68?lb:x<.72?sf:null,'sk',1)}}
+  const sk=Math.round(rf(0,3.6)+(T(id).def-72)/14);for(let i=0;i<sk;i++){const x=R();add(x<.32?d1:x<.52?d2:x<.68?lb:x<.72?sf:null,'sk',1)}
+  emit('starGame',id,G)}
 // Box score made up from a final score (old games without one, at upgrade time).
 function synthCredit(id,pts,opp,oppPts){const t=T(id),o=T(opp)||t;const tot=Math.max(150,Math.round(210+pts*5+(t.off-o.def)*3+rf(-60,60))),pp=rf(.45,.65);
   creditStars(id,pts,Math.round(tot*pp),Math.round(tot*(1-pp)),R()<.5?ri(0,2):ri(1,3),R()<.5?ri(0,2):ri(1,3),oppPts)}

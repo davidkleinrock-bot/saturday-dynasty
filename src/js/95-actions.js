@@ -25,6 +25,7 @@ function act(a,v){
     if(a==='oc'){play(g,v,autoDef(g))}else if(a==='dc'){play(g,autoOff(g),v)}else if(a==='auto'){play(g,autoOff(g),autoDef(g))}else if(a==='drive'){simDrive(g)}else if(a==='fin'){simGame(g)}
     else if(a==='done'){finishUser(g);UI.tab='home';UI.prevX=null;UI.anim=1;save();render();const m=document.getElementById('main');if(m)m.scrollTop=0;return}
     if(['oc','dc','auto','drive'].includes(a))playFlash(g,pre);else{UI.flash=null;UI.gain=null;UI.tickN=1}
+    emit('flash',g,a); // record and milestone banners take a free wipe (56-records.js)
     save();if(a!=='drive'&&a!=='fin'&&g3Snap(g,pre,a))return; // the 3D field plays the snap out, then renders
     render();return}
   if(a==='rk'){UI.rk=v;render();return}
