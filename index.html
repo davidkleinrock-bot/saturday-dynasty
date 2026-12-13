@@ -1281,7 +1281,7 @@ function teamPrestige(id){const ks=['win','trad','pro','brand','atm','fac','conf
                             Program: budget, security, xp (multipliers)
      budget()               {total,spent,left,yearly} program funds this year (S.pts is the wallet)
      spendBudget(kind,amt)  pay from the wallet; true if paid (kind e.g. 'nil','recruitNil','fac')
-     setting(k)             league setting: diff 0-3, clk 0-2, fire 0/1, portal (max incoming, 99 = no cap), prog
+     setting(k)             league setting: diff 0-3, clk 0-2, fire 0/1, portal (max incoming, 99 = no cap), prog, sliders ups/inj/riv/grow/agg 0-4
      adGoals()              this season's AD goals with live status [{k,f,tx,pr,st}] (st 1 met, -1 missed, 0 open)
    State: S.coach.{ar,rg,xp,lvl,cp,ab,unl,t5,sx,xpl}, S.set, S.bud, S.ad, S.gh, T(id).adt */
 const ARCH={
@@ -1312,7 +1312,7 @@ const ABIL=[
 const DIFF=[{n:'Rookie',h:'Your team plays a bit above its ratings',e:3},{n:'Starter',h:'A fair fight every week',e:0},{n:'All-League',h:'Opponents play up to you',e:-2.5},{n:'Legend',h:'Every Saturday is a war',e:-5}];
 const CLK=[{n:'Full',m:1},{n:'Quick',m:1.5},{n:'Rapid',m:2.5}];
 const PORT=[[0,'Off'],[3,'3'],[6,'6'],[10,'10'],[99,'No cap']],PSPD=[[1,'Normal'],[1.25,'1.25x'],[1.5,'1.5x']];
-const SET0={diff:1,clk:0,fire:1,portal:6,prog:1};
+const SET0={diff:1,clk:0,fire:1,portal:6,prog:1,ups:2,inj:2,riv:2,grow:2,agg:2}; // last five: league sliders 0-4, 2 = Standard (16-sliders.js)
 const ADT=[{n:'Patient',h:'Gives a rebuild time',thr:10,loss:1},{n:'Balanced',h:'Wants steady progress',thr:15,loss:1.5},{n:'Impatient',h:'Wants to win now',thr:22,loss:2.1}];
 const SGR=['win','trad','pro','brand','atm','fac','aca','camp','conf','cpres','stab'];
 const setting=k=>((S&&S.set)||SET0)[k]??SET0[k];
@@ -1445,6 +1445,51 @@ function startDynasty(su,sel,draft){const cu=su.cust||{},hx=x=>/^#[0-9a-f]{6}$/i
   S.ros=genRoster(T(sel));if(S.rw)S.rw.pid0=S.pid;calcUR();upgradeSave(S);rankAll();S.prk={...S.rk};
   S.pts=20;budgetYear();S.ad=newAD();S.gh=[{y:S.yr-1,sid:S.u,v:gradeSnap(S.u)}];S.hrs=hrsWk();newEvent();
   S.news=S.news.filter(n=>!/season kicks off/.test(n));news(`${S.yr} season kicks off. ${tn(S.u)} open the year ranked ${S.rk[S.u]<=25?'#'+S.rk[S.u]:'outside the top 25'}.`)}
+/* ---------- league sliders (v2) ----------
+   Five plain sliders in league settings. Each is a 0-4 step stored in S.set (keys live in SET0 in
+   15-program.js, so the settings upgrade there fills them for old saves); 2 = Standard.
+   At Standard every helper returns a neutral value (x1, +0), so the sim is unchanged.
+     ups   Upsets            how much the ratings gap between two teams counts (play() in 30-engine.js)
+     inj   Injuries          chance of practice and game injuries (35-roster.js)
+     riv   Recruiting rivals how fast other schools build interest with prospects (50-recruiting.js)
+     grow  Player growth     practice, game and offseason development (growthMult in 35-roster.js)
+     agg   CPU aggression    other teams' fourth-down tries and deep shots (autoOff / goCall in 30-engine.js)
+   Helpers: slMul(k), slEdge(o,d), slAgg(g), slCard(). SLD.off=1 bypasses every slider (tests). */
+const SLN=['Low','Reduced','Standard','Raised','High'];
+const SLD={off:0,keys:['ups','inj','riv','grow','agg'],
+  ups:{n:'Upsets',m:[1.6,1.28,1,.78,.58],h:['Favourites almost always hold serve','Favourites win a little more often','Upsets happen at the normal rate','Underdogs bite a little more often','Any given Saturday, anyone can lose']},
+  inj:{n:'Injuries',m:[.4,.7,1,1.4,1.9],h:['Players rarely get hurt','Fewer injuries than normal','A normal season of knocks','More injuries than normal','Depth gets tested every week']},
+  riv:{n:'Recruiting rivals',m:[.8,.9,1,1.1,1.22],h:['Other schools recruit slowly','Other schools ease off a little','Other schools recruit at full pace','Other schools push harder','Every prospect is a street fight']},
+  grow:{n:'Player growth',m:[.7,.85,1,1.15,1.3],h:['Players improve slowly','Players improve a little slower','Players improve at the normal pace','Players improve a little faster','Players improve quickly']},
+  agg:{n:'CPU aggression',m:[.55,.8,1,1.3,1.7],d:[-1,0,0,1,2],f:[-15,-6,0,8,15],h:['Other coaches punt and play it safe','Other coaches are a little cautious','Other coaches call it by the book','Other coaches gamble a little more','Other coaches go for it and throw deep']}};
+const slLv=k=>{if(SLD.off)return 2;const v=+setting(k);return v>=0&&v<=4&&v===Math.round(v)?v:2};
+const slMul=k=>SLD[k].m[slLv(k)];
+// Upsets: scales the gap between the two teams' overall ratings. Both offences get the same shift with
+// opposite signs, so league scoring stays level while the better team's edge grows or shrinks.
+function slEdge(o,d){const k=slMul('ups');if(k===1)return 0;const a=T(o),b=T(d);return (a.off+a.def-b.off-b.def)/20*(k-1)}
+const SL_AGG0={d:0,f:0,deep:1};
+function slAgg(g){const l=slLv('agg');if(l===2||!S||g.pos===S.u)return SL_AGG0;const A=SLD.agg;return {d:A.d[l],f:A.f[l],deep:A.m[l]}}
+onUpgrade(S=>{S.set??={};for(const k of SLD.keys){const v=+S.set[k];if(!(v>=0&&v<=4&&v===Math.round(v)))S.set[k]=2}});
+function slCard(){
+  return `<h2>Sliders</h2><div class="card sl-card">${SLD.keys.map(k=>{const D=SLD[k],v=slLv(k);
+    return `<label class="sl-row"><span class="sl-top"><b>${D.n}</b><em class="${v===2?'':'on'}" data-slv="${k}">${SLN[v]}</em></span><input class="sl-in" type="range" min="0" max="4" step="1" value="${v}" data-sl="${k}" aria-label="${D.n}" aria-valuetext="${SLN[v]}" style="--p:${v*25}%"><small data-slh="${k}">${D.h[v]}</small></label>`}).join('')}
+  <p class="mu sm" style="margin:10px 0 0">Standard is how the game is tuned. Sliders shape the whole league from the next snap on.</p></div>`}
+const SLCSS=`.sl-card{padding-top:4px;padding-bottom:12px}.sl-row{display:block;padding:10px 0 8px;border-top:1px solid var(--ln)}.sl-row:first-child{border-top:0}
+.sl-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.sl-top b{font:800 16px/1 var(--d);text-transform:uppercase;letter-spacing:.03em}
+.sl-top em{font:800 14px/1 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}.sl-top em.on{color:var(--gold)}
+.sl-row small{display:block;font-size:12.5px;color:var(--mu)}
+.sl-in{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:transparent;touch-action:pan-y;cursor:pointer}
+.sl-in::-webkit-slider-runnable-track{height:8px;border-radius:4px;border:1px solid var(--ln2);background:linear-gradient(90deg,var(--mu) var(--p),var(--pn3) var(--p))}
+.sl-in::-moz-range-track{height:8px;border-radius:4px;border:1px solid var(--ln2);background:linear-gradient(90deg,var(--mu) var(--p),var(--pn3) var(--p))}
+.sl-in::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;border:3px solid var(--mu2);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.sl-in::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--mu2);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.sl-in:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}`;
+if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=SLCSS;document.head.appendChild(st);
+  // dragging updates the label in place; letting go stores the value (the existing 'set' action saves and re-renders)
+  document.addEventListener('input',e=>{const t=e.target,k=t&&t.dataset&&t.dataset.sl;if(!k||!SLD[k])return;const v=cl(+t.value||0,0,4);t.style.setProperty('--p',v*25+'%');
+    const a=document.querySelector(`[data-slv="${k}"]`),h=document.querySelector(`[data-slh="${k}"]`);if(a){a.textContent=SLN[v];a.className=v===2?'':'on'}if(h)h.textContent=SLD[k].h[v]});
+  document.addEventListener('change',e=>{const t=e.target,k=t&&t.dataset&&t.dataset.sl;if(!k||!SLD[k])return;act('set',k+':'+cl(Math.round(+t.value||0),0,4))});
+}else if(typeof globalThis!=='undefined')globalThis.__SL=SLD; // headless tests: the bypass switch and the tables
 /* ---------- dynasty setup & schedule ---------- */
 function newDynasty(coach,uid,cust){
   S={v:1,at:0,yr:2027,pid:0,u:uid,T:TD0.map((d,i)=>schoolTeam(i,i)),
@@ -1544,7 +1589,7 @@ function wrRecv(g,id,oc){const r=roster(g,id),w=oc==='pd'?[40,30,18,8,4]:oc==='p
 function spot(g){return g.ytg>50?T(g.pos).ab+' '+(100-g.ytg):g.ytg===50?'midfield':T(oth(g,g.pos)).ab+' '+g.ytg}
 function play(g,oc,dc,opts){
   if(g.over)return;const o=g.pos,d=oth(g,o),ro=roster(g,o),rd=roster(g,d);let e=(T(o).off-T(d).def)/10+(o===g.h?.15:-.15);
-  const G=gdPre(g,o,d,oc,opts);if(!G)return;e+=G.e; // game day: weather, crowd noise, tempo, matchup lean (94-gameday.js)
+  const G=gdPre(g,o,d,oc,opts);if(!G)return;e+=G.e+slEdge(o,d); // game day: weather, crowd noise, tempo, matchup lean (94-gameday.js)
   if(hasU(g)){const id=S.idn&&S.idn.until>S.wk&&S.ph==='reg'?S.idn.k:null;if(o===S.u){e+=S.mod.off/10;if(id==='run'&&(oc==='ri'||oc==='ro'))e+=.25;if(id==='pass'&&(oc==='ps'||oc==='pd'||oc==='pa'))e+=.25}if(d===S.u){e-=S.mod.def/10;if(id==='def')e-=.2}e+=gameEdge(g,o,d,oc)}
   let tx='',sec=ri(25,36),y=null;
   const late=(g.q===2||g.q===4)&&g.t<=150&&!g.ot;
@@ -1575,12 +1620,12 @@ function play(g,oc,dc,opts){
   if(!g.quiet&&!g.ns)emit('play',g,{o,d,oc,dc,ytg:G.ytg,down:G.down,y,tx}); // what just happened, for the 3D field (98-g3-*.js)
   if(g.over)lg(g,`Final: ${T(g.a).ab} ${g.s[g.a]}, ${T(g.h).ab} ${g.s[g.h]}${g.ot?' (OT)':''}.`);
 }
-function autoOff(g){const o=g.pos,d=oth(g,o),lead=g.s[o]-g.s[d],fgd=g.ytg+17,late=g.q===4&&g.t<360&&!g.ot;
+function autoOff(g){const o=g.pos,d=oth(g,o),lead=g.s[o]-g.s[d],fgd=g.ytg+17,late=g.q===4&&g.t<360&&!g.ot,A=slAgg(g); // CPU aggression slider (16-sliders.js)
   if(g.down===4){if(g.ot){if(lead<0&&lead<-3)return goCall(g);return fgd<=52?'fg':goCall(g)}
     if(late&&lead<0&&(lead<-3||fgd>52))return goCall(g);if(late&&lead<=0&&lead>=-3&&fgd<=52)return 'fg';
-    if(g.dist<=1&&g.ytg<=60&&g.ytg>3)return goCall(g);if(fgd<=52)return 'fg';if(g.dist<=2&&g.ytg<=45)return goCall(g);return 'punt'}
+    if(g.dist<=1+A.d&&g.ytg<=60+A.f&&g.ytg>3)return goCall(g);if(fgd<=52)return 'fg';if(g.dist<=2+A.d&&g.ytg<=45+A.f)return goCall(g);return 'punt'}
   return goCall(g)}
-function goCall(g){const w=g.dist<=3?[36,22,24,4,14]:g.dist>=8?[10,15,40,22,13]:[24,22,30,10,14];const late=(g.q===2||g.q===4)&&g.t<=150&&g.s[g.pos]<g.s[oth(g,g.pos)];if(late){w[0]=4;w[1]=6}flCall(g,w);let x=R()*w.reduce((a,b)=>a+b);const k=['ri','ro','ps','pd','pa'];for(let i=0;i<5;i++){x-=w[i];if(x<=0)return k[i]}return 'ps'}
+function goCall(g){const w=g.dist<=3?[36,22,24,4,14]:g.dist>=8?[10,15,40,22,13]:[24,22,30,10,14];const late=(g.q===2||g.q===4)&&g.t<=150&&g.s[g.pos]<g.s[oth(g,g.pos)];if(late){w[0]=4;w[1]=6}w[3]*=slAgg(g).deep;flCall(g,w);let x=R()*w.reduce((a,b)=>a+b);const k=['ri','ro','ps','pd','pa'];for(let i=0;i<5;i++){x-=w[i];if(x<=0)return k[i]}return 'ps'}
 function autoDef(g){const w=g.dist<=3?[45,30,18,7]:g.dist>=8?[8,32,28,32]:[22,42,20,16];let x=R()*100;const k=['rs','bl','bz','cv'];for(let i=0;i<4;i++){x-=w[i];if(x<=0)return k[i]}return 'bl'}
 function simGame(g){let n=0;while(!g.over&&n++<500)play(g,autoOff(g),autoDef(g));if(!g.over){g.over=true;if(g.s[g.h]===g.s[g.a])g.s[R()<.5?g.h:g.a]+=3}return g}
 function simDrive(g){const p=g.pos,q=g.q;let n=0;while(!g.over&&g.pos===p&&n++<40){play(g,autoOff(g),autoDef(g));if(q===2&&g.q===3)break}}
@@ -1619,7 +1664,7 @@ function dvToDt(p){const d=p.dv??1,h=hsh(p.i||1);if(d===0)return 0;if(d===2)retu
 function ensureP(p){p.dt??=dvToDt(p);p.dv??=p.dt>=2?2:1;p.wr??=0;p.wf??=0;p.inj??=0;p.hc??=0;p.xp??=0;p.sxp??=0;p.sg??=0;p.gs??=0;p.rsd??=0;p.hist??=[];p.db??=DBK[Math.floor(hsh((p.i||1)*7+3)*DBK.length)];return p}
 function ensureAll(){if(!S)return;S.prac??={g:{},done:-1,rep:null};S.prac.g??={};S.dc??={};S.sub??=1;for(const p of S.ros||[])ensureP(p)}
 onUpgrade(ensureAll);
-function growthMult(){let m=1;if(typeof coachBonus==='function'){try{const b=+coachBonus('growth')||0;m*=1+(b>1?b/100:b)}catch(e){}}return m}
+function growthMult(){let m=1;if(typeof coachBonus==='function'){try{const b=+coachBonus('growth')||0;m*=1+(b>1?b/100:b)}catch(e){}}return m*slMul('grow')}
 
 /* ----- effective rating & depth ----- */
 const planOf=p=>p.inj>0?'off':(p.pp&&PLAN[p.pp]?p.pp:(S.prac&&S.prac.g&&S.prac.g[grpOf(p.p)])||'lim');
@@ -1645,7 +1690,7 @@ function newRep(){return {wk:S.wkey,lab:typeof roundName==='function'?roundName(
 // Resolves this round's practice once (at kickoff, or at round end on a bye): recovery, form, XP, practice injuries.
 function prepWeek(){ensureAll();if(S.prac.done===S.wkey||S.ph==='off')return false;S.prac.done=S.wkey;const rep=S.prac.rep=newRep(),gm=growthMult();
   for(const p of S.ros){ensureP(p);const P=PLAN[planOf(p)];p.wr=Math.round(p.wf+Math.max(0,p.wr-p.wf)*(1-P.rec));p.hc=0;if(p.inj>0)continue;
-    if(P.inj&&R()<P.inj*(1+p.wr/60)){injure(p,'prac',rep);continue}
+    if(P.inj&&R()<P.inj*(1+p.wr/60)*slMul('inj')){injure(p,'prac',rep);continue}
     const x=R();if(x<P.hot){p.hc=1;rep.hot.push(p.i)}else if(x>1-P.cold){p.hc=-1;rep.cold.push(p.i)}
     if(P.xp)pxp(p,P.xp*gm*TRM[p.dt],rep)}
   calcUR();return true}
@@ -1654,7 +1699,7 @@ function gameWear(g){const pl=playedIds(g),sb=subS(),st=new Set(POS.flatMap(p=>s
     const add=(WG[p.p]||12)*(s?sb.sw:.45)+(ps.ra||0)*.3+(ps.rc||0)*.25;p.wr=Math.round(cl(p.wr+add,0,100));p.wf=Math.min(30,p.wf+add*.1);
     const big=(ps.py||0)>=250||(ps.ry||0)>=100||(ps.cy||0)>=90||(ps.sk||0)>=1||(ps.di||0)>=1||(ps.pt||0)+(ps.rt||0)+(ps.ct||0)>=2;
     pxp(p,(1+(s?.5:0)+(big?1:0))*gm*TRM[p.dt],rep);
-    const base=p.p==='RB'?.02:p.p==='QB'?.009:.012;if(R()<base*(1+w0/45)*sb.ij*(s?1:.4))injure(p,'game',rep)}}
+    const base=p.p==='RB'?.02:p.p==='QB'?.009:.012;if(R()<base*(1+w0/45)*sb.ij*(s?1:.4)*slMul('inj'))injure(p,'game',rep)}}
 on('userGameDone',(gm,g)=>{prepWeek();gameWear(g);calcUR()});
 on('roundDone',()=>{prepWeek();for(const p of S.ros){if(p.inj>0&&p.injk!==S.wkey){p.inj--;if(!p.inj)p.ijn=null}}calcUR()});
 on('newSeason',()=>{ensureAll();for(const p of S.ros){p.wr=0;p.wf=0;p.inj=0;p.ijn=null;p.hc=0;p.xp=0;p.sxp=0;p.sg=0;p.gs=0;p.ga=null;p.rsx=0}S.prac.done=-1;S.prac.rep=null;calcUR()});
@@ -1971,7 +2016,7 @@ function recruitWeek(){const W=S.rw,u=S.u,off=S.ph==='off';if(off&&!isOffRec())r
       if(p.sl){const hit=p.mo.includes(p.sl.k),gf=.4+(gN(u,p.sl.k,p)-40)/50;g+=(p.sl.t==='hard'?(hit?14:-4):(hit?7:2))*gf*m}
       if(p.sw&&R()*100<swayOdds(p)){const ix=weakMo(p),old=p.mo[ix];p.mo[ix]=p.sw.k;p.sw=0;rsum('s',p,`Sway worked: ${pnm(p)} now cares about ${GN[p.mo[ix]].toLowerCase()} instead of ${GN[old].toLowerCase()}.`)}
       p.ui=Math.max(0,p.ui+g);p.lg=Math.round(g/t*100)}else p.lg=0;
-    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*rdiff().c*(1+.22*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
+    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*rdiff().c*slMul('riv')*(1+.22*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
     stageStep(p,cnt);
     if(p.b){const r1=myRank(p),d=p.ui-rival(p).v-g0;p.mv=r0&&r1&&r1!==r0?(r1<r0?1:-1):d>.03*t?1:d<-.03*t?-1:0}
     p.hw=0}
@@ -2442,7 +2487,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='a97e7080e866',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='70c10bd3db95',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -2950,7 +2995,7 @@ function histSeg(){if(S.rb&&(UI.hseg==='rb'||UI.hseg==='rbl'))return rbTabs()+rb
   ${S.rb?`<h2>Record book</h2><button class="card rb-go" data-a="hseg" data-v="rb"><span class="ti2">${ico('legacy',20)}</span><span class="grow"><b>School and league records</b><span class="mu sm">Single game, season and career marks, plus coach milestones</span></span>${ico('chev',16)}</button>`:''}
   <h2>Champions</h2>${S.champs.length?`<div class="list">${S.champs.slice(0,20).map(x=>`<div class="li ${x.id===S.u?'me':''}"><span class="rk" style="width:44px">${x.y}</span>${badge(x.id,28)}<div class="grow t">${esc(T(x.id)?T(x.id).n:x.n)}</div></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Crowned after the first playoff.</p></div>'}`}
 function setSeg(){const t=T(UI.edit??S.u),dk=UI.dk||{};
-  return `<h2>League settings</h2><div class="card">${setRows(S.set,'set')}</div>${flSetOpts()}
+  return `<h2>League settings</h2><div class="card">${setRows(S.set,'set')}</div>${slCard()}${flSetOpts()}
   ${typeof xferCard==='function'?xferCard():''}
   <details class="set" data-k="edit" ${dk.edit||UI.edit!=null?'open':''}><summary>Edit a school</summary><div><label class="field"><span>School to edit</span><select id="eid">${S.T.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(x.n)}${x.id===S.u?' (yours)':''}</option>`).join('')}</select></label><label class="field"><span>School</span><input id="en" maxlength="22" value="${esc(t.n)}"></label>
   <div class="row3"><label class="field"><span>Short</span><input id="eab" maxlength="4" value="${esc(t.ab)}"></label><label class="field"><span>Main</span><input id="ec1" type="color" value="${esc(t.c1)}"></label><label class="field"><span>Trim</span><input id="ec2" type="color" value="${esc(t.c2)}"></label></div><button class="btn pri wide" data-a="saveTeam">Save school</button></div></details>
@@ -3192,7 +3237,7 @@ function gdLeaders(g){const st=Object.entries(g.ps).map(([id,s])=>({p:S.ros.find
   return{pog:st.slice().sort((a,b)=>imp(b.s)-imp(a.s))[0],line,rows}}
 const gdDet=(k,title,inner,open)=>`<details class="pbp" data-k="${k}" ${(UI.dk||{})[k]??open?'open':''}><summary>${title}</summary>${inner}</details>`;
 const gdDrives=g=>g.drv&&g.drv.length?gdDet('drv','Drive chart',`<div class="drvs">${g.drv.slice().reverse().map(gdDriveRow).join('')}</div>`):'';
-const gdOpts=()=>{const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;return gdDet('gopt','Game day options',`<div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly show','No results recap after each week')}${tg('moments','Big Moments only','Sim to the big moments, call those yourself')}</div>${g3OptRow()}`)};
+const gdOpts=()=>{const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;return gdDet('gopt','Game day options',`<div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly show','No results recap after each week')}${tg('moments','Big Moments only','Sim to the big moments, call those yourself')}${sfxOptRows()}</div>${g3OptRow()}`)};
 const gdWxNote=g=>{const w=g.wx,n=w.now;return n===3?'Snow: slick ball, short kicks, deep shots suffer':n===2?'Downpour: fumbles up, passing and kicking down':n===1?'Rain: wet ball, kicks a touch shorter':w.w>=18?'Gusty: long kicks and deep balls are risky':w.t<=25?'Bitter cold: kicks carry a little less':'Good football weather'};
 
 // A trophy game (bowl, conference title, national title) that has ended: what its winner is called. '' for any other game.
@@ -3419,6 +3464,7 @@ function act(a,v){
   if(a==='scf'){UI.scf=+v;render();return}
   if(a==='start'){const gv=id=>((document.getElementById(id)||{}).value||'').trim();const c1=gv('sc1'),c2=gv('sc2');newDynasty(gv('cname')||'Coach',UI.sel,{n:gv('sn'),m:gv('sm'),ab:gv('sab'),c1:/^#[0-9a-f]{6}$/i.test(c1)?c1:'',c2:/^#[0-9a-f]{6}$/i.test(c2)?c2:''});UI.tab='home';UI.anim=1;save();render();return}
   if(!S)return;
+  if(sfxAct(a,v))return; // sound and haptics toggles; every other tap just lets the sound follow the game (98-sfx.js)
   if(g3Busy()){g3Skip();return} // a tap during a 3D play skips to its result (98-g3-1-core.js)
   if(g3Act(a,v))return;
   if(flAct(a,v))return; // recap swipe/back (97-feel.js)
@@ -3814,7 +3860,7 @@ function flHubRecruit(){const full=recruitHubCard();try{flGradeWeek()}catch(e){}
 
 /* ===== 4. settings ===== */
 function flSetOpts(){const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;
-  return `<h2>Game day</h2><div class="card fl-set"><div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly recap','No results show after each week')}${tg('moments','Big Moments only','Sim to the big moments, call those yourself')}</div>${g3OptRow()}</div>`}
+  return `<h2>Game day</h2><div class="card fl-set"><div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly recap','No results show after each week')}${tg('moments','Big Moments only','Sim to the big moments, call those yourself')}${sfxOptRows()}</div>${g3OptRow()}</div>`}
 
 /* ===== actions, swipe ===== */
 function flAct(a,v){const sh=UI.show;
@@ -4779,6 +4825,140 @@ function g3Render(){const R=G3.R,P=G3.post;if(!P){R.render(G3.sc,G3.cam);return}
   pass(P.bright,P.sc,P.a);bu.set(1/w2,0);pass(P.blur,P.a,P.b);bu.set(0,1/h2);pass(P.blur,P.b,P.a);
   bu.set(1/w4,0);pass(P.blur,P.a,P.c);bu.set(0,1/h4);pass(P.blur,P.c,P.d);bu.set(1.6/w4,0);pass(P.blur,P.d,P.c);bu.set(0,1.6/h4);pass(P.blur,P.c,P.d);
   const f=P.final.uniforms;f.tB.value=P.a.texture;f.tC.value=P.d.texture;f.uExp.value=R.toneMappingExposure;f.uBl.value.set(G3.night?.42:.2,G3.night?.62:.26);pass(P.final,P.sc,null)}
+/* ---------- synthesized sound and haptics (v2) ----------
+   Everything is made with WebAudio at run time: no audio files, no samples, no tunes. Percussion only,
+   in original rhythms.
+     crowd bed    looping filtered noise; its level follows g.cn (crowd noise) and g.mom (momentum)
+     roar         a second band of the same noise that swells on big plays, turnovers and scores
+     whistle      two close sine tones with a fast trill; one chirp when a snap ends, three blasts at the final
+     drum line    kick / snare / tom / cymbal hits built from oscillators and noise; a short stinger when
+                  the user's team scores, a slow cadence under the pre-game entrance
+     haptics      navigator.vibrate pulses on touchdowns, turnovers and the final whistle
+   Options: S.opt.snd and S.opt.hap (both default on). Nothing is created before the first user gesture
+   (autoplay policy): the AudioContext is built inside that gesture. There is no per-frame work at all: levels
+   move with AudioParam ramps, and sfxSync() runs once after each tap. Muting stops every node at once.
+   Inert in Node and wherever AudioContext is missing.
+   Shared files call in through: sfxAct (95-actions.js), sfxOptRows (settings and game day options). */
+const SFX={ac:null,out:null,noise:null,bed:null,live:new Set(),tm:new Set(),q:[],ft:0,sy:0,intro:0,introT:0,fin:null,pat:0,vol:.8,n:{bed:0,roar:0,whistle:0,drum:0,buzz:0}};
+const sfxAC=()=>typeof AudioContext!=='undefined'?AudioContext:typeof webkitAudioContext!=='undefined'?webkitAudioContext:null;
+const sfxOn=()=>!!(S&&S.opt&&S.opt.snd);
+const sfxCanBuzz=()=>typeof navigator!=='undefined'&&!!navigator&&typeof navigator.vibrate==='function';
+const sfxHapOn=()=>!!(S&&S.opt&&S.opt.hap)&&sfxCanBuzz();
+onUpgrade(S=>{S.opt??={};S.opt.snd??=1;S.opt.hap??=1});
+function sfxT(f,ms){if(typeof setTimeout==='undefined')return 0;const id=setTimeout(()=>{SFX.tm.delete(id);try{f()}catch(e){}},ms);SFX.tm.add(id);return id}
+function sfxBuzz(p){if(!sfxHapOn())return;try{navigator.vibrate(p);SFX.n.buzz++}catch(e){}}
+/* ----- context: built and resumed only inside a user gesture ----- */
+function sfxNoise(ac){const n=Math.floor(ac.sampleRate*2),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let l=0;
+  for(let i=0;i<n;i++){const w=Math.random()*2-1;l=l*.82+w*.18;d[i]=l*1.9+w*.12}
+  for(let i=0;i<2000;i++){const k=i/2000;d[i]=d[i]*k+d[n-2000+i]*(1-k)} // soften the loop point
+  return b}
+function sfxUnlock(go){if(!sfxOn())return false;const AC=sfxAC();if(!AC)return false;
+  try{if(!SFX.ac){const ac=SFX.ac=new AC();SFX.out=ac.createGain();SFX.out.gain.value=SFX.vol;
+      // a limiter on the way out, so a stinger over a roar can never clip
+      if(ac.createDynamicsCompressor){const c=ac.createDynamicsCompressor();c.threshold.value=-9;c.knee.value=6;c.ratio.value=10;c.attack.value=.003;c.release.value=.18;SFX.out.connect(c);c.connect(ac.destination)}else SFX.out.connect(ac.destination);
+      SFX.noise=sfxNoise(ac)}
+    const hid=typeof document!=='undefined'&&document.hidden;
+    if((S.live||go)&&!hid){SFX.out.gain.value=SFX.vol;if(SFX.ac.state!=='running'&&SFX.ac.resume)SFX.ac.resume()}}catch(e){SFX.ac=null;return false}
+  return true}
+// Mute: silence the output, stop every sounding node, drop anything still scheduled.
+function sfxKill(){for(const id of SFX.tm)clearTimeout(id);SFX.tm.clear();SFX.q.length=0;SFX.ft=0;SFX.sy=0;SFX.intro=0;SFX.introT=0;const ac=SFX.ac;if(!ac)return;
+  try{SFX.out.gain.cancelScheduledValues(0);SFX.out.gain.value=0}catch(e){}
+  for(const n of SFX.live){try{n.stop()}catch(e){}}SFX.live.clear();sfxBedStop(1);
+  // the output is already silent; the context itself is put to sleep a moment later to save battery
+  if(typeof setTimeout!=='undefined')setTimeout(()=>{try{if(!sfxOn()&&ac.suspend)ac.suspend()}catch(e){}},90)}
+/* ----- one-shot voices ----- */
+function sfxKeep(n,t1){SFX.live.add(n);n.onended=()=>{SFX.live.delete(n)};n.stop(t1)}
+function sfxTone(type,f0,f1,t,dur,vol,to){const ac=SFX.ac,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(to||SFX.out);o.start(t);sfxKeep(o,t+dur+.03);return g}
+function sfxHit(ftype,freq,t,dur,vol){const ac=SFX.ac,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=SFX.noise;f.type=ftype;f.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(SFX.out);s.start(t,Math.random()*1.5);sfxKeep(s,t+dur+.03)}
+const sfxKick=(t,v)=>sfxTone('sine',150,46,t,.24,.8*v);
+const sfxSnare=(t,v)=>{sfxHit('highpass',1900,t,.13,.42*v);sfxTone('triangle',196,150,t,.08,.22*v)};
+const sfxTom=(t,f,v)=>sfxTone('sine',f,f*.62,t,.22,.5*v);
+const sfxCym=(t,v)=>sfxHit('highpass',6200,t,.7,.2*v);
+// Three original sixteenth-note figures; each ends on a full hit. Steps are sixteenths at 126 beats a minute.
+const SFX_PAT=[{k:[0,6,10,12],s:[3,4,7,12],t:[[8,220],[9,180],[11,140]],c:[12]},{k:[0,3,8,12],s:[2,5,6,10,11,12],t:[[7,200],[9,160]],c:[12]},{k:[0,4,7,12],s:[1,2,6,9,10,11,12],t:[[5,240],[8,170]],c:[0,12]}];
+function sfxStinger(t,v){const P=SFX_PAT[SFX.pat++%SFX_PAT.length],st=60/126/4;SFX.n.drum++;
+  for(const i of P.k)sfxKick(t+i*st,v);for(const i of P.s)sfxSnare(t+i*st,v*(i===12?1:.75));for(const[i,f]of P.t)sfxTom(t+i*st,f,v);for(const i of P.c)sfxCym(t+i*st,v)}
+function sfxWhistle(t,dur,vol){const ac=SFX.ac,g=ac.createGain(),tr=ac.createOscillator(),tg=ac.createGain();SFX.n.whistle++;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.setValueAtTime(vol,t+dur-.03);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(SFX.out);
+  tr.type='square';tr.frequency.value=34;tg.gain.value=vol*.45;tr.connect(tg);tg.connect(g.gain);tr.start(t);sfxKeep(tr,t+dur+.03);
+  for(const f of[2140,2385]){const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(f*.97,t);o.frequency.linearRampToValueAtTime(f,t+.03);o.connect(g);o.start(t);sfxKeep(o,t+dur+.03)}}
+/* ----- crowd ----- */
+function sfxBedStart(){const ac=SFX.ac;if(!ac||SFX.bed)return;const src=ac.createBufferSource(),lp=ac.createBiquadFilter(),g=ac.createGain(),hp=ac.createBiquadFilter(),rg=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();
+  src.buffer=SFX.noise;src.loop=true;lp.type='bandpass';lp.frequency.value=540;lp.Q.value=.45;g.gain.value=.0001;hp.type='bandpass';hp.frequency.value=1650;hp.Q.value=.6;rg.gain.value=.0001;
+  lfo.frequency.value=.13;lg.gain.value=.012;lfo.connect(lg);lg.connect(g.gain); // slow breathing, done by the audio graph
+  src.connect(lp);lp.connect(g);g.connect(SFX.out);src.connect(hp);hp.connect(rg);rg.connect(SFX.out);src.start();lfo.start();SFX.bed={src,g,rg,lfo};SFX.n.bed++}
+function sfxBedStop(now){const b=SFX.bed;if(!b)return;SFX.bed=null;const ac=SFX.ac,t=ac.currentTime;
+  try{if(now){b.src.stop();b.lfo.stop();b.g.disconnect();b.rg.disconnect()}else{for(const p of[b.g.gain,b.rg.gain]){p.cancelScheduledValues(t);p.setTargetAtTime(.0001,t,.25)}b.src.stop(t+1.4);b.lfo.stop(t+1.4)}}catch(e){}}
+function sfxHold(p,t){try{if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);else p.cancelScheduledValues(t)}catch(e){}}
+function sfxLevel(g){let v=.05+.1*(g.cn||0)+.04*Math.max(0,(g.mom||0)/100)*(g.cn>0?1:.5);if(g.q>=4&&!g.over&&Math.abs(g.s[g.h]-g.s[g.a])<=8)v+=.02;if(g.over)v*=.7;return v}
+function sfxRoar(amt,dur){const b=SFX.bed;if(!b||!(amt>0))return;const t=SFX.ac.currentTime;SFX.n.roar++;
+  sfxHold(b.rg.gain,t);b.rg.gain.setTargetAtTime(amt,t,.09);b.rg.gain.setTargetAtTime(.0001,t+dur,.55);
+  sfxHold(b.g.gain,t);b.g.gain.setTargetAtTime(Math.min(.3,(SFX.lv||.05)+amt*.6),t,.12);b.g.gain.setTargetAtTime(SFX.lv||.05,t+dur,.8)}
+// how much of the building is behind this team: the home side owns the crowd, a neutral site splits it
+const sfxFans=(g,id)=>g.cn>0?(id===g.h?.55+.45*g.cn:.18):.5;
+/* ----- pre-game entrance: the crowd builds over a slow drum cadence, then the kickoff roar ----- */
+function sfxIntroStart(g){const ms=typeof gdIntroMs==='function'?gdIntroMs(g):3200;SFX.intro=1;SFX.introT=sfxT(()=>{SFX.introT=0;sfxSync()},ms+60);if(ms<600)return;sfxBedStart();const b=SFX.bed,ac=SFX.ac,t=ac.currentTime,d=ms/1000,tier=g.tier!=null?g.tier:1,top=sfxLevel(g)+.03+.025*tier;
+  SFX.lv=top;sfxHold(b.g.gain,t);b.g.gain.setValueAtTime(.012,t);b.g.gain.linearRampToValueAtTime(top,t+d);sfxHold(b.rg.gain,t);b.rg.gain.setValueAtTime(.0001,t);b.rg.gain.linearRampToValueAtTime(.03+.03*tier,t+d);
+  const beat=60/92,fig=[[0,0],[1.5,1],[2,1],[3,2]];let n=0; // boom . . boom-boom . tom
+  for(let bar=0;bar*4*beat<d-.3&&n<40;bar++)for(const[at,k]of fig){const tt=t+.25+(bar*4+at)*beat;if(tt>t+d-.2)break;const v=.35+.55*(tt-t)/d;n++;if(k===2)sfxTom(tt,150,v);else if(k===1)sfxTom(tt,105,v*.8);else sfxKick(tt,v)}}
+function sfxIntroEnd(g){SFX.intro=0;if(SFX.introT){clearTimeout(SFX.introT);SFX.tm.delete(SFX.introT);SFX.introT=0}const ac=SFX.ac,t=ac.currentTime;
+  for(const n of SFX.live){try{n.stop(t+.05)}catch(e){}} // a skipped entrance drops the rest of the cadence
+  sfxBedStart();SFX.lv=sfxLevel(g);sfxRoar(.1+.1*(g.cn||0),1.3);sfxKick(t+.02,.6);sfxCym(t+.02,.7);sfxWhistle(t+.35,.3,.07)}
+/* ----- snap results ----- */
+function sfxKind(g,pl){const tx=String(pl.tx||''),o=pl.o,d=pl.d;
+  if(/TOUCHDOWN/.test(tx))return{k:'td',who:/takes it back/.test(tx)?d:o,pr:5};
+  if(/INTERCEPTED|picked off|fumbles/.test(tx))return{k:'to',who:d,pr:4};
+  if(/Safety!/.test(tx))return{k:'big',who:d,pr:3};
+  if(/is GOOD/.test(tx))return{k:'fg',who:o,pr:3};
+  if(pl.y>=20)return{k:'big',who:o,pr:3};
+  if(/Turnover on downs|no good/.test(tx))return{k:'stop',who:d,pr:2};
+  if(/sacked/.test(tx))return{k:'stop',who:d,pr:1};
+  return{k:'snap',who:o,pr:0}}
+function sfxEvent(g,e){const u=S.u;
+  if(e.k==='td')sfxBuzz([70,50,140]);else if(e.k==='to')sfxBuzz([40,60,40]);
+  const ac=SFX.ac;if(!ac||!sfxOn()||!SFX.bed)return;const t=ac.currentTime,f=sfxFans(g,e.who);
+  if(e.k==='td'){sfxRoar(.06+.2*f,2.4);if(e.who===u)sfxStinger(t+.12,.6);else{sfxKick(t+.05,.5);sfxWhistle(t+.3,.22,.05)}}
+  else if(e.k==='to'){sfxRoar(.04+.15*f,1.5);sfxSnare(t+.02,.8);sfxWhistle(t+.35,.2,.055)}
+  else if(e.k==='big'||e.k==='fg'){sfxRoar(.03+.12*f,1.2);sfxWhistle(t+.3,.16,.05)}
+  else if(e.k==='stop'){sfxRoar(.02+.08*f,.9);sfxWhistle(t+.12,.16,.05)}
+  else sfxWhistle(t+.05,.12,.04)}
+// One flush per tap: a simmed drive is many snaps in one go, so only its biggest moment is voiced.
+// While the 3D field is still playing the snap out, the result waits for it.
+function sfxFlush(n){SFX.ft=0;const g=S&&S.live;if(!g){SFX.q.length=0;return}
+  if(typeof g3Busy==='function'&&g3Busy()&&(n|0)<70){SFX.ft=sfxT(()=>sfxFlush((n|0)+1),120);return}
+  const q=SFX.q;SFX.q=[];let e=null;for(const x of q)if(!e||x.pr>e.pr)e=x;sfxSync();if(e)sfxEvent(g,e);
+  if(g.over&&SFX.fin!==g){SFX.fin=g;sfxBuzz([220,90,220]);if(SFX.ac&&sfxOn()&&SFX.bed){const t=SFX.ac.currentTime+(e&&e.k!=='snap'?1.1:.25);sfxWhistle(t,.26,.07);sfxWhistle(t+.36,.26,.07);sfxWhistle(t+.72,.75,.075);sfxRoar(.05+.14*sfxFans(g,g.s[g.h]>g.s[g.a]?g.h:g.a),2.6)}}}
+on('play',(g,pl)=>{if(!S||g!==S.live||(!SFX.ac&&!sfxHapOn()))return;SFX.q.push(sfxKind(g,pl));if(!SFX.ft)SFX.ft=sfxT(()=>sfxFlush(0),0)});
+/* ----- state sync: once after each tap ----- */
+function sfxSync(){const ac=SFX.ac,g=S&&S.live;
+  if(!ac||!sfxOn()||!g){SFX.intro=0;if(ac&&SFX.bed){sfxBedStop();sfxT(()=>{if(!(S&&S.live)&&SFX.ac&&SFX.ac.suspend)try{SFX.ac.suspend()}catch(e){}},1600)}return}
+  if(typeof UI!=='undefined'&&UI.intro){if(!SFX.intro)sfxIntroStart(g);return}
+  if(SFX.intro){sfxIntroEnd(g);return}
+  if(!SFX.bed)sfxBedStart();SFX.lv=sfxLevel(g);SFX.bed.g.gain.setTargetAtTime(SFX.lv,ac.currentTime,.7)}
+function sfxLater(){if(SFX.sy||(!SFX.ac&&!sfxAC()))return;SFX.sy=sfxT(()=>{SFX.sy=0;sfxSync()},0)}
+/* ----- actions and settings rows ----- */
+function sfxAct(a,v){
+  if(a==='sfxopt'){S.opt??={};
+    if(v==='snd'){S.opt.snd=S.opt.snd?0:1;if(S.opt.snd){sfxUnlock();sfxSync();if(SFX.ac&&SFX.ac.state!=='closed'&&S.live&&!SFX.intro)try{sfxWhistle(SFX.ac.currentTime+.05,.14,.05)}catch(e){}}else sfxKill();save();render();toast(S.opt.snd?(sfxAC()?'Sound on':'Sound is not available in this browser'):'Sound off')}
+    else if(v==='hap'){S.opt.hap=S.opt.hap?0:1;if(S.opt.hap)sfxBuzz([40]);else if(sfxCanBuzz())try{navigator.vibrate(0)}catch(e){}save();render();toast(S.opt.hap?(sfxCanBuzz()?'Haptics on':'This device does not vibrate from the browser'):'Haptics off')}
+    return true}
+  if(SFX.ac||sfxAC()){if(a==='play'||S.live)sfxUnlock(a==='play');sfxLater()}
+  // Sim drive / sim to end run with g.ns set (97b-moments.js), so no 'play' events fire: flush once after the tap anyway, so the final whistle and buzz still come.
+  if(S&&S.live&&(SFX.ac||sfxHapOn())&&!SFX.ft)SFX.ft=sfxT(()=>sfxFlush(0),0);
+  return false}
+function sfxOptRows(){const o=(S&&S.opt)||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="sfxopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;
+  return tg('snd','Sound',sfxAC()?'Crowd, whistle and drums on game day':'Not available in this browser')+tg('hap','Haptics',sfxCanBuzz()?'A buzz on touchdowns, turnovers and the final whistle':'This device does not vibrate from the browser')}
+if(typeof document!=='undefined'&&document.addEventListener){
+  // The first real gesture builds the audio context; later ones only wake it if the browser put it to sleep.
+  const wake=()=>{try{if(S&&S.live&&sfxOn()&&(!SFX.ac||SFX.ac.state!=='running')){sfxUnlock();sfxLater()}}catch(e){}};
+  for(const ev of['pointerup','touchend','click','keydown'])document.addEventListener(ev,wake,true);
+  document.addEventListener('visibilitychange',()=>{const ac=SFX.ac;if(!ac)return;try{if(document.hidden){if(ac.suspend)ac.suspend()}else if(S&&S.live&&sfxOn()&&ac.resume)ac.resume()}catch(e){}});
+  // phone check: __SFX.n counts what has played; __SFX.dbg('td'|'to'|'big'|'stop'|'snap') stages a result in a live game
+  SFX.dbg=(k,them)=>{const g=S&&S.live;if(g)sfxEvent(g,{k,who:them?oth(g,S.u):S.u})};
+  if(typeof window!=='undefined')window.__SFX=SFX;
+}else if(typeof globalThis!=='undefined')globalThis.__SFX={SFX,sfxUnlock,sfxSync,sfxKill,sfxAct,sfxOptRows,sfxKind,sfxFlush};
 /* ---------- boot ---------- */
 if(typeof document!=='undefined'){
   document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;act(b.dataset.a,b.dataset.v)});

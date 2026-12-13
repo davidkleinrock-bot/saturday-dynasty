@@ -5,6 +5,7 @@ function act(a,v){
   if(a==='scf'){UI.scf=+v;render();return}
   if(a==='start'){const gv=id=>((document.getElementById(id)||{}).value||'').trim();const c1=gv('sc1'),c2=gv('sc2');newDynasty(gv('cname')||'Coach',UI.sel,{n:gv('sn'),m:gv('sm'),ab:gv('sab'),c1:/^#[0-9a-f]{6}$/i.test(c1)?c1:'',c2:/^#[0-9a-f]{6}$/i.test(c2)?c2:''});UI.tab='home';UI.anim=1;save();render();return}
   if(!S)return;
+  if(sfxAct(a,v))return; // sound and haptics toggles; every other tap just lets the sound follow the game (98-sfx.js)
   if(g3Busy()){g3Skip();return} // a tap during a 3D play skips to its result (98-g3-1-core.js)
   if(g3Act(a,v))return;
   if(flAct(a,v))return; // recap swipe/back (97-feel.js)

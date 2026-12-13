@@ -269,6 +269,11 @@ acceptance rules:
   small local edit). Put the calibration in `tools/engine-check2.mjs`.
 - *Accept*: at default values, results are identical to today on seeded runs. "Upsets: Low" cuts unranked
   over top-10 wins by at least 40% over 5 seasons.
+- *Status*: done on branch `claude/sliders-sound`. `src/js/16-sliders.js` (five 0-4 sliders, 2 = Standard, keys
+  in `SET0`), applied in `play`/`autoOff`/`goCall`, the two injury rolls, `growthMult` and the CPU interest
+  line of `recruitWeek`. `tools/test-sliders.mjs` proves seeded identity at Standard against the pre-slider
+  build and the 40% cut (measured: 3.0% to 0.7% over 3 seeds x 5 seasons); `tools/engine-check.mjs` prints
+  the upset table by rank gap. CPU aggression covers other teams only, not the user's auto play-caller.
 
 **7. Synthesized sound and haptics** (I5 / E3, score 1.67)
 - *Build*: a WebAudio layer with no audio files. Crowd bed (filtered noise) whose loudness follows
@@ -280,6 +285,11 @@ acceptance rules:
   Inert in Node (guard `typeof AudioContext`).
 - *Accept*: no sound before a user gesture (autoplay policy). CPU cost is under 1 ms per frame on a mid
   phone. Muting stops everything instantly. Tests stay green.
+- *Status*: done on branch `claude/sliders-sound`. `src/js/98-sfx.js` (WebAudio only; crowd bed, roar,
+  whistle, percussion stinger and entrance cadence, haptics; `S.opt.snd` / `S.opt.hap`). It runs no code per
+  frame: levels are AudioParam ramps and state is synced once per tap. Checks: `tools/test-sfx.mjs`
+  (headless, with and without a stand-in AudioContext) and `tools/pw-sound.cjs` (390x844, measures the
+  output with an analyser). Not yet checked by ear on a real phone, so the mix may want tuning.
 
 **8. Weekly storylines and headlines** (I4 / E2.5, score 1.6)
 - *Build*: story objects with a state that build across weeks: "Unbeaten watch", "Hot seat rumblings",

@@ -9,7 +9,7 @@
                             Program: budget, security, xp (multipliers)
      budget()               {total,spent,left,yearly} program funds this year (S.pts is the wallet)
      spendBudget(kind,amt)  pay from the wallet; true if paid (kind e.g. 'nil','recruitNil','fac')
-     setting(k)             league setting: diff 0-3, clk 0-2, fire 0/1, portal (max incoming, 99 = no cap), prog
+     setting(k)             league setting: diff 0-3, clk 0-2, fire 0/1, portal (max incoming, 99 = no cap), prog, sliders ups/inj/riv/grow/agg 0-4
      adGoals()              this season's AD goals with live status [{k,f,tx,pr,st}] (st 1 met, -1 missed, 0 open)
    State: S.coach.{ar,rg,xp,lvl,cp,ab,unl,t5,sx,xpl}, S.set, S.bud, S.ad, S.gh, T(id).adt */
 const ARCH={
@@ -40,7 +40,7 @@ const ABIL=[
 const DIFF=[{n:'Rookie',h:'Your team plays a bit above its ratings',e:3},{n:'Starter',h:'A fair fight every week',e:0},{n:'All-League',h:'Opponents play up to you',e:-2.5},{n:'Legend',h:'Every Saturday is a war',e:-5}];
 const CLK=[{n:'Full',m:1},{n:'Quick',m:1.5},{n:'Rapid',m:2.5}];
 const PORT=[[0,'Off'],[3,'3'],[6,'6'],[10,'10'],[99,'No cap']],PSPD=[[1,'Normal'],[1.25,'1.25x'],[1.5,'1.5x']];
-const SET0={diff:1,clk:0,fire:1,portal:6,prog:1};
+const SET0={diff:1,clk:0,fire:1,portal:6,prog:1,ups:2,inj:2,riv:2,grow:2,agg:2}; // last five: league sliders 0-4, 2 = Standard (16-sliders.js)
 const ADT=[{n:'Patient',h:'Gives a rebuild time',thr:10,loss:1},{n:'Balanced',h:'Wants steady progress',thr:15,loss:1.5},{n:'Impatient',h:'Wants to win now',thr:22,loss:2.1}];
 const SGR=['win','trad','pro','brand','atm','fac','aca','camp','conf','cpres','stab'];
 const setting=k=>((S&&S.set)||SET0)[k]??SET0[k];

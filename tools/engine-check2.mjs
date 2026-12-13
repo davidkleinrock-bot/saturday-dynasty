@@ -33,3 +33,24 @@ export function balance(T,N,chk){const S=T.S,ids=S.T.map(t=>t.id).filter(i=>i!==
     chk(base.rat>=.01&&base.rat<=.3,`teams get rattled sometimes, not always (${(base.rat*100).toFixed(1)}% of snaps)`);
     chk(swing>=1.5&&swing<=8,`a strong game-long composure edge is worth ${swing.toFixed(1)} points (1.5-8)`)}
   set(u,su.off,su.def);S.mod=um}
+// Calibration for the Upsets slider (src/js/16-sliders.js): how often the lower-ranked team wins, by gap in
+// rank, at each slider step. Standard has to sit in a believable band; Low and High have to bracket it.
+export function upsets(T,N,chk){const S=T.S,rk=S.rk,ids=S.T.map(t=>t.id).filter(i=>i!==S.u).sort((a,b)=>rk[a]-rk[b]),keep=S.set.ups;
+  const B=[['rank gap 1-5',(a,b)=>b-a<=5],['rank gap 6-15',(a,b)=>b-a>=6&&b-a<=15],['rank gap 16-30',(a,b)=>b-a>=16&&b-a<=30],['rank gap 31-50',(a,b)=>b-a>=31&&b-a<=50],['rank gap 51+',(a,b)=>b-a>=51],['top 10 v unranked',(a,b)=>a<=10&&b>25]];
+  const pairs=B.map(([,f])=>{const p=[];for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)if(f(rk[ids[i]],rk[ids[j]]))p.push([ids[i],ids[j]]);return p});
+  const M=Math.max(200,Math.round(N/5)),out=B.map(()=>[]);
+  for(let lv=0;lv<5;lv++){S.set.ups=lv;B.forEach((b,k)=>{const P=pairs[k];let u=0,n=0;
+    for(let i=0;i<M/2;i++){const[fav,dog]=P[Math.floor(Math.random()*P.length)];for(const[h,a]of[[fav,dog],[dog,fav]]){const g=T.simGame(T.newGame(h,a,true));n++;if(g.s[dog]>g.s[fav])u++}}
+    out[k][lv]=u/n*100})}
+  S.set.ups=keep;const pad=(s,n)=>String(s).padEnd(n),num=v=>v.toFixed(1).padStart(9);
+  console.log(`upset rate % by slider step (${M} games a cell, neutral of home and road)`);console.log(pad('',20)+['Low','Reduced','Standard','Raised','High'].map(s=>s.padStart(9)).join(''));
+  B.forEach((b,k)=>console.log(pad(b[0],20)+out[k].map(num).join('')));
+  const st=k=>out[k][2];
+  chk(st(0)>=30&&st(0)<=50,`Standard: near-equal teams (gap 1-5) are close to a coin flip (${st(0).toFixed(1)}% upsets, 30-50)`);
+  chk(st(2)>=8&&st(2)<=35,`Standard: a 16-30 rank gap is an upset ${st(2).toFixed(1)}% of the time (8-35)`);
+  chk(st(4)<=6,`Standard: a 51+ rank gap is almost never an upset (${st(4).toFixed(1)}%, at most 6)`);
+  chk(st(5)>=1&&st(5)<=14,`Standard: unranked teams beat top-10 teams ${st(5).toFixed(1)}% of the time (1-14)`);
+  chk(st(0)>st(2)&&st(2)>st(4),'Standard: upsets get rarer as the rank gap grows');
+  chk(out[5][0]<=st(5)*.6,`Low cuts unranked-over-top-10 upsets by 40%+ (${out[5][0].toFixed(1)}% v ${st(5).toFixed(1)}%)`);
+  chk(out[5][4]>=st(5)*1.4,`High raises them by 40%+ (${out[5][4].toFixed(1)}% v ${st(5).toFixed(1)}%)`);
+  chk(out[2][0]<out[2][2]&&out[2][2]<out[2][4],'the slider moves mid-gap upsets in order: Low < Standard < High')}

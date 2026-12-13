@@ -44,7 +44,7 @@ const step=T=>{const S=T.S;if(S.ph==='off'){if(S.off.step<T.offSteps().length-1)
  ok(T.RBLOG.filter(x=>x.id===id).length===1,'no second banner after the game');
  const e=S.rb.sc[u].g.ry[0];ok(e[0]>=288&&e[1]===nm&&e[2]===S.yr&&e[3]===u&&S.T[e[4]],'school record filed: '+JSON.stringify(e));
  ok(S.news.some(x=>/^Record! /.test(x)&&/rushing yards/.test(x)),'record in the news');
- ok(/rb-strip/.test(page())&&!/rb-strip[^]*class="wipe rec"/.test(page()),'recap lists the record without a second wipe');T.act('shskip');
+ {const P=page(),after=T.RBLOG.some(x=>x.via==='after');ok(/rb-strip/.test(P)&&(after||!/rb-strip[^]*class="wipe rec"/.test(P)),'recap lists the record without a second wipe (a wipe is only allowed for a milestone or mark found after the final)')};T.act('shskip');
  console.log(`forced game: ${nm} ${e[0]} rushing yards beat the school mark of ${mark0}; banner: "${seen[0].sub}"`);
  // the same back does it again in a game that is simmed from the hub: one after-game banner, and the mark only goes up
  while(!T.uGame())T.completeRound();
