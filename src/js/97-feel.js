@@ -31,7 +31,8 @@ function flPre(g,o,d,oc,G){const fo=flGT(g,o),fd=flGT(g,d);
     if(ld!=null&&f>=.3&&!gt[ld]){gt[ld]=1;lg(g,`${T(ld).ab} send in the second string with the game in hand.`)}
     for(const id of[o,d])if(gt[id]&&!flGT(g,id)&&g.s[id]-g.s[oth(g,id)]<14){gt[id]=0;lg(g,`The ${T(id).ab} starters are back in.`)}
     if(fo){G.e-=2.3*fo;G.cs=Math.round(8*fo)}if(fd)G.e+=1.2*fd}
-  if(!hasU(g))return;flFill(g);const c=g.cmp[o]/100,k=g.cmp[d]/100,neg=Math.max(0,-c),pos=Math.max(0,c);
+  if(!hasU(g))return;if(g.adj)htFx(g,o,d,oc,G); // halftime adjustment, second half only (97d-latekit.js)
+  flFill(g);const c=g.cmp[o]/100,k=g.cmp[d]/100,neg=Math.max(0,-c),pos=Math.max(0,c);
   G.e+=.3*c-.2*k;G.c+=pos*.012-neg*.03;G.i+=neg*.006-pos*.003;G.fum*=1+neg*.25;G.fg+=pos*.01-neg*.04}
 function flPost(g,G,x){if(!hasU(g))return;flFill(g);const o=G.pos,d=oth(g,o),C=g.cmp,w0=C[o],w1=C[d],four=G.down===4&&!!PL[x.oc];
   for(const id of[o,d])C[id]*=C[id]<0&&id===S.u?.955-flSteady()*.06:.955; // settles back toward neutral

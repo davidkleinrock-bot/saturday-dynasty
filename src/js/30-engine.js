@@ -6,7 +6,8 @@ function give(g,id,y){if(g.ot){g.otn++;if(g.otn%2===0){if(g.s[g.h]!==g.s[g.a]){g
 function lg(g,tx){if(!g.quiet){g.log.unshift({q:g.ot?'OT':'Q'+g.q,t:g.ot?'':clock(g.t),tx});if(g.log.length>60)g.log.length=60}}
 const clock=t=>Math.floor(Math.max(0,t)/60)+':'+String(Math.max(0,t)%60).padStart(2,'0');
 function tick(g,sec){if(g.ot||g.over)return;g.t-=Math.round(sec*clkMul(g));if(g.t>0)return;
-  if(g.q===2){g.q=3;g.t=900;setPos(g,g.k2,75);lg(g,`Halftime. ${T(g.k2).ab} get the ball to start the second half.`)}
+  if(g.lk){if(g.lk.k==='pat'){g.t=0;return}const k=g.lk.o;g.lk=null;give(g,oth(g,k),75)} // a pending try holds the quarter open; no kickoff decision once time is up (97d-latekit.js)
+  if(g.q===2){g.q=3;g.t=900;g.to={[g.h]:3,[g.a]:3};setPos(g,g.k2,75);lg(g,`Halftime. ${T(g.k2).ab} get the ball to start the second half.`)}
   else if(g.q===4){if(g.s[g.h]===g.s[g.a]){g.ot=1;g.otn=0;g.t=0;setPos(g,R()<.5?g.h:g.a,25);lg(g,`Tied at the end of regulation. Overtime! ${T(g.pos).ab} ball at the 25.`)}else{g.over=true;g.t=0}}
   else{g.q++;g.t=900}}
 function roster(g,id){if(id!==S.u){if(!g.nm[id]){const n=()=>({n:pick(FN)+' '+pick(LN)});g.nm[id]={QB:n(),RB:[n(),n()],WR:[n(),n(),n()],TE:n(),D:[n(),n(),n(),n()]}}return g.nm[id]}
@@ -16,7 +17,7 @@ function cr(g,who,k,v){if(who&&who.id){const o=g.ps[who.id]||(g.ps[who.id]={});o
 function wrRecv(g,id,oc){const r=roster(g,id),w=oc==='pd'?[40,30,18,8,4]:oc==='pa'?[30,24,16,18,12]:[28,22,15,18,17],pool=[r.WR[0],r.WR[1],r.WR[2],r.TE,r.RB[0]];let x=R()*100;for(let i=0;i<5;i++){x-=w[i];if(x<=0)return pool[i]}return pool[0]}
 function spot(g){return g.ytg>50?T(g.pos).ab+' '+(100-g.ytg):g.ytg===50?'midfield':T(oth(g,g.pos)).ab+' '+g.ytg}
 function play(g,oc,dc,opts){
-  if(g.over)return;const o=g.pos,d=oth(g,o),ro=roster(g,o),rd=roster(g,d);let e=(T(o).off-T(d).def)/10+(o===g.h?.15:-.15);
+  if(g.over)return;if(g.lk){lkResolve(g,null);return} /* an open try or kickoff decision is settled by the chart first (97d-latekit.js) */const o=g.pos,d=oth(g,o),ro=roster(g,o),rd=roster(g,d);let e=(T(o).off-T(d).def)/10+(o===g.h?.15:-.15);
   const G=gdPre(g,o,d,oc,opts);if(!G)return;e+=G.e+slEdge(o,d); // game day: weather, crowd noise, tempo, matchup lean (94-gameday.js)
   if(hasU(g)){const id=S.idn&&S.idn.until>S.wk&&S.ph==='reg'?S.idn.k:null;if(o===S.u){e+=S.mod.off/10;if(id==='run'&&(oc==='ri'||oc==='ro'))e+=.25;if(id==='pass'&&(oc==='ps'||oc==='pd'||oc==='pa'))e+=.25}if(d===S.u){e-=S.mod.def/10;if(id==='def')e-=.2}e+=gameEdge(g,o,d,oc)}
   let tx='',sec=ri(25,36),y=null;
@@ -25,14 +26,15 @@ function play(g,oc,dc,opts){
   if(oc==='punt'){const net=Math.round(rf(35,47)+G.pn+(id=>id===S.u?(S.ur.p-70)/6:0)(o)),sp=g.ytg-net;tx=`Punt of ${Math.min(net,g.ytg)+ri(0,6)} yards.`;sec=8;
     if(sp<=0){tx+=' Touchback.';give(g,d,80)}else{tx+=` ${T(d).ab} take over at the ${100-sp>50?T(d).ab+' '+sp:T(o).ab+' '+(100-sp)}.`;give(g,d,100-sp)}}
   else if(oc==='fg'){const dist=g.ytg+17,pk=cl(1.04-(dist-20)*.019+(tK(o)-72)/250+G.fg,.05,.985);sec=5;
-    if(R()<pk){g.s[o]+=3;tx=`${dist}-yard field goal is GOOD.`;give(g,d,75)}else{tx=`${dist}-yard field goal is no good.`;give(g,d,Math.min(80,93-g.ytg))}}
+    if(R()<pk){g.s[o]+=3;tx=`${dist}-yard field goal is GOOD.`+lkKick(g,o,d)}else{tx=`${dist}-yard field goal is no good.`;give(g,d,Math.min(80,93-g.ytg))}}
+  else if(oc==='kn'){y=g.ytg>=98?0:-1;tx=`${ro.QB.n} takes a knee.`;sec=42;g.ytg-=y;g.dist-=y;g.down++;if(g.down>4){tx+=' Turnover on downs.';give(g,d,100-g.ytg)}} // kill the clock (97d-latekit.js)
   else{const P=PL[oc];let inc=false,to=false;
     if(P.t==='r'){const rb=oc==='ri'?ro.RB[R()<.75?0:1]:(R()<.12?ro.QB:ro.RB[R()<.8?0:1]);
       y=Math.round(P.m+MX[oc][dc]+e*.9+gs()*P.s);if(R()<(oc==='ro'?.045:.02)+(dc==='bz'?.03:0)+e*.004)y+=ri(12,50);
       if(R()<.012*G.fum){const yy=cl(y,0,g.ytg-1);tx=`${rb.n} fumbles after ${yy}! ${T(d).ab} recover.`;cr(g,rb,'ra',1);cr(g,rb,'ry',yy);g.bx[o].ry+=yy;g.bx[o].to++;cr(g,rd.D[3],'ff',1);to=true;give(g,d,cl(100-(g.ytg-yy),1,99))}
       else{y=Math.min(y,g.ytg);cr(g,rb,'ra',1);cr(g,rb,'ry',y);g.bx[o].ry+=y;if(y>=g.ytg)cr(g,rb,'rt',1);
         tx=y>=15?`${rb.n} breaks free on the ${oc==='ri'?'inside':'outside'} run for ${y}!`:y>0?`${rb.n} runs ${oc==='ri'?'up the middle':'to the outside'} for ${y}.`:y===0?`${rb.n} is stopped for no gain.`:`${rb.n} is dropped for a loss of ${-y}.`}}
-    else{const qb=ro.QB,rc=wrRecv(g,o,oc);let sk=.045+(dc==='bz'?.07:0)+(oc==='pd'?.025:oc==='pa'?.015:0)-e*.008;if(oc==='ps')sk*=.5;
+    else{const qb=ro.QB,rc=wrRecv(g,o,oc);let sk=.045+(dc==='bz'?.07:0)+(oc==='pd'?.025:oc==='pa'?.015:0)-e*.008;if(oc==='ps')sk*=.5;sk*=G.sk;
       if(R()<sk){y=-ri(3,9);tx=`${qb.n} is sacked for a loss of ${-y}.`;cr(g,pick(rd.PR||rd.D),'sk',1);if(g.ytg-y>=100)y=-(99-g.ytg)-1}
       else if(R()<P.i+G.i+(dc==='cv'?.012:0)-e*.004){const air=oc==='pd'?ri(18,38):oc==='pa'?ri(10,22):ri(3,10),sp=g.ytg-air,db=pick(rd.D);cr(g,qb,'pa',1);cr(g,qb,'pi',1);cr(g,db,'di',1);g.bx[o].to++;to=true;
         if(R()<.05&&sp>0){tx=`${qb.n} is picked off by ${db.n}, and he takes it back for a TOUCHDOWN!`;g.s[d]+=R()<.97?7:6;give(g,o,75)}
@@ -41,20 +43,21 @@ function play(g,oc,dc,opts){
         cr(g,qb,'pa',1);cr(g,qb,'pc',1);cr(g,qb,'py',y);cr(g,rc,'rc',1);cr(g,rc,'cy',y);g.bx[o].py+=y;if(y>=g.ytg){cr(g,qb,'pt',1);cr(g,rc,'ct',1)}
         tx=oc==='pd'?`${qb.n} goes deep... caught by ${rc.n} for ${y}!`:y>=20?`${qb.n} finds ${rc.n} wide open for ${y}!`:`${qb.n} hits ${rc.n} for ${y}.`}
       else{y=0;inc=true;sec=6;cr(g,qb,'pa',1);tx=`${qb.n}'s pass ${oc==='pd'?'deep ':''}for ${rc.n} falls incomplete.`}}
-    if(!to){if(y>=g.ytg){g.s[o]+=6;const ok=R()<.97;if(ok)g.s[o]++;tx+=` TOUCHDOWN ${esc(T(o).n).toUpperCase()}!${ok?'':' The extra point is no good.'}`;give(g,d,75)}
+    if(!to){if(y>=g.ytg){g.s[o]+=6;tx+=` TOUCHDOWN ${esc(T(o).n).toUpperCase()}!`+lkTD(g,o,d)} // kick or go for two, then the kickoff (97d-latekit.js)
       else if(g.ytg-y>=100){g.s[d]+=2;tx+=' Safety!';give(g,d,65)}
       else{g.ytg-=y;if(y>=g.dist&&!inc){g.down=1;g.dist=Math.min(10,g.ytg);if(y>0)tx+=' First down.'}else{g.down++;if(!inc)g.dist-=y;if(g.down>4){tx+=' Turnover on downs.';give(g,d,100-g.ytg)}}}}}
-  lg(g,tx);g.lastTx=tx;sec=gdClock(sec,G);tick(g,sec);gdPost(g,G,tx,sec,oc);
+  lg(g,tx);g.lastTx=tx;sec=lkClock(g,gdClock(sec,G));tick(g,sec);lkAfter(g,G,o,oc,tx);gdPost(g,G,tx,sec,oc);
   if(!g.quiet&&!g.ns)emit('play',g,{o,d,oc,dc,ytg:G.ytg,down:G.down,y,tx}); // what just happened, for the 3D field (98-g3-*.js)
-  if(g.over)lg(g,`Final: ${T(g.a).ab} ${g.s[g.a]}, ${T(g.h).ab} ${g.s[g.h]}${g.ot?' (OT)':''}.`);
+  if(g.over)finLog(g);
 }
-function autoOff(g){const o=g.pos,d=oth(g,o),lead=g.s[o]-g.s[d],fgd=g.ytg+17,late=g.q===4&&g.t<360&&!g.ot,A=slAgg(g); // CPU aggression slider (16-sliders.js)
+const finLog=g=>lg(g,`Final: ${T(g.a).ab} ${g.s[g.a]}, ${T(g.h).ab} ${g.s[g.h]}${g.ot?' (OT)':''}.`);
+function autoOff(g){lkCpuTO(g,g.pos);const o=g.pos,d=oth(g,o),lead=g.s[o]-g.s[d],fgd=g.ytg+17,late=g.q===4&&g.t<360&&!g.ot,A=slAgg(g); // CPU aggression slider (16-sliders.js)
   if(g.down===4){if(g.ot){if(lead<0&&lead<-3)return goCall(g);return fgd<=52?'fg':goCall(g)}
     if(late&&lead<0&&(lead<-3||fgd>52))return goCall(g);if(late&&lead<=0&&lead>=-3&&fgd<=52)return 'fg';
     if(g.dist<=1+A.d&&g.ytg<=60+A.f&&g.ytg>3)return goCall(g);if(fgd<=52)return 'fg';if(g.dist<=2+A.d&&g.ytg<=45+A.f)return goCall(g);return 'punt'}
   return goCall(g)}
 function goCall(g){const w=g.dist<=3?[36,22,24,4,14]:g.dist>=8?[10,15,40,22,13]:[24,22,30,10,14];const late=(g.q===2||g.q===4)&&g.t<=150&&g.s[g.pos]<g.s[oth(g,g.pos)];if(late){w[0]=4;w[1]=6}w[3]*=slAgg(g).deep;flCall(g,w);let x=R()*w.reduce((a,b)=>a+b);const k=['ri','ro','ps','pd','pa'];for(let i=0;i<5;i++){x-=w[i];if(x<=0)return k[i]}return 'ps'}
-function autoDef(g){const w=g.dist<=3?[45,30,18,7]:g.dist>=8?[8,32,28,32]:[22,42,20,16];let x=R()*100;const k=['rs','bl','bz','cv'];for(let i=0;i<4;i++){x-=w[i];if(x<=0)return k[i]}return 'bl'}
+function autoDef(g){lkCpuTO(g,oth(g,g.pos));const w=g.dist<=3?[45,30,18,7]:g.dist>=8?[8,32,28,32]:[22,42,20,16];let x=R()*100;const k=['rs','bl','bz','cv'];for(let i=0;i<4;i++){x-=w[i];if(x<=0)return k[i]}return 'bl'}
 function simGame(g){let n=0;while(!g.over&&n++<500)play(g,autoOff(g),autoDef(g));if(!g.over){g.over=true;if(g.s[g.h]===g.s[g.a])g.s[R()<.5?g.h:g.a]+=3}return g}
 function simDrive(g){const p=g.pos,q=g.q;let n=0;while(!g.over&&g.pos===p&&n++<40){play(g,autoOff(g),autoDef(g));if(q===2&&g.q===3)break}}
 function quickGame(gm){const g=simGame(newGame(gm.h,gm.a,true));gm.hs=g.s[gm.h];gm.as=g.s[gm.a];gm.ot=g.ot?1:0;emit('quickGame',gm,g)}

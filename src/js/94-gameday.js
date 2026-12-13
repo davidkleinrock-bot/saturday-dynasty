@@ -32,12 +32,13 @@ function gdMeta(gm,keep){if(gm.wx&&gm.ko!=null)return gm;
 const gdTier=(gm,ko)=>ko===2||gdBig(gm)?2:ko===0&&!gdRanked(gm.h)&&!gdRanked(gm.a)?0:1;
 function gdNoise(gm,h,tier,ko){if(gdNeutral(gm))return 0;return +cl(.3+(T(h).pr-60)/90+(tier===2?.2:0)+(gm&&gm.rv?.1:0)+(ko===2?.1:0),.1,1).toFixed(2)}
 // Fill every game-day field a game object may be missing (new games, old live saves).
-function gdFill(g,gm){if(g.wx&&g.qs&&g.bx[g.h].pl!=null)return g;
+function gdFill(g,gm){if(g.wx&&g.qs&&g.bx[g.h].pl!=null&&g.to)return g;
   if(!gm){try{gm=roundGames().find(x=>x.h===g.h&&x.a===g.a&&x.hs==null)}catch(e){}}
   if(!g.wx){const u=gm&&hasU(gm),m=gm?gdMeta(gm,u):{ko:ri(0,2),wx:{t:ri(38,84),p:R()<.6?ri(0,14):ri(15,80),w:ri(3,16)}};
     g.ko=m.ko;g.wx={t:m.wx.t,p:m.wx.p,w:m.wx.w,now:R()<m.wx.p/100*.55?(m.wx.t<=34?3:R()<.3?2:1):0};
     g.tier=gm?gdTier(gm,g.ko):1;g.cn=gdNoise(gm,g.h,g.tier,g.ko);if(gm&&gm.rv)g.rv=1}
   g.mom??=0;g.tempo??=0;g.fat??=0;g.drv??=[];g.dr??=null;
+  g.to??={[g.h]:3,[g.a]:3};g.lk??=null;g.ck??=0;g.adj??=null; // late-game kit + halftime adjustment (97d-latekit.js)
   if(!g.qs){g.qs={[g.h]:[0,0,0,0,0],[g.a]:[0,0,0,0,0]};if(g.s[g.h]||g.s[g.a])g.qsx=1}
   for(const id of[g.h,g.a]){const b=g.bx[id];b.pl??=0;b.fd??=0;b.d3a??=0;b.d3c??=0;b.top??=0;b.pen??=0}
   return g}
@@ -59,7 +60,7 @@ function gdWxFx(g,oc){const w=g.wx,n=w.now||0,P=PL[oc],pass=P&&P.t==='p',X={e:0,
   if(w.t<=25)X.fg-=.02;return X}
 const gdFgPct=(g,id,dist)=>cl(1.04-(dist-20)*.019+(tK(id)-72)/250+gdWxFx(g,'fg').fg,.05,.985);
 function gdPre(g,o,d,oc,opts){if(!g.wx||!g.qs)gdFill(g);const u=S.u,P=PL[oc],G=gdWxFx(g,oc);
-  G.q=g.q;G.ot=g.ot;G.pos=o;G.so=g.s[o];G.sd=g.s[d];G.ytg=g.ytg;G.down=g.down;G.sm=1;G.tempo=0;
+  G.q=g.q;G.ot=g.ot;G.pos=o;G.so=g.s[o];G.sd=g.s[d];G.ytg=g.ytg;G.down=g.down;G.sm=1;G.sk=1;G.tempo=0;
   flPre(g,o,d,oc,G); // game management + composure (97-feel.js)
   if(!P)return G;
   // crowd noise: the visiting offence hears it

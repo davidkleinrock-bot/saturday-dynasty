@@ -11,6 +11,7 @@ onUpgrade(S=>{S.opt??={};S.opt.moments??=0});
 const mmOn=()=>!!(S&&S.opt&&S.opt.moments);
 // The trigger that holds right now, or null. Order = banner priority.
 function mmTrig(g){if(!g||g.over||!hasU(g))return null;const u=S.u,op=oth(g,u),d=g.s[u]-g.s[op],sc=d>0?'up '+d:d<0?'down '+(-d):'tied',ab=esc(T(op).ab);
+  {const L=lkMmTrig(g);if(L)return L} // a try or kickoff decision is waiting (97d-latekit.js)
   if(g.ot)return{k:'ot',t:'Overtime',s:(g.pos===u?'Your ball at the 25':ab+' ball at the 25')+' · '+sc};
   if(g.q===4&&Math.abs(d)<=8)return{k:'q4',t:'4th quarter, '+sc,s:clock(g.t)+' to play'};
   if((g.q===2||g.q===4)&&g.t<=120)return{k:'2m',t:'Two-minute warning',s:(g.q===2?'End of the half':'End of the game')+' · '+sc};
