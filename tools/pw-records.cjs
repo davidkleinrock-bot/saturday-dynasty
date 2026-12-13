@@ -8,8 +8,9 @@ const root=path.resolve(__dirname,'..'),out=process.argv[2]?path.resolve(process
   // one full season first, so there is history, then into the next season's first game
   const y=T.S.yr;let n=0;while(T.S.yr===y&&n++<400){const S=T.S;if(S.ph==='off'){if(S.off.step<T.offSteps().length-1)T.act('next');else T.act('stay')}else if(T.uGame())T.act('sim');else T.completeRound()}
   while(!T.uGame())T.completeRound();const S=T.S;S.opt.gfx='2d';S.opt.skipIntro=1;if(S.rw)S.rw.auto=1;
-  // low school marks so an ordinary game breaks a few of them
-  const B=S.rb.sc[S.u];for(const k of ['ry','py','cy'])B.g[k]=[[k==='py'?90:45,'Old Mark',1998,S.u]];B.g.tp=[[6,'',1998,S.u]];
+  // RIGGED for the screenshots only: the school's single-game passing mark is set low so one Record! wipe is certain.
+  // Every other mark keeps its real seeded history (see tools/test-records.mjs for how often records really fall).
+  const B=S.rb.sc[S.u];B.g.py=[[95,'Rigged Testmark',1998,S.u]];console.log('note: single-game passing mark rigged to 95 for this walkthrough');
   const save=JSON.stringify(S);
   const b=await chromium.launch();const errs=[];
   const open=async()=>{const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2});

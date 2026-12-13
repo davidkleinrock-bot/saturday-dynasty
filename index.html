@@ -2125,9 +2125,9 @@ const RBM={rk:'First win over a ranked team',t10:'First top-10 win',rv:'First ri
 const rbMName=k=>k[0]==='w'&&+k.slice(1)?(k==='w1'?'First career win':k.slice(1)+' career wins'):RBM[k]||k;
 /* League marks that stood before the dynasty began: [game, season, career]. Set near the best the sim
    produces in a decade, so a record falls every few seasons instead of every week. */
-const RBSEED={py:[540,4950,16800],pt:[7,46,150],ry:[262,1950,6100],rt:[5,22,55],cy:[245,1700,5500],ct:[5,22,56],sk:[4,23,64],di:[4,13,29],tp:[76,640,null],w:[null,16,null]};
-// A school's own history sits below the league's: these are the shares, before prestige is applied.
-const RBSR={py:[.8,.8,.8],pt:[.72,.62,.6],ry:[.8,.78,.8],rt:[.8,.6,.7],cy:[.8,.78,.72],ct:[.65,.55,.5],sk:[.8,.62,.62],di:[.8,.72,.8],tp:[.75,.62,0],w:[0,.72,0]};
+const RBSEED={py:[560,5100,16800],pt:[8,47,150],ry:[330,2050,6100],rt:[7,24,56],cy:[295,1750,5500],ct:[6,22,56],sk:[7,23,64],di:[5,13,29],tp:[90,660,null],w:[null,16,null]};
+// A school's own history for a mid-prestige program (x0.88 to x1.12 by prestige); the league marks above clear the best of these.
+const RBSCH={py:[450,4100,13500],pt:[6,34,105],ry:[262,1650,5000],rt:[5,18,45],cy:[235,1400,4100],ct:[4,15,36],sk:[5,16,44],di:[3.5,10,23],tp:[73,520,null],w:[null,11.5,null]};
 const RBLOG=[],RBG={};let RBW=null;
 
 /* ----- books ----- */
@@ -2139,8 +2139,10 @@ function rbPut(B,sc,k,e){const L=B[sc][k]||(B[sc][k]=[]);if(!(e[0]>0))return 0;i
   const j=L.findIndex(same);if(j>=0){if(L[j][0]>=e[0])return 0;L.splice(j,1)}
   let i=L.findIndex(x=>e[0]>x[0]);if(i<0)i=L.length;if(i>=RBTOP)return 0;L.splice(i,0,e);if(L.length>RBTOP)L.length=RBTOP;return i+1}
 // f: 0 for the league book, else a school's prestige factor.
-function rbHistory(B,f,y0,tid,cap){for(const k in RBSEED)RBSEED[k].forEach((b,i)=>{if(b==null)return;const sc='gsc'[i];let v=b*(f?f*RBSR[k][i]:1)*rf(.96,1.04);if(cap&&cap[sc+k])v=Math.min(v,cap[sc+k]);
-  for(let j=0;j<RBTOP;j++){rbPut(B,sc,k,[Math.max(1,Math.round(v)),k==='tp'||k==='w'?'':pick(FN)+' '+pick(LN),y0-ri(1,45),tid()]);v=v*rf(.9,.97)-(b<40?.4:0)}})}
+function rbHistory(B,f,y0,tid,cap){const SD=f?RBSCH:RBSEED;for(const k in SD)SD[k].forEach((b,i)=>{if(b==null)return;const sc='gsc'[i];let v=b*(f||1)*rf(.96,1.04);if(cap&&cap[sc+k])v=Math.min(v,cap[sc+k]);
+  const used=new Set();
+  for(let j=0;j<RBTOP;j++){let y=y0-ri(1,45);while(used.has(y))y--;used.add(y);   // one team mark per year
+    rbPut(B,sc,k,[Math.max(1,Math.round(v)),k==='tp'||k==='w'?'':pick(FN)+' '+pick(LN),y,tid()]);v=v*rf(.9,.97)-(b<40?.4:0)}})}
 // A school's book. The first time a school is opened it gets its program history, scaled to its prestige,
 // and any league marks its players already hold.
 function rbSchool(id){const A=S.rb.sc;if(A[id])return A[id];const B=A[id]=rbNew(),t=T(id),f=cl(.9+((t?t.pr:60)-50)*.005,.88,1.12);

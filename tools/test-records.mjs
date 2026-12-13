@@ -20,6 +20,11 @@ const step=T=>{const S=T.S;if(S.ph==='off'){if(S.off.step<T.offSteps().length-1)
  ok(S.rb&&S.rb.sc[u]&&S.rb.lg&&Array.isArray(S.rb.ms),'new dynasty has a record book');checkBook(S.rb.lg,'league');checkBook(S.rb.sc[u],'school');
  ok(T.RBK.every(k=>SC.every(sc=>T.rbTop(S.rb.sc[u],sc,k)>0&&T.rbTop(S.rb.lg,sc,k)>0)),'program history for every stat');
  ok(T.RBK.every(k=>SC.every(sc=>S.rb.sc[u][sc][k].every(e=>e[2]<S.rb.y0))),'history predates the dynasty');
+ // every category is seeded with three marks, school marks sit in a realistic band and the league's are higher
+ const ALLK=sc=>[...T.RBK,...(sc==='c'?[]:['tp']),...(sc==='s'?['w']:[])],BAND={py:[380,525],pt:[5,7],ry:[225,288],rt:[4,6],cy:[190,280],ct:[3,5],sk:[4,6],di:[3,4],tp:[61,86]};
+ for(let id=0;id<72;id+=7){const D=boot('../index.html').T;D.newDynasty('Seed Coach',id);const R=D.S.rb,B=R.sc[id];
+  for(const sc of SC)for(const k of ALLK(sc)){ok((B[sc][k]||[]).length===3&&(R.lg[sc][k]||[]).length===3,`school ${id}: ${sc}${k} seeded`);ok(D.rbTop(R.lg,sc,k)>D.rbTop(B,sc,k)||(k==='w'),`school ${id}: league ${sc}${k} ${D.rbTop(R.lg,sc,k)} above school ${D.rbTop(B,sc,k)}`)}
+  for(const k in BAND){const v=D.rbTop(B,'g',k);ok(v>=BAND[k][0]&&v<=BAND[k][1],`school ${id}: single-game ${k} ${v} in ${BAND[k]}`)}}
  const mark0=T.rbTop(S.rb.sc[u],'g','ry');ok(mark0>100&&mark0<300,'school rushing mark below 300 ('+mark0+')');
  {const j=JSON.stringify(S);T.upgradeSave(S);ok(JSON.stringify(S)===j,'upgrade idempotent')}
  hist(T);
@@ -56,8 +61,12 @@ const step=T=>{const S=T.S;if(S.ph==='off'){if(S.off.step<T.offSteps().length-1)
 { // 2. records never decrease, the book stays small: 5 seasons
  const {T}=boot('../index.html');T.newDynasty('Long Coach',12);let S=T.S;
  for(let i=0;i<3;i++)step(T);const size0=JSON.stringify(S).length,rb0=JSON.stringify(S.rb).length;
- let prev=tops(T,S),weeks=0,slow=0;const y0=S.yr;
- while(T.S.yr<y0+5){const t=Date.now();step(T);slow=Math.max(slow,Date.now()-t);S=T.S;const now=tops(T,S);never(prev,now,S.yr+' '+S.ph+' wk '+S.wk);prev=now;weeks++}
+ let prev=tops(T,S),weeks=0,slow=0;const y0=S.yr,perYr=[];let cur=S.yr,cnt=new Set(),lgc=new Set();const lgYr=[];
+ while(T.S.yr<y0+5){const t=Date.now(),sid=S.u;step(T);slow=Math.max(slow,Date.now()-t);S=T.S;const now=tops(T,S);never(prev,now,S.yr+' '+S.ph+' wk '+S.wk);
+  for(const k in now)if(now[k]>prev[k]){if(k.startsWith('sc'+sid))cnt.add(k);else if(k.startsWith('lg'))lgc.add(k)}
+  prev=now;weeks++;if(S.yr!==cur){perYr.push(cnt.size);lgYr.push(lgc.size);cnt=new Set();lgc=new Set();cur=S.yr}}
+ console.log('new school records per season (distinct #1 school marks that fell, of 29):',perYr.join(', '),'· league:',lgYr.join(', '));
+ ok(perYr.every(n=>n<=8),'a season sets only a few school records ('+perYr+')');ok(perYr.slice(1).every(n=>n<=6),'0-6 school records a season after year 1 ('+perYr+')');ok(lgYr.every(n=>n<=8),'league records are rare ('+lgYr+')');
  for(let i=0;i<3;i++)step(T);S=T.S;
  checkBook(S.rb.lg,'league');for(const id in S.rb.sc)checkBook(S.rb.sc[id],'school '+id);
  const size1=JSON.stringify(S).length,rb1=JSON.stringify(S.rb).length;let kept=0,cb=0,stars=0;for(const id in S.aw.st)for(const x of S.aw.st[id]){stars++;if(x.c){kept++;cb+=JSON.stringify(x.c).length+5}}
