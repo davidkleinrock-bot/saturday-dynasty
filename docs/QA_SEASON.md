@@ -64,4 +64,20 @@ Status key: **FIXED**, **NOT FIXED** (with the reason), **OWNER** (in a file ano
 ## Timings
 - Headless (Node, smoke hook): whole-league week incl. the user's simmed game: median 26-33 ms, slowest 30-77 ms
   across 3 seasons (target well under 150 ms).
-- Browser, tap on Sim/Sim week to finished render+save: see round 2 below.
+- Node profile per week: user's simmed game ~10 ms, finishing the round for the whole league (36 games, recruiting,
+  hooks) ~26 ms, `rankAll` (new poll model) 0.6 ms.
+- Browser (Chromium, desktop CPU), tap on Sim / Sim week to finished render + save: 9-43 ms.
+- Same with 4x CPU throttling (phone-class): 67-153 ms per tap, which includes the user's game, the whole
+  league, recruiting, saving and the full re-render. The league sim alone stays well under 150 ms; most of the rest
+  is the engine (`30-engine.js`, owned by the game-day builder) and the render.
+
+## Round 2 (after fixes)
+Replayed the full season and the next Week 0 at 390x844 (no console errors), plus targeted phase loads (title
+week, quarterfinals with the user finished, sim-to-title). Findings and follow-ups:
+- Seed tags first rendered as big pills (a global `small` style inside list rows). **FIXED**: own `.qsd` class.
+- The action bar truncated "Pacific Mist Bowl champions" next to the new Title button. **FIXED**: short labels
+  in the bar ("Bowl won", "Season over"), full line stays in the hub card; Title button padding trimmed.
+- Week 0 Top 25 now holds steady: idle teams keep their spots, Week 0 winners tick up, losers fall (e.g. a
+  loss dropped Indiana 11 spots). Smoke now asserts ranked winners rarely fall 3+ spots (under 6%).
+- Title game and bowls read "vs" on hub and schedule; quarterfinal list shows seeds.
+- v1 mid-season save (Penn State, Week 6, 40-team league) opens on the hub and sims on into 2028 with no errors.
