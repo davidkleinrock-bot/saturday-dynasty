@@ -47,7 +47,9 @@ const fitMul=g=>cl((g-40)/30,.35,2);
 const starGap=p=>cl(1-.35*Math.max(0,p.st-teamPrestige(S.u)-.5),.3,1);
 // Difficulty: your pull per hour shrinks and rival schools push harder as the setting rises.
 const RDIFF=[{u:1.1,c:.92},{u:1,c:1},{u:.94,c:1.05},{u:.88,c:1.1}];const rdiff=()=>RDIFF[typeof setting==='function'?setting('diff'):1]||RDIFF[1];
-function rMult(p){return rdiff().u*(.85+S.coach.rep/200)*p.fit*starGap(p)*fitMul(fitOf(S.u,p))*(dbOK(p)?1:.35)*(1+(p.nil||0)*.08)*(1+cbon('recruitPitch'))}
+// Thin roster, real playing time: a program well short of bodies pitches early snaps harder (keeps a Legend rebuild recoverable).
+function thinK(){const back=S.ros.length-(offMode()?walkOns():leaving());return 1+cl((46-back)/10,0,1)*.45}
+function rMult(p){return thinK()*rdiff().u*(.85+S.coach.rep/200)*p.fit*starGap(p)*fitMul(fitOf(S.u,p))*(dbOK(p)?1:.35)*(1+(p.nil||0)*.08)*(1+cbon('recruitPitch'))}
 // A recruit sees less playing time when you already hold commits at his position.
 (gradeMods.pt||(gradeMods.pt=[])).push((id,c)=>{if(id!==S.u||!c||!c.ci||!S.pool)return 0;let n=0;for(const q of S.pool)if(q.cm===S.u&&!q.en&&q.p===c.p&&q.i!==c.i&&q.o>=c.o-3)n++;return -10*n});
 // v1 helpers kept for other files: 1-5 school grade for a topic, and its letter.
@@ -192,7 +194,12 @@ function startWeek(off){let h=off?hrsWk(true):hrsBase();const act=S.pool.filter(
 function earlySigning(){const W=S.rw,u=S.u;let n=0,all=0;for(const p of S.pool)if(p.sn&&!p.sd&&p.cm!=null){p.sd=1;all++;if(p.cm===u)n++}W.esd=1;W.esdN=n;
   rsum('e',null,`Early signing day: ${n} of your commits signed. ${all} signed across the country.`);news(`Early signing day: ${n?n+' recruit'+(n>1?'s':'')+' signed with '+tn(u):tn(u)+' signed nobody early'}.`)}
 function addSignee(p){const np=newPlayer(p.p,p.o,p.tp?p.y:1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;np.dt=p.dt;np.rid=p.i;if(p.tp)np.tr=1;if(typeof ensureP==='function')ensureP(np);
-  let ix=S.ros.findIndex(x=>x.wo&&x.p===p.p);if(ix<0&&S.ros.length>=ROSTER_MAX)ix=S.ros.findIndex(x=>x.wo&&S.ros.filter(y=>y.p===x.p).length>NEED[x.p]);if(ix>=0)S.ros.splice(ix,1);S.ros.push(np);p.en=1}
+  let ix=S.ros.findIndex(x=>x.wo&&x.p===p.p);if(ix<0&&S.ros.length>=ROSTER_MAX)ix=S.ros.findIndex(x=>x.wo&&S.ros.filter(y=>y.p===x.p).length>NEED[x.p]);
+  // still full (no spare walk-on): the weakest walk-on goes, else the weakest non-starter at a position over its target count
+  if(ix<0&&S.ros.length>=ROSTER_MAX){const L=S.ros.map((x,i)=>[x,i]);let c=L.filter(([x])=>x.wo).sort((a,b)=>a[0].o-b[0].o)[0];
+    if(!c){c=L.filter(([x])=>S.ros.filter(y=>y.p===x.p).length>NEED[x.p]).sort((a,b)=>a[0].o-b[0].o)[0];if(c&&S.off&&S.off.deps)S.off.deps.push({n:c[0].f+' '+c[0].l,p:c[0].p,o:c[0].o,why:'Released (64-man roster limit)'})}
+    if(c)ix=c[1]}
+  if(ix>=0)S.ros.splice(ix,1);S.ros.push(np);p.en=1}
 // National signing day: everyone left makes his choice, your late signees and transfers join the roster,
 // and prospects nobody signed walk on.
 function nationalSigningDay(){const W=S.rw,os=W.os,u=S.u;if(!os||os.done)return;resolveVisits(null);const here=os.u0===u;

@@ -90,7 +90,7 @@ function budgetYear(){const al=schoolBudget(S.u),carry=Math.min(Math.max(0,S.pts
 /* ----- athletic director ----- */
 const expW=id=>cl(6+(T(id).pr-62)/6,2.5,11.5);
 // Harder difficulty levels lower what the AD expects (wins), so a Legend rebuild is judged fairly.
-const diffExp=()=>[0,0,.7,1.5][setting('diff')]||0;
+const diffExp=()=>[0,0,.5,1.1][setting('diff')]||0;
 function clsRankNow(){if(!S.pool)return S.T.length;return classRank()}   // recruiting's ranking (CPU classes are rounded out to a full class)
 function newAD(mid){const u=S.u,t=T(u),tp=adtOf(u),pr=t.pr,ex=Math.round(expW(u)),N=S.T.length,rv=t.riv!=null&&S.sch.flat().some(g=>g.rv&&hasU(g));
   const fw=cl(ex-1+(tp===2?1:0)-Math.round(diffExp()),2,10),F=[{k:'win',n:fw}],X=[{k:'win',n:Math.min(12,fw+2)}];

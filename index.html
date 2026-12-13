@@ -1331,7 +1331,7 @@ function budgetYear(){const al=schoolBudget(S.u),carry=Math.min(Math.max(0,S.pts
 /* ----- athletic director ----- */
 const expW=id=>cl(6+(T(id).pr-62)/6,2.5,11.5);
 // Harder difficulty levels lower what the AD expects (wins), so a Legend rebuild is judged fairly.
-const diffExp=()=>[0,0,.7,1.5][setting('diff')]||0;
+const diffExp=()=>[0,0,.5,1.1][setting('diff')]||0;
 function clsRankNow(){if(!S.pool)return S.T.length;return classRank()}   // recruiting's ranking (CPU classes are rounded out to a full class)
 function newAD(mid){const u=S.u,t=T(u),tp=adtOf(u),pr=t.pr,ex=Math.round(expW(u)),N=S.T.length,rv=t.riv!=null&&S.sch.flat().some(g=>g.rv&&hasU(g));
   const fw=cl(ex-1+(tp===2?1:0)-Math.round(diffExp()),2,10),F=[{k:'win',n:fw}],X=[{k:'win',n:Math.min(12,fw+2)}];
@@ -1487,15 +1487,16 @@ on('roundDone',(ph)=>{const st=S.staff;if(!st||ph!=='reg')return;const w=wkNo(S.
   for(const k of ['oc','dc']){const c=st[k];if(!c||st.watch[k]===S.yr||poachOdds(c)<.15)continue;st.watch[k]=S.yr;
     news(`Bigger schools are asking about your ${k==='oc'?'offensive':'defensive'} coordinator ${esc(c.n)}.`);emit('staffWatch',{sd:k,c})}});
 // Season end: XP, poaching (only after 9+ wins). The carousel (71-carousel.js) finds the poached coaches a destination.
-on('endSeason',o=>{const st=S.staff;if(!st)return;const w=o.w||0;st.left=[];
+function staffEnd(o){const st=S.staff;if(!st)return;const w=o.w||0;st.left=[];
   for(const k of ['oc','dc']){const c=st[k];if(!c)continue;c.yrs++;stXP(c,w*3+(o.cc?20:0)+(/champions|Won the/.test(o.post||'')?15:0));
     if(w>=9&&R()<poachOdds(c)){st.left.push({k,c,to:null,hc:0});st[k]=null}}
-  st.watch={};genCands()});
+  st.watch={};genCands()}
+on('endSeason',staffEnd);
 // a vacancy you never filled gets an interim hire from the list at the start of the season
 on('newSeason',()=>{const st=S.staff;if(!st)return;for(const k of ['oc','dc'])if(!st[k]){const sd=k[0],L=st.cand.filter(c=>c.sd===sd).sort((a,b)=>a.sal-b.sal),c=L.find(c=>staffSal(k)+c.sal<=staffCap())||L[0]||mkCoord(sd,60,1);
     st[k]={...c,yrs:0};delete st[k].y;news(`${tn(S.u)} name ${esc(c.n)} ${k==='oc'?'offensive':'defensive'} coordinator.`)}
   st.cand=[];st.left=[];const sal=staffSal();if(sal>0&&S.bud){const pay=Math.min(Math.max(0,S.pts||0),sal);if(pay>0)spendBudget('staff',pay)}});
-if(typeof document==='undefined')globalThis.__ST={staffBonus,perkVal,perkText,staffCap,staffSal,hireCoord,giveRaise,poachOdds,genCands,mkCoord,STPK};
+if(typeof document==='undefined')globalThis.__ST={staffEnd,staffBonus,perkVal,perkText,staffCap,staffSal,hireCoord,giveRaise,poachOdds,genCands,mkCoord,STPK};
 /* ---------- dynasty setup & schedule ---------- */
 function newDynasty(coach,uid,cust){
   S={v:1,at:0,yr:2027,pid:0,u:uid,T:TD0.map((d,i)=>schoolTeam(i,i)),
@@ -1919,7 +1920,9 @@ const fitMul=g=>cl((g-40)/30,.35,2);
 const starGap=p=>cl(1-.35*Math.max(0,p.st-teamPrestige(S.u)-.5),.3,1);
 // Difficulty: your pull per hour shrinks and rival schools push harder as the setting rises.
 const RDIFF=[{u:1.1,c:.92},{u:1,c:1},{u:.94,c:1.05},{u:.88,c:1.1}];const rdiff=()=>RDIFF[typeof setting==='function'?setting('diff'):1]||RDIFF[1];
-function rMult(p){return rdiff().u*(.85+S.coach.rep/200)*p.fit*starGap(p)*fitMul(fitOf(S.u,p))*(dbOK(p)?1:.35)*(1+(p.nil||0)*.08)*(1+cbon('recruitPitch'))}
+// Thin roster, real playing time: a program well short of bodies pitches early snaps harder (keeps a Legend rebuild recoverable).
+function thinK(){const back=S.ros.length-(offMode()?walkOns():leaving());return 1+cl((46-back)/10,0,1)*.45}
+function rMult(p){return thinK()*rdiff().u*(.85+S.coach.rep/200)*p.fit*starGap(p)*fitMul(fitOf(S.u,p))*(dbOK(p)?1:.35)*(1+(p.nil||0)*.08)*(1+cbon('recruitPitch'))}
 // A recruit sees less playing time when you already hold commits at his position.
 (gradeMods.pt||(gradeMods.pt=[])).push((id,c)=>{if(id!==S.u||!c||!c.ci||!S.pool)return 0;let n=0;for(const q of S.pool)if(q.cm===S.u&&!q.en&&q.p===c.p&&q.i!==c.i&&q.o>=c.o-3)n++;return -10*n});
 // v1 helpers kept for other files: 1-5 school grade for a topic, and its letter.
@@ -2064,7 +2067,12 @@ function startWeek(off){let h=off?hrsWk(true):hrsBase();const act=S.pool.filter(
 function earlySigning(){const W=S.rw,u=S.u;let n=0,all=0;for(const p of S.pool)if(p.sn&&!p.sd&&p.cm!=null){p.sd=1;all++;if(p.cm===u)n++}W.esd=1;W.esdN=n;
   rsum('e',null,`Early signing day: ${n} of your commits signed. ${all} signed across the country.`);news(`Early signing day: ${n?n+' recruit'+(n>1?'s':'')+' signed with '+tn(u):tn(u)+' signed nobody early'}.`)}
 function addSignee(p){const np=newPlayer(p.p,p.o,p.tp?p.y:1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;np.dt=p.dt;np.rid=p.i;if(p.tp)np.tr=1;if(typeof ensureP==='function')ensureP(np);
-  let ix=S.ros.findIndex(x=>x.wo&&x.p===p.p);if(ix<0&&S.ros.length>=ROSTER_MAX)ix=S.ros.findIndex(x=>x.wo&&S.ros.filter(y=>y.p===x.p).length>NEED[x.p]);if(ix>=0)S.ros.splice(ix,1);S.ros.push(np);p.en=1}
+  let ix=S.ros.findIndex(x=>x.wo&&x.p===p.p);if(ix<0&&S.ros.length>=ROSTER_MAX)ix=S.ros.findIndex(x=>x.wo&&S.ros.filter(y=>y.p===x.p).length>NEED[x.p]);
+  // still full (no spare walk-on): the weakest walk-on goes, else the weakest non-starter at a position over its target count
+  if(ix<0&&S.ros.length>=ROSTER_MAX){const L=S.ros.map((x,i)=>[x,i]);let c=L.filter(([x])=>x.wo).sort((a,b)=>a[0].o-b[0].o)[0];
+    if(!c){c=L.filter(([x])=>S.ros.filter(y=>y.p===x.p).length>NEED[x.p]).sort((a,b)=>a[0].o-b[0].o)[0];if(c&&S.off&&S.off.deps)S.off.deps.push({n:c[0].f+' '+c[0].l,p:c[0].p,o:c[0].o,why:'Released (64-man roster limit)'})}
+    if(c)ix=c[1]}
+  if(ix>=0)S.ros.splice(ix,1);S.ros.push(np);p.en=1}
 // National signing day: everyone left makes his choice, your late signees and transfers join the roster,
 // and prospects nobody signed walk on.
 function nationalSigningDay(){const W=S.rw,os=W.os,u=S.u;if(!os||os.done)return;resolveVisits(null);const here=os.u0===u;
@@ -2438,7 +2446,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='7a9ee8e2698a',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='5032088fd42e',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin

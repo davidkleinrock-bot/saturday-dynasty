@@ -59,12 +59,13 @@ on('roundDone',(ph)=>{const st=S.staff;if(!st||ph!=='reg')return;const w=wkNo(S.
   for(const k of ['oc','dc']){const c=st[k];if(!c||st.watch[k]===S.yr||poachOdds(c)<.15)continue;st.watch[k]=S.yr;
     news(`Bigger schools are asking about your ${k==='oc'?'offensive':'defensive'} coordinator ${esc(c.n)}.`);emit('staffWatch',{sd:k,c})}});
 // Season end: XP, poaching (only after 9+ wins). The carousel (71-carousel.js) finds the poached coaches a destination.
-on('endSeason',o=>{const st=S.staff;if(!st)return;const w=o.w||0;st.left=[];
+function staffEnd(o){const st=S.staff;if(!st)return;const w=o.w||0;st.left=[];
   for(const k of ['oc','dc']){const c=st[k];if(!c)continue;c.yrs++;stXP(c,w*3+(o.cc?20:0)+(/champions|Won the/.test(o.post||'')?15:0));
     if(w>=9&&R()<poachOdds(c)){st.left.push({k,c,to:null,hc:0});st[k]=null}}
-  st.watch={};genCands()});
+  st.watch={};genCands()}
+on('endSeason',staffEnd);
 // a vacancy you never filled gets an interim hire from the list at the start of the season
 on('newSeason',()=>{const st=S.staff;if(!st)return;for(const k of ['oc','dc'])if(!st[k]){const sd=k[0],L=st.cand.filter(c=>c.sd===sd).sort((a,b)=>a.sal-b.sal),c=L.find(c=>staffSal(k)+c.sal<=staffCap())||L[0]||mkCoord(sd,60,1);
     st[k]={...c,yrs:0};delete st[k].y;news(`${tn(S.u)} name ${esc(c.n)} ${k==='oc'?'offensive':'defensive'} coordinator.`)}
   st.cand=[];st.left=[];const sal=staffSal();if(sal>0&&S.bud){const pay=Math.min(Math.max(0,S.pts||0),sal);if(pay>0)spendBudget('staff',pay)}});
-if(typeof document==='undefined')globalThis.__ST={staffBonus,perkVal,perkText,staffCap,staffSal,hireCoord,giveRaise,poachOdds,genCands,mkCoord,STPK};
+if(typeof document==='undefined')globalThis.__ST={staffEnd,staffBonus,perkVal,perkText,staffCap,staffSal,hireCoord,giveRaise,poachOdds,genCands,mkCoord,STPK};
