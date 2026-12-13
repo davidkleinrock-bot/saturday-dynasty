@@ -27,8 +27,8 @@ function ccVacate(id,why,toId){const C=S.cc2,h=C.hc[id];if(!h||id===S.u)return n
 function ccHire(v){const C=S.cc2,P=T(v.id).pr,u=S.u;
   const ups=S.T.filter(t=>t.id!==u&&t.id!==v.id&&C.hc[t.id]&&t.pr<=P-6&&C.hc[t.id].ten>=2&&(C.hc[t.id].dw||0)>=1.5).sort((a,b)=>C.hc[b.id].dw-C.hc[a.id].dw);
   let h,from;
-  if(ups.length&&R()<(P>=70?.55:.35)){const o=ups[Math.floor(R()*Math.min(3,ups.length))],x=C.hc[o.id];from=`head coach at ${o.n}`;h={...x,ten:0,w:0,l:0,bad:0,from};ccVacate(o.id,'left',v.id)}
-  else{const big=S.T.filter(t=>t.pr>P+2&&t.id!==u),b=big.length?pick(big):null,fm=R()<.25?'former head coach':`${pick(['offensive','defensive'])} coordinator at ${b?b.n:'a bigger school'}`;h=ccNew(v.id,fm);from=fm}
+  if(ups.length&&R()<(P>=84?.75:P>=70?.55:.35)){const o=ups[Math.floor(R()*Math.min(3,ups.length))],x=C.hc[o.id];from=`head coach at ${o.n}`;h={...x,ten:0,w:0,l:0,bad:0,from};ccVacate(o.id,'left',v.id)}
+  else{const big=S.T.filter(t=>t.pr>=Math.min(P+2,90)&&t.id!==u&&t.id!==v.id),b=big.length?pick(big):null,fm=R()<.25?'former head coach':`${pick(['offensive','defensive'])} coordinator at ${b?b.n:'a top program'}`;h=ccNew(v.id,fm);from=fm}
   h.ex=expW(v.id);C.hc[v.id]=h;v.st=1;v.by=h.n;v.from=from;ccLog(`${T(v.id).n} hire ${h.n}, ${from}.`,'hire',v.id,h.n);if(ccBig(v.id))news(`${tn(v.id)} hire ${esc(h.n)}, ${esc(from)}.`);return h}
 const ccVacancies=()=>S.cc2?S.cc2.vac.filter(v=>!v.st&&v.id!==S.u):[];
 const ccExp=o=>cl(6+(o.prB-62)/6,2.5,11.5)-(typeof diffExp==='function'?diffExp():0);
@@ -63,7 +63,7 @@ on('endSeason',o=>{const C=S.cc2;if(!C||!o)return;const rc=recs(),u=S.u;C.vac=[]
   for(const t of S.T){if(t.id===u)continue;const h=C.hc[t.id]||(C.hc[t.id]=ccNew(t.id)),r=rc[t.id];h.w+=r.w;h.l+=r.l;h.lw=r.w;h.ll=r.l;h.ten++;h.age++;
     const dw=r.w-(h.ex??expW(t.id));h.dw=+dw.toFixed(1);h.bad=dw<=-1.5?(h.bad||0)+1:0;let pf=0;
     if(h.ten>=2){if(dw<=-4)pf=.7;else if(dw<=-2.5)pf=.3;if(h.bad>=2)pf+=.25;if(h.bad>=3)pf+=.3}else if(dw<=-5)pf=.2;
-    pf*=[.7,1,1.35][t.adt??1];if(C.int.some(i=>i.id===t.id&&i.y===S.yr&&i.st===1))pf=Math.max(pf,.85);
+    pf*=[.7,1,1.35][t.adt??1];if(C.int.some(i=>i.id===t.id&&i.y===S.yr&&i.st===1))pf=Math.max(pf,dw<=0?.85:dw<1.5?.3:0); // they called you: a struggling coach is likely out
     if(R()<pf)ccVacate(t.id,'fired');else if(h.age>=67||(h.age>=62&&R()<.18))ccVacate(t.id,'retired')}
   // your poached coordinators: a head job at a smaller school if one is open, else a coordinator job at a bigger one
   const st=S.staff;if(st&&st.left)for(const l of st.left){const v=ccVacancies().filter(v=>T(v.id).pr<T(u).pr).sort((a,b)=>T(b.id).pr-T(a.id).pr)[0];
