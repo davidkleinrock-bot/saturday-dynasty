@@ -31,7 +31,7 @@ function g3Place(g){const u=S.u,P=G3.P,H=G3.home;G3.anim=null;
 function g3Sync(g,intro){g3BoardPaint(g);g3Weather(g.wx?g.wx.now||0:0);
   if(intro){if(!G3.intro&&G3.introFor!==G3.key){G3.introFor=G3.key;g3IntroStart(g)}return}
   if(G3.intro){G3.intro=null;g3IntroEnd()}G3.introFor=G3.key;
-  if(G3.anim)return;g3Place(g);
+  if(G3.anim&&!(g.over&&!G3.anim.lock))return;g3Place(g);
   if(!G3.kicked&&!g.over&&!g3Reduced()&&g.q===1&&g.t===900&&!(g.bx[g.h].pl+g.bx[g.a].pl)&&!g.ot){G3.kicked=1;try{g3PlayStart(g,{k:'ko',o:oth(g,g.pos),d:g.pos,dir:g.pos===S.u?-1:1,x0:g.pos===S.u?15:-15,x1:g3BallX(g),ytg:65,y:0,free:1})}catch(e){G3.anim=null;g3Place(g)}}
   G3.kicked=1}
 // What happened on the snap, from the engine's 'play' event and the state before/after.

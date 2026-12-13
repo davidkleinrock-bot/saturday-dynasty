@@ -1039,4 +1039,4 @@ span.upb{background:none;border:0}
 @keyframes cftFall{from{transform:translateY(0) rotate(0)}to{transform:translateY(190px) rotate(540deg)}}
 @keyframes champPop{from{transform:scale(.4) rotate(-12deg);opacity:0}60%{transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.cft{display:none}.champ,.champ svg{animation:none}}
-.sbt .ab.l4{font-size:19px;letter-spacing:0}
+.sbt .ab.l4{font-size:18px;letter-spacing:0}
