@@ -1004,3 +1004,7 @@ span.upb{background:none;border:0}
 .g3-seg button.on{background:var(--tc);color:var(--tct)}
 .pbp .g3-opt{margin:0 2px 8px}
 @media (prefers-reduced-motion:reduce){.g3-call{animation:none}}
+/* QA pass (season): thumb-sized season tabs and chips, playoff seed tags */
+.seg button{min-height:44px}
+.chip{min-height:44px;border-radius:22px}
+.li small.sd{font:700 13px var(--d);color:var(--mu);margin-right:1px}
