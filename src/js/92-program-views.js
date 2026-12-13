@@ -91,7 +91,8 @@ function progHubCard(){if(!S.ad||!S.coach)return '';const c=S.coach,hot=hotSeat(
 function progAdReview(){const o=S.off,r=o&&o.ad;if(!r)return '';const A=ADT[r.tp]||ADT[1];
   return `<div class="card" style="margin-bottom:10px"><div class="lab">AD review · ${A.n} · ${esc(adName(S.u))}</div><div style="display:flex;align-items:baseline;gap:10px;margin:6px 0 2px"><span class="num" style="font-size:40px">${r.a}</span><b class="${r.d>=0?'W':'L'}" style="font-size:20px">${r.d>=0?'+':''}${r.d}</b><span class="mu sm">job security</span></div>${goalRows(r.res)}
   ${o.xp?`<div class="mu sm" style="margin-top:10px">+${o.xp.toLocaleString()} coach XP this season · Level ${S.coach.lvl}</div>`:''}${(o.unl||[]).map(k=>`<div style="margin-top:8px"><span class="tag y">Unlocked archetype: ${ARCH[k].n}</span></div>`).join('')}</div>`}
-const progDot=()=>!!(S.coach&&(S.coach.cp>0||Object.values(BUD).some(x=>{const l=x.lv();return l<x.max&&S.pts>=x.cost(l)})));
+// Dot for unspent coach points, or for funds that cover an upgrade until you have looked at the budget this year.
+const progDot=()=>!!(S.coach&&(S.coach.cp>0||(!(S.bud&&S.bud.seen)&&Object.values(BUD).some(x=>{const l=x.lv();return l<x.max&&S.pts>=x.cost(l)}))));
 /* ----- actions (called first from act) ----- */
 function progAct(a,v){
   if(!S){if(a==='su'||a==='sus'){grabSetup();const su=UI.su;if(!su)return true;const [k,x]=String(v).split(':');
@@ -101,8 +102,8 @@ function progAct(a,v){
     if(a==='start'){if(UI.sel==null||!UI.su)return true;grabSetup();startDynasty(UI.su,UI.sel,UI.draft);UI.draft=null;UI.su=null;UI.tab='home';UI.pseg='coach';UI.anim=1;save();render();return true}
     return false}
   if(S.live)return false;
-  if(a==='pseg'){UI.pseg=v;UI.anim=1;render();return true}
-  if(a==='pgo'){UI.tab='legacy';UI.pseg=v;UI.open=null;UI.anim=1;render();const m=typeof document!=='undefined'&&document.getElementById('main');if(m)m.scrollTop=0;return true}
+  if(a==='pseg'){UI.pseg=v;if(v==='school'&&S.bud)S.bud.seen=1;UI.anim=1;render();return true}
+  if(a==='pgo'){UI.tab='legacy';UI.pseg=v;if(v==='school'&&S.bud)S.bud.seen=1;UI.open=null;UI.anim=1;render();const m=typeof document!=='undefined'&&document.getElementById('main');if(m)m.scrollTop=0;return true}
   if(a==='ab'){const x=ABIL.find(z=>z.k===v);if(x&&buyAbility(v)){save();render();toast(`${x.n} is now tier ${S.coach.ab[v]}`)}return true}
   if(a==='arch'){if(setArch(v)){save();render();toast(`You are now a ${ARCH[v].n}`)}else toast('You can switch archetype once per season');return true}
   if(a==='bup'){if(buyUpgrade(v)){save();render();toast(`${BUD[v].n} upgraded`)}else toast('Not enough funds');return true}

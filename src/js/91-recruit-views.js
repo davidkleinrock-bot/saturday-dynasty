@@ -89,7 +89,7 @@ function signingStep(o,nxBtn){const W=S.rw,os=W.os,u=S.u;
   if(!os.done){const tr=S.pool.filter(p=>p.tp&&p.cm==null).length,left=OFFWKS-os.wk,bd=S.pool.filter(p=>p.b&&!p.sn).length;
     return `<div class="champ nsd"><div class="lab Gd">Offseason recruiting</div><h1>${left>0?left+' week'+(left>1?'s':'')+' to signing day':'Signing day is here'}</h1><p class="mu" style="margin:0">${cm.length} already locked in. Close out your class and work the transfer portal.</p></div>
     <div class="card stats3" style="margin:10px 0"><div><b>${S.hrs}<small>h</small></b><span>Hours left</span></div><div><b>${Math.max(0,spotsLeft())}</b><span>Spots left</span></div><div><b>${tr}</b><span>In the portal</span></div></div>${sumCard(3)}
-    <button class="btn wide" data-a="tab" data-v="recruit">${ico('recruit',18)} Recruiting board · ${bd} target${bd===1?'':'s'}</button>
+    <div class="acts"><button class="btn" data-a="tab" data-v="recruit">${ico('recruit',18)} Board · ${bd}</button>${tr&&portalCap()?`<button class="btn" data-a="rportal">${ico('list',18)} Portal · ${tr}</button>`:''}</div>
     ${left>0?`<button class="btn pri go" style="margin-top:10px" data-a="rnext">${ico('ff',20)} Advance to week ${os.wk+2>OFFWKS?'signing day':os.wk+2}</button><button class="btn gh wide" style="margin-top:8px" data-a="rnsd">Skip ahead to signing day</button>`:`<button class="btn pri go" style="margin-top:10px" data-a="rnsd">${ico('pen',20)} National signing day</button>`}`}
   const hid=cm.filter(p=>!W.rv[p.i]).length,el=cm.filter(p=>p.dt>=2&&W.rv[p.i]).length;
   return `<div class="champ nsd"><div class="lab Gd">National signing day</div><h1>${cm.length} signed${cm.length?'':' · none'}</h1><p class="mu" style="margin:0">${hid?'The faxes are in. Tap a signee to reveal his development trait.':el?el+' future star'+(el>1?'s':'')+' in this class.':'A class of steady workers.'}</p></div>
@@ -109,6 +109,7 @@ function recruitAct(a,v){
     case'rclose':UI.rpid=null;render();return true;
     case'rneed':UI.rp=UI.rp===v?'All':v;if(UI.rt==='class')UI.rt='find';render();return true;
     case'rfx':UI.rp='All';UI.rs=0;UI.rrg=-1;UI.rsg=-1;render();return true;
+    case'rportal':UI.tab='recruit';UI.rt='find';UI.rsg=9;UI.rp='All';UI.rs=0;UI.rrg=-1;UI.rpid=null;UI.anim=1;render();return true;
     case'rsumall':UI.rsumAll=1;render();return true;
     case'rsm':UI.rsm=v;rrender();return true;
     case'rb':return p?run(boardAdd(p),'Added to your board'):true;
