@@ -80,3 +80,9 @@ for(let n=0;T.S.live&&n<900;n++){if(T.UI.half)T.act('gdhalf');if(T.S.live.over){
 // an import is added, the open dynasty kept
 {const n=L.slList().length,cur=T.S.sid,imp=JSON.parse(v1);ok(await L.slAdopt(T.upgradeSave(imp)),'import adopted');ok(L.slList().length===n+1&&store['saturday-dynasty-slot-'+cur]&&T.S.sid!==cur,'import added as a new dynasty, the open one kept')}
 console.log('slots tests OK');
+// the League layer and the hub render at every phase of two seasons (every segment), and the v1 save too
+{const seen=new Set();T.UI.menu=0;const segs=['news','scores','t25','conf','post','awards','records'];
+ const y0=T.S.yr;for(let i=0;i<90&&T.S.yr<y0+2;i++){const ph=T.S.ph;if(!seen.has(ph)){seen.add(ph);for(const sg of segs){T.UI.lseg=sg;const h=T.leagueView(T.recs());ok(h.includes('lg-seg')&&h.length>200,'league '+sg+' at '+ph)}
+   T.UI.tab='home';const hv=ph==='off'?'':T.homeView(T.recs());ok(!/feedc/.test(hv),'hub without the league feed at '+ph)}sim(T,1)}
+ ok(seen.has('off')&&seen.has('reg')&&[...seen].some(p=>/^p/.test(p)),'phases covered: '+[...seen])}
+console.log('league layer OK');
