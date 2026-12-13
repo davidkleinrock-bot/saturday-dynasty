@@ -348,6 +348,15 @@ acceptance rules:
   reveal them by quarter.
 - *Accept*: an adjustment changes second-half rates in 200 headless games in the stated direction. The
   strip never shows a final before your game is final.
+- *Status*: done on branch `claude/halftime-latekit` (`src/js/97d-latekit.js`, `tools/test-latekit.mjs`, `tools/pw-latekit.cjs`).
+  Seven adjustments (Commit to the run, Spread them out, Protect the QB, Ball security, Load the box, Bracket
+  (their top receiver, by name), Bring the heat); the halftime card offers the best offensive fix, the best defensive fix and the
+  best of the rest from first-half numbers, each with its "why", gain and trade-off. Applied through one call in
+  `flPre`, second half and OT only (`g.adj`). The rest of the round is simmed at kickoff (`htStart`, stored compactly in
+  `g.ard`, applied on `userGameDone` with the same `quickGame` emit), revealed through the last finished quarter of your
+  game: on the halftime report, folded under "Around the league" during play, finals only once you are final. The
+  "If it ended now" line names the bye teams, your seed and ranked teams trailing right now. Over 200 headless games
+  every adjustment and its trade-off move the stated way.
 
 **11. Late-game decision kit** (I4 / E3, score 1.33)
 - *Build*: 3 timeouts per half (stop the clock, reset composure a little), a 2-point try after TDs, an
@@ -358,6 +367,15 @@ acceptance rules:
   (`g.to`) are defaulted in `gdFill`, so live games in old saves keep working.
 - *Accept*: no change in headless season results beyond noise (CPU uses them rarely). A live save from
   before the change resumes. A 2-point try succeeds about 45% of the time, an onside kick about 10-15%.
+- *Status*: done on branch `claude/halftime-latekit` (same files). `g.to` (3 a half, reset in `tick`), `g.tc`/`g.ck`
+  (timeout stops the clock: the next snap only costs the play), `g.lk` (a pending try or kickoff), all defaulted in
+  `gdFill`. After your touchdown in the 4th (within 16) or the first OT the cards give way to Extra point / Two-point
+  try; trailing after a 4th-quarter score, to Kick it deep / Onside kick; "Coach likes" follows a plain chart. Leading
+  late: Take a knee (says when it runs the clock out) and Bleed the clock; Timeout when the clock is running late in a
+  half, or when you are rattled (it also steadies composure). Big Moments treats a pending decision as a moment. The CPU
+  uses the same chart, timeouts in `autoOff`/`autoDef`, in the games you watch; quiet sims keep the old game, so seeded
+  seasons match the previous build game for game (a try reuses the extra point's single roll). Two-point tries 45%,
+  onside kicks 12% over 6,000 seeded tries.
 
 **12. Big-play replay in 3D** (I4 / E3, score 1.33)
 - *Build*: keep the last big play's descriptor (the `emit('play')` payload). A "Replay" chip on the
