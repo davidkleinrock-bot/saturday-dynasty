@@ -3,15 +3,28 @@
    Three.js is fetched from a CDN the first time a game is opened; if the script or WebGL is missing the
    game quietly keeps the 2D field. Nothing here changes results: the engine emits 'play' after each snap
    and this layer only draws what happened.
-     S.opt.gfx  'high' | 'low' | '2d'
+     S.opt.gfx  'auto' | 'high' | 'low' | '2d'   (auto: starts high and steps quality down by itself to hold frame rate;
+                S.opt.gfxSet=1 once the player picked a level by hand)
+     S.opt.gspd 'n' normal | 'f' fast | 'i' instant (no play animation)
    Shared files call in through: g3Field, g3IntroHost, g3AfterRender, g3Snap, g3Busy, g3Skip, g3Act, g3OptRow.
    Files: 1 core (loader, renderer, loop) · 2 stadium · 3 players · 4 plays · 5 camera, weather, entrance. */
 const G3_URLS=['https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
-const G3={st:0,can:null,R:null,raf:0,t:0,anim:null,intro:null,dyn:1,ms:0,msN:0,stat:{},dead:0};
+const G3={st:0,as:0,can:null,R:null,raf:0,t:0,anim:null,intro:null,dyn:1,ms:0,msN:0,stat:{},dead:0};
 const G3Q={high:{dpr:2,sh:2048,fans:15000,tex:4096,rain:2600,aniso:8,trees:260},low:{dpr:1.25,sh:0,fans:5200,tex:2048,rain:500,aniso:2,trees:90}};
 let THREE=null;
-onUpgrade(S=>{S.opt??={};if(!['high','low','2d'].includes(S.opt.gfx))S.opt.gfx='high'});
-const g3Mode=()=>(S&&S.opt&&S.opt.gfx)||'high';
+// 'high' used to be the silent default, so a save that has it without gfxSet never chose it: those go to auto.
+onUpgrade(S=>{S.opt??={};const o=S.opt;if(!['auto','high','low','2d'].includes(o.gfx))o.gfx='auto';if(o.gfxSet==null){if(o.gfx==='high')o.gfx='auto';o.gfxSet=o.gfx==='auto'?0:1}if(!['n','f','i'].includes(o.gspd))o.gspd='n'});
+const g3Mode=()=>(S&&S.opt&&S.opt.gfx)||'auto';
+const g3Spd=()=>(S&&S.opt&&S.opt.gspd)||'n';
+/* ----- auto quality: a ladder the frame loop walks down when frames run long. The level is remembered per device. -----
+   0 full · 1 no bloom, 1.5x pixels · 2 no shadow maps, 1.25x · 3 thinner crowd, 1x · 4 0.8x pixels, thinnest crowd */
+const G3_LVK='saturday-dynasty-gfx',G3LV=[{dpr:2,post:1,sh:1,fans:1},{dpr:1.5,post:0,sh:1,fans:1},{dpr:1.25,post:0,sh:0,fans:.8},{dpr:1,post:0,sh:0,fans:.55},{dpr:.8,post:0,sh:0,fans:.38}];
+function g3LvLoad(){try{const v=+localStorage.getItem(G3_LVK);if(v>=0&&v<G3LV.length&&localStorage.getItem(G3_LVK)!=null)return v|0}catch(e){}
+  try{const n=navigator;return(n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)?1:0}catch(e){return 0}}
+function g3LvSet(n,keep){n=cl(n,0,G3LV.length-1);const L=G3LV[n];G3.lv=n;G3.stat.lv=n;if(keep){try{localStorage.setItem(G3_LVK,String(n))}catch(e){}}
+  if(!G3.R)return;if(!L.post&&G3.post){G3.post=null;G3.stat.post=0}
+  if(!L.sh&&G3.L&&G3.L.sun.castShadow){G3.L.sun.castShadow=false;G3.R.shadowMap.enabled=false;if(G3.P&&G3.P.blob)G3.P.blob.material.opacity=.8}
+  for(const m of G3.fanM||[])m.count=Math.max(G3.fanKeep||0,Math.round(G3.fanN*L.fans));G3.skipN=20;if(G3.cv&&G3.cv.parentNode)g3Resize(G3.cv.parentNode)}
 const g3Reduced=()=>{try{return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}};
 function g3Can(){if(G3.can!=null)return G3.can;G3.can=false;
   try{if(typeof document==='undefined'||typeof requestAnimationFrame!=='function'||typeof document.createElement!=='function'||typeof WebGLRenderingContext==='undefined')return false;
@@ -20,19 +33,27 @@ function g3Can(){if(G3.can!=null)return G3.can;G3.can=false;
   return G3.can}
 // Fetch three.js (main CDN, then the backup). Never throws; G3.st: 0 idle, 1 loading, 2 ready, -1 unavailable.
 function g3Load(){if(G3.st!==0||!g3Can())return;G3.st=1;let i=0;
-  const done=ok=>{G3.st=ok?2:-1;if(ok){THREE=window.THREE;G3.rev=+THREE.REVISION||0}try{if(S&&S.live)render()}catch(e){}};
+  const done=ok=>{G3.st=ok?2:-1;if(ok){THREE=window.THREE;G3.rev=+THREE.REVISION||0;if(G3.as===1)setTimeout(g3Ready,Math.max(50,4100-(Date.now()-G3.asT)))}g3Ready()};
   const next=()=>{if(window.THREE&&window.THREE.WebGLRenderer)return done(true);if(i>=G3_URLS.length)return done(false);
-    const s=document.createElement('script');s.src=G3_URLS[i++];s.async=true;s.crossOrigin='anonymous';
+    const s=document.createElement('script');s.src=G3_URLS[i++];s.async=true;try{s.fetchPriority='low'}catch(e){}s.crossOrigin='anonymous';
     s.onload=()=>{if(window.THREE&&window.THREE.WebGLRenderer)done(true);else next()};s.onerror=()=>{s.remove();next()};document.head.appendChild(s)};
   try{if(document.fonts&&document.fonts.load)document.fonts.load('800 40px "Saira Condensed"').catch(()=>{})}catch(e){}
   try{next()}catch(e){done(false)}}
-const g3On=()=>g3Mode()!=='2d'&&!G3.dead&&g3Can()&&(G3.st===0&&g3Load(),G3.st===2);
+// Something finished loading: if a game is on screen and nothing is mid-play, redraw so the field can switch to 3D.
+function g3Ready(){try{if(S&&S.live&&!G3.anim&&typeof document!=='undefined')render()}catch(e){}}
+// 3D is used once three.js is in and the player model has either arrived or had its few seconds; until then the flat field shows.
+const g3On=()=>g3Mode()!=='2d'&&!G3.dead&&g3Can()&&(G3.st===0&&g3Load(),G3.as===0&&g3AssetLoad(),G3.st===2&&(G3.as!==1||Date.now()-G3.asT>4000));
+// Warm both downloads as soon as the page is idle, so opening a game never waits on the network.
+function g3Preload(){try{if(typeof window==='undefined'||!g3Can()||(S&&S.opt&&S.opt.gfx==='2d'))return;g3Load();g3AssetLoad()}catch(e){}}
+if(typeof window!=='undefined'&&typeof document!=='undefined'&&window.addEventListener){const go=()=>(window.requestIdleCallback||(f=>setTimeout(f,400)))(g3Preload,{timeout:2500});if(document.readyState==='complete')setTimeout(go,0);else window.addEventListener('load',go)}
 // Markup for the two places the canvas can live. '' means "use the 2D version".
 function g3Field(g){return g3On()?`<div class="g3-host" id="g3h" aria-label="Field, ball at ${esc(spot(g))}"></div>`:''}
 function g3IntroHost(g){return g3On()&&(g.tier??1)>0?'<div class="g3-host g3-ih" id="g3i"></div>':''}
-function g3OptRow(){const m=g3Mode(),un=G3.st===-1||G3.dead||G3.can===false;
-  return `<div class="g3-opt"><span><b>Game graphics</b><small>${un?'3D is not available on this device right now':m==='2d'?'Classic flat field':m==='low'?'3D stadium, lighter on battery':'3D stadium, full detail'}</small></span><div class="g3-seg" role="group" aria-label="Game graphics">${[['high','High'],['low','Low'],['2d','2D']].map(([k,n])=>`<button class="${m===k?'on':''}" data-a="g3gfx" data-v="${k}">${n}</button>`).join('')}</div></div>`}
-function g3Act(a,v){if(a!=='g3gfx')return false;if(!['high','low','2d'].includes(v))return true;S.opt??={};S.opt.gfx=v;G3.dead=0;if(G3.st===-1)G3.st=0;G3.dyn=1;if(G3.anim)g3End(1);save();render();return true}
+function g3OptRow(){const m=g3Mode(),sp=g3Spd(),un=G3.st===-1||G3.dead||G3.can===false,seg=(a,cur,list,lab)=>`<div class="g3-seg" role="group" aria-label="${lab}">${list.map(([k,n])=>`<button class="${cur===k?'on':''}" data-a="${a}" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`).join('')}</div>`;
+  return `<div class="g3-opt"><span><b>Game speed</b><small>${sp==='i'?'No play animation, straight to the result':sp==='f'?'Quick plays. Tap the field to skip one':'Plays run about two seconds. Tap to skip'}</small></span>${seg('g3spd',sp,[['n','Normal'],['f','Fast'],['i','Instant']],'Game speed')}</div>
+<div class="g3-opt"><span><b>Game graphics</b><small>${un?'3D is not available on this device right now':m==='2d'?'Classic flat field':m==='low'?'3D stadium, lighter on battery':m==='high'?'3D stadium, full detail':'3D stadium, tuned to this phone'}</small></span>${seg('g3gfx',m,[['auto','Auto'],['high','High'],['low','Low'],['2d','2D']],'Game graphics')}</div>`}
+function g3Act(a,v){if(a==='g3spd'){if(['n','f','i'].includes(v)){S.opt??={};S.opt.gspd=v;if(G3.anim&&G3.anim.lock){g3End(1);save()}else{save();render()}}return true}
+  if(a!=='g3gfx')return false;if(!['auto','high','low','2d'].includes(v))return true;S.opt??={};S.opt.gfx=v;S.opt.gfxSet=v==='auto'?0:1;G3.dead=0;if(G3.st===-1)G3.st=0;G3.dyn=1;if(v==='auto'){try{localStorage.removeItem(G3_LVK)}catch(e){}}if(G3.anim)g3End(1);save();render();return true}
 
 /* ----- small helpers ----- */
 const g3Col=h=>{const c=new THREE.Color(h);if(G3.rev<152)c.convertSRGBToLinear();return c};
@@ -61,9 +82,9 @@ function g3Dispose(){if(G3.raf){cancelAnimationFrame(G3.raf);G3.raf=0}G3.anim=nu
   G3.R=G3.cv=G3.sc=G3.cam=G3.key=null;G3.P=null;G3.W=null;G3.post=null}
 function g3Fail(e){try{if(typeof console!=='undefined'&&console.warn)console.warn('3D view off: '+(e&&e.stack||e))}catch(x){}
   G3.dead=1;try{g3Dispose()}catch(x){}setTimeout(()=>{try{render()}catch(x){}},0)}
-function g3Build(g){g3Dispose();const q=Object.assign({},G3Q[g3Mode()]||G3Q.high,G3.dbgQ),cv=document.createElement('canvas');cv.className='g3-cv';
+function g3Build(g){g3Dispose();const auto=g3Mode()==='auto',q=Object.assign({},G3Q[g3Mode()]||G3Q.high,G3.dbgQ),cv=document.createElement('canvas');cv.className='g3-cv';
   const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false,powerPreference:'high-performance',stencil:false});
-  G3.R=R;G3.cv=cv;G3.Q=q;G3.q=g3Mode();G3.disp=[];G3.dots={};G3.LI=G3.rev>=155?Math.PI:1;G3.dyn=1;G3.ms=0;G3.msN=0;
+  G3.R=R;G3.cv=cv;G3.Q=q;G3.q=auto?'high':g3Mode();G3.auto=auto;G3.lv=0;G3.fanM=null;G3.disp=[];G3.dots={};G3.LI=G3.rev>=155?Math.PI:1;G3.dyn=1;G3.ms=0;G3.msN=0;
   if(G3.rev>=152)R.outputColorSpace=THREE.SRGBColorSpace;else R.outputEncoding=THREE.sRGBEncoding;
   R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1;
   if(q.sh){R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap}
@@ -71,10 +92,10 @@ function g3Build(g){g3Dispose();const q=Object.assign({},G3Q[g3Mode()]||G3Q.high
   G3.sc=new THREE.Scene();G3.cam=new THREE.PerspectiveCamera(24,1.6,1,5200);
   G3.u=S.u;G3.home=g.h;G3.away=g.a;G3.ko=g.ko??1;G3.tier=g.tier??1;G3.night=G3.ko===2;
   G3.maxAniso=Math.min(q.aniso,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);
-  R.info.autoReset=false;g3Env(g);g3Stadium(g);g3Players(g);g3Fx(g);g3PostInit();
+  R.info.autoReset=false;g3Env(g);g3Stadium(g);g3Players(g);g3Fx(g);g3PostInit();if(auto)g3LvSet(g3LvLoad());G3.skipN=12;G3.slow=0;
   G3.key=g3Key(g);G3.w=G3.h=0;G3.wx=-1;G3.shot=null;G3.idle0=performance.now();G3.seen=null;G3.kicked=0}
-const g3Key=g=>[g.h,g.a,g.ko,g.tier,g3Mode(),S.u,T(g.h).c1,T(g.h).c2,T(g.a).c1,T(g.h).ab].join('|');
-function g3Resize(host){const w=host.clientWidth||390,h=host.clientHeight||240,pr=Math.min(window.devicePixelRatio||1,G3.Q.dpr)*G3.dyn;
+const g3Key=g=>[G3.as===2?1:0,g.cn===0?1:0,g.lab,g.h,g.a,g.ko,g.tier,g3Mode(),S.u,T(g.h).c1,T(g.h).c2,T(g.a).c1,T(g.h).ab].join('|');
+function g3Resize(host){const w=host.clientWidth||390,h=host.clientHeight||240,pr=Math.min(window.devicePixelRatio||1,G3.Q.dpr,G3.auto?G3LV[G3.lv].dpr:9)*G3.dyn;
   if(w===G3.w&&h===G3.h&&pr===G3.pr)return;G3.w=w;G3.h=h;G3.pr=pr;G3.R.setPixelRatio(pr);G3.R.setSize(w,h,false);G3.cam.aspect=w/h;G3.cam.updateProjectionMatrix()}
 // Called after every render(): put the canvas into this render's host, or let go of everything when the game view is gone.
 function g3AfterRender(){if(typeof document==='undefined'||!document.getElementById||G3.st!==2)return;
@@ -89,19 +110,20 @@ function g3Tick(now){G3.raf=0;if(!G3.R||G3.pause)return;
   if(!G3.cv.isConnected||document.hidden){G3.last=0;return}
   const busy=!!(G3.anim||G3.intro||G3.camMove>0||G3.fxLive>0),idle=(now-G3.idle0)/1000;
   if(!busy){if(g3Reduced()||idle>40)return;const gap=idle<10?40:100;if(now-(G3.drawn||0)<gap){G3.raf=requestAnimationFrame(g3Tick);return}}
-  const dt=G3.last?Math.min(G3.maxDt||.05,(now-G3.last)/1000):.016;G3.last=now;G3.drawn=now;
+  const raw=G3.last?now-G3.last:16,dt=G3.last?Math.min(G3.maxDt||.05,raw/1000):.016;G3.last=now;G3.drawn=now;
   try{g3Frame(busy?dt:Math.min(.1,dt*1))}catch(e){g3Fail(e);return}
   const ms=performance.now()-now;G3.stat.cpu=G3.stat.cpu?G3.stat.cpu*.95+ms*.05:ms;
-  if(busy){G3.ms+=dt*1000;if(++G3.msN>=50){const av=G3.ms/G3.msN;G3.stat.frame=av;G3.ms=0;G3.msN=0;
-    if(!G3.noAdapt&&av>(G3.q==='high'?21:36)&&G3.dyn>.62){G3.dyn=Math.max(.6,G3.dyn*.86);if(G3.cv.parentNode)g3Resize(G3.cv.parentNode)}else if(!G3.noAdapt&&av>34&&G3.post){G3.post=null;G3.stat.post=0}}}
+  // measured while something moves: windows of about 30 frames (or 1.4 s) of real frame time; two slow windows in a row, or one very slow one, step auto quality down
+  if(busy){if(G3.skipN>0){G3.skipN--;G3.ms=0;G3.msN=0}else{G3.ms+=Math.min(100,raw);if(++G3.msN>=30||G3.ms>=1400&&G3.msN>=8){const av=G3.ms/G3.msN;G3.stat.frame=av;G3.ms=0;G3.msN=0;
+      if(G3.auto&&!G3.noAdapt&&G3.lv<G3LV.length-1){if(av>23){if(++G3.slow>=2||av>40){G3.slow=0;g3LvSet(Math.min(G3LV.length-1,G3.lv+(av>70?2:1)),1)}}else G3.slow=0}}}}
   G3.raf=requestAnimationFrame(g3Tick)}
-function g3Frame(dt){const R=G3.R;G3.t+=dt;
-  if(G3.intro)g3IntroStep(dt);else if(G3.anim)g3PlayStep(dt);
-  g3PlayersStep(dt);g3CamStep(dt);g3FxStep(dt);
+function g3Frame(dt){const R=G3.R,pt=dt*(G3.anim&&!G3.intro?G3.anim.rate||1:1);G3.t+=pt;
+  if(G3.intro)g3IntroStep(dt);else if(G3.anim)g3PlayStep(pt);
+  g3PlayersStep(pt);g3CamStep(dt);g3FxStep(dt);
   R.info.reset();g3Render();const i=R.info.render;G3.stat.calls=i.calls;G3.stat.tris=i.triangles;G3.stat.post=G3.post?1:0;G3.frames=(G3.frames||0)+1}
 if(typeof document!=='undefined'&&document.addEventListener){document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G3.R){G3.last=0;g3Wake()}});
-  if(typeof window!=='undefined'){window.addEventListener('resize',()=>{if(G3.R&&G3.cv.parentNode){try{g3Resize(G3.cv.parentNode);g3Wake()}catch(e){}}});window.__G3=G3;G3.dbg={frame:dt=>g3Frame(dt),play:pd=>g3PlayStart(S.live,pd),place:()=>g3Place(S.live),cam:(m,o)=>g3Cam(m,o),wx:n=>g3Weather(n),end:()=>g3End(1),rigs:()=>G3.P.rigs,live:()=>S.live,state:(p,s)=>g3SetState(p,s)}}
-  document.addEventListener('pointerdown',e=>{if(!G3.R)return;if(G3.anim&&G3.anim.lock){if(e.target&&e.target.closest&&e.target.closest('.gm')){e.preventDefault();e.stopPropagation();G3.eat=performance.now();g3Skip()}}else g3Wake()},true);
+  if(typeof window!=='undefined'){window.addEventListener('resize',()=>{if(G3.R&&G3.cv.parentNode){try{g3Resize(G3.cv.parentNode);g3Wake()}catch(e){}}});window.__G3=G3;G3.dbg={frame:dt=>g3Frame(dt),play:pd=>g3PlayStart(S.live,pd),place:()=>g3Place(S.live),cam:(m,o)=>g3Cam(m,o),wx:n=>g3Weather(n),end:()=>g3End(1),rigs:()=>G3.P.rigs,live:()=>S.live,lv:(n,k)=>g3LvSet(n,k),state:(p,s)=>g3SetState(p,s)}}
+  document.addEventListener('pointerdown',e=>{if(!G3.R)return;G3.eat=0;if(G3.anim&&G3.anim.lock){if(e.target&&e.target.closest&&e.target.closest('.gm')&&!e.target.closest('.g3-seg')){e.preventDefault();e.stopPropagation();G3.eat=performance.now();g3Skip()}}else g3Wake()},true);
   document.addEventListener('click',e=>{if(G3.eat&&performance.now()-G3.eat<450){e.preventDefault();e.stopPropagation();G3.eat=0}},true)}
 
 /* ----- snap hand-off from the action handler ----- */
@@ -111,7 +133,7 @@ const g3Busy=()=>!!(G3.anim&&G3.anim.lock);
 function g3Skip(){if(G3.anim)g3End(1)}
 // Returns true when it has taken over: the play is animated first and render() is called when it ends (or on a tap).
 function g3Snap(g,pre,a){const d=G3.lp;G3.lp=null;
-  try{if(!G3.R||!G3.cv.isConnected||g3Mode()==='2d'||g3Reduced()||!document.getElementById('g3h'))return false;
+  try{if(!G3.R||!G3.cv.isConnected||g3Mode()==='2d'||g3Spd()==='i'||g3Reduced()||!document.getElementById('g3h'))return false;
     let pd=null;if(/False start/.test(g.lastTx||'')&&g.log[0]!==pre.top&&g.log[0].tx===g.lastTx){const dir=pre.pos===S.u?1:-1;pd={k:'fs',o:pre.pos,d:oth(g,pre.pos),dir,x0:dir*(50-pre.ytg),ytg:pre.ytg,y:0,lab:'False start'}}else if(d&&d.g===g)pd=g3Describe(g,pre,d);
     if(!pd)return false;
     g3PlayStart(g,pd);const gm=document.querySelector('.gm');if(gm)gm.classList.add('g3-busy');
