@@ -1050,7 +1050,7 @@ span.upb{background:none;border:0}
 .lvbm small{font:800 10px/1 var(--d);letter-spacing:.14em;color:var(--mu2)}
 .lvbm.on{background:color-mix(in srgb,var(--gold) 20%,var(--pn3));border-color:var(--gold);color:var(--gold)}
 .lvbm.on small{color:var(--gold)}
-.lvbn{position:absolute;left:8px;top:8px;z-index:6;display:flex;align-items:center;gap:6px;max-width:calc(100% - 16px);padding:6px 10px;border-radius:9px;background:rgba(10,8,0,.86);border:1px solid var(--gold);color:var(--gold);font:800 12px/1 var(--d);text-transform:uppercase;letter-spacing:.08em;pointer-events:none;animation:g3In .3s var(--ease) both}
+.lvbn{position:absolute;left:8px;top:8px;z-index:6;display:flex;align-items:center;gap:6px;max-width:calc(100% - 16px);padding:5px 9px;border-radius:8px;background:rgba(10,8,0,.8);border:1px solid color-mix(in srgb,var(--gold) 70%,transparent);color:var(--gold);font:800 11px/1 var(--d);text-transform:uppercase;letter-spacing:.08em;pointer-events:none;animation:g3In .3s var(--ease) both}
 .lvbn span{color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lvpl{position:relative}
 .lvpl.bmw>.calls,.lvpl.bmw>.tmp,.lvpl.bmw>.lvr{opacity:.25;filter:saturate(.3);pointer-events:none;transition:opacity .2s}

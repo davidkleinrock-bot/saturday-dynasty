@@ -66,7 +66,7 @@ function gdFlash(g,pre){const u=S.u,nw=[];for(const l of g.log){if(l===pre.top)b
   else if(/sacked/.test(tx))f={t:'Sack',c:mine?'bad':'good'};
   else if(/False start/.test(tx)&&nw.length===1)f={t:'False start',c:mine?'bad':'good'};
   else if(/breaks free|wide open|goes deep\.\.\. caught/.test(tx))f={t:/before it is set/.test(tx)?'Caught unset':'Big play',c:mine?'good':'bad',shake:1};
-  else if(/and convert!/.test(tx))f=W('Two points',sc,sc===u?'good':'bad','Two-point try is good');
+  else if(/and convert!/.test(tx))f=W('Two points',sc,sc===u?'good':'bad',T(sc).n+' convert');
   else if(/ONSIDE KICK/.test(tx))f=W('Onside!',g.pos,g.pos===u?'good':'bad',T(g.pos).ab+' recover');
   else if(/stopped short|extra point is no good/.test(tx)&&nw.length===1)f={t:'No good',c:mine?'bad':'good'};
   else if(/Onside kick, recovered/.test(tx))f={t:'Recovered',c:g.pos===u?'good':'bad'};
@@ -129,7 +129,7 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
   const scr=id=>`<div class="scr ${UI.pop===id?'pop':''}">${g.s[id]}</div>`;
   const dn=['1st','2nd','3rd','4th'][g.down-1]||'4th',ds=g.ytg<=g.dist?'Goal':g.dist,F=UI.flash,half=UI.half&&!g.over;
   const wxc=`<div class="wxc">${gdIco(gdWxKey(g.wx,g.ko),15)}<span>${g.wx.t}°</span></div>`;
-  const strip=g.over?`<div class="dd"><div class="dn"><span>Final</span></div><div class="sp">${esc(g.lab||'')}</div>${wxc}</div>`:half?`<div class="dd"><div class="dn"><span>Halftime</span></div><div class="sp">${esc(g.lab||'')}</div>${wxc}</div>`:`<div class="dd" style="--pc:${esc(vis(pt))}"><div class="dn"><span>${dn} &amp; ${ds}</span></div><div class="sp">${uo?'Your ball':esc(pt.ab)+' ball'} · ${esc(spot(g))}</div>${wxc}</div>`;
+  const strip=g.over?`<div class="dd"><div class="dn"><span>Final</span></div><div class="sp">${esc(g.lab||'')}</div>${wxc}</div>`:half?`<div class="dd"><div class="dn"><span>Halftime</span></div><div class="sp">${esc(g.lab||'')}</div>${wxc}</div>`:`<div class="dd" style="--pc:${esc(vis(pt))}"><div class="dn"><span>${g.pat?'The try':g.kick?'Kickoff':dn+' &amp; '+ds}</span></div><div class="sp">${g.pat||g.kick?(uo?'Your call':esc(pt.ab)+' deciding')+' · '+esc(T(g.pos).ab)+' '+(g.pat?'just scored':'kicking'):(uo?'Your ball':esc(pt.ab)+' ball')+' · '+esc(spot(g))}</div>${wxc}</div>`;
   const momb=flMeter(g); // composure meter (97-feel.js)
   const xs=F&&!F.big?`<div class="xs ${F.c}"><b>${F.t}</b>${UI.gain!=null&&UI.gain!==0&&F.t!=='Incomplete'&&F.t!=='Punt'?`<span>${UI.gain>0?'+':''}${UI.gain} yds</span>`:''}</div>`:'';
   const wipe=F&&F.big?`<div class="wipe ${F.c}" style="--w:${esc(T(F.id).c1)};--wt:${txtOn(T(F.id).c1)};--w2:${esc(T(F.id).c2)}"><div class="wi"><b>${F.t}</b><span>${esc(F.sub||'')}</span></div></div>`:'';

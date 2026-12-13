@@ -52,7 +52,7 @@ function lvBanner(g){if(!g.bm||g.over||UI.half)return '';const k=lvBig(g);if(!k|
 function lvWait(g){if(!g.bmw)return '';lvSched(g);return `<div class="lvw" role="status"><b>Moment over</b><span>Simming to the next big moment…</span><button class="btn" data-a="bmoff">Keep playing</button></div>`}
 // clock levers on the play-call screen, shown only when they matter
 function lvLevers(g){const u=S.u,uo=g.pos===u,m=g.s[u]-g.s[oth(g,u)],n=(g.tos||{})[u]||0,late=!g.ot&&(g.q===2||g.q===4)&&g.t<=300,cmp=g.cmp?g.cmp[u]:0,out=[];
-  if(n>0&&((g.lr>0&&late&&(m<0||(m===0&&g.q===4)||(g.q===2&&uo&&g.ytg<=70)))||cmp<=-25))out.push(`<button class="lvc" data-a="gdto">${gdIco('clock',16)}<span><b>Timeout</b><small>${g.lr>0&&late?'Saves '+gdMMSS(g.lr):'Settle them down'} · ${n} left</small></span></button>`);
+  if(n>0&&((g.lr>0&&late&&(m<0||(m===0&&g.q===4)||(g.q===2&&uo&&g.ytg<=70)))||cmp<=-40))out.push(`<button class="lvc" data-a="gdto">${gdIco('clock',16)}<span><b>Timeout</b><small>${g.lr>0&&late?'Saves '+gdMMSS(g.lr):'Settle them down'} · ${n} left</small></span></button>`);
   if(uo&&!g.ot&&(g.q===2||g.q===4)&&g.t<=120&&g.down<=3&&g.lr>0&&(m<=0||g.q===2))out.push(`<button class="lvc" data-a="oc" data-v="spike"><span class="lvi">⤓</span><span><b>Spike</b><small>Stop the clock · lose a down</small></span></button>`);
   if(uo&&m>0&&!g.ot&&g.ytg<=97&&((g.q===4&&(g.t<=150||lvCanKill(g,u)))||(g.q===2&&g.t<=45&&g.ytg>50)))out.push(`<button class="lvc kn" data-a="oc" data-v="kneel"><span class="lvi">◣</span><span><b>Kneel</b><small>${lvCanKill(g,u)?'Runs it out':'About 40 seconds off'}</small></span></button>`);
   return out.length?`<div class="lvr">${out.join('')}</div>`:''}
