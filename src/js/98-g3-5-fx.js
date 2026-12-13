@@ -9,6 +9,7 @@ function g3CamStep(dt){const cam=G3.cam,cm=G3.cm||(G3.cm={mode:'bc',o:{},t0:0}),
   else if(cm.mode==='hero'&&o.p){const p=o.p,s=F.dir*(o.rev?-1:1),k=g3S(t/2.2);d.p.set(p.x+s*g3L(10.5,6.2,k),g3L(1.5,1.25,k),p.z+g3L(5.5,3.2,k));d.l.set(p.x,2.25,p.z);d.f=g3L(34,27,k);rate=7}
   else if(cm.mode==='fg'){d.p.set(F.x0-F.dir*27,5.6,F.bz*.3);const k=b.k==='fly'&&b.tumble?1:0;d.l.set(F.dir*60,4.6+k*Math.min(7,b.y*.4),k*b.z*.5);d.f=31;rate=3}
   else if(cm.mode==='final'){const a=Math.sin(G3.t*.1)*.75;d.p.set(Math.sin(a)*30,17.5,55);d.l.set(Math.sin(a)*5,2.2,0);d.f=15.5;rate=2}
+  else if((G3.cr=g3ShowCam(cm,d,b,F,t))){rate=G3.cr}
   else{const idle=live?0:1;d.p.set(f.x*.93+idle*Math.sin(G3.t*.11)*2.6,16.5,54);d.l.set(f.x,1.7,f.z*.5-1);d.f=(o.wide?17.2:14.8)+idle*Math.sin(G3.t*.07)*.4}
   const k=G3.camCut?1:1-Math.exp(-dt*rate);G3.camCut=0;cc.p.lerp(d.p,k);cc.l.lerp(d.l,k);cc.f+=(d.f-cc.f)*k;G3.camMove=cc.p.distanceTo(d.p)+cc.l.distanceTo(d.l)>.06?1:0;
   cam.position.copy(cc.p);cam.lookAt(cc.l);const asp=cam.aspect||1.6,fv=asp<1.5?2*Math.atan(Math.tan(cc.f*Math.PI/360)*cl(1.5/asp,1,2.3))*180/Math.PI:cc.f;if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}
@@ -38,7 +39,7 @@ function g3Weather(now){if(now===G3.wx||!G3.W)return;G3.wx=now;const e=G3.env,W=
   W.snow.visible=now===3;G3.snow.visible=now===3;G3.snow.material.opacity=now===3?.62:0;g3Lamps()}
 function g3Pyro(side,at){const W=G3.W;if(!W)return;const x=side*63.5;W.emit={t:at?1.1:1.5,pts:at||[[x,0,-22],[x,0,-8],[x,0,8],[x,0,22],[side*52,0,-30],[side*52,0,30]]}}
 // trophy games end under falling confetti in the winner's colours
-function g3Confetti(id){const W=G3.W;if(!W)return;const t=T(id);W.pc=[g3Col('#ffd37a'),g3Col('#ffffff'),g3Col(lum(t.c1)>.08?t.c1:t.c2)];W.emit={t:24,conf:1,burst:200}}
+function g3Confetti(id){g3Paper(id)} // paper confetti lives in 98-g3-7-show.js
 function g3FxStep(dt){const W=G3.W;if(!W)return;const t=G3.t,u=G3.uCrowd,hy=G3.hy,hT=G3.hyT,f=G3.camF||{x:0,z:0};
   for(let i=0;i<2;i++){hy[i]+=(hT[i]-hy[i])*Math.min(1,dt*3.2);hT[i]=Math.max(.14,hT[i]-dt*.16)}u.uT.value=t;u.uH.value.set(hy[0],hy[1]);
   let liveN=hy[0]>.3||hy[1]>.3?1:0;
@@ -67,7 +68,7 @@ function g3IntroEnd(){const W=G3.W;if(W){W.smk=0;for(const s of W.sm){s.life=0;s
 function g3IntroStep(dt){const I=G3.intro,P=G3.P,fr=G3.fr,red=g3Reduced();if(!I)return;I.t+=dt;const t=red?I.tf-.01:Math.min(I.t,I.T+4);
   if(G3.night){const k=t<.3?.04:t<1.15?(Math.sin(t*61)>.1?.9:.2)*g3K(t,.3,1.15)+.1:1;if(k!==G3.lampK){G3.lampK=k;g3Lamps()}}
   if(t<I.tf){const k0=I.tier===2?0:.3,k=g3L(k0,1,g3S(t/I.tf)),a=(1-k)*(1-k),b=2*k*(1-k),c=k*k;
-    /* in over the closed end, between the light towers (a path outside them put a lamp bank's dark back across the opening shot) */fr.px=a*-300+b*-120+c*36;fr.py=a*118+b*96+c*62;fr.pz=a*-18+b*44+c*99;fr.lx=g3L(-24,0,k);fr.ly=g3L(4,2,k);fr.lz=g3L(-4,0,k);fr.fov=g3L(36,30,k);return}
+    /* in over the closed end, between the light towers (a path outside them put a lamp bank's dark back across the opening shot) */fr.px=a*-262+b*-120+c*36;fr.py=a*108+b*96+c*62;fr.pz=a*-12+b*44+c*99;fr.lx=g3L(-24,0,k);fr.ly=g3L(4,2,k);fr.lz=g3L(-4,0,k);fr.fov=g3L(36,30,k);return}
   const tr=t-I.tr;
   if(t<I.tu){if(!I.cut){I.cut=1;G3.camCut=1;G3.W.smk=1;G3.W.smT=0;G3.hyT=[1,.15]}
     fr.px=-51.5+tr*1.1;fr.py=1.45+tr*.12;fr.pz=9.5+tr*.3;fr.lx=-74+tr*4.6;fr.ly=2.7;fr.lz=1.2;fr.fov=30;
