@@ -100,6 +100,9 @@ function sfxCue(name,arg){if(SFX.dbg)SFX.dbg.push(name);if(name==='hap'){sfxHap(
 // What the crowd, band and phone do about a result. x: {g,o,d,td,p6,to,sack,inc,fg:1 good / -1 missed,y,punt}; returns [[cue,arg,delay]...]
 function sfxPlan(x){const g=x.g,u=S.u,h=g.h,neu=!(g.cn>0),out=[],good=id=>{const ours=neu?1:id===h?1:0;return ours},scorer=x.p6?x.d:x.td||x.fg>0?x.o:null,ben=x.to||x.p6||x.sack||x.fg<0?x.d:x.o;
   const react=(lvl,id)=>{if(neu)out.push(['roar',lvl*.75,0]);else if(id===h)out.push(['roar',lvl,0]);else{out.push(['groan',Math.min(1,lvl),0]);if(lvl>=.9)out.push(['roar',.22,.15])}};
+  if(x.pat){if(x.pat>0){react(x.two?.85:.34,x.o);if(x.two){out.push(['score',{id:x.o,kind:'drum',pk:.4},.3]);out.push(['hap','fg',0])}}else react(x.two?.75:.55,x.d);return out}
+  if(x.on){if(x.on>0){react(1.1,x.o);out.push(['hap','to',0])}else react(.5,x.d);return out}
+  if(x.calm)return out;
   if(scorer!=null){react(x.td||x.p6?1.15:.7,scorer);out.push(['score',{id:scorer,kind:scorer===h||scorer===u||neu?(x.td||x.p6?'td':'fg'):'drum',pk:scorer===h||scorer===u?.5:.36},x.td||x.p6?.55:.3]);out.push(['hap',x.td||x.p6?(scorer===u?'td':'to'):'fg',0])}
   else if(x.to){react(1.05,x.d);out.push(['hap','to',0])}
   else if(x.sack){react(.6,x.d);out.push(['hap','hit',0])}
@@ -109,23 +112,23 @@ function sfxPlan(x){const g=x.g,u=S.u,h=g.h,neu=!(g.cn>0),out=[],good=id=>{const
   else if(x.y<=-3&&!x.punt){react(.4,x.d);out.push(['hap','hit',0])}
   else if(x.fd&&x.o===h&&!neu)out.push(['roar',.24,0]);
   return out}
-const sfxRead=(g,d)=>{const tx=d.tx||'',P=PL[d.oc];return{g,o:d.o,d:d.d,td:/TOUCHDOWN/.test(tx)&&!/INTERCEPT|picked off|fumble/i.test(tx),p6:/INTERCEPT|picked off|fumble/i.test(tx)&&/TOUCHDOWN/.test(tx),to:/INTERCEPT|picked off|fumbles/.test(tx),sack:/sacked/.test(tx),inc:/incomplete/.test(tx),fg:d.oc==='fg'?(/GOOD/.test(tx)?1:-1):0,punt:d.oc==='punt',y:P?d.y||0:0,fd:/First down/.test(tx)}};
+const sfxRead=(g,d)=>{const tx=d.tx||'',P=PL[d.oc],c=d.oc;return{pat:c==='xp'?(/is good/.test(tx)&&!/no good/.test(tx)?1:-1):c==='two'?(/convert/.test(tx)?1:-1):0,two:c==='two',on:c==='onside'?(/RECOVER!/.test(tx)?1:-1):0,calm:c==='kneel'||c==='spike'||c==='kd',kick:c==='xp'||c==='kd'||c==='onside',g,o:d.o,d:d.d,td:/TOUCHDOWN/.test(tx)&&!/INTERCEPT|picked off|fumble/i.test(tx),p6:/INTERCEPT|picked off|fumble/i.test(tx)&&/TOUCHDOWN/.test(tx),to:/INTERCEPT|picked off|fumbles/.test(tx),sack:/sacked/.test(tx),inc:/incomplete/.test(tx),fg:d.oc==='fg'?(/GOOD/.test(tx)?1:-1):0,punt:d.oc==='punt',y:P?d.y||0:0,fd:/First down/.test(tx)}};
 // 3D: lay the cues along the play's own timeline (times are play seconds; the last flag marks cues a skip still plays)
-function sfx3D(A,pd,g){A.sx=null;A.xi=0;if(!sfxOn()&&!(S.opt&&S.opt.hap))return;const tm=A.tm,X=[],k=pd.k,x={g,o:pd.o,d:pd.d,td:pd.td,p6:pd.p6,to:k==='int'||pd.fum,sack:k==='sack',inc:pd.inc,fg:k==='fg'?(pd.good?1:-1):0,punt:k==='punt'||k==='ko',y:k==='run'||k==='pass'||k==='sack'?pd.y:0,fd:/First down/.test(pd.tx||'')};
+function sfx3D(A,pd,g){A.sx=null;A.xi=0;if(!sfxOn()&&!(S.opt&&S.opt.hap))return;const tm=A.tm,X=[],k=pd.k,x={g,o:pd.o,d:pd.d,pat:pd.pat||0,two:!!pd.two,on:pd.on||0,calm:k==='kneel'||k==='spike',td:pd.td&&!pd.pat,p6:pd.p6,to:k==='int'||pd.fum,sack:k==='sack',inc:pd.inc,fg:k==='fg'&&!pd.pat?(pd.good?1:-1):0,punt:k==='punt'||k==='ko',y:k==='run'||k==='pass'||k==='sack'?pd.y:0,fd:/First down/.test(pd.tx||'')};
   if(k==='fs'){X.push([.55,'whistle2',0,1]);A.sx=X;return}
-  if(k==='run'||k==='pass'||k==='int'||k==='sack'||k==='fg'||k==='punt')X.push([tm.snap+.05,'snap']);
+  if(k==='run'||k==='pass'||k==='int'||k==='sack'||k==='fg'||k==='punt'||x.calm)X.push([tm.snap+.05,'snap']);if(k==='spike')X.push([tm.snap+.5,'hit',.5]);
   if(tm.kick!=null)X.push([tm.kick,'kick']);if(tm.cat!=null&&!pd.inc)X.push([tm.cat,'catch']);for(const t of tm.hit)X.push([t,'hit',k==='sack'||x.y<=-3?1.6:1]);
   if(tm.thr!=null&&(pd.air||pd.y||0)>=18)X.push([tm.thr+.15,'swell',1.2]);
   const tr=tm.score!=null?tm.score:tm.to!=null?tm.to:tm.res!=null?tm.res:k==='int'?tm.cat:pd.inc?tm.cat+.15:tm.hit.length?tm.hit[tm.hit.length-1]-(x.y>=15?.5:0):A.T-.3;
   for(const[c,a,dl]of sfxPlan(x))X.push([Math.max(0,tr+dl*A.rate),c,a,1]);
-  if(k!=='ko')X.push([Math.max(tr+.1,A.T-.5),x.td||x.p6||x.fg>0?'whistle2':'whistle',1,1]);
+  if(k!=='ko'||pd.on)X.push([Math.max(tr+.1,A.T-.5),x.td||x.p6||x.fg>0||x.pat>0?'whistle2':'whistle',1,1]);
   X.sort((a,b)=>a[0]-b[0]);A.sx=X;SFX.took=pd.tx||1}
 // flat field / instant speed / sim drive: cue straight off the engine's event (deferred a tick so the 3D layer can claim it)
 on('play',(g,d)=>{if(typeof window==='undefined'||!hasU(g)||(!sfxOn()&&!(S.opt&&S.opt.hap)))return;SFX.q.push(sfxRead(g,d));if(SFX.q.length>1)return;
   setTimeout(()=>{const q=SFX.q;SFX.q=[];try{if(typeof G3!=='undefined'&&G3.anim&&G3.anim.lock&&G3.anim.sx)return;if(q.length>14)return;
     const rank=x=>x.td||x.p6?5:x.to?4:x.fg?3:x.sack?2:x.y>=15?1:0,x=q.slice().sort((a,b)=>rank(b)-rank(a))[0],one=q.length===1,PLx=PL[q[0].oc];
-    if(one){if(x.punt||x.fg)sfxCue('kick');else sfxCue('hit',x.sack?1.5:.8)}
-    for(const[c,a,dl]of sfxPlan(x))setTimeout(()=>sfxCue(c,a),(one?180:60)+dl*1000);setTimeout(()=>sfxCue(x.td||x.p6||x.fg>0?'whistle2':'whistle',1),one?330:120)}catch(e){}},0)});
+    if(one){if(x.punt||x.fg||x.kick)sfxCue('kick');else if(!x.calm)sfxCue('hit',x.sack?1.5:.8)}
+    for(const[c,a,dl]of sfxPlan(x))setTimeout(()=>sfxCue(c,a),(one?180:60)+dl*1000);if(!(one&&q[0].calm&&q[0].kick))setTimeout(()=>sfxCue(x.td||x.p6||x.fg>0||x.pat>0?'whistle2':'whistle',1),one?330:120)}catch(e){}},0)});
 /* ----- the bed follows the game ----- */
 function sfxMood(g){const h=g.h,a=g.a,neu=!(g.cn>0),cn=neu?.55:g.cn,m=g.s[h]-g.s[a],late=g.ot||g.q>=4?1:g.q===3?.5:0,close=Math.abs(m)<=8?1:Math.abs(m)<=16?.5:0;
   let lv=.2+.42*cn;lv*=1+.4*late*close;if(!neu){lv*=m<=-17?.6:m<=-9?.8:m>=17?.9:1;if(g.cmp&&g.cmp[h]!=null)lv*=1+cl(g.cmp[h]/100,-1,1)*.22;else if(g.mom!=null)lv*=1+cl(g.mom/100,-1,1)*.18;

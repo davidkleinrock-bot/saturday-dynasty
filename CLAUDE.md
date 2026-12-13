@@ -33,7 +33,7 @@ An original college football coaching game in one HTML page, built for phones fi
   `g.sim` is set while any sim loop runs: no `play` events and no booth lines for snaps nobody sees.
   Hook events for presentation/sound (all skip quiet games):
   `emit('play',g,{o,d,oc,dc,ytg,down,dist,y,tx})` also fires for `oc` `'xp'|'two'|'kd'|'onside'|'kneel'|'spike'`
-  (no `PL` entry: the 3D layer skips them);
+  (no `PL` entry; `g3Describe` in `98-g3-4-plays.js` stages each as a short 3D beat and `98-sfx.js` cues them);
   `emit('timeout',g,{id,by:'user'|'cpu',left,saved,q,t,user})`;
   `emit('halftime',g,{s,k2,lead,opts})` (user's lead, adjustment keys offered);
   `emit('bigMoment',g,{k,q,t,ot,margin,pos,ytg,down,simmed})` when Big Moments hands the game back (`k` is the label);

@@ -31,10 +31,10 @@ function g3ShowStart(g,A){const pd=A.pd;A.keys.sort((a,b)=>a-b);
   // second angle: end zone behind the offence for throws and kicks, low on the near sideline for runs and hits
   const deep=pd.k==='fg'||pd.k==='punt'||((pd.k==='pass'||pd.k==='int')&&(pd.air||pd.y||0)>=12);A.rpc=deep?'rpe':(pd.seed&1)||pd.k==='sack'||pd.fum?'rps':'rpe';
   A.T+=.25;A.rate=1;G3.los.visible=pd.k!=='ko'&&pd.k!=='punt';G3.los.position.x=pd.x0;G3.ltg.visible=false;g3Cam(A.rpc,{cut:1});try{sfxCue('whoosh')}catch(e){}}
-function g3ShowStep(A,t){
+function g3ShowStep(A,t){if(A.rep&&typeof LV!=='undefined'&&LV.t){clearTimeout(LV.t);LV.t=0;A.bmw=1}
   if(A.rep){let near=9;for(const k of A.keys)near=Math.min(near,t<k?(k-t)/.6:(t-k)/.42);const slow=1-g3S(cl(near,0,1));A.slow=slow;A.rate=g3L(.92,.22,slow)*(t<A.tm.snap?1.7:1);if(A.tm.score!=null&&!A.hero&&t>A.tm.score+.4&&G3.bs.p){A.hero=1;g3Cam('hero',{p:G3.bs.p,rev:A.pd.k==='int'})}return}
   const X=A.sx;if(X)while(A.xi<X.length&&X[A.xi][0]<=t){const e=X[A.xi++];try{sfxCue(e[1],e[2])}catch(x){}}}
-function g3ShowEnd(A,skip){if(A.rep){try{sfxCue('whoosh')}catch(e){}return}
+function g3ShowEnd(A,skip){if(A.rep&&A.bmw&&S&&S.live&&S.live.bmw&&typeof lvSched==='function'){try{lvSched(S.live)}catch(e){}}if(A.rep){try{sfxCue('whoosh')}catch(e){}return}
   // a skipped play still gets its whistle, roar or groan: flush what matters, drop the incidental thuds
   const X=A.sx;if(X)for(;A.xi<X.length;A.xi++){const e=X[A.xi];if(e[3]){try{sfxCue(e[1],e[2])}catch(x){}}}}
 // extra camera modes; returns the follow rate when it has set the shot
