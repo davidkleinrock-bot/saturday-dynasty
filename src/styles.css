@@ -1103,3 +1103,16 @@ span.upb{background:none;border:0}
 .rb-strip>div>b{flex:none;font:800 14px/1 var(--d);text-transform:uppercase;letter-spacing:.06em;color:var(--gold)}
 .rb-strip .wi b{font-size:38px}
 .hist .hln{grid-column:1/-1;color:var(--mu);font-size:13px;margin-top:-2px}
+/* coaching carousel (71-carousel.js) */
+.cc-call{border-color:color-mix(in srgb,var(--cc) 55%,var(--gold));background:linear-gradient(135deg,color-mix(in srgb,var(--cc) 34%,var(--pn2)),var(--pn) 70%)}
+.cc-sch{display:flex;align-items:center;gap:12px;margin:12px 0 10px}.cc-sch .grow{flex:1;min-width:0}
+.cc-call h3{font-size:24px;margin:0 0 4px;text-transform:uppercase}
+.cc-call p{margin:0 0 12px;font-size:15px;line-height:1.35}
+.cc-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.cc-btns .btn{min-height:50px}
+.cc-wait{display:flex;align-items:center;gap:10px;padding:10px 14px;margin-top:10px}.cc-wait .grow{flex:1;display:flex;flex-direction:column;min-width:0}.cc-wait b{font:700 17px/1.1 var(--d);text-transform:uppercase}
+.cc-of{display:flex;align-items:center;gap:12px}.cc-of .grow{flex:1;min-width:0}.cc-of .btn{min-height:46px;flex:none}
+.cc-warn{margin:10px 2px 0;text-align:center}
+.cc-day{display:flex;align-items:center;gap:10px;margin:0 2px 10px}.cc-day .mu{margin-left:auto}
+.cc-pips{display:flex;gap:4px}.cc-pips i{width:18px;height:6px;border-radius:3px;background:var(--ln2)}.cc-pips i.on{background:var(--gold)}.cc-pips i.dn{background:color-mix(in srgb,var(--gold) 45%,var(--ln2))}
+.cc-j .cc-st{font-size:11px;vertical-align:middle;opacity:.8}
+.cc-next{margin-top:12px;min-height:52px;font-size:19px}

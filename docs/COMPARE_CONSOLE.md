@@ -376,6 +376,8 @@ acceptance rules:
   the phone check stays inside the current budget.
 
 **14. Living coaching carousel and in-season interest** (I4 / E3, score 1.33)
+- *Status*: **done on branch `claude/living-carousel`** (`src/js/71-carousel.js`, `tools/test-carousel.mjs`,
+  `tools/pw-carousel.cjs`). The step is registered from the file's `onUpgrade`, because `offStep` loads later.
 - *Build*: CPU head coaches with names and a reputation (reuse `coachName` from `55-awards.js`). CPU ADs
   fire coaches after bad years, and hires show in the news. From week 10, if you're overachieving, 1-2
   bigger schools "reach out" (hub card: Listen / Not interested; listening slightly lowers security at
