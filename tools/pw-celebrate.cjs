@@ -24,6 +24,7 @@ const root=path.resolve(__dirname,'..'),out=path.resolve(process.argv[2]||'/tmp/
   const b=await chromium.launch();const errs=[];let bad=0;const need=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)bad++};
   const open=async(save,opt={})=>{const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2,...opt});
     await ctx.addInitScript(s=>{if(!localStorage.getItem('saturday-dynasty-v1'))localStorage.setItem('saturday-dynasty-v1',s)},save);
+    await ctx.addInitScript(()=>{if(!localStorage.getItem("saturday-dynasty-slots"))localStorage.setItem("saturday-dynasty-slots",JSON.stringify({v:1,act:null,L:[],open:1,del:[]}))}); // open straight to the dynasty (skip the Dynasty menu)
     const p=await ctx.newPage();p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
     await p.goto('file://'+root+'/index.html');return p};
   const shot=(p,nm)=>p.screenshot({path:out+nm+'.png'});

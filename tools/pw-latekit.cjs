@@ -17,6 +17,7 @@ if(out)fs.mkdirSync(out,{recursive:true});
   const b=await chromium.launch();const errs=[];const shot=async(p,n)=>{if(out)await p.screenshot({path:out+n+'.png'})};
   const page=async save=>{const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2});
     await ctx.addInitScript(s=>{if(!localStorage.getItem('saturday-dynasty-v1'))localStorage.setItem('saturday-dynasty-v1',s)},save);
+    await ctx.addInitScript(()=>{if(!localStorage.getItem("saturday-dynasty-slots"))localStorage.setItem("saturday-dynasty-slots",JSON.stringify({v:1,act:null,L:[],open:1,del:[]}))}); // open straight to the dynasty (skip the Dynasty menu)
     const p=await ctx.newPage();p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
     await p.goto('file://'+root+'/index.html');await p.waitForTimeout(700);if(await p.$('.intro'))await p.tap('.intro');return p};
   const has=async(p,s)=>!!(await p.$(s));const tap=async(p,s)=>{await p.tap(s);await p.waitForTimeout(150)};
