@@ -14,6 +14,8 @@ function act(a,v){
   if(mmAct(a,v))return; // Big Moments, sim to quarter / half (97b-moments.js)
   if(gdAct(a,v))return;
   if(typeof awAct==='function'&&awAct(a,v))return; // awards, bracket reveal (96-awards-views.js) // game day: tempo, weekly show, options (94-gameday-ui.js)
+  if(stfAct(a,v))return; // coordinators: hire, chair toggle (16-staff.js)
+  if(celAct(a,v))return; // celebrations: one tap clears the field (97d-celebrate.js)
   if(typeof ccAct==='function'&&ccAct(a,v))return; // coaching carousel: interest calls, board days (71-carousel.js)
   if(recruitAct(a,v))return; // recruiting actions live in 91-recruit-views.js
   if(typeof rosterAct==='function'&&rosterAct(a,v))return;

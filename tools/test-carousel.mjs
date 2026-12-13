@@ -20,7 +20,7 @@ for(let y=0;y<5;y++){const yr=T.S.yr,seen=new Set(),grab=()=>{for(const n of T.S
   toCarousel();T.act(T.S.off.fired?'job':'stay',T.S.off.fired?String(T.S.off.offers[0]):undefined);grab();
   ok(T.S.yr===yr+1,'season rolls over');const chg=T.S.cc2.log.filter(l=>l.y===yr);
   ok(seen.size>=6,`${yr}: 6+ CPU coaching changes in the news (got ${seen.size})`);ok(chg.length===seen.size,'news matches the change log');
-  for(const l of chg)if(l.t!==T.S.u)ok(T.coachName(l.t)===l.n&&names0[l.t]!==l.n,'the school really has a new coach');
+  for(const l of chg)if(l.t!==T.S.u)ok(T.coachName(l.t)===l.n&&(names0[l.t]!==l.n||T.S.cc2.bd.j.some(j=>j.id===l.t&&j.tree)),'the school really has a new coach'); // j.tree: the user's coordinator took the job the moment the board opened (16-staff.js)
   ok(T.S.cc2.bd.j.every(j=>j.st),'no job left open when the season starts');
   console.log(`${yr}: ${seen.size} coaching changes in the news, e.g. ${[...seen][0].replace(/&#39;/g,"'")}`)}
 {const a=JSON.stringify(T.upgradeSave(T.S)),b=JSON.stringify(T.upgradeSave(JSON.parse(a)));ok(a===b,'upgrade is idempotent')}

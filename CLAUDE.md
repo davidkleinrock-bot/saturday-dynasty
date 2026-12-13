@@ -32,6 +32,12 @@ An original college football coaching game in one HTML page, built for phones fi
   starts a game, driven by `on('play')` and `sfxAct` (called from `act`), no per-frame work. Inert in Node.
   Phone check: `window.__SFX.n` counts what played, `__SFX.dbg('td')` stages a result; `node tools/pw-sound.cjs`.
 
+- `src/js/16-staff.js`: the two coordinators (`S.staff.oc/dc`: archetype, two perks, level 1-5, salary). It wraps
+  `coachBonus` once (`coachBonus0` is the head coach alone), so staff effects reach the user's team only.
+  `tools/test-coords.mjs` holds the rules (poaching only after 9+ wins, default staff on old saves).
+- `src/js/97d-celebrate.js`: field storm, rivalry trophy hoist and title confetti, all CSS. `celCalc` is the only
+  place that decides what a win earns; it uses no random numbers. `tools/test-celebrate.mjs`, `tools/pw-celebrate.cjs`.
+
 ## Rules that every change follows
 1. **Old saves must keep loading.** Saves live in localStorage key `saturday-dynasty-v1` (never change the key)
    and in the artifact's cloud store. Any new state goes in through `onUpgrade(S=>{...})` in your own file:

@@ -41,7 +41,7 @@ function pickDetail(D,x,P){const id=x.id,tp=x.adt??1,A=ADT[tp],mem=D.T.filter(y=
   <div class="row3"><label class="field"><span>Short</span><input id="sab" maxlength="4" value="${v('ab',x.ab)}"></label><label class="field"><span>Main</span><input id="sc1" type="color" value="${v('c1',x.c1)}"></label><label class="field"><span>Trim</span><input id="sc2" type="color" value="${v('c2',x.c2)}"></label></div></div>`}
 /* ----- Program tab ----- */
 function programView(rc){const sg=UI.pseg||'coach';
-  return `<div class="seg">${[['coach','Coach'],['school','School'],['hist','History'],['set','Settings']].map(([k,n])=>`<button class="${sg===k?'on':''}" data-a="pseg" data-v="${k}">${n}</button>`).join('')}</div>`+({school:schoolSeg,hist:histSeg,set:setSeg}[sg]||coachSeg)(rc||recs())}
+  return `<div class="seg">${[['coach','Coach'],['staff','Staff'],['school','School'],['hist','History'],['set','Settings']].map(([k,n])=>`<button class="${sg===k?'on':''}" data-a="pseg" data-v="${k}">${n}</button>`).join('')}</div>`+({staff:staffSeg,school:schoolSeg,hist:histSeg,set:setSeg}[sg]||coachSeg)(rc||recs())}
 function radarSVG(){const ab=S.coach.ab||{},n=AX.length,cx=160,cy=124,R=80,ar=(ARCH[S.coach.ar]||{}).fx||{};
   const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [+(cx+Math.cos(a)*r).toFixed(1),+(cy+Math.sin(a)*r).toFixed(1)]},poly=f=>AX.map((_,i)=>pt(i,f(i)).join(',')).join(' ');
   const hv=AX.map((_,i)=>{const L=ABIL.filter(x=>x.c===i);return [L.reduce((s,x)=>s+(ab[x.k]||0),0),L.reduce((s,x)=>s+x.max,0)]}),av=AX.map((_,i)=>Object.keys(ar).some(k=>FXA[k]===i)?.32:.08);

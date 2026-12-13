@@ -59,7 +59,7 @@ function homeView(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
   const ev=S.ev&&gm?`<div class="ev"><div class="lab">${ico('bolt',16)} Decision this week</div><h3>${S.ev.tx}</h3><div class="opts">${S.ev.o.map((o,i)=>`<button class="btn" data-a="ev" data-v="${i}">${esc(o)}</button>`).join('')}</div></div>`:'';
   const cm=commits().length,cp=standings(t.cf).indexOf(u)+1,ch=(S.prk[u]||99)-S.rk[u],L=S.lastRes;
   const dl=ch>0&&S.prk[u]?`<i class="dl up">▲${ch}</i>`:ch<0?`<i class="dl dn">▼${-ch}</i>`:'';
-  const recap=L?`<button class="card recap" data-a="go" data-v="t25"><div class="rhd"><span class="res ${L.won?'W':'L'}">${L.won?'W':'L'} ${L.us}-${L.them}</span><div class="grow"><div class="rt">vs ${tn(L.op)}${L.ot?' · OT':''}</div><div class="mu sm">${esc(L.lab)}${L.pts?' · +'+L.pts+' program pts':''}</div></div></div>
+  const recap=L?`<button class="card recap" data-a="go" data-v="t25"><div class="rhd"><span class="res ${L.won?'W':'L'}">${L.won?'W':'L'} ${L.us}-${L.them}</span><div class="grow"><div class="rt">vs ${tn(L.op)}${L.ot?' · OT':''}</div><div class="mu sm">${esc(L.lab)}${L.pts?' · +'+L.pts+' program pts':''}</div></div></div>${celRecap(L)}
     <div class="rst"><div><b>${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</b>${dl}<span>Top 25</span></div><div><b>${ordn(cp)}</b><span>${esc(cfs(t.cf))}</span></div><div><b>${recStr(u,rc)}</b><span>Record</span></div></div></button>`:'';
   const tile=(a,v,ic,val,l,sub)=>`<button class="tile" data-a="${a}" data-v="${v}"><span class="ti">${ico(ic,18)}</span><span class="arr">${ico('chev',16)}</span><span class="tv">${val}</span><span class="tl">${l}</span>${sub?`<span class="mu sm">${sub}</span>`:''}</button>`;
   const t1=tile('tab','recruit','recruit',S.ph==='off'?cu(cm):cu(S.hrs)+'<small>h</small>',S.ph==='off'?'Signed':'Recruiting hours',`${cm} commit${cm===1?'':'s'}`),t2=tile('tab','legacy','coin',cu(S.pts),'Program funds','Budget & upgrades');
@@ -113,7 +113,7 @@ function legacyView(rc){const c=S.coach,t=T(UI.edit??S.u),recKeys={py:'Passing y
   <details class="set" data-k="save" ${dk.save?'open':''}><summary>Save file</summary><div><p class="mu sm">Your dynasty saves to your account after every game. A save code is a spare copy you can keep anywhere.</p><button class="btn sm" data-a="copy">Copy save code</button><label class="field" style="margin-top:12px"><span>Paste a save code</span><textarea id="code" spellcheck="false"></textarea></label><button class="btn sm" data-a="load">Load save code</button>
   <div style="border-top:1px solid var(--ln);margin-top:16px;padding-top:14px"><div class="lab" style="margin-bottom:8px">Start over</div><button class="btn sm" data-a="reset" style="${UI.reset?'background:#a4161a;color:#fff;border-color:#a4161a':''}">${UI.reset?'Tap again to erase':'Erase this dynasty'}</button></div></div></details>`}
 /* Offseason walk-through. Each step is registered with offStep({k,n,at,v:(o,nx)=>html,when?:o=>bool}); steps run in
-   order of `at` (recap 10, departures 20, signing day 30, training results 40, position changes 50, carousel 100).
+   order of `at` (recap 10, departures 20, signing day 30, training results 40, position changes 50, coordinators 95, carousel 100).
    nx(label?) renders the Next button (label defaults to the next step's name). S.off.step indexes the active list. */
 const OFFSTEPS=[];
 function offStep(d){const i=OFFSTEPS.findIndex(s=>s.k===d.k);if(i>=0)OFFSTEPS.splice(i,1);OFFSTEPS.push(d);OFFSTEPS.sort((a,b)=>a.at-b.at)}

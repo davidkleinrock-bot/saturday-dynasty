@@ -1116,3 +1116,62 @@ span.upb{background:none;border:0}
 .cc-pips{display:flex;gap:4px}.cc-pips i{width:18px;height:6px;border-radius:3px;background:var(--ln2)}.cc-pips i.on{background:var(--gold)}.cc-pips i.dn{background:color-mix(in srgb,var(--gold) 45%,var(--ln2))}
 .cc-j .cc-st{font-size:11px;vertical-align:middle;opacity:.8}
 .cc-next{margin-top:12px;min-height:52px;font-size:19px}
+/* ---------- celebrations: field storm, trophy hoist, title confetti (97d-celebrate.js) ---------- */
+.celc{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:64px;margin-bottom:10px;padding:0 12px 14px;border-radius:20px;text-align:center;cursor:pointer;border:1px solid color-mix(in srgb,var(--c2) 45%,var(--ln2));background:radial-gradient(90% 120% at 50% 0,color-mix(in srgb,var(--c1) 70%,#000),#0c1210 78%);animation:up .5s var(--ease) both;-webkit-tap-highlight-color:transparent}
+.celc.champ{padding:0 12px 14px;border-color:color-mix(in srgb,var(--gold) 60%,transparent)}
+.celc:active{transform:scale(.99)}
+.celc.champ .cel-sc{height:146px}.celc.champ .cel-skip{top:117px}
+.cel-sc{position:relative;align-self:stretch;height:124px;margin:0 -12px 10px;overflow:hidden;border-bottom:2px solid rgba(255,255,255,.55);background:repeating-linear-gradient(90deg,transparent 0 41px,rgba(255,255,255,.3) 41px 42.5px),repeating-linear-gradient(90deg,#2f8a4a 0 42px,#287c41 42px 84px)}
+.cel-sc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 42%,rgba(0,0,0,.28))}
+.cel-team{position:absolute;left:50%;bottom:7px;z-index:2;display:flex;align-items:flex-end;gap:12px;transform:translateX(-50%)}
+.celc .cel-fig{display:block;color:inherit;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45));animation:celBob .46s ease-in-out infinite alternate}
+.celc .cel-fig.p-jump{animation:celJump .52s cubic-bezier(.3,0,.5,1) infinite alternate}
+.celc .cel-fig.p-lift{animation:celBob .62s .1s ease-in-out infinite alternate}
+.cel-mid{position:relative;display:flex;flex-direction:column;align-items:center}
+.celc .cel-mid .cel-cup{color:var(--gold);margin-bottom:-7px;position:relative;z-index:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));animation:celHoist .9s .25s var(--ease) both}
+.cel-bnr{position:absolute;left:50%;top:9px;z-index:3;transform:translateX(-50%);padding:2px;background:var(--gold);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%);animation:celDrop .6s .15s var(--ease) both}
+.cel-bnr b{display:block;padding:4px 20px 5px;white-space:nowrap;background:color-mix(in srgb,var(--c1) 82%,#000);clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%,8px 50%);font:900 italic 19px/1 var(--d);text-transform:uppercase;letter-spacing:.06em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.cel-cr{position:absolute;inset:0;z-index:1;pointer-events:none}
+.cel-cr i{position:absolute;left:var(--x);top:var(--y);width:6px;height:8px;margin:-4px 0 0 -3px;border-radius:3px 3px 2px 2px;background:var(--c1);box-shadow:0 -5px 0 -1.5px #f3ece0,0 2px 2px rgba(0,0,0,.35);animation:celRush .95s var(--dl) cubic-bezier(.3,.7,.3,1) both,celHop .42s calc(var(--dl) + .95s) ease-in-out infinite alternate}
+.cel-cr i.b{background:var(--c2)}.cel-cr i.c{background:#fff}
+.old .cel-cr i,.cel-f.old .cel-cr i{animation:celHop .42s var(--dl) ease-in-out infinite alternate}
+.old .cel-bnr,.celc.old .cel-mid .cel-cup,.celc.old{animation:none}
+.cel-k{margin-top:2px;color:var(--gold)}
+.celc .cel-h{font:900 italic 30px/1.02 var(--d);text-transform:uppercase;letter-spacing:.01em;color:#fff;text-wrap:balance}
+.celc .cel-s{font:700 14px/1.25 var(--d);text-transform:uppercase;letter-spacing:.08em;color:#e8dfc4;text-wrap:balance}
+.cel-more{align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.16)}
+.celc .cel-more b{font:800 italic 21px/1.05 var(--d);text-transform:uppercase;color:#fff}
+.celc .cel-more span:not(.lab){font:700 13px/1.25 var(--d);text-transform:uppercase;letter-spacing:.08em;color:#e8dfc4}
+.celc .cel-more .lab{color:var(--gold)}
+.cel-skip{position:absolute;top:95px;right:9px;z-index:4;padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.55);font:700 11px/1 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.1em;color:#fff}
+.celc.still{padding-top:12px;animation:none}.celc.still.champ{padding-top:16px}
+.cel-f{position:absolute;inset:0;z-index:5;display:block;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cel-sh{position:relative;overflow:hidden;margin-top:10px;border-radius:16px;border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);background:linear-gradient(120deg,color-mix(in srgb,var(--c1) 55%,#0c1210),#0c1210 82%)}
+.cel-shr{position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:10px 12px;text-align:left;animation:up .5s var(--dl,0s) var(--ease) both}
+.cel-shr+.cel-shr{border-top:1px solid rgba(255,255,255,.12)}
+.cel-ic{flex:none;position:relative;width:44px;height:44px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:rgba(0,0,0,.4);color:var(--gold)}
+.cel-shr.k-storm .cel-ic{background:repeating-linear-gradient(90deg,#2f8a4a 0 11px,#287c41 11px 22px)}
+.cel-shr .lab{display:block;color:var(--gold)}
+.cel-shr b{display:block;font:900 italic 22px/1.05 var(--d);text-transform:uppercase;color:#fff}
+.cel-shr .grow>span:last-child{display:block;font-size:13px;line-height:1.3;color:#d5ddd8}
+.cel-rc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+@keyframes celRush{from{transform:translateY(var(--fy));opacity:0}18%{opacity:1}to{transform:none}}
+@keyframes celHop{to{transform:translateY(-3px)}}
+@keyframes celBob{to{transform:translateY(-4px)}}
+@keyframes celJump{to{transform:translateY(-13px) rotate(5deg)}}
+@keyframes celHoist{from{transform:translateY(30px) scale(.5);opacity:0}}
+@keyframes celDrop{from{transform:translate(-50%,-150%)}}
+@media (prefers-reduced-motion:reduce){.celc,.cel-cr i,.celc .cel-fig,.celc .cel-fig.p-jump,.celc .cel-fig.p-lift,.celc .cel-mid .cel-cup,.cel-bnr,.cel-shr{animation:none!important}.cel-skip{display:none}}
+/* ---------- coordinators (16-staff.js) ---------- */
+.stf{margin-bottom:10px}.stf.on{border-color:var(--tc2);box-shadow:0 0 0 1px var(--tc2)}.stf.vac{border-style:dashed}
+.stf-h{display:flex;align-items:center;gap:12px}.stf-h .grow{flex:1;min-width:0}
+.stf-h h3{margin:3px 0 6px;font-size:23px}.stf h3{text-transform:uppercase}
+.stf-h .tag .ic{margin-right:4px}.stf-h .tag{margin:0 2px 4px 0}
+.stf-av{width:54px;height:54px;font-size:22px}
+.stf-pk{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.stf-pk li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:10px;background:var(--pn3)}
+.stf-pk li b{flex:none;font:800 15px/1.1 var(--d);text-transform:uppercase;letter-spacing:.03em}
+.stf-pk li span{font-size:13px;line-height:1.25;color:var(--mu);text-align:right}
+.stf-pk.tot{margin-top:0}.stf-pk.tot li span{color:var(--ink);text-align:left}
+.stf .mrow{margin-top:12px}.stf-hire{margin-top:12px;min-height:46px}
+.stf-gone{margin:0 0 12px}.stf-gone h3{margin-bottom:6px}.stf-gone p{margin:0;font-size:14px;line-height:1.4;color:var(--mu)}

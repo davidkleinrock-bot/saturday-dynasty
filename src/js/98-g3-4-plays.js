@@ -20,7 +20,7 @@ function g3Formation(F){const oc=F.oc,dc=F.dc||'bl',run=oc==='ri'||oc==='ro'||oc
 // Put both teams on the ball for the current game state (hard cut, no animation).
 function g3Place(g){const u=S.u,P=G3.P,H=G3.home;G3.anim=null;
   if(g.over){const w=g.s[g.h]>g.s[g.a]?g.h:g.a;for(const p of P.rigs){const mine=p.team===w,sd=p.team===H?-1:1,r=p.j;p.tx=sd*(2.2+(r%3)*2.6)+(mine?0:sd*3);p.tz=(Math.floor(r/3)-1.5)*3.2+(r%2);p.face=sd<0?Math.PI/2:-Math.PI/2;p.look=null;p.wp=p.sv=null;p.snap=1;p.bulk=G3BULK.o[r];g3SetState(p,mine?'cele':'dej')}
-    G3.bs={k:'rest',x:0,y:.22,z:9,spin:0};G3.los.visible=G3.ltg.visible=false;G3.hyT=[w===H?1:.1,w===H?.1:1];g3Cam('final',{cut:1});if(G3.confFor!==G3.key&&gdTrophy(g)){G3.confFor=G3.key;g3Confetti(w)}return}
+    G3.bs={k:'rest',x:0,y:.22,z:9,spin:0};G3.los.visible=G3.ltg.visible=false;G3.hyT=[w===H?1:.1,w===H?.1:1];g3Cam('final',{cut:1});if(G3.confFor!==G3.key&&(gdTrophy(g)||celG3(g))){G3.confFor=G3.key;g3Confetti(w)}return}
   const o=g.pos,dir=o===u?1:-1,x0=g3BallX(g);if(G3.lastPos!==o||G3.lastKey!==G3.key){G3.bz=0;G3.lastPos=o;G3.lastKey=G3.key}const bz=G3.bz||0;
   const F=g3Formation({ytg:g.ytg}),O=g3Team(o),D=g3Team(oth(g,o));
   const put=(rs,list,sgn,bk)=>rs.forEach((p,i)=>{const[a,l,s]=list[i];p.tx=cl(x0+dir*a,-59.4,59.4);p.tz=cl(bz+dir*l,-25.4,25.4);p.face=sgn*dir*Math.PI/2;p.look=null;p.wp=p.sv=null;p.snap=1;p.bulk=bk[i];p.sp=0;g3SetState(p,s);p.st0=-9});
