@@ -3018,7 +3018,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='3ab7ad1a7978',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='d38613079fbf',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -3473,8 +3473,8 @@ function lgGames(G,title,sub){if(!G||!G.length)return '';const best=g=>Math.min(
   const row=(g,id,sc,lo)=>`<div class="r ${lo?'lo':''}">${badge(id,22)}<span class="t">${tagOf(id)}${tn(id)}</span><b>${sc??''}</b></div>`;
   return `<h2>${esc(title)}</h2>${sub?`<p class="mu sm" style="margin:-4px 0 8px">${sub}</p>`:''}<div class="lg-sc">${L.map(g=>{const d=g.hs!=null,aw=d&&g.as>g.hs;
     return `<div class="lg-g ${hasU(g)?'me':''}">${g.n?`<div class="lab lg-gn">${esc(g.n)}</div>`:''}${row(g,g.a,d?g.as:null,d&&!aw)}${row(g,g.h,d?g.hs:null,d&&aw)}<div class="lg-gf">${d?'Final'+(g.ot?' · OT':''):isNeu(g)?'Neutral site':'At '+esc(T(g.h).ab)}</div></div>`}).join('')}</div>`}
-function lgStories(){try{stSync();const st=S.st;if(!st)return '';const w=st.wk,cards=w&&w.y===S.yr?stCards({yr:w.y,ph:w.ph,wk:w.wk}):'';
-  const mine=a=>a.t===S.u||a.k==='rec'||a.k==='bub',A=(st.a||[]).filter(a=>a.ln).sort((x,y)=>(mine(x)-mine(y))||y.lw-x.lw).slice(0,8); // other schools first: yours are on the hub
+function lgStories(){try{stSync();const st=S.st;if(!st)return '';const cards='';
+  const mine=a=>a.t===S.u||a.k==='rec'||a.k==='bub',A=(st.a||[]).filter(a=>a.ln&&!mine(a)).sort((x,y)=>y.lw-x.lw).slice(0,8); // the league's stories only: yours are on the hub and in your weekly recap
   const open=A.length?`<div class="lab shl" style="margin-top:14px">Stories to follow</div><div class="lg-arcs">${A.map(a=>`<div class="lg-arc ${a.t===S.u?'me':''}">${badge(a.t,26)}<span class="grow"><b>${esc(STK[a.k]||'')}</b> ${a.ln}</span></div>`).join('')}</div>`:'';
   return cards||open?`<div class="card">${cards}${open}</div>`:''}catch(e){return ''}}
 function lgNews(rc){const one=S.T.map(t=>t.id).sort((a,b)=>S.rk[a]-S.rk[b])[0],unb=S.T.filter(t=>rc[t.id].l===0&&rc[t.id].w>0).length;
@@ -3551,7 +3551,7 @@ nav .lgn{box-shadow:inset 1px 0 0 var(--ln)}#app.lgl nav{background:rgba(10,14,2
 .dm-cont::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.05) 22px 24px);pointer-events:none}
 .dm-cont::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c2)}
 .dm-hit{position:relative;display:block;width:100%;text-align:left;padding:16px 16px 18px;color:inherit}
-.dm-k{display:block;margin-bottom:10px;opacity:.9;letter-spacing:.16em}.dm-k i{font-style:normal;color:var(--gold)}
+.dm-k{display:block;margin-bottom:10px;opacity:.9;letter-spacing:.16em}.dm-cont .dm-k{color:inherit;opacity:.8}.dm-k i{font-style:normal;color:var(--gold)}
 .dm-ch{display:flex;align-items:center;gap:14px;padding-right:40px}.dm-ch .badge{flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
 .dm-nm{display:block;font:800 30px/1 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dm-ln{display:block;margin-top:6px;font:700 14px/1.15 var(--d);text-transform:uppercase;letter-spacing:.05em;opacity:.92}
