@@ -39,4 +39,9 @@ function offInit(){if(!offCanSW())return;
         document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{})};
     if(document.readyState==='complete')setTimeout(go,0);else window.addEventListener('load',()=>setTimeout(go,0),{once:true});
     setTimeout(offHint,3500)}catch(e){}}
-if(typeof document!=='undefined')offInit();
+// Icons are linked from here, not the shell: inside the artifact's CSP iframe a static <link rel=icon> would be
+// fetched and logged as a CSP violation. Top level (GitHub Pages, home-screen app) they are added at once.
+function offIcons(){try{if(window.claude||window.top!==window||window.origin==='null')return;
+  for(const [rel,href,sz] of [['icon','icons/icon-192.png','192x192'],['apple-touch-icon','icons/icon-180.png','180x180']]){
+    if(document.querySelector(`link[rel="${rel}"]`))continue;const l=document.createElement('link');l.rel=rel;l.href=href;l.sizes=sz;if(rel==='icon')l.type='image/png';document.head.appendChild(l)}}catch(e){}}
+if(typeof document!=='undefined'){offIcons();offInit()}
