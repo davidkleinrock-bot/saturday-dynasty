@@ -9,14 +9,14 @@ function g3CamStep(dt){const cam=G3.cam,cm=G3.cm||(G3.cm={mode:'bc',o:{},t0:0}),
   else if(cm.mode==='hero'&&o.p){const p=o.p,s=F.dir*(o.rev?-1:1),k=g3S(t/2.2);d.p.set(p.x+s*g3L(10.5,6.2,k),g3L(1.5,1.25,k),p.z+g3L(5.5,3.2,k));d.l.set(p.x,2.25,p.z);d.f=g3L(34,27,k);rate=7}
   else if(cm.mode==='fg'){d.p.set(F.x0-F.dir*27,5.6,F.bz*.3);const k=b.k==='fly'&&b.tumble?1:0;d.l.set(F.dir*60,4.6+k*Math.min(7,b.y*.4),k*b.z*.5);d.f=31;rate=3}
   else if(cm.mode==='final'){const a=G3.t*.06+.5;d.p.set(Math.sin(a)*74,22,Math.cos(a)*60+26);d.l.set(0,2,0);d.f=30;rate=2}
-  else{const idle=live?0:1;d.p.set(f.x*.93+idle*Math.sin(G3.t*.11)*2.6,16.5,54);d.l.set(f.x,1.7,f.z*.5-1);d.f=(o.wide?18.5:16)+idle*Math.sin(G3.t*.07)*.4}
+  else{const idle=live?0:1;d.p.set(f.x*.93+idle*Math.sin(G3.t*.11)*2.6,16.5,54);d.l.set(f.x,1.7,f.z*.5-1);d.f=(o.wide?17.2:14.8)+idle*Math.sin(G3.t*.07)*.4}
   const k=G3.camCut?1:1-Math.exp(-dt*rate);G3.camCut=0;cc.p.lerp(d.p,k);cc.l.lerp(d.l,k);cc.f+=(d.f-cc.f)*k;G3.camMove=cc.p.distanceTo(d.p)+cc.l.distanceTo(d.l)>.06?1:0;
   cam.position.copy(cc.p);cam.lookAt(cc.l);const asp=cam.aspect||1.6,fv=asp<1.5?2*Math.atan(Math.tan(cc.f*Math.PI/360)*cl(1.5/asp,1,2.3))*180/Math.PI:cc.f;if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}
   // the shadow box rides with the action
   const L=G3.L;if(L&&G3.Q.sh){const sx=Math.round((cm.mode==='free'?cl(cc.l.x,-50,50):f.x)/2)*2,sz=cm.mode==='free'?cl(cc.l.z,-20,20):0;L.sun.target.position.set(sx,0,sz);L.sun.position.set(sx+L.dir.x*200,L.dir.y*200,sz+L.dir.z*200)}}
 
 /* ----- weather, crowd energy, particles ----- */
-function g3Fx(g){const sc=G3.sc,q=G3.Q,n=q.rain,r=g3Rnd(77),H=T(g.h);G3.hy=[.1,.1];G3.hyT=[.14,.14];G3.fxLive=0;
+function g3Fx(g){const sc=G3.sc,q=G3.Q,n=q.rain,r=g3Rnd(77),H=g3HT(g);G3.hy=[.1,.1];G3.hyT=[.14,.14];G3.fxLive=0;
   const base=new Float32Array(n*3);for(let i=0;i<n*3;i++)base[i]=r();
   const rg=g3Keep(new THREE.BufferGeometry());rg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3).setUsage(THREE.DynamicDrawUsage));
   const rain=new THREE.LineSegments(rg,g3Mat('LineBasicMaterial',{color:g3Col(G3.night?'#cfe0ff':'#dfe8f2'),transparent:true,opacity:.34,depthWrite:false}));rain.frustumCulled=false;rain.visible=false;sc.add(rain);
@@ -28,15 +28,17 @@ function g3Fx(g){const sc=G3.sc,q=G3.Q,n=q.rain,r=g3Rnd(77),H=T(g.h);G3.hy=[.1,.
   // smoke puffs
   const sm=[],st=g3Dot('smoke',[[0,'rgba(255,255,255,.55)'],[.35,'rgba(255,255,255,.3)'],[1,'rgba(255,255,255,0)']],128),tint=g3Col('#ffffff').lerp(g3Col(H.c1),.22).multiplyScalar(G3.night?.62:1);
   for(let i=0;i<14;i++){const s=new THREE.Sprite(g3Mat('SpriteMaterial',{map:st,transparent:true,depthWrite:false,opacity:0,color:tint}));s.visible=false;sc.add(s);sm.push({s,life:0,v:[0,0,0]})}
-  G3.W={n,base,rain,snow,py,pm:m,pv:new Float32Array(m*3),pl:new Float32Array(m),pi:0,emit:null,sm,smk:0,smT:0,pc:[g3Col('#ffd37a'),g3Col('#ffffff'),g3Col(lum(H.c1)>.08?H.c1:H.c2)]}}
+  G3.W={n,base,rain,snow,py,pm:m,pv:new Float32Array(m*3),pl:new Float32Array(m),pr:new Float32Array(m).fill(.8),pg:new Float32Array(m).fill(17),pi:0,emit:null,sm,smk:0,smT:0,pc:[g3Col('#ffd37a'),g3Col('#ffffff'),g3Col(lum(H.c1)>.08?H.c1:H.c2)]}}
 function g3Weather(now){if(now===G3.wx||!G3.W)return;G3.wx=now;const e=G3.env,W=G3.W,L=G3.L,LI=G3.LI,ov=now>0;G3.ovr=ov;g3SkyPaint(ov?1:0);
   L.sun.intensity=e.si*LI*(ov&&!G3.night?(now===2?.3:.42):1);L.hemi.intensity=e.hi*LI*(ov&&!G3.night?1.28:1);G3.sunSp.visible=!ov;
   G3.sc.fog.density=e.fd*[1,1.9,2.9,2.5][now];if(ov&&!G3.night)G3.sc.fog.color.copy(g3Col(now===3?'#c9d1d8':G3.ko===1?'#8d8f98':'#9aa5b0'));else G3.sc.fog.color.copy(g3Col(e.fog));
   G3.R.toneMappingExposure=e.ex*(ov&&!G3.night?1.08:1);
   const t=G3.turf;t.roughness=now===3?.85:now?(now===2?.3:.42):.93;t.metalness=now&&now<3?.12:0;t.color.setScalar(now===3?1:now?.78:1);t.normalScale.setScalar(now&&now<3?.9:.5);
-  W.rain.visible=now===1||now===2;W.rain.geometry.setDrawRange(0,(now===2?W.n:Math.round(W.n*.5))*2);W.rain.material.opacity=now===2?.5:.38;
+  W.rain.visible=now===1||now===2;W.rain.geometry.setDrawRange(0,(now===2?W.n:Math.round(W.n*.5))*2);W.rain.material.opacity=now===2?.3:.22;
   W.snow.visible=now===3;G3.snow.visible=now===3;G3.snow.material.opacity=now===3?.62:0;g3Lamps()}
 function g3Pyro(side,at){const W=G3.W;if(!W)return;const x=side*63.5;W.emit={t:at?1.1:1.5,pts:at||[[x,0,-22],[x,0,-8],[x,0,8],[x,0,22],[side*52,0,-30],[side*52,0,30]]}}
+// trophy games end under falling confetti in the winner's colours
+function g3Confetti(id){const W=G3.W;if(!W)return;const t=T(id);W.pc=[g3Col('#ffd37a'),g3Col('#ffffff'),g3Col(lum(t.c1)>.08?t.c1:t.c2)];W.emit={t:24,conf:1}}
 function g3FxStep(dt){const W=G3.W;if(!W)return;const t=G3.t,u=G3.uCrowd,hy=G3.hy,hT=G3.hyT,f=G3.camF||{x:0,z:0};
   for(let i=0;i<2;i++){hy[i]+=(hT[i]-hy[i])*Math.min(1,dt*3.2);hT[i]=Math.max(.14,hT[i]-dt*.16)}u.uT.value=t;u.uH.value.set(hy[0],hy[1]);
   let liveN=hy[0]>.3||hy[1]>.3?1:0;
@@ -45,8 +47,10 @@ function g3FxStep(dt){const W=G3.W;if(!W)return;const t=G3.t,u=G3.uCrowd,hy=G3.h
   if(W.snow.visible){const P=W.snow.geometry.attributes.position.array,B=W.base,n=W.n;for(let i=0;i<n;i++){const y=24-((B[i*3+1]*24+t*(3.2+B[i*3]*2))%24);P[i*3]=f.x-36+B[i*3]*72+Math.sin(t*.8+i)*1.2;P[i*3+1]=y;P[i*3+2]=-30+B[i*3+2]*82+Math.cos(t*.6+i*1.7)*1.2}W.snow.geometry.attributes.position.needsUpdate=true;liveN=1}
   // sparks
   const P=W.py.geometry.attributes.position.array,C=W.py.geometry.attributes.color.array,V=W.pv,Lf=W.pl,m=W.pm;let any=0;
-  if(W.emit){const e=W.emit;e.t-=dt;let k=Math.round(dt*260)+1;while(k-->0){const i=W.pi=(W.pi+1)%m,s=e.pts[Math.floor(Math.random()*e.pts.length)];P[i*3]=s[0];P[i*3+1]=s[1]+.5;P[i*3+2]=s[2];V[i*3]=(Math.random()-.5)*3.4;V[i*3+1]=15+Math.random()*10;V[i*3+2]=(Math.random()-.5)*3.4;Lf[i]=1}if(e.t<=0)W.emit=null}
-  for(let i=0;i<m;i++){if(Lf[i]<=0){C[i*3]=C[i*3+1]=C[i*3+2]=0;continue}any++;Lf[i]-=dt*.8;V[i*3+1]-=17*dt;P[i*3]+=V[i*3]*dt;P[i*3+1]+=V[i*3+1]*dt;P[i*3+2]+=V[i*3+2]*dt;const c=W.pc[i%3],a=Math.max(0,Lf[i])*2.2;C[i*3]=c.r*a;C[i*3+1]=c.g*a;C[i*3+2]=c.b*a}
+  if(W.emit){const e=W.emit,rn=Math.random;e.t-=dt;let k=Math.round(dt*(e.conf?64:260))+1;while(k-->0){const i=W.pi=(W.pi+1)%m;Lf[i]=1;
+      if(e.conf){P[i*3]=(rn()-.5)*96;P[i*3+1]=17+rn()*9;P[i*3+2]=(rn()-.5)*52;V[i*3]=(rn()-.5)*3;V[i*3+1]=-2.5-rn()*2.5;V[i*3+2]=(rn()-.5)*3;W.pr[i]=.17;W.pg[i]=.5}
+      else{const s=e.pts[Math.floor(rn()*e.pts.length)];P[i*3]=s[0];P[i*3+1]=s[1]+.5;P[i*3+2]=s[2];V[i*3]=(rn()-.5)*3.4;V[i*3+1]=15+rn()*10;V[i*3+2]=(rn()-.5)*3.4;W.pr[i]=.8;W.pg[i]=17}}if(e.t<=0)W.emit=null}
+  for(let i=0;i<m;i++){if(Lf[i]<=0){C[i*3]=C[i*3+1]=C[i*3+2]=0;continue}any++;Lf[i]-=dt*W.pr[i];V[i*3+1]-=W.pg[i]*dt;P[i*3]+=V[i*3]*dt;P[i*3+1]+=V[i*3+1]*dt;P[i*3+2]+=V[i*3+2]*dt;const c=W.pc[i%3],a=Math.max(0,Lf[i])*2.2;C[i*3]=c.r*a;C[i*3+1]=c.g*a;C[i*3+2]=c.b*a}
   W.py.visible=any>0;if(any){W.py.geometry.attributes.position.needsUpdate=true;W.py.geometry.attributes.color.needsUpdate=true}
   // smoke
   if(W.smk>0){W.smT-=dt;if(W.smT<=0){W.smT=.13;const s=W.sm.find(x=>x.life<=0);if(s){s.life=1;s.s.position.set(-G3D.A+1+Math.random()*6,.8+Math.random()*2,(Math.random()-.5)*8);s.v=[1+Math.random()*2,1+Math.random()*1.4,(Math.random()-.5)*1.6];s.sz=3.5+Math.random()*3;s.s.visible=true}}}

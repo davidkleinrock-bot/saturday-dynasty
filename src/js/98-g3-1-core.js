@@ -94,7 +94,7 @@ function g3Build(g){g3Dispose();const auto=g3Mode()==='auto',q=Object.assign({},
   G3.maxAniso=Math.min(q.aniso,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);
   R.info.autoReset=false;g3Env(g);g3Stadium(g);g3Players(g);g3Fx(g);g3PostInit();if(auto)g3LvSet(g3LvLoad());G3.skipN=12;G3.slow=0;
   G3.key=g3Key(g);G3.w=G3.h=0;G3.wx=-1;G3.shot=null;G3.idle0=performance.now();G3.seen=null;G3.kicked=0}
-const g3Key=g=>[G3.as===2?1:0,g.h,g.a,g.ko,g.tier,g3Mode(),S.u,T(g.h).c1,T(g.h).c2,T(g.a).c1,T(g.h).ab].join('|');
+const g3Key=g=>[G3.as===2?1:0,g.cn===0?1:0,g.lab,g.h,g.a,g.ko,g.tier,g3Mode(),S.u,T(g.h).c1,T(g.h).c2,T(g.a).c1,T(g.h).ab].join('|');
 function g3Resize(host){const w=host.clientWidth||390,h=host.clientHeight||240,pr=Math.min(window.devicePixelRatio||1,G3.Q.dpr,G3.auto?G3LV[G3.lv].dpr:9)*G3.dyn;
   if(w===G3.w&&h===G3.h&&pr===G3.pr)return;G3.w=w;G3.h=h;G3.pr=pr;G3.R.setPixelRatio(pr);G3.R.setSize(w,h,false);G3.cam.aspect=w/h;G3.cam.updateProjectionMatrix()}
 // Called after every render(): put the canvas into this render's host, or let go of everything when the game view is gone.

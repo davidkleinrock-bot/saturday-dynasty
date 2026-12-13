@@ -83,7 +83,7 @@ function g3KitPaint(cv,L,kit,num,v){const S=cv.width,x=cv.getContext('2d'),H=S/2
   const R=(x0,y0,x1,y1,c)=>{x.fillStyle=c;for(const o of[.25,.75]){const px=(o+Math.min(x0,x1)*dk)*S,py=(.5-Math.max(y0,y1)*dk)*S;x.fillRect(px,py,Math.abs(x1-x0)*dk*S,Math.abs(y1-y0)*dk*S)}},M=(x0,y0,x1,y1,c)=>{R(x0,y0,x1,y1,c);R(-x0,y0,-x1,y1,c)};
   x.fillStyle=v.sk;x.fillRect(0,0,S,H);
   const ay=jp.armL[1],elb=jp.foreL[0],wr=jp.handL[0],knee=jp.shinL[1],ank=jp.footL[1];
-  R(-.3,.0,.3,1.03,kit.p);M(.15,knee-.1,.3,1.0,kit.s2||kit.j);R(-.145,.0,.145,1.03,kit.p);                 // pants with a side stripe
+  R(-.3,.0,.3,1.03,kit.p);M(.172,knee-.1,.3,1.0,lum(kit.p)>.6?kit.j:kit.s);                 // pants with a side stripe
   R(-.3,0,.3,knee-.1,v.sock);R(-.3,knee-.14,.3,knee-.1,kit.j);R(-.3,0,.3,ank+.03,v.cleat);                    // socks, top band, cleats
   R(-.24,1.0,.24,1.5,kit.j);R(-.3,.985,.3,1.03,'#1b1e20');                                                  // jersey under the shell, belt
   M(.2,ay-.16,elb-.05,ay+.16,kit.j);M(elb-.09,ay-.16,elb-.05,ay+.16,kit.n);                                  // sleeve and cuff
@@ -122,7 +122,7 @@ function g3SkinPlayers(g){const L=g3SkinLib(),sc=G3.sc,q=G3.Q,lowq=G3.q==='low',
   for(const r of P.rigs){r.tx=r.x;r.tz=r.z;r.snap=1}g3BallNew()}
 /* ----- per-frame: pick clips for each player's state, blend, place, hang the helmet and ball on the skeleton ----- */
 // state -> [clip when still, family when moving]   families: r run · c carry · d drop back · k hands up
-const G3SK={stand:['idle','r'],set2:['ready','r'],set3:['set3','r'],qb:['qb','r'],run:['ready','r'],rush:['ready','r'],bp:['ready','r'],carry:['ready','c'],drop:['qbHold','d'],catch:['catch','k'],block:['push','r'],cele:['cheer','r'],dej:['dej','r'],hold:['kneel',''],kneel:['kneel',''],throw:['throw',''],kick:['kick',''],tackle:['dive',''],down:['dive','']};
+const G3SK={stand:['idle','r'],set2:['ready','r'],set3:['set3','r'],qb:['qb','r'],run:['ready','r'],rush:['ready','r'],bp:['ready','r'],carry:['ready','c'],drop:['qbHold','d'],catch:['catch','k'],block:['push',''],cele:['cheer','r'],dej:['dej','r'],hold:['kneel',''],kneel:['kneel',''],throw:['throw',''],kick:['kick',''],tackle:['dive',''],down:['dive','']};
 const G3FAM={r:['jog','sprint'],c:['carryJog','carrySprint'],d:['dropJog','dropJog'],k:['catchJog','catchSprint']};
 function g3SkinStep(dt){const P=G3.P,L=G3.lib,M=P.m,SC=G3S.SC,kb=dt>0?1-Math.exp(-dt*11):1,T=g3SkinStep.t||(g3SkinStep.t={m:new THREE.Matrix4(),v:new THREE.Vector3(),v2:new THREE.Vector3(),s:new THREE.Vector3()}),hd=T.m,out=T.v;
   for(const p of P.rigs){const sk=p.sk,o=sk.o,W=sk.W,s=p.state,sp=p.sp,t=G3.t-p.st0,def=G3SK[s]||G3SK.stand,fresh=sk.st0!==p.st0||sk.st!==s;sk.st0=p.st0;sk.st=s;
@@ -130,9 +130,9 @@ function g3SkinStep(dt){const P=G3.P,L=G3.lib,M=P.m,SC=G3S.SC,kb=dt>0?1-Math.exp
     const want=(name,w)=>{if(w<=0)return;let e=W[name];if(!e){const a=sk.mx.clipAction(L.clips[name]);e=W[name]={a,w:0,t:0,on:0,one:!!L.one[name],loco:!!L.loco[name]};if(e.one){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}if(e.loco)a.timeScale=0}
       e.t=w;if(!e.on||(fresh&&e.one)){e.on=1;e.a.reset();e.a.play();if(!e.one&&!e.loco)e.a.time=p.seed*e.a.getClip().duration;if(e.one)e.a.timeScale=name==='fall'?1.5:name==='dive'?1.15:1}};
     let still=def[0];const fam=G3FAM[def[1]];
-    if(s==='down'&&p.fdir<0)still='fall';else if(s==='cele'&&p.seed>.55)still='dance';else if((s==='run'||s==='rush'||s==='bp')&&sp<.4&&t>.5)still='idle';
+    if(s==='down'&&p.fdir<0)still='fall';else if(s==='cele'&&p.seed>.8&&p!==G3.bs.p)still='dance';else if((s==='run'||s==='rush'||s==='bp')&&sp<.4&&t>.5)still='idle';
     const mv=fam?g3S(g3K(sp,.7,2.2)):0,fast=g3S(g3K(sp,4.6,7.4));
-    want(still,1-mv);if(mv>0){want(fam[0],mv*(1-fast));want(fam[1],mv*fast)}
+    if(still==='push'){want('push',(1-mv)*.62);want('ready',(1-mv)*.38)}else want(still,1-mv);if(mv>0){want(fam[0],mv*(1-fast));want(fam[1],mv*fast)}
     // run cycle follows the ground covered, so feet do not slide (and a backpedal plays the cycle in reverse)
     const back=s==='bp'||s==='drop';p.cyc+=p.dd/(g3L(G3S.jog,G3S.spr,fast)*SC)*(back?-1:1);const cy=p.cyc-Math.floor(p.cyc);
     for(const k in W){const e=W[k];if(!e.on)continue;e.w=p.snap||dt<=0&&fresh?e.t:e.w+(e.t-e.w)*kb;if(e.w<.004&&e.t===0){e.on=0;e.w=0;e.a.stop();continue}e.a.enabled=true;e.a.weight=e.w;if(e.loco)e.a.time=cy*e.a.getClip().duration}

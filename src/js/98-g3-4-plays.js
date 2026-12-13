@@ -20,7 +20,7 @@ function g3Formation(F){const oc=F.oc,dc=F.dc||'bl',run=oc==='ri'||oc==='ro'||oc
 // Put both teams on the ball for the current game state (hard cut, no animation).
 function g3Place(g){const u=S.u,P=G3.P,H=G3.home;G3.anim=null;
   if(g.over){const w=g.s[g.h]>g.s[g.a]?g.h:g.a;for(const p of P.rigs){const mine=p.team===w,sd=p.team===H?-1:1,r=p.j;p.tx=sd*(2.2+(r%3)*2.6)+(mine?0:sd*3);p.tz=(Math.floor(r/3)-1.5)*3.2+(r%2);p.face=sd<0?Math.PI/2:-Math.PI/2;p.look=null;p.wp=p.sv=null;p.snap=1;p.bulk=G3BULK.o[r];g3SetState(p,mine?'cele':'dej')}
-    G3.bs={k:'rest',x:0,y:.22,z:9,spin:0};G3.los.visible=G3.ltg.visible=false;G3.hyT=[w===H?1:.1,w===H?.1:1];g3Cam('final',{cut:1});return}
+    G3.bs={k:'rest',x:0,y:.22,z:9,spin:0};G3.los.visible=G3.ltg.visible=false;G3.hyT=[w===H?1:.1,w===H?.1:1];g3Cam('final',{cut:1});if(G3.confFor!==G3.key&&gdTrophy(g)){G3.confFor=G3.key;g3Confetti(w)}return}
   const o=g.pos,dir=o===u?1:-1,x0=g3BallX(g);if(G3.lastPos!==o||G3.lastKey!==G3.key){G3.bz=0;G3.lastPos=o;G3.lastKey=G3.key}const bz=G3.bz||0;
   const F=g3Formation({ytg:g.ytg}),O=g3Team(o),D=g3Team(oth(g,o));
   const put=(rs,list,sgn,bk)=>rs.forEach((p,i)=>{const[a,l,s]=list[i];p.tx=cl(x0+dir*a,-59.4,59.4);p.tz=cl(bz+dir*l,-25.4,25.4);p.face=sgn*dir*Math.PI/2;p.look=null;p.wp=p.sv=null;p.snap=1;p.bulk=bk[i];p.sp=0;g3SetState(p,s);p.st0=-9});
@@ -149,7 +149,7 @@ function g3PlayStart(g,pd){const P=G3.P,dir=pd.dir,x0=pd.x0,spec=pd.k==='punt'||
   if(carrier&&fin){A.zEnd=Z(fin[1]);if(!pd.td&&!pd.fum&&pd.y>=12)A.hy.push([tT-.5,pd.home?.75:.1,pd.home?.1:.6])}
   if(k==='pass'&&!pd.inc&&!pd.td&&pd.y>=15)A.hy.push([A.T-1.4,pd.home?.75:.1,pd.home?.1:.6]);
   for(const p of all){p.wp.sort((m,n)=>m[0]-n[0]);p.sv.sort((m,n)=>m[0]-n[0])}A.ball.sort((m,n)=>m.t-n.t);A.cam.sort((m,n)=>m[0]-n[0]);A.hy.sort((m,n)=>m[0]-n[0]);
-  A.T=Math.min(A.T,pd.td||pd.p6?9:7.5);A.rate=(g3Spd()==='f'?2.3:1.45)*(pd.td||pd.p6||pd.fum||k==='int'?.86:1);G3.los.visible=!spec||k==='fg';G3.ltg.visible=G3.ltg.visible&&!spec;G3.anim=A;G3.F={x0,bz,dir};g3PlayStep(0)}
+  A.T=Math.min(A.T,pd.td||pd.p6?9:7.5);{const f=g3Spd()==='f',big=pd.td||pd.p6||pd.fum||k==='int';A.rate=Math.max(f?2.6:1.6,A.T/(f?(big?1.8:1.15):(big?2.9:1.9)))}/* game speed: plays are capped at about 1.9 s (normal) / 1.15 s (fast) of real time, scores and turnovers a little more */G3.los.visible=!spec||k==='fg';G3.ltg.visible=G3.ltg.visible&&!spec;G3.anim=A;G3.F={x0,bz,dir};g3PlayStep(0)}
 function g3PlayStep(dt){const A=G3.anim;if(!A)return;A.t+=dt;const t=A.t;
   for(const p of G3.P.rigs){const w=p.wp;if(!w)continue;while(p.wi<w.length-2&&w[p.wi+1][0]<=t)p.wi++;const a=w[p.wi],b=w[Math.min(p.wi+1,w.length-1)];
     if(t>=b[0]||a===b){p.tx=b[1];p.tz=b[2]}else if(t<=a[0]){p.tx=a[1];p.tz=a[2]}else{const k=(t-a[0])/(b[0]-a[0]);p.tx=a[1]+(b[1]-a[1])*k;p.tz=a[2]+(b[2]-a[2])*k}

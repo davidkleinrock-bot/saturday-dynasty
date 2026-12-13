@@ -1023,6 +1023,37 @@ span.upb{background:none;border:0}
 .chip{min-height:44px;border-radius:22px}
 .qsd{display:inline-block;min-width:16px;margin-right:5px;font:800 14px/1 var(--d);color:var(--mu);vertical-align:1px}
 .cta .btn[data-a=simend]{padding:0 12px;gap:4px}
+
+/* ===== game-day QA round: forecast strip wraps, intro stays inside the screen, recap extras, trophy moment ===== */
+.gk{min-width:0}.gk>div{min-width:0}
+.gk b{white-space:normal;line-height:1.05}
+.gk span{white-space:normal;overflow:visible;text-overflow:clip}
+.intro{overflow:hidden}.intro .icard,.intro .ifoot{min-width:0;max-width:100%}
+.intro .icol{min-width:0;overflow:hidden}.intro .icol .in{max-width:100%;overflow-wrap:anywhere}
+.intro .ilab{overflow-wrap:anywhere;text-align:center}
+.intro .ichips span{max-width:100%;white-space:normal;height:auto;min-height:26px;padding-top:3px;padding-bottom:3px}
+.intro .ibr{grid-template-columns:2.6em minmax(0,1fr) 4.6em minmax(0,1fr) 2.6em}
+@keyframes inL{from{opacity:0;transform:translateX(-18px)}}@keyframes inR{from{opacity:0;transform:translateX(18px)}}
+.shbye.sm{padding:10px 14px;gap:10px}.shbye.sm b{font-size:22px}.shbye.sm span{font-size:13px}
+.shr+.shr{margin-top:10px}
+.sd .trc{flex:none;font:700 13px/1 var(--d);color:var(--mu);letter-spacing:.03em}
+.sds.two .sd .trc{font-size:12px}
+.sdo small{font:700 11px/1 var(--d);color:var(--mu)}
+.champ{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:10px;padding:16px 12px 14px;border-radius:20px;text-align:center;border:1px solid color-mix(in srgb,var(--gold) 60%,transparent);background:radial-gradient(90% 120% at 50% 0,color-mix(in srgb,var(--c1) 80%,#000),#0c1210 78%);animation:up .5s var(--ease) both}
+.champ svg{color:var(--gold);filter:drop-shadow(0 6px 12px rgba(0,0,0,.5));animation:champPop .7s .15s var(--ease) both}
+.champ b{font:900 italic 30px/1.02 var(--d);text-transform:uppercase;letter-spacing:.01em;color:#fff;text-wrap:balance}
+.champ span{font:700 14px/1.2 var(--d);text-transform:uppercase;letter-spacing:.1em;color:#e8dfc4}
+.champ.L{border-color:var(--ln2);background:var(--pn)}.champ.L svg{color:#7d8a84;animation:none}.champ.L b{font-size:22px;color:#cfd8d3}
+.cft{position:absolute;inset:0;pointer-events:none}
+.cft i{position:absolute;top:-12px;width:7px;height:12px;border-radius:2px;background:var(--gold);opacity:.95;animation:cftFall 2.6s linear infinite}
+.cft i:nth-child(3n){background:var(--c2)}.cft i:nth-child(3n+1){background:#fff}
+.cft i:nth-child(1){left:4%;animation-delay:-.2s}.cft i:nth-child(2){left:10%;animation-delay:-1.4s}.cft i:nth-child(3){left:16%;animation-delay:-.9s}.cft i:nth-child(4){left:22%;animation-delay:-2.1s}.cft i:nth-child(5){left:28%;animation-delay:-.5s}.cft i:nth-child(6){left:34%;animation-delay:-1.8s}
+.cft i:nth-child(7){left:40%;animation-delay:-1.1s}.cft i:nth-child(8){left:46%;animation-delay:-2.4s}.cft i:nth-child(9){left:52%;animation-delay:-.3s}.cft i:nth-child(10){left:58%;animation-delay:-1.6s}.cft i:nth-child(11){left:64%;animation-delay:-.8s}.cft i:nth-child(12){left:70%;animation-delay:-2.2s}
+.cft i:nth-child(13){left:76%;animation-delay:-.1s}.cft i:nth-child(14){left:82%;animation-delay:-1.3s}.cft i:nth-child(15){left:88%;animation-delay:-.7s}.cft i:nth-child(16){left:94%;animation-delay:-1.9s}.cft i:nth-child(17){left:49%;animation-delay:-1.5s}.cft i:nth-child(18){left:31%;animation-delay:-2.5s}
+@keyframes cftFall{from{transform:translateY(0) rotate(0)}to{transform:translateY(190px) rotate(540deg)}}
+@keyframes champPop{from{transform:scale(.4) rotate(-12deg);opacity:0}60%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.cft{display:none}.champ,.champ svg{animation:none}}
+.sbt .ab.l4{font-size:19px;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -2743,9 +2774,9 @@ function gdIntro(g,rc){gdFill(g);const A=T(g.a),H=T(g.h),u=S.u,tier=g.tier??1,ko
   if(gp(g.a)&&gp(g.h)){const pp=id=>rc[id].pf/gp(id),pa=id=>rc[id].pa/gp(id),s1=v=>cl(v/50*100,4,100);tape+=row('Points',pp(g.a),pp(g.h),{sc:s1,f:v=>v.toFixed(1)})+row('Allowed',pa(g.a),pa(g.h),{sc:s1,lo:1,f:v=>v.toFixed(1)})}
   const wxk=gdWxKey(g.wx,ko),chips=[`${gdIco(ko===2?'moon':'sun',14)} ${KO[ko][0]} · ${KO[ko][1]}`,`${gdIco(wxk,14)} ${g.wx.t}°F${g.wx.now?' · '+WXN[g.wx.now]:g.wx.w>=18?' · Windy':''}`];
   if(g.cn>0)chips.push(`${gdIco('crowd',14)} ${gdNoiseName(g.cn)} crowd`);const v=gdVisitors();if(v)chips.push(`${v} recruit${v>1?'s':''} watching${gdVisit().hi?' · high stakes':''}`);
-  const hc=esc(H.c1),h2=esc(lum(H.c2)>.12?H.c2:'#ffffff'),ht=txtOn(H.c1);
-  const g3=g3IntroHost(g),scene=g3?g3+(tier===2?`<div class="isc g3-isc"><div class="islate"><span>${ko===2?'Under the lights':ko===1?'Afternoon showdown':'High noon'}</span><b>${tn(g.a)}</b><i>at</i><b>${tn(g.h)}</b><em>${esc((g.lab||'').split(' · ').pop())}</em></div></div>`:''):tier?`<div class="isc"><div class="sky"></div><div class="beams"><i></i><i></i><i></i><i></i></div>${gdStadium(H,ko)}${g.wx.now?`<div class="wxo ${g.wx.now===3?'snow':'rain'}"></div>`:''}
-    ${tier===2?`<div class="smoke"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyro"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bnr"><div class="bl"><span>${esc(H.ab)}</span></div><div class="br"><span>${esc(H.ab)}</span></div></div><div class="run">${badge(g.h,150)}</div><div class="islate"><span>${ko===2?'Under the lights':ko===1?'Afternoon showdown':'High noon'}</span><b>${tn(g.a)}</b><i>at</i><b>${tn(g.h)}</b><em>${esc((g.lab||'').split(' · ').pop())}</em></div>`:''}</div>`:'';
+  const HS=g.cn>0?H:{id:H.id,c1:'#18283c',c2:'#d9b24a',ab:H.ab},hc=esc(HS.c1),h2=esc(lum(HS.c2)>.12?HS.c2:'#ffffff'),ht=txtOn(HS.c1); // neutral sites wear neither team's colours
+  const g3=g3IntroHost(g),scene=g3?g3+(tier===2?`<div class="isc g3-isc"><div class="islate"><span>${ko===2?'Under the lights':ko===1?'Afternoon showdown':'High noon'}</span><b>${tn(g.a)}</b><i>at</i><b>${tn(g.h)}</b><em>${esc((g.lab||'').split(' · ').pop())}</em></div></div>`:''):tier?`<div class="isc"><div class="sky"></div><div class="beams"><i></i><i></i><i></i><i></i></div>${gdStadium(HS,ko)}${g.wx.now?`<div class="wxo ${g.wx.now===3?'snow':'rain'}"></div>`:''}
+    ${tier===2?`<div class="smoke"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyro"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bnr"><div class="bl"><span>${esc(g.cn>0?H.ab:A.ab)}</span></div><div class="br"><span>${esc(H.ab)}</span></div></div><div class="run">${badge(g.h,150)}</div><div class="islate"><span>${ko===2?'Under the lights':ko===1?'Afternoon showdown':'High noon'}</span><b>${tn(g.a)}</b><i>at</i><b>${tn(g.h)}</b><em>${esc((g.lab||'').split(' · ').pop())}</em></div>`:''}</div>`:'';
   return `<div class="intro t${tier} k${ko} ${g3?'g3-in':''}" data-a="skip" style="--h1:${hc};--h2:${h2};--ht:${ht};--a1:${esc(A.c1)}">${scene}
   <div class="icard"><div class="ilab lab">${tier===2?'<span class="tag epic">Big stage</span> ':''}${esc(g.lab||'')}</div><div class="icols">${col(g.a,'a')}<div class="ivs">VS</div>${col(g.h,'h')}</div>
   ${g.rv??T(g.h).riv===g.a?`<div class="aw-rvl">${esc(rivalryLine(u,oth(g,u)))}</div>`:''}<div class="ichips">${chips.map(c=>`<span>${c}</span>`).join('')}</div><div class="ibars"><div class="lab itt">Tale of the tape</div>${tape}</div></div>
@@ -2795,6 +2826,8 @@ const gdDrives=g=>g.drv&&g.drv.length?gdDet('drv','Drive chart',`<div class="drv
 const gdOpts=()=>{const o=S.opt||{},tg=(k,l,s)=>`<button class="tgl ${o[k]?'on':''}" data-a="gdopt" data-v="${k}" role="switch" aria-checked="${o[k]?'true':'false'}"><span><b>${l}</b><small>${s}</small></span><i></i></button>`;return gdDet('gopt','Game day options',`<div class="tgls">${tg('skipIntro','Skip pre-game intros','Go straight to kickoff')}${tg('skipShow','Skip the weekly show','No results recap after each week')}</div>${g3OptRow()}`)};
 const gdWxNote=g=>{const w=g.wx,n=w.now;return n===3?'Snow: slick ball, short kicks, deep shots suffer':n===2?'Downpour: fumbles up, passing and kicking down':n===1?'Rain: wet ball, kicks a touch shorter':w.w>=18?'Gusty: long kicks and deep balls are risky':w.t<=25?'Bitter cold: kicks carry a little less':'Good football weather'};
 
+// A trophy game (bowl, conference title, national title) that has ended: what its winner is called. '' for any other game.
+function gdTrophy(g){const l=String(g.lab||'');if(!g.over||!l||/ · /.test(l)||/^Playoff|^Postseason$/.test(l))return '';return /championship$/i.test(l)?l.replace(/championship$/i,'champions'):l+' champions'}
 /* ----- play-call screen ----- */
 function gdVision(g){const u=S.u,op=oth(g,u),uo=g.pos===u;
   const chip=(l,mine,th,sub)=>{const d=mine-th,c=d>=2?'adv':d<=-2?'dis':'ev',ar=d>=6?'▲▲':d>=2?'▲':d<=-6?'▼▼':d<=-2?'▼':'●';return `<div class="vc ${c}"><span class="vl">${l}<small>${sub}</small></span><div class="vn"><b>${mine}</b><i>${ar}</i><b class="th">${th}</b></div></div>`};
@@ -2817,7 +2850,7 @@ function gdTempoBar(g){const f=g.fat||0;return `<div class="tmp"><div class="tse
 function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
   if(UI.gdG!==g){UI.gdG=g;UI.drN=g.drN||0;UI.drv=null;UI.half=0;UI.info=0;UI.infoT=0;UI.xpPop=null}
   if(S.opt&&S.opt.skipIntro)UI.intro=0;
-  const tb=(id,hm)=>{const t=T(id);return `<div class="sbt ${hm?'hm':''} ${g.pos===id&&!g.over?'has':''}" style="background:${esc(t.c1)};color:${txtOn(t.c1)}">${badge(id,30)}<div><div class="ab">${esc(t.ab)}</div><div class="rk2">${(S.rk[id]||99)<=25?'#'+S.rk[id]:''}${g.pos===id&&!g.over?' <span class="fb" title="Has the ball"></span>':''}</div></div></div>`};
+  const tb=(id,hm)=>{const t=T(id);return `<div class="sbt ${hm?'hm':''} ${g.pos===id&&!g.over?'has':''}" style="background:${esc(t.c1)};color:${txtOn(t.c1)}">${badge(id,30)}<div><div class="ab${t.ab.length>3?' l4':''}">${esc(t.ab)}</div><div class="rk2">${(S.rk[id]||99)<=25?'#'+S.rk[id]:''}${g.pos===id&&!g.over?' <span class="fb" title="Has the ball"></span>':''}</div></div></div>`};
   const scr=id=>`<div class="scr ${UI.pop===id?'pop':''}">${g.s[id]}</div>`;
   const dn=['1st','2nd','3rd','4th'][g.down-1]||'4th',ds=g.ytg<=g.dist?'Goal':g.dist,F=UI.flash,half=UI.half&&!g.over;
   const wxc=`<div class="wxc">${gdIco(gdWxKey(g.wx,g.ko),15)}<span>${g.wx.t}°</span></div>`;
@@ -2827,9 +2860,10 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
   const wipe=F&&F.big?`<div class="wipe ${F.c}" style="--w:${esc(T(F.id).c1)};--wt:${txtOn(T(F.id).c1)};--w2:${esc(T(F.id).c2)}"><div class="wi"><b>${F.t}</b><span>${esc(F.sub||'')}</span></div></div>`:'';
   const xpp=UI.xpPop?`<div class="xpp">${esc(UI.xpPop)}</div>`:'';UI.xpPop=null;
   let body='';
-  if(g.over){const w=g.s[u]>g.s[oth(g,u)],L=gdLeaders(g),pog=L.pog;
+  if(g.over){const w=g.s[u]>g.s[oth(g,u)],L=gdLeaders(g),pog=L.pog,tro=gdTrophy(g),wt=T(w?u:oth(g,u));
+    const champ=tro?`<div class="champ ${w?'W':'L'}" style="--c1:${esc(wt.c1)};--c2:${esc(lum(wt.c2)>.12?wt.c2:'#ffffff')}">${w?`<div class="cft" aria-hidden="true">${'<i></i>'.repeat(18)}</div>`:''}<svg viewBox="0 0 48 48" width="54" height="54" aria-hidden="true"><path d="M14 6h20v10a10 10 0 0 1-20 0Z" fill="currentColor"/><path d="M14 9H7c0 7 3 10 8 11M34 9h7c0 7-3 10-8 11" fill="none" stroke="currentColor" stroke-width="3"/><path d="M21 26h6v7h-6zM15 33h18l2 8H13Z" fill="currentColor"/></svg><b>${esc(tro)}</b><span>${w?tn(u)+' lift the trophy':tn(oth(g,u))+' take it this time'}</span></div>`:'';
     const fs=id=>`<div class="fs ${g.s[id]>g.s[oth(g,id)]?'win':''}">${badge(id,54)}<b>${g.s[id]}</b><span>${esc(T(id).ab)}</span></div>`;
-    body=`<div class="fin ${w?'W':'L'}"><div class="lab">${esc(g.lab||'')}</div><div class="fsc">${fs(g.a)}<div class="fmid"><div class="big">${w?'Win':'Loss'}</div><div class="lab">Final${g.ot?' · OT':''}</div></div>${fs(g.h)}</div>${gdLine(g)}</div>
+    body=`${champ}<div class="fin ${w?'W':'L'}"><div class="lab">${esc(g.lab||'')}</div><div class="fsc">${fs(g.a)}<div class="fmid"><div class="big">${w?'Win':'Loss'}</div><div class="lab">Final${g.ot?' · OT':''}</div></div>${fs(g.h)}</div>${gdLine(g)}</div>
     ${g.xp?`<div class="xpe">${gdIco('flame',18)}<b>+${g.xp} coach XP</b><span>earned on big moments</span></div>`:''}
     ${pog?`<div class="card pogc"><div class="lab Gd">Player of the game</div><div class="pgh"><span class="ob big" style="--o:${tier(pog.p.o)}">${pog.p.o}</span><div class="grow"><div class="pnm">${esc(pog.p.f+' '+pog.p.l)}</div><div class="mu sm">${pog.p.p} · ${YR[Math.min(4,pog.p.y)]||''}</div></div></div><div class="pgl">${L.line(pog)}</div></div>`:''}
     ${gdSheet(g)}${L.rows?gdDet('lead','Your leaders',`<div style="padding:0 2px 6px">${L.rows}</div>`):''}${gdDrives(g)}
@@ -2874,10 +2908,11 @@ function gdShowView(){const sh=UI.show,u=S.u;sh.steps??=gdShowSteps(sh);const k=
   if(fb){title=fb.title;body=fb.body}
   else if(k==='res'){const ug=sh.gs.find(g=>g.h===u||g.a===u);title=sh.lab;
     const side=(id,g)=>{const sc=id===g.h?g.hs:g.as,w=sc>(id===g.h?g.as:g.hs);return `<div class="shs ${w?'w':''}" style="background:linear-gradient(180deg,${esc(T(id).c1)},color-mix(in srgb,${esc(T(id).c1)} 40%,#000))">${badge(id,64)}<div class="shn">${rt(id,g)}${tn(id)}</div><b>${sc}</b></div>`};
-    const top=ug?(()=>{const won=(ug.h===u?ug.hs>ug.as:ug.as>ug.hs);return `<div class="shr ${won?'W':'L'}"><div class="shf"><span class="res ${won?'W':'L'}">${won?'Win':'Loss'}</span><span class="lab grow">Final${ug.ot?' · OT':''}${ug.n?' · '+esc(ug.n):ug.rv?' · Rivalry':''}</span></div><div class="shg">${side(ug.a,ug)}${side(ug.h,ug)}</div></div>`})():`<div class="shr bye"><div class="shbye">${badge(u,64)}<div><b>${sh.ph==='reg'?'Bye week':'Watching from home'}</b><span>${sh.ph==='reg'?'Rested and ready. Here is what you missed.':'The games went on without you.'}</span></div></div></div>`;
-    const oth2=sh.gs.filter(g=>g!==ug).sort((x,y)=>Math.min(x.rh,x.ra)-Math.min(y.rh,y.ra)).slice(0,ug?6:8);
+    const top=ug?(()=>{const won=(ug.h===u?ug.hs>ug.as:ug.as>ug.hs);return `<div class="shr ${won?'W':'L'}"><div class="shf"><span class="res ${won?'W':'L'}">${won?'Win':'Loss'}</span><span class="lab grow">Final${ug.ot?' · OT':''}${ug.n?' · '+esc(ug.n):ug.rv?' · Rivalry':''}</span></div><div class="shg">${side(ug.a,ug)}${side(ug.h,ug)}</div></div>`})():(()=>{const ft=sh.gs.slice().sort((x,y)=>(x.rh+x.ra)-(y.rh+y.ra)||Math.abs(x.hs-x.as)-Math.abs(y.hs-y.as))[0];sh.ft=ft;
+      return `<div class="shr bye"><div class="shbye sm">${badge(u,40)}<div><b>${sh.ph==='reg'?'Bye week':'Watching from home'}</b><span>${sh.ph==='reg'?'Rested and ready. Here is what you missed.':'The games went on without you.'}</span></div></div></div>${ft?`<div class="shr"><div class="shf"><span class="tag y">Game of the week</span><span class="lab grow">Final${ft.ot?' · OT':''}${ft.n?' · '+esc(ft.n):ft.rv?' · Rivalry':''}</span></div><div class="shg">${side(ft.a,ft)}${side(ft.h,ft)}</div></div>`:''}`})();
+    const oth2=sh.gs.filter(g=>g!==ug&&g!==sh.ft).sort((x,y)=>Math.min(x.rh,x.ra)-Math.min(y.rh,y.ra)).slice(0,ug?6:10);
     const sc=g=>{const hw=g.hs>g.as,r=(id,s,w)=>`<div class="${w?'w':''}">${badge(id,20)}<span>${rt(id,g)}${esc(T(id).ab)}</span><b>${s}</b></div>`;return `<div class="shc">${r(g.a,g.as,!hw)}${r(g.h,g.hs,hw)}${g.ot?'<em>OT</em>':''}</div>`};
-    body=`${top}${flXpStrip(sh)}${oth2.length?`<div class="lab shl">Scores around the country</div><div class="shcs">${oth2.map(sc).join('')}</div>`:''}`}
+    body=`${top}${flXpStrip(sh)}${oth2.length?`<div class="lab shl">Scores around the country</div><div class="shcs">${oth2.map(sc).join('')}</div>`:!ug&&!sh.ft?`<div class="lab shl">No games were played this round</div>`:''}`}
   else if(k==='ups'){title='Upset alert';body=`<div class="shu">${sh.ups.map((g,i)=>{const hw=g.hs>g.as,w=hw?g.h:g.a,l=hw?g.a:g.h,ws=Math.max(g.hs,g.as),ls=Math.min(g.hs,g.as),rw=rk0(w,g),rl=rk0(l,g);
     return `<div class="upc" style="--dl:${(i*.22).toFixed(2)}s;--uc:${esc(T(w).c1)}">${badge(w,52)}<div class="grow"><div class="uh">${rw<=25?'#'+rw+' ':''}${tn(w)} <b>${ws}</b></div><div class="ul">#${rl} ${tn(l)} <b>${ls}</b>${g.ot?' · OT':''}</div><div class="ut">${rw>25?'Unranked '+esc(T(w).ab)+' stun':esc(T(w).ab)+' knock off'} the No. ${rl} team${w===g.a&&!g.n?' on the road':''}</div></div><span class="tag b">Upset</span></div>`}).join('')}</div>`}
   else if(k==='t25'){const P=gdPoll(),ids=S.T.map(t=>t.id).sort((a,b)=>(P.rk[a]||999)-(P.rk[b]||999)).slice(0,25),rc=recs();title=P.n;
@@ -2887,9 +2922,9 @@ function gdShowView(){const sh=UI.show,u=S.u;sh.steps??=gdShowSteps(sh);const k=
     const small=ids.slice(10).map((id,i)=>`<div class="t5c ${id===u?'me':''}" ${an(i+11)}><span class="rn">${i+11}</span>${badge(id,18)}<span class="tnm">${esc(T(id).ab)}</span>${mv(id)}</div>`).join('');
     const ur=P.rk[u]||99,drop=sh.gs.length?S.T.map(t=>t.id).filter(id=>(P.prk[id]||99)<=25&&(P.rk[id]||99)>25):[];
     body=`<div class="t25r">${big}</div><div class="t25c">${small}</div><div class="t25f" ${an(1)}>${ur>25?`${badge(u,20)}<span>${tn(u)} sit ${gdOrd(ur)}${P.prk[u]&&P.prk[u]!==ur?(P.prk[u]>ur?', up '+(P.prk[u]-ur):', down '+(ur-P.prk[u])):''}</span>`:''}${drop.length?`<span class="mu">Dropped out: ${drop.slice(0,4).map(id=>esc(T(id).ab)).join(', ')}</span>`:''}</div>`}
-  else{const p=sh.pic,P=gdPoll(),rk=P.cm||S.rk,inF=p.field.includes(u);title=p.set?'The playoff field':'Playoff picture';
-    const seed=(id,i)=>`<div class="sd ${id===u?'me':''} ${p.byes&&i<p.byes?'bye':''}" style="--dl:${(i*.05).toFixed(2)}s"><span class="rn">${i+1}</span>${badge(id,22)}<span class="tnm">${tn(id)}</span>${p.champs.includes(id)?'<span class="tag y">'+(p.set?'Champ':'Leads conf')+'</span>':'<span class="tag">At-large</span>'}${p.byes&&i<p.byes?'<span class="tag g">Bye</span>':''}</div>`;
-    body=`<div class="lab shl">${p.set?'Seeded and ready':'If the season ended today'}${p.cm?' · Committee ranking':''}</div><div class="sds ${p.field.length>8?'two':''}">${p.field.map(seed).join('')}</div>${p.out.length?`<div class="lab shl">First teams out</div><div class="sdo">${p.out.map(id=>`<span class="${id===u?'me':''}">${badge(id,18)}${esc(T(id).ab)}</span>`).join('')}</div>`:''}
+  else{const p=sh.pic,P=gdPoll(),rk=P.cm||S.rk,inF=p.field.includes(u),rc=recs();title=p.set?'The playoff field':'Playoff picture';
+    const seed=(id,i)=>`<div class="sd ${id===u?'me':''} ${p.byes&&i<p.byes?'bye':''}" style="--dl:${(i*.05).toFixed(2)}s"><span class="rn">${i+1}</span>${badge(id,22)}<span class="tnm">${tn(id)}</span><span class="trc">${recStr(id,rc)}</span>${p.champs.includes(id)?'<span class="tag y">'+(p.set?'Champ':'Leads conf')+'</span>':'<span class="tag">At-large</span>'}${p.byes&&i<p.byes?'<span class="tag g">Bye</span>':''}</div>`;
+    body=`<div class="lab shl">${p.set?'Seeded and ready':'If the season ended today'}${p.cm?' · Committee ranking':''}</div><div class="sds ${p.field.length>8?'two':''}">${p.field.map(seed).join('')}</div>${p.out.length?`<div class="lab shl">First teams out</div><div class="sdo">${p.out.map(id=>`<span class="${id===u?'me':''}">${badge(id,18)}${esc(T(id).ab)} <small>${recStr(id,rc)}</small></span>`).join('')}</div>`:''}
     <div class="sdu ${inF?'in':''}">${badge(u,26)}<span>${inF?`${tn(u)} ${p.set?'are in':'would be in'} as the ${p.field.indexOf(u)+1} seed`:p.out.includes(u)?`${tn(u)} are on the bubble`:p.set?`${tn(u)} missed the field`:`${tn(u)} have work to do: ranked ${gdOrd(rk[u]||99)}`}</span></div>`}
   const last=sh.step>=sh.steps.length-1,run=k==='t25'&&!sh.fast&&(Date.now()-sh.t0)/1000<gdT25Delay(1)+.6;
   return `<div class="show s-${k} ${sh.fast?'fast':''} ${flShowDir(sh)}" data-a="shnext" role="dialog" aria-label="Weekly results show"><div class="shbg"></div><div class="shtop"><div class="shdots">${sh.steps.map((s,i)=>`<i class="${i<sh.step?'done':i===sh.step?'on':''}"></i>`).join('')}</div><div class="shhd"><span class="shlive">Saturday Scoreboard</span><button class="shx" data-a="shskip">Skip</button></div><h2 class="sht">${esc(title)}</h2></div>
@@ -3428,7 +3463,7 @@ function g3Build(g){g3Dispose();const auto=g3Mode()==='auto',q=Object.assign({},
   G3.maxAniso=Math.min(q.aniso,R.capabilities.getMaxAnisotropy?R.capabilities.getMaxAnisotropy():1);
   R.info.autoReset=false;g3Env(g);g3Stadium(g);g3Players(g);g3Fx(g);g3PostInit();if(auto)g3LvSet(g3LvLoad());G3.skipN=12;G3.slow=0;
   G3.key=g3Key(g);G3.w=G3.h=0;G3.wx=-1;G3.shot=null;G3.idle0=performance.now();G3.seen=null;G3.kicked=0}
-const g3Key=g=>[G3.as===2?1:0,g.h,g.a,g.ko,g.tier,g3Mode(),S.u,T(g.h).c1,T(g.h).c2,T(g.a).c1,T(g.h).ab].join('|');
+const g3Key=g=>[G3.as===2?1:0,g.cn===0?1:0,g.lab,g.h,g.a,g.ko,g.tier,g3Mode(),S.u,T(g.h).c1,T(g.h).c2,T(g.a).c1,T(g.h).ab].join('|');
 function g3Resize(host){const w=host.clientWidth||390,h=host.clientHeight||240,pr=Math.min(window.devicePixelRatio||1,G3.Q.dpr,G3.auto?G3LV[G3.lv].dpr:9)*G3.dyn;
   if(w===G3.w&&h===G3.h&&pr===G3.pr)return;G3.w=w;G3.h=h;G3.pr=pr;G3.R.setPixelRatio(pr);G3.R.setSize(w,h,false);G3.cam.aspect=w/h;G3.cam.updateProjectionMatrix()}
 // Called after every render(): put the canvas into this render's host, or let go of everything when the game view is gone.
@@ -3524,20 +3559,20 @@ function g3Outside(){const r=g3Rnd(G3.home*53+19),n=G3.Q.trees,dm=new THREE.Obje
 function g3SnowTex(){const cv=g3Cv(256,256),x=cv.getContext('2d'),r=g3Rnd(41);x.fillStyle='#8a8a8a';x.fillRect(0,0,256,256);
   for(let i=0;i<150;i++){const px=r()*256,py=r()*256,rd=10+r()*30,v=r()<.5?255:30;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const X=px+a*256,Y=py+b*256;if(X<-rd||Y<-rd||X>256+rd||Y>256+rd)continue;const gr=x.createRadialGradient(X,Y,0,X,Y,rd);gr.addColorStop(0,`rgba(${v},${v},${v},.55)`);gr.addColorStop(1,`rgba(${v},${v},${v},0)`);x.fillStyle=gr;x.fillRect(X-rd,Y-rd,rd*2,rd*2)}}return cv}
 function g3Noise(sz,seed,a0,a1){const cv=g3Cv(sz,sz),x=cv.getContext('2d'),im=x.createImageData(sz,sz),r=g3Rnd(seed),d=im.data;for(let i=0;i<d.length;i+=4){const v=r();d[i]=d[i+1]=d[i+2]=v<.5?0:255;d[i+3]=a0+r()*(a1-a0)}x.putImageData(im,0,0);return cv}
-function g3FieldPaint(cv,g){const x=cv.getContext('2d'),W=cv.width,H=cv.height,s=W/140,H1=T(g.h),c1=H1.c1,c2=lum(H1.c2)>.1&&H1.c2.toLowerCase()!==c1.toLowerCase()?H1.c2:'#ffffff',FW=G3D.FW;
+function g3FieldPaint(cv,g){const x=cv.getContext('2d'),W=cv.width,H=cv.height,s=W/140,H1=g3HT(g),c1=H1.c1,c2=lum(H1.c2)>.1&&H1.c2.toLowerCase()!==c1.toLowerCase()?H1.c2:'#ffffff',FW=G3D.FW;
   x.setTransform(1,0,0,1,0,0);x.fillStyle='#235f33';x.fillRect(0,0,W,H);x.setTransform(s,0,0,s,W/2,H/2);
   // apron, then mowing stripes every five yards
   for(let i=-14;i<14;i++){x.fillStyle=i&1?'#286a35':'#2c7039';x.fillRect(i*5,-36,5,72)}
   for(let i=-10;i<10;i++){x.fillStyle=i&1?'#33883f':'#3d9a4a';x.fillRect(i*5,-FW,5,FW*2)}
   for(let j=0;j<8;j++){x.fillStyle=j&1?'rgba(255,255,255,.028)':'rgba(0,0,0,.03)';x.fillRect(-50,-FW+j*FW/4,100,FW/4)}
   // end zones
-  const ez=(x0,rot)=>{x.fillStyle=c1;x.fillRect(x0,-FW,10,FW*2);x.save();x.translate(x0+5,0);x.rotate(rot);const nm=String(H1.n||'').toUpperCase();x.font=g3Font(6.4);x.textAlign='center';x.textBaseline='middle';
+  const ez=(x0,rot,t)=>{const c1=t.c1,c2=lum(t.c2)>.1&&t.c2.toLowerCase()!==c1.toLowerCase()?t.c2:'#ffffff';x.fillStyle=c1;x.fillRect(x0,-FW,10,FW*2);x.save();x.translate(x0+5,0);x.rotate(rot);const nm=String(t.n||'').toUpperCase();x.font=g3Font(6.4);x.textAlign='center';x.textBaseline='middle';
     const sp=nm.length>12?.25:.9,chars=[...nm],ws=chars.map(ch=>x.measureText(ch).width+sp),tw=ws.reduce((a,b)=>a+b,0),k=Math.min(1,46/tw);x.scale(k,1);let px=-tw/2;
     x.lineJoin='round';for(let i=0;i<chars.length;i++){const cx=px+ws[i]/2;x.lineWidth=.55;x.strokeStyle=lum(c1)>.38?'rgba(0,0,0,.55)':'rgba(0,0,0,.4)';x.strokeText(chars[i],cx,.35);x.fillStyle=lum(c1)>.38?'#10160f':c2===c1?'#fff':lum(c2)>.3?c2:'#ffffff';x.fillText(chars[i],cx,.35);px+=ws[i]}x.restore()};
-  ez(-60,-Math.PI/2);ez(50,Math.PI/2);
+  ez(-60,-Math.PI/2,H1.neu?T(g.h):H1);ez(50,Math.PI/2,H1.neu?T(g.a):H1);
   // midfield shield (the game's own badge shape)
   x.save();x.translate(0,0);const k=13/69;x.scale(k,k);x.translate(-30,-34.5);x.globalAlpha=.93;const sh=new Path2D('M30 2 56 10v24c0 17-11 27-26 33C15 61 4 51 4 34V10Z');x.fillStyle=c1;x.fill(sh);x.lineWidth=4;x.strokeStyle=c2;x.stroke(sh);
-  const ab=String(H1.ab||'');x.font=g3Font(ab.length>3?17:21);x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle=txtOn(c1);x.fillText(ab,30,ab.length>3?41:42);x.restore();x.globalAlpha=1;
+  const ab=String(H1.ab||'');x.font=g3Font(ab.length>3?17:21);x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle=txtOn(c1);if(ab)x.fillText(ab,30,ab.length>3?41:42,44);else{x.fillStyle=c2;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i&1?6.2:15;x.lineTo(30+Math.cos(a)*rr,32+Math.sin(a)*rr)}x.fill()}x.restore();x.globalAlpha=1;
   // lines
   x.fillStyle='#f4f7f2';x.fillRect(-62,-FW-2,124,2);x.fillRect(-62,FW,124,2);x.fillRect(-62,-FW-2,2,FW*2+4);x.fillRect(60,-FW-2,2,FW*2+4);
   for(let i=-10;i<=10;i++){const w=Math.abs(i)===10?.42:.22;x.fillRect(i*5-w/2,-FW,w,FW*2)}
@@ -3572,16 +3607,20 @@ function g3Strip(o1,y1,o2,y2,vr,keep,ur){const a=g3Ring(o1),b=g3Ring(o2),P=[],N=
     if(ny<0||(ny===0&&nx*a[i].nx+nz*a[i].nz>0)){nx=-nx;ny=-ny;nz=-nz}
     for(const j of[0,1,2,0,2,3]){P.push(p[j].x,y[j],p[j].z);N.push(nx,ny,nz);U.push((j===0||j===3?a[i].s:a[i+1].s)/ur,v[j])}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(N),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(U),2));return g}
+// Neutral sites (bowls, title games, late playoff rounds: g.cn is 0) belong to neither team: the building wears its own
+// navy and gold, each end zone is one team's, and the crowd is split down the middle.
+const g3Neu=g=>g.cn===0;
+const g3HT=g=>g3Neu(g)?{id:-1,neu:1,n:String(g.lab||'').split(' · ').pop()||'Championship',ab:'',c1:'#18283c',c2:'#d9b24a'}:T(g.h);
 function g3Palette(id,away){const t=T(id),c2=lum(t.c2)>.08?t.c2:'#e9ece8';return away?[t.c1,t.c1,'#f1f1ee',c2,'#d9dcd6']:[t.c1,t.c1,t.c1,c2,'#f1f1ee','#cfd4cf','#2a2f2d',t.c1]}
-function g3SeatTex(g){const cv=g3Cv(512,256),x=cv.getContext('2d'),r=g3Rnd(g.h*13+5),pal=g3Palette(g.h);x.fillStyle='#15191b';x.fillRect(0,0,512,256);
+function g3SeatTex(g){const cv=g3Cv(512,256),x=cv.getContext('2d'),r=g3Rnd(g.h*13+5),pal=g3Neu(g)?g3Palette(g.h).concat(g3Palette(g.a)):g3Palette(g.h);x.fillStyle='#15191b';x.fillRect(0,0,512,256);
   for(let row=0;row<32;row++){x.fillStyle=row&1?'#1b2023':'#22282b';x.fillRect(0,row*8,512,8);for(let i=0;i<86;i++){x.fillStyle=pal[Math.floor(r()*pal.length)];x.globalAlpha=.5+r()*.4;x.fillRect(i*6+(row&1)*3+r()*2,row*8+1,4,5)}}
   x.globalAlpha=1;for(let i=1;i<6;i++){x.fillStyle='#2b3134';x.fillRect(i*85-2,0,4,256)}return g3Tex(cv,{rep:[1,1],aniso:G3.maxAniso})}
-function g3BandTex(g,led){const t=T(g.h),cv=g3Cv(1024,64),x=cv.getContext('2d'),nm=String(t.n||'').toUpperCase();
+function g3BandTex(g,led){const t=g3HT(g),cv=g3Cv(1024,64),x=cv.getContext('2d'),nm=String(t.n||'').toUpperCase();
   x.fillStyle=led?'#05070a':t.c1;x.fillRect(0,0,1024,64);if(led){x.fillStyle=t.c1;x.fillRect(0,6,1024,52)}
   x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,54,1024,10);x.fillStyle='rgba(255,255,255,.12)';x.fillRect(0,led?6:0,1024,5);
   x.font=g3Font(led?40:34);x.textBaseline='middle';x.textAlign='center';x.fillStyle=txtOn(t.c1);x.fillText(nm,256,33,430);x.fillText(nm,768,33,430);
   x.fillStyle=lum(t.c2)>.1?t.c2:'#fff';for(const px of[4,508,516,1020]){x.beginPath();x.arc(px<512?px+4:px-4,32,5,0,7);x.fill()}return g3Tex(cv,{rep:[1,1],aniso:G3.maxAniso})}
-function g3Stadium(g){const sc=G3.sc,q=G3.Q,D=G3D,H=T(g.h),A=T(g.a);G3.kits=g3Kits(g);
+function g3Stadium(g){const sc=G3.sc,q=G3.Q,D=G3D,H=g3HT(g),A=T(g.a);G3.kits=g3Kits(g);
   // turf
   const fcv=g3Cv(q.tex,Math.round(q.tex*72/140));g3FieldPaint(fcv,g);const ftx=g3Tex(fcv,{aniso:G3.maxAniso});
   const fm=g3Mat('MeshStandardMaterial',{map:ftx,normalMap:g3NormalTex(),roughness:.93,metalness:0});fm.normalScale.set(.5,.5);G3.turf=fm;
@@ -3605,7 +3644,7 @@ function g3Stadium(g){const sc=G3.sc,q=G3.Q,D=G3D,H=T(g.h),A=T(g.a);G3.kits=g3Ki
   const tf=new THREE.Mesh(g3Keep(new THREE.BoxGeometry(.5,6.4,12.2)),g3Mat('MeshLambertMaterial',{color:g3Col(H.c1)}));tf.position.set(-D.A+.38,3.1,0);sc.add(tf);
   const ti=new THREE.Mesh(g3Keep(new THREE.BoxGeometry(.6,5.4,10.6)),tn.material);ti.position.set(-D.A+.4,2.7,0);sc.add(ti);
   g3Crowd(g);g3Furniture(g);g3Board(g)}
-function g3Crowd(g){const q=G3.Q,D=G3D,r=g3Rnd(g.h*211+g.a*17+3),home=g3Palette(g.h).map(g3Col),away=g3Palette(g.a,1).map(g3Col),skin=['#f1c9a5','#d9a57c','#b07c56','#7c5236','#4f3424'].map(g3Col);
+function g3Crowd(g){const q=G3.Q,D=G3D,r=g3Rnd(g.h*211+g.a*17+3),neu=g3Neu(g),home=g3Palette(g.h).map(g3Col),away=g3Palette(g.a,neu?0:1).map(g3Col),skin=['#f1c9a5','#d9a57c','#b07c56','#7c5236','#4f3424'].map(g3Col);
   // count the seats first so the spacing fits the budget
   const rows=[];for(const[tier,keep,n]of[[D.lo,null,19],[D.up,p=>!g3Open(p),18]])for(let i=0;i<n;i++){const k=(i+.6)/n,o=g3L(tier[0],tier[1],k),y=g3L(tier[2],tier[3],k),ring=g3Ring(o);let len=0;for(let j=0;j<ring.length-1;j++)if(!keep||keep(ring[j]))len+=ring[j+1].s-ring[j].s;rows.push({ring,y,keep,len,lowr:tier===D.lo})}
   const total=rows.reduce((a,b)=>a+b.len,0),sp=Math.max(.86,total/q.fans),w=cl(sp*.74,.62,1.5),cnt=Math.ceil(total/sp)+rows.length+260;
@@ -3623,10 +3662,10 @@ transformed.y+=(abs(sin(uT*(5.+g3w*3.)+g3p))*.5*g3h*step(g3w,.2+g3h*.8)+sin(uT*1
   for(const row of rows){const R2=row.ring;let acc=r()*sp;for(let j=0;j<R2.length-1;j++){const a=R2[j],b=R2[j+1];if(row.keep&&!row.keep(a))continue;const L=b.s-a.s;
     while(acc<L){const k=acc/L,x=g3L(a.x,b.x,k),z=g3L(a.z,b.z,k);acc+=sp*(.84+r()*.32);
       if(row.lowr&&x<-D.A&&Math.abs(z)<7.4&&row.y<9)continue;if(r()<.03)continue;
-      const aw=row.lowr&&a.seg===1&&row.y<11,pal=aw?away:home,s=1.02+r()*.2;put0(x,row.y-.1,z,Math.atan2(-a.nx,-a.nz)+(r()-.5)*.5,s,s*(.94+r()*.14),pal[Math.floor(r()*pal.length)],skin[Math.floor(r()*r()*4.99)])}acc-=L}}
+      const aw=neu?x+(r()-.5)*14>0:row.lowr&&a.seg===1&&row.y<11,pal=aw?away:home,s=1.02+r()*.2;put0(x,row.y-.1,z,Math.atan2(-a.nx,-a.nz)+(r()-.5)*.5,s,s*(.94+r()*.14),pal[Math.floor(r()*pal.length)],skin[Math.floor(r()*r()*4.99)])}acc-=L}}
   // both sidelines: players in uniform and staff standing along the team areas (legs are a second, headless piece)
   for(const[zz,id,ry]of[[-D.FW-5.4,g.a,0],[D.FW+5.4,g.h,Math.PI]]){const t=T(id),kit=G3.kits[id===g.h?0:1],jc=g3Col(kit.j),pc=g3Col(kit.p),hc=g3Col(kit.h),dk=g3Col('#1d2226'),kh=g3Col('#b9ad8f');
-    for(let i=0;i<44;i++){const x=-23.5+i*1.08+r()*.5,z=zz+(r()-.5)*3.4,yw=ry+(r()-.5)*.9,pl=r()<.78,sc=(pl?1.02:.92)/w*.62;put(x,.98,z,yw,sc*1.25,1.06,pl?jc:dk,pl&&r()<.7?hc:skin[Math.floor(r()*4.99)]);put(x,0,z,yw,sc*.95,1.02,pl?pc:kh,null)}}
+    for(let i=0;i<44;i++){const x=-23.5+i*1.08+r()*.5,z=zz+(r()-.5)*3.4,yw=ry+(r()-.5)*.9,pl=r()<.78,sc=(pl?1.02:.92)/w*.62;put(x,.9,z,yw,sc*1.08,1.0,pl?jc:dk,pl&&r()<.7?hc:skin[Math.floor(r()*4.99)]);put(x,-.08,z,yw,sc*1.12,1.04,pl?pc:kh,null)}}
   G3.fanKeep=n;for(let i=fans.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=fans[i];fans[i]=fans[j];fans[j]=t}for(const f of fans)put(...f);G3.fanN=n;G3.fanM=[B,Hd];
   B.count=Hd.count=n;B.instanceMatrix.needsUpdate=true;B.frustumCulled=Hd.frustumCulled=false;G3.sc.add(B);G3.sc.add(Hd);G3.stat.fans=n;G3.disp.push(B,Hd)}
 function g3Furniture(g){const sc=G3.sc,D=G3D,parts=[],cyl=(r,h,x,y,z,rx,rz)=>{const c=new THREE.CylinderGeometry(r,r,h,8);if(rx)c.rotateX(rx);if(rz)c.rotateZ(rz);c.translate(x,y,z);parts.push(c)};
@@ -3652,7 +3691,7 @@ function g3Board(g){const sc=G3.sc,D=G3D,cv=g3Cv(512,256);G3.bdCv=cv;const tx=g3
 function g3BoardPaint(g){const k=[g.s[g.h],g.s[g.a],g.q,g.ot,g.over].join(',');if(k===G3.bdKey||!G3.bdCv)return;G3.bdKey=k;const x=G3.bdCv.getContext('2d');x.fillStyle='#06090b';x.fillRect(0,0,512,256);
   const side=(id,x0)=>{const t=T(id);x.fillStyle=t.c1;x.fillRect(x0,34,236,150);x.fillStyle='rgba(0,0,0,.28)';x.fillRect(x0,150,236,34);x.fillStyle=txtOn(t.c1);x.textAlign='center';x.textBaseline='middle';x.font=g3Font(54);x.fillText(String(t.ab),x0+118,70,220);x.font=g3Font(96);x.fillText(String(g.s[id]),x0+118,132)};
   side(g.a,14);side(g.h,262);x.fillStyle='#ffc940';x.font=g3Font(34);x.textAlign='center';x.textBaseline='middle';x.fillText(g.over?'FINAL':g.ot?'OVERTIME':'QUARTER '+g.q,256,216);
-  x.fillStyle=T(g.h).c1;x.fillRect(0,0,512,22);x.fillStyle=txtOn(T(g.h).c1);x.font=g3Font(18);x.fillText(String(T(g.h).n||'').toUpperCase(),256,12,490);G3.bdTx.needsUpdate=true}
+  {const t=g3HT(g);x.fillStyle=t.c1;x.fillRect(0,0,512,22);x.fillStyle=txtOn(t.c1);x.font=g3Font(18);x.fillText(String(t.n||'').toUpperCase(),256,12,490)}G3.bdTx.needsUpdate=true}
 /* ---------- 3D game day: 22 procedural players (the fallback when assets/player.glb is not available) ----------
    The skinned, animated players live in 98-g3-3b-skin.js; this file keeps the shared rig state, movement and ball.
    No models here: every athlete is a jersey torso (own number texture) plus instanced primitives (helmet with a face
@@ -3690,7 +3729,7 @@ const G3NUM=[[1,19],[20,39],[1,19],[80,89],[1,19],[80,89],[50,79],[50,79],[90,99
 const g3RigNew=(i,g,rr,tor)=>{const side=i<11?0:1,j=i%11;return{i,side,j,team:side?g.a:g.h,tor,x:side?12:-12,z:(j-5)*3,tx:0,tz:0,yaw:0,ph:rr()*6,cyc:rr(),sp:0,dd:0,P:new Float32Array(G3POSE.stand),Q:new Float32Array(16),state:'stand',st0:0,look:null,face:side?-Math.PI/2:Math.PI/2,fdir:1,bulk:1,seed:rr(),
   hand:new THREE.Vector3(),chest:new THREE.Vector3(),head:new THREE.Vector3(),wp:null,sv:null,warp:1,on:1}};
 function g3BallNew(){const sc=G3.sc,q=G3.Q,bgm=new THREE.SphereGeometry(.17,12,8);bgm.scale(1.75,1,1);const bcv=g3Cv(64,32),bx=bcv.getContext('2d');bx.fillStyle='#7a4420';bx.fillRect(0,0,64,32);bx.fillStyle='#f4f1e8';bx.fillRect(7,0,3,32);bx.fillRect(54,0,3,32);bx.fillRect(24,14,16,2);for(let i=0;i<5;i++)bx.fillRect(25+i*3.4,11,1.4,8);
-  const ball=new THREE.Mesh(g3Keep(bgm),g3Mat('MeshStandardMaterial',{map:g3Tex(bcv),roughness:.6}));ball.castShadow=!!q.sh;ball.scale.setScalar(G3.as===2?1.2:1.5);sc.add(ball);G3.ball=ball;G3.bs={k:'rest',x:0,y:.2,z:0,spin:0}}
+  const ball=new THREE.Mesh(g3Keep(bgm),g3Mat('MeshStandardMaterial',{map:g3Tex(bcv),roughness:.6}));ball.castShadow=!!q.sh;ball.scale.setScalar(G3.as===2?1.08:1.5);sc.add(ball);G3.ball=ball;G3.bs={k:'rest',x:0,y:.2,z:0,spin:0}}
 function g3BlobNew(P){const q=G3.Q,bg=new THREE.PlaneGeometry(1,1);bg.rotateX(-Math.PI/2);const blob=new THREE.InstancedMesh(g3Keep(bg),g3Mat('MeshBasicMaterial',{map:g3Dot('blob',[[0,'rgba(0,0,0,.62)'],[.45,'rgba(0,0,0,.32)'],[1,'rgba(0,0,0,0)']],64),transparent:true,depthWrite:false,opacity:q.sh?(G3.night?.5:.34):.8}),23);blob.frustumCulled=false;blob.renderOrder=3;G3.sc.add(blob);P.blob=blob;G3.disp.push(blob)}
 function g3Players(g){if(G3.as===2){try{g3SkinPlayers(g);return}catch(e){try{console.warn('3D players: model unusable, using the simple ones. '+(e&&e.stack||e))}catch(x){}G3.as=-1;if(G3.P&&G3.P.grp)G3.sc.remove(G3.P.grp);for(const k in(G3.P&&G3.P.m)||{})G3.sc.remove(G3.P.m[k]);if(G3.P&&G3.P.blob)G3.sc.remove(G3.P.blob);if(G3.ball)G3.sc.remove(G3.ball)}}
   const sc=G3.sc,q=G3.Q,lowq=G3.q==='low',kits=G3.kits||g3Kits(g),rr=g3Rnd(g.h*977+g.a*31+7),P={rigs:[],m:{}};G3.P=P;
@@ -3870,7 +3909,7 @@ function g3KitPaint(cv,L,kit,num,v){const S=cv.width,x=cv.getContext('2d'),H=S/2
   const R=(x0,y0,x1,y1,c)=>{x.fillStyle=c;for(const o of[.25,.75]){const px=(o+Math.min(x0,x1)*dk)*S,py=(.5-Math.max(y0,y1)*dk)*S;x.fillRect(px,py,Math.abs(x1-x0)*dk*S,Math.abs(y1-y0)*dk*S)}},M=(x0,y0,x1,y1,c)=>{R(x0,y0,x1,y1,c);R(-x0,y0,-x1,y1,c)};
   x.fillStyle=v.sk;x.fillRect(0,0,S,H);
   const ay=jp.armL[1],elb=jp.foreL[0],wr=jp.handL[0],knee=jp.shinL[1],ank=jp.footL[1];
-  R(-.3,.0,.3,1.03,kit.p);M(.15,knee-.1,.3,1.0,kit.s2||kit.j);R(-.145,.0,.145,1.03,kit.p);                 // pants with a side stripe
+  R(-.3,.0,.3,1.03,kit.p);M(.172,knee-.1,.3,1.0,lum(kit.p)>.6?kit.j:kit.s);                 // pants with a side stripe
   R(-.3,0,.3,knee-.1,v.sock);R(-.3,knee-.14,.3,knee-.1,kit.j);R(-.3,0,.3,ank+.03,v.cleat);                    // socks, top band, cleats
   R(-.24,1.0,.24,1.5,kit.j);R(-.3,.985,.3,1.03,'#1b1e20');                                                  // jersey under the shell, belt
   M(.2,ay-.16,elb-.05,ay+.16,kit.j);M(elb-.09,ay-.16,elb-.05,ay+.16,kit.n);                                  // sleeve and cuff
@@ -3909,7 +3948,7 @@ function g3SkinPlayers(g){const L=g3SkinLib(),sc=G3.sc,q=G3.Q,lowq=G3.q==='low',
   for(const r of P.rigs){r.tx=r.x;r.tz=r.z;r.snap=1}g3BallNew()}
 /* ----- per-frame: pick clips for each player's state, blend, place, hang the helmet and ball on the skeleton ----- */
 // state -> [clip when still, family when moving]   families: r run · c carry · d drop back · k hands up
-const G3SK={stand:['idle','r'],set2:['ready','r'],set3:['set3','r'],qb:['qb','r'],run:['ready','r'],rush:['ready','r'],bp:['ready','r'],carry:['ready','c'],drop:['qbHold','d'],catch:['catch','k'],block:['push','r'],cele:['cheer','r'],dej:['dej','r'],hold:['kneel',''],kneel:['kneel',''],throw:['throw',''],kick:['kick',''],tackle:['dive',''],down:['dive','']};
+const G3SK={stand:['idle','r'],set2:['ready','r'],set3:['set3','r'],qb:['qb','r'],run:['ready','r'],rush:['ready','r'],bp:['ready','r'],carry:['ready','c'],drop:['qbHold','d'],catch:['catch','k'],block:['push',''],cele:['cheer','r'],dej:['dej','r'],hold:['kneel',''],kneel:['kneel',''],throw:['throw',''],kick:['kick',''],tackle:['dive',''],down:['dive','']};
 const G3FAM={r:['jog','sprint'],c:['carryJog','carrySprint'],d:['dropJog','dropJog'],k:['catchJog','catchSprint']};
 function g3SkinStep(dt){const P=G3.P,L=G3.lib,M=P.m,SC=G3S.SC,kb=dt>0?1-Math.exp(-dt*11):1,T=g3SkinStep.t||(g3SkinStep.t={m:new THREE.Matrix4(),v:new THREE.Vector3(),v2:new THREE.Vector3(),s:new THREE.Vector3()}),hd=T.m,out=T.v;
   for(const p of P.rigs){const sk=p.sk,o=sk.o,W=sk.W,s=p.state,sp=p.sp,t=G3.t-p.st0,def=G3SK[s]||G3SK.stand,fresh=sk.st0!==p.st0||sk.st!==s;sk.st0=p.st0;sk.st=s;
@@ -3917,9 +3956,9 @@ function g3SkinStep(dt){const P=G3.P,L=G3.lib,M=P.m,SC=G3S.SC,kb=dt>0?1-Math.exp
     const want=(name,w)=>{if(w<=0)return;let e=W[name];if(!e){const a=sk.mx.clipAction(L.clips[name]);e=W[name]={a,w:0,t:0,on:0,one:!!L.one[name],loco:!!L.loco[name]};if(e.one){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}if(e.loco)a.timeScale=0}
       e.t=w;if(!e.on||(fresh&&e.one)){e.on=1;e.a.reset();e.a.play();if(!e.one&&!e.loco)e.a.time=p.seed*e.a.getClip().duration;if(e.one)e.a.timeScale=name==='fall'?1.5:name==='dive'?1.15:1}};
     let still=def[0];const fam=G3FAM[def[1]];
-    if(s==='down'&&p.fdir<0)still='fall';else if(s==='cele'&&p.seed>.55)still='dance';else if((s==='run'||s==='rush'||s==='bp')&&sp<.4&&t>.5)still='idle';
+    if(s==='down'&&p.fdir<0)still='fall';else if(s==='cele'&&p.seed>.8&&p!==G3.bs.p)still='dance';else if((s==='run'||s==='rush'||s==='bp')&&sp<.4&&t>.5)still='idle';
     const mv=fam?g3S(g3K(sp,.7,2.2)):0,fast=g3S(g3K(sp,4.6,7.4));
-    want(still,1-mv);if(mv>0){want(fam[0],mv*(1-fast));want(fam[1],mv*fast)}
+    if(still==='push'){want('push',(1-mv)*.62);want('ready',(1-mv)*.38)}else want(still,1-mv);if(mv>0){want(fam[0],mv*(1-fast));want(fam[1],mv*fast)}
     // run cycle follows the ground covered, so feet do not slide (and a backpedal plays the cycle in reverse)
     const back=s==='bp'||s==='drop';p.cyc+=p.dd/(g3L(G3S.jog,G3S.spr,fast)*SC)*(back?-1:1);const cy=p.cyc-Math.floor(p.cyc);
     for(const k in W){const e=W[k];if(!e.on)continue;e.w=p.snap||dt<=0&&fresh?e.t:e.w+(e.t-e.w)*kb;if(e.w<.004&&e.t===0){e.on=0;e.w=0;e.a.stop();continue}e.a.enabled=true;e.a.weight=e.w;if(e.loco)e.a.time=cy*e.a.getClip().duration}
@@ -3956,7 +3995,7 @@ function g3Formation(F){const oc=F.oc,dc=F.dc||'bl',run=oc==='ri'||oc==='ro'||oc
 // Put both teams on the ball for the current game state (hard cut, no animation).
 function g3Place(g){const u=S.u,P=G3.P,H=G3.home;G3.anim=null;
   if(g.over){const w=g.s[g.h]>g.s[g.a]?g.h:g.a;for(const p of P.rigs){const mine=p.team===w,sd=p.team===H?-1:1,r=p.j;p.tx=sd*(2.2+(r%3)*2.6)+(mine?0:sd*3);p.tz=(Math.floor(r/3)-1.5)*3.2+(r%2);p.face=sd<0?Math.PI/2:-Math.PI/2;p.look=null;p.wp=p.sv=null;p.snap=1;p.bulk=G3BULK.o[r];g3SetState(p,mine?'cele':'dej')}
-    G3.bs={k:'rest',x:0,y:.22,z:9,spin:0};G3.los.visible=G3.ltg.visible=false;G3.hyT=[w===H?1:.1,w===H?.1:1];g3Cam('final',{cut:1});return}
+    G3.bs={k:'rest',x:0,y:.22,z:9,spin:0};G3.los.visible=G3.ltg.visible=false;G3.hyT=[w===H?1:.1,w===H?.1:1];g3Cam('final',{cut:1});if(G3.confFor!==G3.key&&gdTrophy(g)){G3.confFor=G3.key;g3Confetti(w)}return}
   const o=g.pos,dir=o===u?1:-1,x0=g3BallX(g);if(G3.lastPos!==o||G3.lastKey!==G3.key){G3.bz=0;G3.lastPos=o;G3.lastKey=G3.key}const bz=G3.bz||0;
   const F=g3Formation({ytg:g.ytg}),O=g3Team(o),D=g3Team(oth(g,o));
   const put=(rs,list,sgn,bk)=>rs.forEach((p,i)=>{const[a,l,s]=list[i];p.tx=cl(x0+dir*a,-59.4,59.4);p.tz=cl(bz+dir*l,-25.4,25.4);p.face=sgn*dir*Math.PI/2;p.look=null;p.wp=p.sv=null;p.snap=1;p.bulk=bk[i];p.sp=0;g3SetState(p,s);p.st0=-9});
@@ -4085,7 +4124,7 @@ function g3PlayStart(g,pd){const P=G3.P,dir=pd.dir,x0=pd.x0,spec=pd.k==='punt'||
   if(carrier&&fin){A.zEnd=Z(fin[1]);if(!pd.td&&!pd.fum&&pd.y>=12)A.hy.push([tT-.5,pd.home?.75:.1,pd.home?.1:.6])}
   if(k==='pass'&&!pd.inc&&!pd.td&&pd.y>=15)A.hy.push([A.T-1.4,pd.home?.75:.1,pd.home?.1:.6]);
   for(const p of all){p.wp.sort((m,n)=>m[0]-n[0]);p.sv.sort((m,n)=>m[0]-n[0])}A.ball.sort((m,n)=>m.t-n.t);A.cam.sort((m,n)=>m[0]-n[0]);A.hy.sort((m,n)=>m[0]-n[0]);
-  A.T=Math.min(A.T,pd.td||pd.p6?9:7.5);A.rate=(g3Spd()==='f'?2.3:1.45)*(pd.td||pd.p6||pd.fum||k==='int'?.86:1);G3.los.visible=!spec||k==='fg';G3.ltg.visible=G3.ltg.visible&&!spec;G3.anim=A;G3.F={x0,bz,dir};g3PlayStep(0)}
+  A.T=Math.min(A.T,pd.td||pd.p6?9:7.5);{const f=g3Spd()==='f',big=pd.td||pd.p6||pd.fum||k==='int';A.rate=Math.max(f?2.6:1.6,A.T/(f?(big?1.8:1.15):(big?2.9:1.9)))}/* game speed: plays are capped at about 1.9 s (normal) / 1.15 s (fast) of real time, scores and turnovers a little more */G3.los.visible=!spec||k==='fg';G3.ltg.visible=G3.ltg.visible&&!spec;G3.anim=A;G3.F={x0,bz,dir};g3PlayStep(0)}
 function g3PlayStep(dt){const A=G3.anim;if(!A)return;A.t+=dt;const t=A.t;
   for(const p of G3.P.rigs){const w=p.wp;if(!w)continue;while(p.wi<w.length-2&&w[p.wi+1][0]<=t)p.wi++;const a=w[p.wi],b=w[Math.min(p.wi+1,w.length-1)];
     if(t>=b[0]||a===b){p.tx=b[1];p.tz=b[2]}else if(t<=a[0]){p.tx=a[1];p.tz=a[2]}else{const k=(t-a[0])/(b[0]-a[0]);p.tx=a[1]+(b[1]-a[1])*k;p.tz=a[2]+(b[2]-a[2])*k}
@@ -4113,14 +4152,14 @@ function g3CamStep(dt){const cam=G3.cam,cm=G3.cm||(G3.cm={mode:'bc',o:{},t0:0}),
   else if(cm.mode==='hero'&&o.p){const p=o.p,s=F.dir*(o.rev?-1:1),k=g3S(t/2.2);d.p.set(p.x+s*g3L(10.5,6.2,k),g3L(1.5,1.25,k),p.z+g3L(5.5,3.2,k));d.l.set(p.x,2.25,p.z);d.f=g3L(34,27,k);rate=7}
   else if(cm.mode==='fg'){d.p.set(F.x0-F.dir*27,5.6,F.bz*.3);const k=b.k==='fly'&&b.tumble?1:0;d.l.set(F.dir*60,4.6+k*Math.min(7,b.y*.4),k*b.z*.5);d.f=31;rate=3}
   else if(cm.mode==='final'){const a=G3.t*.06+.5;d.p.set(Math.sin(a)*74,22,Math.cos(a)*60+26);d.l.set(0,2,0);d.f=30;rate=2}
-  else{const idle=live?0:1;d.p.set(f.x*.93+idle*Math.sin(G3.t*.11)*2.6,16.5,54);d.l.set(f.x,1.7,f.z*.5-1);d.f=(o.wide?18.5:16)+idle*Math.sin(G3.t*.07)*.4}
+  else{const idle=live?0:1;d.p.set(f.x*.93+idle*Math.sin(G3.t*.11)*2.6,16.5,54);d.l.set(f.x,1.7,f.z*.5-1);d.f=(o.wide?17.2:14.8)+idle*Math.sin(G3.t*.07)*.4}
   const k=G3.camCut?1:1-Math.exp(-dt*rate);G3.camCut=0;cc.p.lerp(d.p,k);cc.l.lerp(d.l,k);cc.f+=(d.f-cc.f)*k;G3.camMove=cc.p.distanceTo(d.p)+cc.l.distanceTo(d.l)>.06?1:0;
   cam.position.copy(cc.p);cam.lookAt(cc.l);const asp=cam.aspect||1.6,fv=asp<1.5?2*Math.atan(Math.tan(cc.f*Math.PI/360)*cl(1.5/asp,1,2.3))*180/Math.PI:cc.f;if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}
   // the shadow box rides with the action
   const L=G3.L;if(L&&G3.Q.sh){const sx=Math.round((cm.mode==='free'?cl(cc.l.x,-50,50):f.x)/2)*2,sz=cm.mode==='free'?cl(cc.l.z,-20,20):0;L.sun.target.position.set(sx,0,sz);L.sun.position.set(sx+L.dir.x*200,L.dir.y*200,sz+L.dir.z*200)}}
 
 /* ----- weather, crowd energy, particles ----- */
-function g3Fx(g){const sc=G3.sc,q=G3.Q,n=q.rain,r=g3Rnd(77),H=T(g.h);G3.hy=[.1,.1];G3.hyT=[.14,.14];G3.fxLive=0;
+function g3Fx(g){const sc=G3.sc,q=G3.Q,n=q.rain,r=g3Rnd(77),H=g3HT(g);G3.hy=[.1,.1];G3.hyT=[.14,.14];G3.fxLive=0;
   const base=new Float32Array(n*3);for(let i=0;i<n*3;i++)base[i]=r();
   const rg=g3Keep(new THREE.BufferGeometry());rg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3).setUsage(THREE.DynamicDrawUsage));
   const rain=new THREE.LineSegments(rg,g3Mat('LineBasicMaterial',{color:g3Col(G3.night?'#cfe0ff':'#dfe8f2'),transparent:true,opacity:.34,depthWrite:false}));rain.frustumCulled=false;rain.visible=false;sc.add(rain);
@@ -4132,15 +4171,17 @@ function g3Fx(g){const sc=G3.sc,q=G3.Q,n=q.rain,r=g3Rnd(77),H=T(g.h);G3.hy=[.1,.
   // smoke puffs
   const sm=[],st=g3Dot('smoke',[[0,'rgba(255,255,255,.55)'],[.35,'rgba(255,255,255,.3)'],[1,'rgba(255,255,255,0)']],128),tint=g3Col('#ffffff').lerp(g3Col(H.c1),.22).multiplyScalar(G3.night?.62:1);
   for(let i=0;i<14;i++){const s=new THREE.Sprite(g3Mat('SpriteMaterial',{map:st,transparent:true,depthWrite:false,opacity:0,color:tint}));s.visible=false;sc.add(s);sm.push({s,life:0,v:[0,0,0]})}
-  G3.W={n,base,rain,snow,py,pm:m,pv:new Float32Array(m*3),pl:new Float32Array(m),pi:0,emit:null,sm,smk:0,smT:0,pc:[g3Col('#ffd37a'),g3Col('#ffffff'),g3Col(lum(H.c1)>.08?H.c1:H.c2)]}}
+  G3.W={n,base,rain,snow,py,pm:m,pv:new Float32Array(m*3),pl:new Float32Array(m),pr:new Float32Array(m).fill(.8),pg:new Float32Array(m).fill(17),pi:0,emit:null,sm,smk:0,smT:0,pc:[g3Col('#ffd37a'),g3Col('#ffffff'),g3Col(lum(H.c1)>.08?H.c1:H.c2)]}}
 function g3Weather(now){if(now===G3.wx||!G3.W)return;G3.wx=now;const e=G3.env,W=G3.W,L=G3.L,LI=G3.LI,ov=now>0;G3.ovr=ov;g3SkyPaint(ov?1:0);
   L.sun.intensity=e.si*LI*(ov&&!G3.night?(now===2?.3:.42):1);L.hemi.intensity=e.hi*LI*(ov&&!G3.night?1.28:1);G3.sunSp.visible=!ov;
   G3.sc.fog.density=e.fd*[1,1.9,2.9,2.5][now];if(ov&&!G3.night)G3.sc.fog.color.copy(g3Col(now===3?'#c9d1d8':G3.ko===1?'#8d8f98':'#9aa5b0'));else G3.sc.fog.color.copy(g3Col(e.fog));
   G3.R.toneMappingExposure=e.ex*(ov&&!G3.night?1.08:1);
   const t=G3.turf;t.roughness=now===3?.85:now?(now===2?.3:.42):.93;t.metalness=now&&now<3?.12:0;t.color.setScalar(now===3?1:now?.78:1);t.normalScale.setScalar(now&&now<3?.9:.5);
-  W.rain.visible=now===1||now===2;W.rain.geometry.setDrawRange(0,(now===2?W.n:Math.round(W.n*.5))*2);W.rain.material.opacity=now===2?.5:.38;
+  W.rain.visible=now===1||now===2;W.rain.geometry.setDrawRange(0,(now===2?W.n:Math.round(W.n*.5))*2);W.rain.material.opacity=now===2?.3:.22;
   W.snow.visible=now===3;G3.snow.visible=now===3;G3.snow.material.opacity=now===3?.62:0;g3Lamps()}
 function g3Pyro(side,at){const W=G3.W;if(!W)return;const x=side*63.5;W.emit={t:at?1.1:1.5,pts:at||[[x,0,-22],[x,0,-8],[x,0,8],[x,0,22],[side*52,0,-30],[side*52,0,30]]}}
+// trophy games end under falling confetti in the winner's colours
+function g3Confetti(id){const W=G3.W;if(!W)return;const t=T(id);W.pc=[g3Col('#ffd37a'),g3Col('#ffffff'),g3Col(lum(t.c1)>.08?t.c1:t.c2)];W.emit={t:24,conf:1}}
 function g3FxStep(dt){const W=G3.W;if(!W)return;const t=G3.t,u=G3.uCrowd,hy=G3.hy,hT=G3.hyT,f=G3.camF||{x:0,z:0};
   for(let i=0;i<2;i++){hy[i]+=(hT[i]-hy[i])*Math.min(1,dt*3.2);hT[i]=Math.max(.14,hT[i]-dt*.16)}u.uT.value=t;u.uH.value.set(hy[0],hy[1]);
   let liveN=hy[0]>.3||hy[1]>.3?1:0;
@@ -4149,8 +4190,10 @@ function g3FxStep(dt){const W=G3.W;if(!W)return;const t=G3.t,u=G3.uCrowd,hy=G3.h
   if(W.snow.visible){const P=W.snow.geometry.attributes.position.array,B=W.base,n=W.n;for(let i=0;i<n;i++){const y=24-((B[i*3+1]*24+t*(3.2+B[i*3]*2))%24);P[i*3]=f.x-36+B[i*3]*72+Math.sin(t*.8+i)*1.2;P[i*3+1]=y;P[i*3+2]=-30+B[i*3+2]*82+Math.cos(t*.6+i*1.7)*1.2}W.snow.geometry.attributes.position.needsUpdate=true;liveN=1}
   // sparks
   const P=W.py.geometry.attributes.position.array,C=W.py.geometry.attributes.color.array,V=W.pv,Lf=W.pl,m=W.pm;let any=0;
-  if(W.emit){const e=W.emit;e.t-=dt;let k=Math.round(dt*260)+1;while(k-->0){const i=W.pi=(W.pi+1)%m,s=e.pts[Math.floor(Math.random()*e.pts.length)];P[i*3]=s[0];P[i*3+1]=s[1]+.5;P[i*3+2]=s[2];V[i*3]=(Math.random()-.5)*3.4;V[i*3+1]=15+Math.random()*10;V[i*3+2]=(Math.random()-.5)*3.4;Lf[i]=1}if(e.t<=0)W.emit=null}
-  for(let i=0;i<m;i++){if(Lf[i]<=0){C[i*3]=C[i*3+1]=C[i*3+2]=0;continue}any++;Lf[i]-=dt*.8;V[i*3+1]-=17*dt;P[i*3]+=V[i*3]*dt;P[i*3+1]+=V[i*3+1]*dt;P[i*3+2]+=V[i*3+2]*dt;const c=W.pc[i%3],a=Math.max(0,Lf[i])*2.2;C[i*3]=c.r*a;C[i*3+1]=c.g*a;C[i*3+2]=c.b*a}
+  if(W.emit){const e=W.emit,rn=Math.random;e.t-=dt;let k=Math.round(dt*(e.conf?64:260))+1;while(k-->0){const i=W.pi=(W.pi+1)%m;Lf[i]=1;
+      if(e.conf){P[i*3]=(rn()-.5)*96;P[i*3+1]=17+rn()*9;P[i*3+2]=(rn()-.5)*52;V[i*3]=(rn()-.5)*3;V[i*3+1]=-2.5-rn()*2.5;V[i*3+2]=(rn()-.5)*3;W.pr[i]=.17;W.pg[i]=.5}
+      else{const s=e.pts[Math.floor(rn()*e.pts.length)];P[i*3]=s[0];P[i*3+1]=s[1]+.5;P[i*3+2]=s[2];V[i*3]=(rn()-.5)*3.4;V[i*3+1]=15+rn()*10;V[i*3+2]=(rn()-.5)*3.4;W.pr[i]=.8;W.pg[i]=17}}if(e.t<=0)W.emit=null}
+  for(let i=0;i<m;i++){if(Lf[i]<=0){C[i*3]=C[i*3+1]=C[i*3+2]=0;continue}any++;Lf[i]-=dt*W.pr[i];V[i*3+1]-=W.pg[i]*dt;P[i*3]+=V[i*3]*dt;P[i*3+1]+=V[i*3+1]*dt;P[i*3+2]+=V[i*3+2]*dt;const c=W.pc[i%3],a=Math.max(0,Lf[i])*2.2;C[i*3]=c.r*a;C[i*3+1]=c.g*a;C[i*3+2]=c.b*a}
   W.py.visible=any>0;if(any){W.py.geometry.attributes.position.needsUpdate=true;W.py.geometry.attributes.color.needsUpdate=true}
   // smoke
   if(W.smk>0){W.smT-=dt;if(W.smT<=0){W.smT=.13;const s=W.sm.find(x=>x.life<=0);if(s){s.life=1;s.s.position.set(-G3D.A+1+Math.random()*6,.8+Math.random()*2,(Math.random()-.5)*8);s.v=[1+Math.random()*2,1+Math.random()*1.4,(Math.random()-.5)*1.6];s.sz=3.5+Math.random()*3;s.s.visible=true}}}
