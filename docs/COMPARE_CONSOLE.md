@@ -209,6 +209,11 @@ acceptance rules:
 - *Accept*: from kickoff, Big Moments plays the user's first snap only at a trigger. Over 50 headless games,
   results match the full-sim score distribution within noise (`engine-check`). The 3D layer still gets a
   `play` emit only for snaps that are shown.
+- *Status*: done on branch `claude/big-moments-sim-ahead` (`src/js/97b-moments.js`, `tools/test-moments.mjs`,
+  `tools/pw-moments.cjs`). Sim to end of Qn / Sim to half sit in the tools row (Q1 shows both, Q2 only Sim to half,
+  Q3-Q4 only Sim to end of quarter, none in OT). Between moments the play cards give way to one "Next big moment"
+  button; the auto-sim calls snaps one at a time (the same auto callers `simDrive` uses) so a moment that starts
+  mid-drive is caught. Simmed snaps set `g.ns` and `play()` skips the emit.
 
 **2. Sim ahead with smart stops** (I5 / E2, score 2.5)
 - *Build*: a hub sheet with "Sim to…": next ranked or rivalry game, the first committee ranking, the end
@@ -220,6 +225,10 @@ acceptance rules:
   `ctaBar` (`90-views.js`, one-line edit).
 - *Accept*: "Sim to end of regular season" from Week 1 takes ≤ 3 taps when nothing important happens and
   stops on a forced injury in tests. The combined recap lists every result.
+- *Status*: done on branch `claude/big-moments-sim-ahead` (`src/js/96b-simahead.js`, `tools/test-simahead.mjs`).
+  Targets: next ranked or rivalry game, first committee ranking, end of regular season, early signing day. Costly
+  events = the banged-up starter and rivalry week (the booster dinner is skipped harmlessly, so it does not stop the
+  run). Recap state is UI only, so it is not kept across a reload.
 
 **3. Road rattle on the play-call screen** (I3 / E1.2, score 2.5)
 - *Build*: when your composure is below the "rattled" level on the road, the "Coach likes" badge hides on
