@@ -1,6 +1,6 @@
 // League sliders (src/js/16-sliders.js). Usage: node tools/test-sliders.mjs [--strict]
-//  1. At Standard, seeded runs are identical to the build from before the sliders existed (commit BASE, read
-//     with `git show`). Later engine work will legitimately move that old baseline, so a mismatch there is a
+//  1. At Standard, seeded runs give the same save, field for field, as the build from before the sliders existed
+//     (commit BASE, read with `git show`; fields only the newer build has are ignored). Later engine work will legitimately move that old baseline, so a mismatch there is a
 //     warning unless --strict is passed; check 2 is the lasting guard.
 //  2. At Standard, a seeded run equals the same run with every slider bypassed (__SL.off).
 //  3. Old saves gain the five keys at Standard; bad values are repaired.
@@ -16,7 +16,12 @@ const KEYS=['ups','inj','riv','grow','agg'];
 function seeded(page,seed,seasons,prep){const B=boot(page,seed),T=B.T;T.newDynasty('Seeded',seed%72);if(prep)prep(B);const y0=T.S.yr;let n=0,guard=0;
   while(T.S.yr<y0+seasons&&guard++<20000){const S=T.S;
     if(S.ph!=='off'&&T.uGame()&&n++%3===0){const gm=T.uGame(),g=T.newGame(gm.h,gm.a);let c=0;while(!g.over&&c++<900)T.play(g,T.autoOff(g),T.autoDef(g));T.finishUser(g)}else step(T)}
-  const o=JSON.parse(JSON.stringify(T.S));for(const k of KEYS)delete o.set[k];return{f:finger(o),B}}
+  const o=JSON.parse(JSON.stringify(T.S));delete o.at;for(const k of KEYS)delete o.set[k];return{f:finger(o),o,B}}
+// First path where `now` does not hold what `old` held. Fields that only the newer build has are ignored, so
+// state added by later features does not count as a change in results.
+function drift(old,now,path=''){if(old===now)return null;if(typeof old!=='object'||old===null||typeof now!=='object'||now===null)return path||'(root)';
+  if(Array.isArray(old)!==Array.isArray(now)||(Array.isArray(old)&&old.length!==now.length))return path+'[]';
+  for(const k of Object.keys(old)){if(!(k in now))return path+'.'+k+' (missing)';const d=drift(old[k],now[k],path+'.'+k);if(d)return d}return null}
 // 1 + 2
 let base=null;try{base=execFileSync('git',['show',BASE+':index.html'],{cwd:root,maxBuffer:1<<26,stdio:['ignore','pipe','ignore']}).toString()}catch(e){}
 let same=0,diff=0;
@@ -24,9 +29,9 @@ for(const seed of [3,17,41]){const now=seeded(html,seed,2);
   ok(KEYS.every(k=>now.B.T.S.set[k]===2),`seed ${seed}: a new dynasty starts with every slider at Standard`);
   const off=seeded(html,seed,2,B=>{B.ctx.__SL.off=1});ok(off.f===now.f,`seed ${seed}: two seeded seasons at Standard equal the run with sliders bypassed`);
   const moved=seeded(html,seed,1,B=>{B.T.S.set.ups=0}),one=seeded(html,seed,1);ok(moved.f!==one.f,`seed ${seed}: the fingerprint does notice a moved slider`);
-  if(base){const old=seeded(base,seed,2);if(old.f===now.f)same++;else diff++}}
+  if(base){const old=seeded(base,seed,2),d=drift(old.o,now.o);if(!d)same++;else{diff++;console.log(`     seed ${seed}: first difference from the pre-slider build at S${d}`)}}}
 if(!base)console.log('note this checkout cannot read commit '+BASE+', so the comparison with the pre-slider build was skipped');
-else if(!diff)console.log(`ok   ${same} seeded two-season runs are identical to the pre-slider build (${BASE})`);
+else if(!diff)console.log(`ok   ${same} seeded two-season runs give the same save as the pre-slider build (${BASE}), field for field`);
 else if(strict)throw new Error(`FAIL: ${diff} seeded runs differ from the pre-slider build (${BASE})`);
 else console.log(`WARN ${diff} seeded runs differ from the pre-slider build (${BASE}); expected once other engine work has landed`);
 // 3. old saves
