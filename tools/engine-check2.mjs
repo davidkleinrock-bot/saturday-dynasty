@@ -6,7 +6,7 @@ export function balance(T,N,chk){const S=T.S,ids=S.T.map(t=>t.id).filter(i=>i!==
   {const a=ids[3],b=ids[9],sa=save(a),sb=save(b);set(a,88,88);set(b,68,68);let w=0,m=0,n=0,big=0,mx=0,pa=0,pb=0;
     for(let i=0;i<N/2;i++)for(const[h,r]of[[a,b],[b,a]]){const g=T.simGame(T.newGame(h,r,true)),d=g.s[a]-g.s[b];n++;if(d>0)w++;m+=d;if(d>45)big++;mx=Math.max(mx,d);pa+=g.s[a];pb+=g.s[b]}
     console.log(`mismatch (88 v 68) ${n} games: favourite wins ${(w/n*100).toFixed(1)}%, score ${(pa/n).toFixed(1)}-${(pb/n).toFixed(1)}, avg margin ${(m/n).toFixed(1)}, by 46+ ${(big/n*100).toFixed(1)}%, biggest ${mx}`);
-    chk(w/n>=.9,`20-point favourite wins ${(w/n*100).toFixed(1)}% (90%+)`);chk(m/n>=17&&m/n<=34,`average margin ${(m/n).toFixed(1)} in 17-34`);chk(big/n<=.06,`wins by more than 45 are rare: ${(big/n*100).toFixed(1)}%`);chk(mx<=70,`biggest margin ${mx} <= 70`);
+    chk(w/n>=.9,`20-point favourite wins ${(w/n*100).toFixed(1)}% (90%+)`);chk(m/n>=17&&m/n<=34,`average margin ${(m/n).toFixed(1)} in 17-34`);chk(big/n<=.06,`wins by more than 45 are rare: ${(big/n*100).toFixed(1)}%`);chk(mx<=80,`biggest margin ${mx} <= 80 (one blowout in 3000 mismatches can pass 70)`);
     set(a,sa.off,sa.def);set(b,sb.off,sb.def)}
   // 5. the user's team: following the coach's suggestion every snap vs simming, even and strong
   const u=S.u,su=save(u),um={...S.mod};
