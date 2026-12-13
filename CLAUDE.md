@@ -33,11 +33,21 @@ An original college football coaching game in one HTML page, built for phones fi
   `g.sim` is set while any sim loop runs: no `play` events and no booth lines for snaps nobody sees.
   Hook events for presentation/sound (all skip quiet games):
   `emit('play',g,{o,d,oc,dc,ytg,down,dist,y,tx})` also fires for `oc` `'xp'|'two'|'kd'|'onside'|'kneel'|'spike'`
-  (no `PL` entry: the 3D layer skips them);
+  (no `PL` entry; `g3Describe` in `98-g3-4-plays.js` stages each as a short 3D beat and `98-sfx.js` cues them);
   `emit('timeout',g,{id,by:'user'|'cpu',left,saved,q,t,user})`;
   `emit('halftime',g,{s,k2,lead,opts})` (user's lead, adjustment keys offered);
   `emit('bigMoment',g,{k,q,t,ot,margin,pos,ytg,down,simmed})` when Big Moments hands the game back (`k` is the label);
   `emit('gameEnd',g,{w,l,s,ot,user:'W'|'L'|null,margin})` once, at the final whistle.
+
+## Game-day show (sound, replay, celebrations)
+- `src/js/98-sfx.js`: all sound is synthesized with Web Audio (no audio files) plus `navigator.vibrate`. Options `S.opt.snd|vol|hap`
+  (row added to `g3OptRow()`, so it shows in game-day options and Program > Settings). The context is created only after a tap inside a
+  game, suspended when the tab is hidden or no game is open, closed when sound is Off. 3D plays are cued from the choreography timeline
+  (`sfx3D`), 2D / instant from `on('play')`. It also listens for `timeout|halftime|bigMoment|gameEnd` if they are emitted.
+  `__SFX.test(name,arg,sec)` renders a cue offline; `__SFX.dbg=[]` logs cue names.
+- `src/js/98-g3-7-show.js`: big-play replay (`S.opt.rpl` `b` button | `a` auto in Epic games | `o` off; never locks the game, a tap or the
+  next call ends it), finale scenes (`g3Finale`: trophy hoist, paper confetti, fans storming the field), replay/finale cameras.
+- The crowd is 3D only in the lower rows and benches; upper rows are impostor cards (`g3Crowd` in `98-g3-2-stadium.js`).
 
 ## Rules that every change follows
 1. **Old saves must keep loading.** Saves live in localStorage key `saturday-dynasty-v1` (never change the key)

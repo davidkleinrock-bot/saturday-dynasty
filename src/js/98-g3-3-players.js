@@ -17,7 +17,13 @@ const G3POSE={
   cele:[-.1,.08,.15,-.05,.12,.12,2.95,.3,.12,2.95,.3,.12,0,0,-.25,0],
   dej:[.2,.04,.08,-.02,.08,.1,-.15,.5,1.5,-.15,.5,1.5,0,0,.5,0],
   hold:[.55,1.45,1.9,.1,1.75,.1,1.15,.1,.3,1.15,.0,.3,0,0,-.2,0],
-  kneel:[.15,1.45,1.9,.1,1.75,.1,.5,.1,.9,.3,.1,.4,0,0,.2,0]};
+  kneel:[.15,1.45,1.9,.1,1.75,.1,.5,.1,.9,.3,.1,.4,0,0,.2,0],
+  qbu:[.6,.8,1.3,.7,1.2,.2,.85,.02,.25,.85,.02,.25,0,0,-.45,0],
+  flex:[-.14,.25,.5,.2,.45,.2,1.5,1.4,2.2,1.5,1.4,2.2,0,0,-.25,0],
+  point:[-.16,.12,.2,-.05,.12,.1,3.0,.25,.1,.2,.3,1.2,0,0,-.55,0],
+  hoist:[-.1,.1,.25,.05,.22,.12,3.05,.22,.08,3.05,.22,.08,0,0,-.3,0]};
+// states the simple players do not have a pose of their own for
+const G3PA={bump:'cele',glide:'cele',kneelp:'kneel'};
 function g3Kits(g){const kit=(id,home)=>{const t=T(id),c1=t.c1,c2=lum(t.c2)>.06&&t.c2.toLowerCase()!==c1.toLowerCase()?t.c2:'#f2f2ee',l1=lum(c1);
     if(home)return{j:c1,n:Math.abs(lum(c2)-l1)>.18?c2:txtOn(c1),p:lum(c2)>.2?c2:'#e9ebe6',h:c1,s:c2,m:l1>.3?'#2a2f33':'#e7e9e5',k:l1>.5?'#22262a':c1};
     return{j:'#f3f3ef',n:l1<.6?c1:'#1c2024',p:l1<.55?c1:'#d9dbd6',h:c1,s:c2,m:l1>.3?'#2a2f33':'#e7e9e5',k:'#f3f3ef'}};
@@ -62,15 +68,15 @@ function g3Players(g){if(G3.as===2){try{g3SkinPlayers(g);return}catch(e){try{con
   for(const r of P.rigs){r.tx=r.x;r.tz=r.z}
   g3BallNew()}
 const g3Rig=i=>G3.P.rigs[i];
-function g3SetState(p,s,o){if(p.state===s&&!o)return;p.state=s;p.st0=G3.t;if(o&&o.fdir!=null)p.fdir=o.fdir;if(o&&o.look)p.look=o.look}
+function g3SetState(p,s,o){if(p.state===s&&!o)return;p.state=s;p.st0=G3.t;if(o&&o.fdir!=null)p.fdir=o.fdir;if(o&&o.look)p.look=o.look;if(o&&o.bv!=null)p.bv=o.bv}
 // target pose for the rig's current state
-function g3PoseOf(p,Q){const s=p.state,t=G3.t-p.st0,sp=p.sp,ph=p.ph;let base=G3POSE[s];
+function g3PoseOf(p,Q){const s=G3PA[p.state]||p.state,t=G3.t-p.st0,sp=p.sp,ph=p.ph;let base=G3POSE[s];
   const run=(amp,back)=>{const A=cl(.22+sp*.085,0,.95)*amp,sn=Math.sin(ph),k=x=>.14+A*1.85*Math.pow(Math.max(0,Math.cos(x+.35)),1.4);
     Q[0]=back?.05:cl(.1+sp*.032,0,.4);Q[1]=A*sn+.13*A;Q[2]=k(ph);Q[3]=-A*sn+.13*A;Q[4]=k(ph+Math.PI);Q[5]=.06;
     Q[6]=-A*sn*.95+.12;Q[7]=.12;Q[8]=1.45;Q[9]=A*sn*.95+.12;Q[10]=.12;Q[11]=1.45;Q[12]=Math.abs(Math.cos(ph))*.035*A;Q[13]=0;Q[14]=0;Q[15]=sn*.12*A};
   if(base){for(let i=0;i<16;i++)Q[i]=base[i];
-    if(s==='stand'||s==='set2'||s==='qb'){const b=Math.sin(G3.t*1.7+p.seed*40)*.02;Q[0]+=b;Q[8]+=b*2;Q[11]+=b*2;if(sp>.9){run(.9,0);return}}
-    else if(s==='block'){const b=Math.sin(G3.t*9+p.seed*30);Q[1]+=b*.22;Q[3]-=b*.22;Q[2]+=Math.max(0,b)*.3;Q[4]+=Math.max(0,-b)*.3;Q[0]+=Math.sin(G3.t*4+p.seed*9)*.06;Q[6]+=b*.1;Q[9]-=b*.1}
+    if(s==='stand'||s==='set2'||s==='qb'||s==='qbu'){const b=Math.sin(G3.t*1.7+p.seed*40)*.02;Q[0]+=b;Q[8]+=b*2;Q[11]+=b*2;if(sp>.9){run(.9,0);return}}
+    else if(s==='block'){const b=Math.sin(G3.t*9+p.seed*30);Q[1]+=b*.22;Q[3]-=b*.22;Q[2]+=Math.max(0,b)*.3;Q[4]+=Math.max(0,-b)*.3;Q[0]+=Math.sin(G3.t*4+p.seed*9)*.06;Q[6]+=b*.1;Q[9]-=b*.1;const v=p.bv;if(v==='anchor'){Q[0]-=.2;Q[2]+=.35;Q[4]+=.35;Q[5]=.3}else if(v==='punch'){const e=Math.max(0,Math.sin(G3.t*8+p.seed*9));Q[8]=Q[11]=.55+e*.9}else if(v==='reachL'||v==='reachR'){const L=v==='reachL';Q[L?7:10]+=.75;Q[15]=L?.35:-.35;Q[5]=.28}else if(v==='rip'){Q[9]=1.3+Math.sin(G3.t*5+p.seed*7)*1.2}}
     else if(s==='cele'){Q[12]=Math.abs(Math.sin(G3.t*6.5+p.seed*6))*.34;Q[7]+=Math.sin(G3.t*13+p.seed)*.12;Q[10]=Q[7];if(sp>1.5){const a6=Q[6],a9=Q[9];run(1,0);Q[6]=a6;Q[9]=a9;Q[8]=Q[11]=.15}}
     else if(s==='tackle'){const k=g3K(t,.12,.42);Q[13]=k*.92;Q[1]=g3L(.5,-.15,k);Q[3]=g3L(-.35,-.25,k)}
     else if(s==='down'){const k=g3S(g3K(t,0,.34));Q[13]=k;Q[0]=g3L(.5,.2,k)}
@@ -93,6 +99,15 @@ function g3PlayersStep(dt){const P=G3.P;if(!P)return;const PS=G3P.PS,M=P.m,mR=g3
     if(X.lengthSq()<1e-6){ref.setFromMatrixColumn(fr,1);X.crossVectors(Y,ref)}X.normalize();Z.crossVectors(X,Y).multiplyScalar(1/len);const s=PS*k;
     e[0]=X.x*s;e[1]=X.y*s;e[2]=X.z*s;e[3]=0;e[4]=Y.x;e[5]=Y.y;e[6]=Y.z;e[7]=0;e[8]=Z.x*s;e[9]=Z.y*s;e[10]=Z.z*s;e[11]=0;e[12]=A.x;e[13]=A.y;e[14]=A.z;e[15]=1;mesh.setMatrixAt(idx,out)};
   const kf=1-Math.exp(-dt*13),kp=dt>0?1-Math.exp(-dt*16):1,ky=1-Math.exp(-dt*11);
+  // bodies keep a little room: upright players are nudged apart, and men on the ground stack instead of sinking into each other
+  {const R2=P.rigs,n=R2.length,kd=Math.exp(-dt*2.5),ks=Math.min(1,dt*12),hold=G3.bs&&G3.bs.k==='held'?G3.bs.p:null;
+    for(const p of R2){if(p.ox==null||p.snap){p.ox=p.oz=p.oy=0}p.ox*=kd;p.oz*=kd;p.lay=(p.state==='down'||p.state==='tackle')&&G3.t-p.st0>.22?1:0;p.oyT=0}
+    if(dt>0)for(let i=0;i<n;i++){const a=R2[i];for(let j=i+1;j<n;j++){const b=R2[j],dx=a.x+a.ox-b.x-b.ox,dz=a.z+a.oz-b.z-b.oz;if(dx>1.4||dx<-1.4||dz>1.4||dz<-1.4)continue;
+      const lay=a.lay||b.lay,need=(lay?1.02:.8)*(a.bulk+b.bulk)*.5,d=Math.hypot(dx,dz);if(d>=need)continue;
+      if(a.lay&&b.lay){const top=a.st0>b.st0?a:b;top.oyT=Math.min(.56,top.oyT+.28)}
+      const ux=d>.01?dx/d:Math.cos(a.seed*6.3),uz=d>.01?dz/d:Math.sin(a.seed*6.3),wa=a===hold?.12:a.lay?.3:.6,wb=b===hold?.12:b.lay?.3:.6,ps=(need-d)*ks/(wa+wb);
+      a.ox+=ux*ps*wa;a.oz+=uz*ps*wa;b.ox-=ux*ps*wb;b.oz-=uz*ps*wb}}
+    for(const p of R2)p.oy+=(p.oyT-p.oy)*Math.min(1,dt*9)}
   for(const p of P.rigs){
     // movement
     const ox=p.x,oz=p.z;if(p.snap){p.x=p.tx;p.z=p.tz}else{p.x+=(p.tx-p.x)*kf;p.z+=(p.tz-p.z)*kf}
@@ -106,7 +121,7 @@ function g3PlayersStep(dt){const P=G3.P;if(!P)return;const PS=G3P.PS,M=P.m,mR=g3
     const k=p.bulk,fall=Pz[13],TH=G3P.TH,SH=G3P.SH,thL=Pz[1],knL=Pz[2],thR=Pz[3],knR=Pz[4],spl=Pz[5];
     const legY=(th,kn)=>TH*Math.cos(th)*.985+SH*Math.cos(th-kn),hipY=(Math.max(legY(thL,knL),legY(thR,knR))+.085)*(1-fall*.25)+Pz[12];
     root.makeRotationY(p.yaw);tmp.makeRotationX(fall*1.5*p.fdir);root.multiply(tmp);tmp.makeTranslation(0,hipY*PS,0);root.multiply(tmp);
-    root.scale(Cc.set(PS,PS,PS));{const re=root.elements;re[12]+=p.x;re[13]+=fall*.26*PS*k;re[14]+=p.z}
+    root.scale(Cc.set(PS,PS,PS));{const re=root.elements;re[12]+=p.x+p.ox;re[13]+=fall*.26*PS*k+p.oy;re[14]+=p.z+p.oz}
     tmp.makeRotationX(Pz[0]);tor.multiplyMatrices(root,tmp);if(Pz[15]){tmp.makeRotationY(Pz[15]);tor.multiply(tmp)}
     hd.copy(tor);tmp.makeTranslation(0,G3P.TOR+.2,.012);hd.multiply(tmp);tmp.makeRotationX(-Pz[0]*.72+Pz[14]);hd.multiply(tmp);hd.scale(Cc.set(1.13,1.13,1.13));
     M.hel.setMatrixAt(p.i,hd);M.str.setMatrixAt(p.i,hd);M.mask.setMatrixAt(p.i,hd);M.face.setMatrixAt(p.i,hd);p.head.setFromMatrixPosition(hd);
@@ -122,7 +137,7 @@ function g3PlayersStep(dt){const P=G3.P;if(!P)return;const PS=G3P.PS,M=P.m,mR=g3
       seg(M.ua,ix,tor,shx,shy,0,ex,ey,ez,k);seg(M.fa,ix,tor,ex,ey,ez,wx,wy,wz,k);
       A.set(wx,wy-.02,wz+.02).applyMatrix4(tor);out.makeScale(PS*k,PS*k,PS*k).setPosition(A);M.hand.setMatrixAt(ix,out);if(s)p.hand.copy(A)}
     // contact shadow
-    const bs=(1.5+fall*1.3)*k;out.makeRotationY(p.yaw).scale(Cc.set(bs,1,bs*(1+fall*.9))).setPosition(p.x,.04+p.i*.0004,p.z+fall*Math.cos(p.yaw)*.9*p.fdir);if(fall)out.elements[12]+=fall*Math.sin(p.yaw)*.9*p.fdir;P.blob.setMatrixAt(p.i,out)}
+    const bs=(1.5+fall*1.3)*k;out.makeRotationY(p.yaw).scale(Cc.set(bs,1,bs*(1+fall*.9))).setPosition(p.x+p.ox,.04+p.i*.0004,p.z+p.oz+fall*Math.cos(p.yaw)*.9*p.fdir);if(fall)out.elements[12]+=fall*Math.sin(p.yaw)*.9*p.fdir;P.blob.setMatrixAt(p.i,out)}
   if(P.skin)g3SkinStep(dt);
   for(const k in M)M[k].instanceMatrix.needsUpdate=true;
   // ball
