@@ -6,8 +6,8 @@
    - runtime cache (kept across versions): Three.js from the CDNs and Google Fonts.
    - navigation: network first with a 3 s timeout, then the cached page, so updates arrive online and it opens offline. */
 // BUILD:start
-const VERSION='sd-ca4d2b865da5';
-const ASSETS=["assets/player.glb"];
+const VERSION='sd-51c2181b03d3';
+const ASSETS=[];
 const WARM_JS=["https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"];
 const WARM_CSS=["https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap"];
 // BUILD:end

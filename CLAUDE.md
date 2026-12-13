@@ -15,8 +15,8 @@ An original college football coaching game in one HTML page, built for phones fi
   and plays on. It must keep passing.
 
 - `src/js/98-g3-*.js`: the 3D game-day view (WebGL stadium, crowd, 22 players, play choreography, broadcast camera,
-  weather, entrance, bloom). Three.js (CDN) and the player model `assets/player.glb` (a file next to `index.html`,
-  fetched by relative URL; source and licence in `docs/ASSETS.md`, rebuilt by `tools/make-player-asset.mjs`) are
+  weather, entrance, bloom). Three.js (CDN) and the player model `assets/player.glb` (inlined into `index.html` as base64 by
+  `tools/build.mjs`, so it works in the artifact viewer, offline and from `file://`; source and licence in `docs/ASSETS.md`, rebuilt by `tools/make-player-asset.mjs`) are
   preloaded in the background once the page is idle. Players are skinned and animated from that model
   (`98-g3-3b-skin.js`); if the file does not load they fall back to the code-built players (`98-g3-3-players.js`), and
   without three.js / WebGL, or with `S.opt.gfx==='2d'`, the game keeps the flat SVG field. `S.opt.gfx` is
@@ -24,7 +24,6 @@ An original college football coaching game in one HTML page, built for phones fi
   The engine emits `emit('play',g,{o,d,oc,dc,ytg,down,y,tx})` after every non-quiet snap; the 3D layer only draws that
   result. All of it is inert in Node (no `requestAnimationFrame`/WebGL), so the headless tests never touch it.
   Phone check: `window.__G3.stat` has draw calls, triangles, frame time and the auto level; `__G3.dbg` can stage plays.
-  `file://` cannot fetch the model, so opening `index.html` straight from disk shows the fallback players.
 
 ## Rules that every change follows
 1. **Old saves must keep loading.** Saves live in localStorage key `saturday-dynasty-v1` (never change the key)
