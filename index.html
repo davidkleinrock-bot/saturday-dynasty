@@ -1214,7 +1214,7 @@ function teamPrestige(id){const ks=['win','trad','pro','brand','atm','fac','conf
                             Program: budget, security, xp (multipliers)
      budget()               {total,spent,left,yearly} program funds this year (S.pts is the wallet)
      spendBudget(kind,amt)  pay from the wallet; true if paid (kind e.g. 'nil','recruitNil','fac')
-     setting(k)             league setting: diff 0-3, clk 0-2, fire 0/1, portal (max incoming, 99 = no cap), prog
+     setting(k)             league setting: diff 0-3, clk 0-2, fire 0/1, portal (max incoming, 99 = no cap), prog, sliders ups/inj/riv/grow/agg 0-4
      adGoals()              this season's AD goals with live status [{k,f,tx,pr,st}] (st 1 met, -1 missed, 0 open)
    State: S.coach.{ar,rg,xp,lvl,cp,ab,unl,t5,sx,xpl}, S.set, S.bud, S.ad, S.gh, T(id).adt */
 const ARCH={
@@ -1245,7 +1245,7 @@ const ABIL=[
 const DIFF=[{n:'Rookie',h:'Your team plays a bit above its ratings',e:3},{n:'Starter',h:'A fair fight every week',e:0},{n:'All-League',h:'Opponents play up to you',e:-2.5},{n:'Legend',h:'Every Saturday is a war',e:-5}];
 const CLK=[{n:'Full',m:1},{n:'Quick',m:1.5},{n:'Rapid',m:2.5}];
 const PORT=[[0,'Off'],[3,'3'],[6,'6'],[10,'10'],[99,'No cap']],PSPD=[[1,'Normal'],[1.25,'1.25x'],[1.5,'1.5x']];
-const SET0={diff:1,clk:0,fire:1,portal:6,prog:1};
+const SET0={diff:1,clk:0,fire:1,portal:6,prog:1,ups:2,inj:2,riv:2,grow:2,agg:2}; // last five: league sliders 0-4, 2 = Standard (16-sliders.js)
 const ADT=[{n:'Patient',h:'Gives a rebuild time',thr:10,loss:1},{n:'Balanced',h:'Wants steady progress',thr:15,loss:1.5},{n:'Impatient',h:'Wants to win now',thr:22,loss:2.1}];
 const SGR=['win','trad','pro','brand','atm','fac','aca','camp','conf','cpres','stab'];
 const setting=k=>((S&&S.set)||SET0)[k]??SET0[k];
@@ -1378,6 +1378,51 @@ function startDynasty(su,sel,draft){const cu=su.cust||{},hx=x=>/^#[0-9a-f]{6}$/i
   S.ros=genRoster(T(sel));if(S.rw)S.rw.pid0=S.pid;calcUR();upgradeSave(S);rankAll();S.prk={...S.rk};
   S.pts=20;budgetYear();S.ad=newAD();S.gh=[{y:S.yr-1,sid:S.u,v:gradeSnap(S.u)}];S.hrs=hrsWk();newEvent();
   S.news=S.news.filter(n=>!/season kicks off/.test(n));news(`${S.yr} season kicks off. ${tn(S.u)} open the year ranked ${S.rk[S.u]<=25?'#'+S.rk[S.u]:'outside the top 25'}.`)}
+/* ---------- league sliders (v2) ----------
+   Five plain sliders in league settings. Each is a 0-4 step stored in S.set (keys live in SET0 in
+   15-program.js, so the settings upgrade there fills them for old saves); 2 = Standard.
+   At Standard every helper returns a neutral value (x1, +0), so the sim is unchanged.
+     ups   Upsets            how much the ratings gap between two teams counts (play() in 30-engine.js)
+     inj   Injuries          chance of practice and game injuries (35-roster.js)
+     riv   Recruiting rivals how fast other schools build interest with prospects (50-recruiting.js)
+     grow  Player growth     practice, game and offseason development (growthMult in 35-roster.js)
+     agg   CPU aggression    other teams' fourth-down tries and deep shots (autoOff / goCall in 30-engine.js)
+   Helpers: slMul(k), slEdge(o,d), slAgg(g), slCard(). SLD.off=1 bypasses every slider (tests). */
+const SLN=['Low','Reduced','Standard','Raised','High'];
+const SLD={off:0,keys:['ups','inj','riv','grow','agg'],
+  ups:{n:'Upsets',m:[1.6,1.28,1,.78,.58],h:['Favourites almost always hold serve','Favourites win a little more often','Ratings and Saturdays, as tuned','Underdogs bite a little more often','Any given Saturday, anyone can lose']},
+  inj:{n:'Injuries',m:[.4,.7,1,1.4,1.9],h:['Players rarely get hurt','Fewer injuries than normal','A normal season of knocks','More injuries than normal','Depth gets tested every week']},
+  riv:{n:'Recruiting rivals',m:[.8,.9,1,1.1,1.22],h:['Other schools recruit slowly','Other schools ease off a little','Other schools recruit at full pace','Other schools push harder','Every prospect is a street fight']},
+  grow:{n:'Player growth',m:[.7,.85,1,1.15,1.3],h:['Players improve slowly','Players improve a little slower','Players improve at the normal pace','Players improve a little faster','Players improve quickly']},
+  agg:{n:'CPU aggression',m:[.55,.8,1,1.3,1.7],d:[-1,0,0,1,2],f:[-15,-6,0,8,15],h:['Other coaches punt and play it safe','Other coaches are a little cautious','Other coaches call it by the book','Other coaches gamble a little more','Other coaches go for it and throw deep']}};
+const slLv=k=>{if(SLD.off)return 2;const v=+setting(k);return v>=0&&v<=4&&v===Math.round(v)?v:2};
+const slMul=k=>SLD[k].m[slLv(k)];
+// Upsets: scales the gap between the two teams' overall ratings. Both offences get the same shift with
+// opposite signs, so league scoring stays level while the better team's edge grows or shrinks.
+function slEdge(o,d){const k=slMul('ups');if(k===1)return 0;const a=T(o),b=T(d);return (a.off+a.def-b.off-b.def)/20*(k-1)}
+const SL_AGG0={d:0,f:0,deep:1};
+function slAgg(g){const l=slLv('agg');if(l===2||!S||g.pos===S.u)return SL_AGG0;const A=SLD.agg;return {d:A.d[l],f:A.f[l],deep:A.m[l]}}
+onUpgrade(S=>{S.set??={};for(const k of SLD.keys){const v=+S.set[k];if(!(v>=0&&v<=4&&v===Math.round(v)))S.set[k]=2}});
+function slCard(){
+  return `<h2>Sliders</h2><div class="card sl-card">${SLD.keys.map(k=>{const D=SLD[k],v=slLv(k);
+    return `<label class="sl-row"><span class="sl-top"><b>${D.n}</b><em class="${v===2?'':'on'}" data-slv="${k}">${SLN[v]}</em></span><input class="sl-in" type="range" min="0" max="4" step="1" value="${v}" data-sl="${k}" aria-label="${D.n}" aria-valuetext="${SLN[v]}" style="--p:${v*25}%"><small data-slh="${k}">${D.h[v]}</small></label>`}).join('')}
+  <p class="mu sm" style="margin:10px 0 0">Standard is how the game is tuned. Sliders shape the whole league from the next snap on.</p></div>`}
+const SLCSS=`.sl-card{padding-top:4px;padding-bottom:12px}.sl-row{display:block;padding:10px 0 8px;border-top:1px solid var(--ln)}.sl-row:first-child{border-top:0}
+.sl-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.sl-top b{font:800 16px/1 var(--d);text-transform:uppercase;letter-spacing:.03em}
+.sl-top em{font:800 14px/1 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}.sl-top em.on{color:var(--gold)}
+.sl-row small{display:block;font-size:12.5px;color:var(--mu)}
+.sl-in{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:transparent;touch-action:pan-y;cursor:pointer}
+.sl-in::-webkit-slider-runnable-track{height:8px;border-radius:4px;border:1px solid var(--ln2);background:linear-gradient(90deg,var(--mu) var(--p),var(--pn3) var(--p))}
+.sl-in::-moz-range-track{height:8px;border-radius:4px;border:1px solid var(--ln2);background:linear-gradient(90deg,var(--mu) var(--p),var(--pn3) var(--p))}
+.sl-in::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;border:3px solid var(--mu2);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.sl-in::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--mu2);box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.sl-in:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}`;
+if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=SLCSS;document.head.appendChild(st);
+  // dragging updates the label in place; letting go stores the value (the existing 'set' action saves and re-renders)
+  document.addEventListener('input',e=>{const t=e.target,k=t&&t.dataset&&t.dataset.sl;if(!k||!SLD[k])return;const v=cl(+t.value||0,0,4);t.style.setProperty('--p',v*25+'%');
+    const a=document.querySelector(`[data-slv="${k}"]`),h=document.querySelector(`[data-slh="${k}"]`);if(a){a.textContent=SLN[v];a.className=v===2?'':'on'}if(h)h.textContent=SLD[k].h[v]});
+  document.addEventListener('change',e=>{const t=e.target,k=t&&t.dataset&&t.dataset.sl;if(!k||!SLD[k])return;act('set',k+':'+cl(Math.round(+t.value||0),0,4))});
+}else if(typeof globalThis!=='undefined')globalThis.__SL=SLD; // headless tests: the bypass switch and the tables
 /* ---------- dynasty setup & schedule ---------- */
 function newDynasty(coach,uid,cust){
   S={v:1,at:0,yr:2027,pid:0,u:uid,T:TD0.map((d,i)=>schoolTeam(i,i)),
@@ -1477,7 +1522,7 @@ function wrRecv(g,id,oc){const r=roster(g,id),w=oc==='pd'?[40,30,18,8,4]:oc==='p
 function spot(g){return g.ytg>50?T(g.pos).ab+' '+(100-g.ytg):g.ytg===50?'midfield':T(oth(g,g.pos)).ab+' '+g.ytg}
 function play(g,oc,dc,opts){
   if(g.over)return;const o=g.pos,d=oth(g,o),ro=roster(g,o),rd=roster(g,d);let e=(T(o).off-T(d).def)/10+(o===g.h?.15:-.15);
-  const G=gdPre(g,o,d,oc,opts);if(!G)return;e+=G.e; // game day: weather, crowd noise, tempo, matchup lean (94-gameday.js)
+  const G=gdPre(g,o,d,oc,opts);if(!G)return;e+=G.e+slEdge(o,d); // game day: weather, crowd noise, tempo, matchup lean (94-gameday.js)
   if(hasU(g)){const id=S.idn&&S.idn.until>S.wk&&S.ph==='reg'?S.idn.k:null;if(o===S.u){e+=S.mod.off/10;if(id==='run'&&(oc==='ri'||oc==='ro'))e+=.25;if(id==='pass'&&(oc==='ps'||oc==='pd'||oc==='pa'))e+=.25}if(d===S.u){e-=S.mod.def/10;if(id==='def')e-=.2}e+=gameEdge(g,o,d,oc)}
   let tx='',sec=ri(25,36),y=null;
   const late=(g.q===2||g.q===4)&&g.t<=150&&!g.ot;
@@ -1508,12 +1553,12 @@ function play(g,oc,dc,opts){
   if(!g.quiet)emit('play',g,{o,d,oc,dc,ytg:G.ytg,down:G.down,y,tx}); // what just happened, for the 3D field (98-g3-*.js)
   if(g.over)lg(g,`Final: ${T(g.a).ab} ${g.s[g.a]}, ${T(g.h).ab} ${g.s[g.h]}${g.ot?' (OT)':''}.`);
 }
-function autoOff(g){const o=g.pos,d=oth(g,o),lead=g.s[o]-g.s[d],fgd=g.ytg+17,late=g.q===4&&g.t<360&&!g.ot;
+function autoOff(g){const o=g.pos,d=oth(g,o),lead=g.s[o]-g.s[d],fgd=g.ytg+17,late=g.q===4&&g.t<360&&!g.ot,A=slAgg(g); // CPU aggression slider (16-sliders.js)
   if(g.down===4){if(g.ot){if(lead<0&&lead<-3)return goCall(g);return fgd<=52?'fg':goCall(g)}
     if(late&&lead<0&&(lead<-3||fgd>52))return goCall(g);if(late&&lead<=0&&lead>=-3&&fgd<=52)return 'fg';
-    if(g.dist<=1&&g.ytg<=60&&g.ytg>3)return goCall(g);if(fgd<=52)return 'fg';if(g.dist<=2&&g.ytg<=45)return goCall(g);return 'punt'}
+    if(g.dist<=1+A.d&&g.ytg<=60+A.f&&g.ytg>3)return goCall(g);if(fgd<=52)return 'fg';if(g.dist<=2+A.d&&g.ytg<=45+A.f)return goCall(g);return 'punt'}
   return goCall(g)}
-function goCall(g){const w=g.dist<=3?[36,22,24,4,14]:g.dist>=8?[10,15,40,22,13]:[24,22,30,10,14];const late=(g.q===2||g.q===4)&&g.t<=150&&g.s[g.pos]<g.s[oth(g,g.pos)];if(late){w[0]=4;w[1]=6}flCall(g,w);let x=R()*w.reduce((a,b)=>a+b);const k=['ri','ro','ps','pd','pa'];for(let i=0;i<5;i++){x-=w[i];if(x<=0)return k[i]}return 'ps'}
+function goCall(g){const w=g.dist<=3?[36,22,24,4,14]:g.dist>=8?[10,15,40,22,13]:[24,22,30,10,14];const late=(g.q===2||g.q===4)&&g.t<=150&&g.s[g.pos]<g.s[oth(g,g.pos)];if(late){w[0]=4;w[1]=6}w[3]*=slAgg(g).deep;flCall(g,w);let x=R()*w.reduce((a,b)=>a+b);const k=['ri','ro','ps','pd','pa'];for(let i=0;i<5;i++){x-=w[i];if(x<=0)return k[i]}return 'ps'}
 function autoDef(g){const w=g.dist<=3?[45,30,18,7]:g.dist>=8?[8,32,28,32]:[22,42,20,16];let x=R()*100;const k=['rs','bl','bz','cv'];for(let i=0;i<4;i++){x-=w[i];if(x<=0)return k[i]}return 'bl'}
 function simGame(g){let n=0;while(!g.over&&n++<500)play(g,autoOff(g),autoDef(g));if(!g.over){g.over=true;if(g.s[g.h]===g.s[g.a])g.s[R()<.5?g.h:g.a]+=3}return g}
 function simDrive(g){const p=g.pos,q=g.q;let n=0;while(!g.over&&g.pos===p&&n++<40){play(g,autoOff(g),autoDef(g));if(q===2&&g.q===3)break}}
@@ -1552,7 +1597,7 @@ function dvToDt(p){const d=p.dv??1,h=hsh(p.i||1);if(d===0)return 0;if(d===2)retu
 function ensureP(p){p.dt??=dvToDt(p);p.dv??=p.dt>=2?2:1;p.wr??=0;p.wf??=0;p.inj??=0;p.hc??=0;p.xp??=0;p.sxp??=0;p.sg??=0;p.gs??=0;p.rsd??=0;p.hist??=[];p.db??=DBK[Math.floor(hsh((p.i||1)*7+3)*DBK.length)];return p}
 function ensureAll(){if(!S)return;S.prac??={g:{},done:-1,rep:null};S.prac.g??={};S.dc??={};S.sub??=1;for(const p of S.ros||[])ensureP(p)}
 onUpgrade(ensureAll);
-function growthMult(){let m=1;if(typeof coachBonus==='function'){try{const b=+coachBonus('growth')||0;m*=1+(b>1?b/100:b)}catch(e){}}return m}
+function growthMult(){let m=1;if(typeof coachBonus==='function'){try{const b=+coachBonus('growth')||0;m*=1+(b>1?b/100:b)}catch(e){}}return m*slMul('grow')}
 
 /* ----- effective rating & depth ----- */
 const planOf=p=>p.inj>0?'off':(p.pp&&PLAN[p.pp]?p.pp:(S.prac&&S.prac.g&&S.prac.g[grpOf(p.p)])||'lim');
@@ -1578,7 +1623,7 @@ function newRep(){return {wk:S.wkey,lab:typeof roundName==='function'?roundName(
 // Resolves this round's practice once (at kickoff, or at round end on a bye): recovery, form, XP, practice injuries.
 function prepWeek(){ensureAll();if(S.prac.done===S.wkey||S.ph==='off')return false;S.prac.done=S.wkey;const rep=S.prac.rep=newRep(),gm=growthMult();
   for(const p of S.ros){ensureP(p);const P=PLAN[planOf(p)];p.wr=Math.round(p.wf+Math.max(0,p.wr-p.wf)*(1-P.rec));p.hc=0;if(p.inj>0)continue;
-    if(P.inj&&R()<P.inj*(1+p.wr/60)){injure(p,'prac',rep);continue}
+    if(P.inj&&R()<P.inj*(1+p.wr/60)*slMul('inj')){injure(p,'prac',rep);continue}
     const x=R();if(x<P.hot){p.hc=1;rep.hot.push(p.i)}else if(x>1-P.cold){p.hc=-1;rep.cold.push(p.i)}
     if(P.xp)pxp(p,P.xp*gm*TRM[p.dt],rep)}
   calcUR();return true}
@@ -1587,7 +1632,7 @@ function gameWear(g){const pl=playedIds(g),sb=subS(),st=new Set(POS.flatMap(p=>s
     const add=(WG[p.p]||12)*(s?sb.sw:.45)+(ps.ra||0)*.3+(ps.rc||0)*.25;p.wr=Math.round(cl(p.wr+add,0,100));p.wf=Math.min(30,p.wf+add*.1);
     const big=(ps.py||0)>=250||(ps.ry||0)>=100||(ps.cy||0)>=90||(ps.sk||0)>=1||(ps.di||0)>=1||(ps.pt||0)+(ps.rt||0)+(ps.ct||0)>=2;
     pxp(p,(1+(s?.5:0)+(big?1:0))*gm*TRM[p.dt],rep);
-    const base=p.p==='RB'?.02:p.p==='QB'?.009:.012;if(R()<base*(1+w0/45)*sb.ij*(s?1:.4))injure(p,'game',rep)}}
+    const base=p.p==='RB'?.02:p.p==='QB'?.009:.012;if(R()<base*(1+w0/45)*sb.ij*(s?1:.4)*slMul('inj'))injure(p,'game',rep)}}
 on('userGameDone',(gm,g)=>{prepWeek();gameWear(g);calcUR()});
 on('roundDone',()=>{prepWeek();for(const p of S.ros){if(p.inj>0&&p.injk!==S.wkey){p.inj--;if(!p.inj)p.ijn=null}}calcUR()});
 on('newSeason',()=>{ensureAll();for(const p of S.ros){p.wr=0;p.wf=0;p.inj=0;p.ijn=null;p.hc=0;p.xp=0;p.sxp=0;p.sg=0;p.gs=0;p.ga=null;p.rsx=0}S.prac.done=-1;S.prac.rep=null;calcUR()});
@@ -1904,7 +1949,7 @@ function recruitWeek(){const W=S.rw,u=S.u,off=S.ph==='off';if(off&&!isOffRec())r
       if(p.sl){const hit=p.mo.includes(p.sl.k),gf=.4+(gN(u,p.sl.k,p)-40)/50;g+=(p.sl.t==='hard'?(hit?14:-4):(hit?7:2))*gf*m}
       if(p.sw&&R()*100<swayOdds(p)){const ix=weakMo(p),old=p.mo[ix];p.mo[ix]=p.sw.k;p.sw=0;rsum('s',p,`Sway worked: ${pnm(p)} now cares about ${GN[p.mo[ix]].toLowerCase()} instead of ${GN[old].toLowerCase()}.`)}
       p.ui=Math.max(0,p.ui+g);p.lg=Math.round(g/t*100)}else p.lg=0;
-    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*rdiff().c*(1+.22*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
+    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*rdiff().c*slMul('riv')*(1+.22*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
     stageStep(p,cnt);
     if(p.b){const r1=myRank(p),d=p.ui-rival(p).v-g0;p.mv=r0&&r1&&r1!==r0?(r1<r0?1:-1):d>.03*t?1:d<-.03*t?-1:0}
     p.hw=0}
@@ -2214,7 +2259,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='11fbd899c1ee',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='e703a73fcea3',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -2720,7 +2765,7 @@ function histSeg(){const c=S.coach,R0=S.rec[S.u]||{},rk={py:'Passing yards',pt:'
   <h2>Record book</h2>${Object.keys(R0).length?`<div class="list">${Object.entries(rk).filter(([k])=>R0[k]).map(([k,n])=>`<div class="li"><div class="grow"><div class="t">${n}</div><div class="s">${esc(R0[k].n)}, ${R0[k].y}</div></div><span class="num">${R0[k].v.toLocaleString()}</span></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Records are set at the end of each season.</p></div>'}
   <h2>Champions</h2>${S.champs.length?`<div class="list">${S.champs.slice(0,20).map(x=>`<div class="li ${x.id===S.u?'me':''}"><span class="rk" style="width:44px">${x.y}</span>${badge(x.id,28)}<div class="grow t">${esc(T(x.id)?T(x.id).n:x.n)}</div></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Crowned after the first playoff.</p></div>'}`}
 function setSeg(){const t=T(UI.edit??S.u),dk=UI.dk||{};
-  return `<h2>League settings</h2><div class="card">${setRows(S.set,'set')}</div>${flSetOpts()}
+  return `<h2>League settings</h2><div class="card">${setRows(S.set,'set')}</div>${slCard()}${flSetOpts()}
   ${typeof xferCard==='function'?xferCard():''}
   <details class="set" data-k="edit" ${dk.edit||UI.edit!=null?'open':''}><summary>Edit a school</summary><div><label class="field"><span>School to edit</span><select id="eid">${S.T.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(x.n)}${x.id===S.u?' (yours)':''}</option>`).join('')}</select></label><label class="field"><span>School</span><input id="en" maxlength="22" value="${esc(t.n)}"></label>
   <div class="row3"><label class="field"><span>Short</span><input id="eab" maxlength="4" value="${esc(t.ab)}"></label><label class="field"><span>Main</span><input id="ec1" type="color" value="${esc(t.c1)}"></label><label class="field"><span>Trim</span><input id="ec2" type="color" value="${esc(t.c2)}"></label></div><button class="btn pri wide" data-a="saveTeam">Save school</button></div></details>
