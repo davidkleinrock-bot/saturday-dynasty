@@ -57,7 +57,8 @@ function xfCopy(c){try{if(navigator.clipboard&&navigator.clipboard.writeText){na
 async function xfExport(k){if(!S)return;const c=await xfCode().catch(()=>null);if(!c){toast("Couldn't make a save code");return}
   if(k==='copy')return xfCopy(c);
   if(k==='share'){try{await navigator.share({title:'Saturday Dynasty save',text:c})}catch(e){if(!e||e.name!=='AbortError')xfCopy(c)}return}
-  if(k==='dl'){try{const u=URL.createObjectURL(new Blob([c],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=xfName();a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Save file downloaded')}catch(e){xfCopy(c)}}}
+  if(k==='dl'){const C=typeof window!=='undefined'&&window.claude;if(C&&C.use){C.use('downloads').then(d=>{if(!d){xfCopy(c);return}return d.save({filename:xfName(),data:c}).then(()=>toast('Save file downloaded'))}).catch(()=>toast('Download cancelled'));return}
+    try{const u=URL.createObjectURL(new Blob([c],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=xfName();a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Save file downloaded')}catch(e){xfCopy(c)}}}
 function xfSheet(html){xfStyle();let d=document.getElementById('xf-sheet');if(!d){d=document.createElement('div');d.id='xf-sheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
     d.addEventListener('click',e=>{if(e.target===d)xfClose()});document.body.appendChild(d)}d.innerHTML=`<div class="xf-in">${html}</div>`;return d}
 function xfClose(){const d=document.getElementById('xf-sheet');if(d)d.remove();XF.pend=null}

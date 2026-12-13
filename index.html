@@ -2214,7 +2214,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='aa1f86c77431',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='11fbd899c1ee',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -2314,7 +2314,8 @@ function xfCopy(c){try{if(navigator.clipboard&&navigator.clipboard.writeText){na
 async function xfExport(k){if(!S)return;const c=await xfCode().catch(()=>null);if(!c){toast("Couldn't make a save code");return}
   if(k==='copy')return xfCopy(c);
   if(k==='share'){try{await navigator.share({title:'Saturday Dynasty save',text:c})}catch(e){if(!e||e.name!=='AbortError')xfCopy(c)}return}
-  if(k==='dl'){try{const u=URL.createObjectURL(new Blob([c],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=xfName();a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Save file downloaded')}catch(e){xfCopy(c)}}}
+  if(k==='dl'){const C=typeof window!=='undefined'&&window.claude;if(C&&C.use){C.use('downloads').then(d=>{if(!d){xfCopy(c);return}return d.save({filename:xfName(),data:c}).then(()=>toast('Save file downloaded'))}).catch(()=>toast('Download cancelled'));return}
+    try{const u=URL.createObjectURL(new Blob([c],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=xfName();a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Save file downloaded')}catch(e){xfCopy(c)}}}
 function xfSheet(html){xfStyle();let d=document.getElementById('xf-sheet');if(!d){d=document.createElement('div');d.id='xf-sheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
     d.addEventListener('click',e=>{if(e.target===d)xfClose()});document.body.appendChild(d)}d.innerHTML=`<div class="xf-in">${html}</div>`;return d}
 function xfClose(){const d=document.getElementById('xf-sheet');if(d)d.remove();XF.pend=null}
