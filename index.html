@@ -1019,7 +1019,7 @@ span.upb{background:none;border:0}
 @media (prefers-reduced-motion:reduce){.show.fl-fwd .shb,.show.fl-back .shb,.fl-gr,.fl-rl li,.fl-xp{animation:none!important}}
 
 /* the booth (97c-booth.js) */
-.bth{display:grid;gap:5px;margin-top:6px;padding:8px 12px;border-radius:12px;background:var(--pn);border:1px solid var(--ln);border-left:3px solid var(--tc)}
+.bth{display:grid;gap:5px;margin-top:6px;padding:8px 12px;border-radius:12px;background:var(--pn);border:1px solid var(--ln);border-left:3px solid var(--tc2)}
 .bth.new{animation:up .3s var(--ease) both}
 .bthl{display:flex;gap:8px;align-items:baseline}
 .bthl i{flex:none;width:76px;font:800 10px/1.4 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.12em;color:var(--gold)}
@@ -2245,7 +2245,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='d1da5bdff967',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='80e15b9c631f',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -3591,7 +3591,7 @@ function flMvRows(){if(!flMvOk())return[];const M=flMvState(),done=M.d.map(x=>({
   const ids=new Set(M.d.map(x=>+x.k.split(':')[1]));return done.concat(flMoves().filter(c=>!ids.has(c.p.i)).slice(0,3-done.length))}
 function flMvAct(key){if(!flMvOk())return '';const M=flMvState();if(M.d.length>=3||M.d.some(x=>x.k===key))return '';
   const c=flMoves().find(x=>x.key===key);if(!c)return 'That move is no longer available.';const r=flMvDo(c);if(!r)return 'That move could not be done right now.';
-  M.d.push({k:key,t:c.lab,r});return r}
+  M.d.push({k:key,t:c.lab,r});return r.split(/(?<=[.!]) (?=[A-Z0-9])/)[0]} // the card keeps the full line; the toast keeps its first sentence
 function flMvCard(){const rows=flMvRows();if(!rows.length)return '';const n=rows.filter(x=>x.done).length;
   return `<div class="card fl-3m"><div class="fl-3h"><span class="lab">${ico('recruit',15)} Three moves this week</span><span class="lab fl-3n">${n?n+' of 3 done · ':''}${S.hrs}h free</span></div>${rows.map((c,i)=>`<div class="fl-mv ${c.done?'done':''}"><span class="fl-mi">${c.done?'✓':i+1}</span><div class="grow"><b>${esc(c.lab||c.t)}</b><span>${esc(c.done?c.r:c.why)}</span></div>${c.done?'':`<button class="btn sm pri" data-a="fl3m" data-v="${esc(c.key)}">Do it</button>`}</div>`).join('')}</div>`}
 

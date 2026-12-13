@@ -197,7 +197,7 @@ function flMvRows(){if(!flMvOk())return[];const M=flMvState(),done=M.d.map(x=>({
   const ids=new Set(M.d.map(x=>+x.k.split(':')[1]));return done.concat(flMoves().filter(c=>!ids.has(c.p.i)).slice(0,3-done.length))}
 function flMvAct(key){if(!flMvOk())return '';const M=flMvState();if(M.d.length>=3||M.d.some(x=>x.k===key))return '';
   const c=flMoves().find(x=>x.key===key);if(!c)return 'That move is no longer available.';const r=flMvDo(c);if(!r)return 'That move could not be done right now.';
-  M.d.push({k:key,t:c.lab,r});return r}
+  M.d.push({k:key,t:c.lab,r});return r.split(/(?<=[.!]) (?=[A-Z0-9])/)[0]} // the card keeps the full line; the toast keeps its first sentence
 function flMvCard(){const rows=flMvRows();if(!rows.length)return '';const n=rows.filter(x=>x.done).length;
   return `<div class="card fl-3m"><div class="fl-3h"><span class="lab">${ico('recruit',15)} Three moves this week</span><span class="lab fl-3n">${n?n+' of 3 done · ':''}${S.hrs}h free</span></div>${rows.map((c,i)=>`<div class="fl-mv ${c.done?'done':''}"><span class="fl-mi">${c.done?'✓':i+1}</span><div class="grow"><b>${esc(c.lab||c.t)}</b><span>${esc(c.done?c.r:c.why)}</span></div>${c.done?'':`<button class="btn sm pri" data-a="fl3m" data-v="${esc(c.key)}">Do it</button>`}</div>`).join('')}</div>`}
 
