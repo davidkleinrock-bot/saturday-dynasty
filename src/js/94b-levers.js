@@ -24,7 +24,7 @@ function lvChart(g,o){const m=g.s[o]-g.s[oth(g,o)];if(g.ot>=2)return{go:1,must:1
   const w=LVCH[m];if(w&&(g.q===4||(g.q===3&&g.t<=300&&Math.abs(m)<=5)))return{go:1,why:w};
   if(g.q===4&&m===-1&&g.t<=40)return{go:1,why:'No time left: go win it'};
   return{go:0,why:g.q<3?'Too early to chase points: kick it':m===-1?'Kick ties it':'The chart says kick'}}
-const lvTwoPct=(o,d)=>cl(.45+(T(o).off-T(d).def)/150,.32,.58);
+const lvTwoPct=(o,d)=>cl(.45+(T(o).off-T(d).def)/300,.38,.52);
 function lvTD(g,o,d){if(!g.quiet&&o===S.u&&!g.sim){g.pat={o,d};return ''}
   return lvTry(g,o,d,lvChart(g,o).go?'two':'xp',1)}
 function lvTry(g,o,d,k,inline){let tx;
@@ -57,7 +57,7 @@ function lvPend(g,oc){if(!g.pat&&!g.kick)return false;lvFill(g);
     const pts=g.s[o]-s0;if(pts&&g.qs){g.qs[o][g.ot?4:g.q-1]+=pts;const dr=g.drv&&g.drv[g.drv.length-1];if(dr&&dr.o===o&&dr.pts>=6)dr.pts+=pts}
     lg(g,tx);g.lastTx=tx;tick(g,p.sec||0);if(g.kick&&(g.over||g.q!==q0||g.ot))g.kick=null;lvClock(g,q0,ot0)}
   else{const p=g.kick;g.kick=null;k=oc==='onside'?'onside':'kd';tx=k==='onside'?lvOnside(g,p.k,p.r):`${T(p.k).ab} kick it deep. ${T(p.r).ab} start at the 25.`;if(k==='kd')give(g,p.r,75);lg(g,tx);g.lastTx=tx}
-  if(!g.quiet)emit('play',g,{o,d,oc:k,dc:null,ytg:3,down:0,y:0,tx});
+  if(!g.quiet&&!g.sim)emit('play',g,{o,d,oc:k,dc:null,ytg:3,down:0,y:0,tx});
   if(!g.sim)lvBmAfter(g);
   lvFinal(g);return true}
 function lvFinal(g){if(!g.over||g.fin)return;g.fin=1;lg(g,`Final: ${T(g.a).ab} ${g.s[g.a]}, ${T(g.h).ab} ${g.s[g.h]}${g.ot?' (OT)':''}.`);
@@ -117,7 +117,7 @@ const LVDEF=new Set(['heat','spyp','spyr']);
 const lvRk=()=>S.yr+':'+S.ph+':'+S.wk;
 function lvLeague(g){if(g.lg&&g.lg.k===lvRk())return g.lg.gs;if(g.lgx)return [];
   let gs=[];try{const u=S.u,cf=T(u).cf;gs=roundGames().filter(x=>x.hs==null&&!hasU(x)).map(x=>({x,r:Math.min(S.rk[x.h]||99,S.rk[x.a]||99),c:T(x.h).cf===cf||T(x.a).cf===cf}))
-    .filter(y=>y.r<=25||y.c).sort((a,b)=>(a.c&&!b.c?-1:0)||(a.r-b.r)).slice(0,12).sort((a,b)=>a.r-b.r).map(({x,c})=>{const q=simGame(newGame(x.h,x.a,true));
+    .map(y=>({...y,v:y.r<=25||y.c?y.r:100+200-T(y.x.h).pr-T(y.x.a).pr})).sort((a,b)=>(a.v<99&&a.c&&!b.c?-1:0)||(a.v-b.v)).slice(0,10).sort((a,b)=>a.r-b.r).map(({x,c})=>{const q=simGame(newGame(x.h,x.a,true));
       return{h:x.h,a:x.a,hs:q.s[x.h],as:q.s[x.a],ot:q.ot?1:0,qh:q.qs[x.h].slice(),qa:q.qs[x.a].slice(),bh:[q.bx[x.h].py,q.bx[x.h].ry,q.bx[x.h].to],ba:[q.bx[x.a].py,q.bx[x.a].ry,q.bx[x.a].to],o:(v=>v<2?-1:v>7?1:0)((x.h*7919+x.a*104729+S.wk*31+S.yr)%10),c:c?1:0}})}catch(e){gs=[];g.lgx=1}
   g.lg={k:lvRk(),gs};return gs}
 // a ticker game's score as of the user's game: never past the third quarter while the user's game is on

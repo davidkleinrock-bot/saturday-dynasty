@@ -65,7 +65,7 @@ function gdPre(g,o,d,oc,opts){if(!g.wx||!g.qs)gdFill(g);const u=S.u,P=PL[oc],G=g
   if(!P)return G;
   // crowd noise: the visiting offence hears it
   const road=o!==g.h&&g.cn>0,fs=(road?(.004+.02*g.cn)*(g.down>=3?1.5:1):.003)*flFs(g,o);
-  if(R()<fs&&g.ytg<95){g.ytg+=5;g.dist+=5;g.bx[o].pen++;const tx=`False start, ${T(o).ab}.${road&&g.cn>=.55?' The crowd noise got to them.':''} Five-yard penalty.`;lg(g,tx);g.lastTx=tx;if(hasU(g)){flFill(g);flShift(g,o,-5)}return null}
+  if(R()<fs&&g.ytg<95){g.ytg+=5;g.dist+=5;g.bx[o].pen++;const tx=`False start, ${T(o).ab}.${road&&g.cn>=.55?' The crowd noise got to them.':''} Five-yard penalty.`;lg(g,tx);g.lastTx=tx;if(hasU(g)){flFill(g);flShift(g,o,-5);if(!g.sim&&!g.quiet)lvBmAfter(g)}return null}
   if(road&&P.t==='p')G.c-=.025*g.cn;
   G.e+=gdEdge(o,d,P.t)/10;
   // tempo (user's offence only)
