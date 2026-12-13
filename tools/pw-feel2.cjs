@@ -40,4 +40,10 @@ const cdn=t=>/three|cdn|jsdelivr|unpkg|ERR_|Failed to load resource/i.test(t);
       await p.tap('nav [data-v=recruit]');await p.waitForTimeout(300);await p.tap('[data-a=rasst]');await p.waitForTimeout(300);await p.tap('nav [data-v=home]');await p.waitForTimeout(300);
       const hid=!(await p.$('.fl-3m'));console.log('#4 moves: hidden with assistants on',hid);if(!hid)errs.push('card shows with assistants on')}
     console.log('page width',await p.evaluate(()=>document.documentElement.scrollWidth));await ctx.close()}
+  // ---- #5 the booth
+  {const {p,ctx}=await page(liveSave);if(await p.$('.intro'))await p.tap('.intro');await p.waitForTimeout(200);let seen=0,shots=0;const said=new Set();
+    for(let i=0;i<90;i++){const t=await p.evaluate(()=>{const b=document.querySelector('.bth');return b?{tx:b.textContent,fresh:b.classList.contains('new'),h:b.getBoundingClientRect().height}:null});
+      if(t){seen++;said.add(t.tx);if(t.fresh&&shots<2&&/Analyst/.test(t.tx)){shots++;await p.evaluate(()=>document.querySelector('.bth').scrollIntoView({block:'center'}));await shot(p,'b'+shots+'-booth')}}await play(p)}
+    console.log('#5 booth: screens with the strip',seen,'distinct exchanges',said.size);if(!said.size)errs.push('booth strip never showed');
+    console.log('page width',await p.evaluate(()=>document.documentElement.scrollWidth));await ctx.close()}
   console.log('ERRORS',errs.length,errs.slice(0,5));await b.close();if(errs.length)process.exit(1)})().catch(e=>{console.error('FAILED',e);process.exit(1)});

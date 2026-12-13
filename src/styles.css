@@ -1001,6 +1001,15 @@ span.upb{background:none;border:0}
 .fl-mv.done b{color:var(--mu)}.fl-mv.done .grow span{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.show.fl-fwd .shb,.show.fl-back .shb,.fl-gr,.fl-rl li,.fl-xp{animation:none!important}}
 
+/* the booth (97c-booth.js) */
+.bth{display:grid;gap:5px;margin-top:6px;padding:8px 12px;border-radius:12px;background:var(--pn);border:1px solid var(--ln);border-left:3px solid var(--tc)}
+.bth.new{animation:up .3s var(--ease) both}
+.bthl{display:flex;gap:8px;align-items:baseline}
+.bthl i{flex:none;width:76px;font:800 10px/1.4 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.12em;color:var(--gold)}
+.bthl.an i{color:var(--mu)}
+.bthl span{font-size:13.5px;line-height:1.3;color:var(--ink)}
+.bthl.an span{color:#c9d6cf;font-style:italic}
+@media (prefers-reduced-motion:reduce){.bth.new{animation:none!important}}
 /* ===== 3D game day (98-g3-*.js) ===== */
 .g3-host{position:relative;width:100%;height:min(63.5vw,330px);max-height:38vh;min-height:190px;background:#0a0f0d;overflow:hidden;touch-action:manipulation}
 .g3-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
