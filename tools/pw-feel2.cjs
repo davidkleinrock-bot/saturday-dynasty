@@ -30,4 +30,14 @@ const cdn=t=>/three|cdn|jsdelivr|unpkg|ERR_|Failed to load resource/i.test(t);
   {const {p,ctx}=await page(liveSave,1);if(await p.$('.intro'))await p.tap('.intro');await p.waitForTimeout(200);await play(p);
     const a=await p.evaluate(()=>{const c=document.querySelector('.calls .call');return{jit:!!document.querySelector('.calls.fl-jit'),anim:c?getComputedStyle(c).animationName:''}});
     console.log('#3 reduced motion:',JSON.stringify(a));if(a.jit)errs.push('jitter under reduced motion');await ctx.close()}
+  // ---- #4 three moves on the hub
+  {const {p,ctx}=await page(hubSave);await shot(p,'m1-hub');const card=await p.$('.fl-3m');if(!card)errs.push('no three-moves card');
+    else{await card.scrollIntoViewIfNeeded();await p.waitForTimeout(200);await shot(p,'m2-hub-card');
+      const bx=await (await p.$('.fl-mv .btn')).boundingBox();if(bx.height<44)errs.push('Do it button under 44px: '+bx.height);
+      await p.tap('.fl-mv .btn');await p.waitForTimeout(400);const t=await p.evaluate(()=>({toast:document.getElementById('toast').textContent,on:document.getElementById('toast').classList.contains('on'),left:document.querySelectorAll('.fl-mv .btn').length,done:document.querySelectorAll('.fl-mv.done').length}));
+      console.log('#4 moves: after one tap',JSON.stringify(t));if(!t.on||t.done!==1)errs.push('move tap did not toast/mark done');
+      await (await p.$('.fl-3m')).scrollIntoViewIfNeeded();await shot(p,'m3-hub-card-done');
+      await p.tap('nav [data-v=recruit]');await p.waitForTimeout(300);await p.tap('[data-a=rasst]');await p.waitForTimeout(300);await p.tap('nav [data-v=home]');await p.waitForTimeout(300);
+      const hid=!(await p.$('.fl-3m'));console.log('#4 moves: hidden with assistants on',hid);if(!hid)errs.push('card shows with assistants on')}
+    console.log('page width',await p.evaluate(()=>document.documentElement.scrollWidth));await ctx.close()}
   console.log('ERRORS',errs.length,errs.slice(0,5));await b.close();if(errs.length)process.exit(1)})().catch(e=>{console.error('FAILED',e);process.exit(1)});

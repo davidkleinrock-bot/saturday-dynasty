@@ -986,6 +986,19 @@ span.upb{background:none;border:0}
 .fl-settle b{flex:none;font:900 italic 18px/1 var(--d);text-transform:uppercase;color:var(--win)}
 .fl-settle span{font-size:13px;line-height:1.3;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.calls.fl-jit .call,.fl-settle{animation:none!important}}
+/* three moves (97-feel.js) */
+.fl-3m{margin-top:10px;padding:12px 12px 6px}
+.fl-3h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.fl-3h .lab{display:flex;align-items:center;gap:6px}.fl-3n{color:var(--mu2)}
+.fl-mv{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 0;border-top:1px solid var(--ln)}
+.fl-mv:first-of-type{border-top:0}
+.fl-mi{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--pn3);border:1px solid var(--ln2);font:800 15px/1 var(--d);color:var(--gold)}
+.fl-mv .grow{flex:1;min-width:0}
+.fl-mv b{display:block;font:800 16px/1.1 var(--d);text-transform:uppercase;letter-spacing:.02em}
+.fl-mv .grow span{display:block;margin-top:3px;font-size:12.5px;line-height:1.3;color:var(--mu)}
+.fl-mv .btn{flex:none;min-height:44px;min-width:72px;padding:0 12px}
+.fl-mv.done .fl-mi{background:color-mix(in srgb,var(--win) 22%,transparent);border-color:color-mix(in srgb,var(--win) 45%,transparent);color:var(--win)}
+.fl-mv.done b{color:var(--mu)}.fl-mv.done .grow span{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.show.fl-fwd .shb,.show.fl-back .shb,.fl-gr,.fl-rl li,.fl-xp{animation:none!important}}
 
 /* ===== 3D game day (98-g3-*.js) ===== */
