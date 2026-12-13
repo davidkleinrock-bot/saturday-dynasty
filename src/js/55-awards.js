@@ -24,7 +24,7 @@ const awardName=k=>(AWD.find(a=>a.k===k)||{n:k}).n;
 const ALS={QB:1,RB:2,WR:3,TE:1,OL:5,DL:4,LB:3,CB:2,S:2,K:1};           // all-league / all-conference first team (24)
 const STP=['QB','RB','WR','WR','TE','OL','DL','DL','LB','CB','S','K'];    // CPU stars per school
 const SKILL=['QB','RB','WR','TE'],DEFP=['DL','LB','CB','S'];
-const coachName=id=>id===S.u?S.coach.n:FN[(id*17+5)%FN.length]+' '+LN[(id*29+11)%LN.length];
+const coachName=id=>id===S.u?S.coach.n:S.cc2&&S.cc2.hc&&S.cc2.hc[id]?S.cc2.hc[id].n:FN[(id*17+5)%FN.length]+' '+LN[(id*29+11)%LN.length]; // CPU coaches move: 71-carousel.js
 
 /* ----- CPU stars ----- */
 function newStar(t,p,y){const r=SKILL.includes(p)||p==='OL'?t.off:DEFP.includes(p)?t.def:Math.max(60,t.off-4);
