@@ -49,7 +49,7 @@ function ccFinish2(C,g){while(ccVacancies().length&&g++<80)ccHire(ccVacancies()[
   for(const t of S.T)if(t.id!==S.u&&!C.hc[t.id]){const h=ccNew(t.id,'new hire');C.hc[t.id]=h;if(!(S.coach.jobs||[]).includes(t.id)){h.ten=ri(1,8);continue}ccLog(`${t.n} hire ${h.n} to replace ${S.coach.n}.`,'hire',t.id,h.n);news(`${tn(t.id)} hire ${esc(h.n)} as head coach.`)}
   for(const t of S.T)if(C.hc[t.id])C.hc[t.id].ex=expW(t.id);C.vac=[];C.day=0;C.int=C.int.filter(i=>i.y>=S.yr-1)}
 onUpgrade(s=>{if(!s.T)return;const prev=S;S=s;try{const C=s.cc2??={hc:{},vac:[],mv:[],int:[],day:0,iy:0,hy:0};C.hc??={};C.vac??=[];C.mv??=[];C.int??=[];C.day??=0;
-  for(const t of s.T)if(t.id!==s.u&&!C.hc[t.id]){const h=ccNew(t.id);if(typeof coachName==='function')h.n=coachName(t.id);h.ten=ri(1,10);h.age=ri(40,64);const ex=expW(t.id);h.w=Math.round(ex*h.ten);h.l=12*h.ten-h.w;h.lw=Math.round(ex);h.ll=12-h.lw;C.hc[t.id]=h}}finally{S=prev}});
+  for(const t of s.T)if(t.id!==s.u&&!C.hc[t.id]&&!C.vac.some(v=>v.id===t.id&&!v.st)){const h=ccNew(t.id);if(typeof coachName==='function')h.n=coachName(t.id);h.ten=ri(1,10);h.age=ri(40,64);const ex=expW(t.id);h.w=Math.round(ex*h.ten);h.l=12*h.ten-h.w;h.lw=Math.round(ex);h.ll=12-h.lw;C.hc[t.id]=h}}finally{S=prev}});
 /* ----- season hooks ----- */
 on('roundDone',(ph)=>{const C=S.cc2;if(!C||ph!=='reg')return;const w=wkNo(S.wk),rc=recs(),u=S.u,gp=rc[u].w+rc[u].l;
   if(w===8&&C.hy!==S.yr){C.hy=S.yr;const L=S.T.filter(t=>t.id!==u&&C.hc[t.id]&&C.hc[t.id].ten>=2).map(t=>({t,d:rc[t.id].w-C.hc[t.id].ex*(rc[t.id].w+rc[t.id].l)/12})).sort((a,b)=>a.d-b.d).slice(0,2);
