@@ -196,10 +196,12 @@ const stNew=(k,t,W,x)=>({i:++S.st.n,k,t,o:null,s:0,n:0,w0:W.key,lw:W.key,ln:'',x
 // cands: {a, ph:'o'|'u'|'p', pri, c, mk?} where mk() creates the arc for an opening
 function stChoose(W,cands,max){const out=W.cards;cands.sort((x,y)=>y.pri-x.pri);let opens=0;
   for(const cd of cands){const a=cd.a;let card=null;
-    let room=cd.ph==='p'?out.length<Math.max(max,4):out.length<max&&!(cd.ph==='o'&&opens>=1);
+    let room=out.length<max&&!(cd.ph==='o'&&opens>=1);
     // a stronger story from the late pass may take the place of this week's weakest ordinary build-up card
-    if(!room&&cd.ph!=='p'&&!(cd.ph==='o'&&opens>=1)){const wk=out.filter(x=>x.ph==='u'&&x.pri<cd.pri).sort((x,y)=>x.pri-y.pri)[0];
-      if(wk&&stPick(a.k,cd.ph,cd.c)){out.splice(out.indexOf(wk),1);delete S.st.used[wk.tid];const ar=S.st.a.find(x=>x.i===wk.ai);if(ar){ar.s--;ar.lw=wk.lw0}room=true}}
+    if(!room&&!(cd.ph==='o'&&opens>=1)){const wk=out.filter(x=>x.ph==='u'&&x.pri<cd.pri).sort((x,y)=>x.pri-y.pri)[0];
+      if(wk&&stPick(a.k,cd.ph,cd.c)){out.splice(out.indexOf(wk),1);delete S.st.used[wk.tid];const ar=S.st.a.find(x=>x.i===wk.ai);if(ar){ar.s--;ar.lw=wk.lw0}room=true}
+    if(!room&&cd.ph==='p'&&out.length<Math.max(3,max))room=true; // a payoff is never dropped for lack of room
+    }
     if(room){const t=stPick(a.k,cd.ph,cd.c);if(t){S.st.used[t.id]=1;card={k:a.k,ph:cd.ph,t:a.t,h:t.h,s:t.s,tid:t.id,stg:a.s+1,pri:cd.pri,ai:a.i,lw0:a.lw};out.push(card);a.s++;a.lw=W.key;if(cd.ph==='o'){opens++;S.st.a.push(a);S.st.h[a.k+':'+a.t]=1;if(a.o!=null)S.st.h[a.k+':'+a.o]=1}}}
     if(cd.ph==='p'){const i=S.st.a.indexOf(a);if(i>=0)S.st.a.splice(i,1);S.st.d.push({i:a.i,k:a.k,t:a.t,s:a.s,end:W.key,h:card?card.h:''});
       if(card)news(`${STK[a.k]}: ${card.h}.`)}}
