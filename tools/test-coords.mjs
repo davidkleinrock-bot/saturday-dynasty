@@ -37,7 +37,7 @@ const toOff=T=>{let g=0;while(T.S.ph!=='off'&&g++<400)step(T)};
   ok(r.t!=null&&C.hc[r.t].n===nm&&C.bd.j.find(j=>j.id===r.t).st===1&&C.bd.j.find(j=>j.id===r.t).by===nm,'he fills a job on the carousel board: '+S.T[r.t].n);
   ok(r.t!==S.u&&!of0.includes(r.t)&&!S.off.offers.includes(r.t),'he never takes a job that was offered to you');
   ok(near(T.staffBonus('recruitPitch')-sp0,.02-ocP),'coaching tree: +2% recruiting pitches');
-  ok(S.coach.rep===Math.min(100,rep0+2),'coaching tree: +2 reputation');ok(/^Coaching tree: /.test(S.news[0]),'the move is in the news');
+  ok(S.coach.rep===Math.min(100,rep0+2),'coaching tree: +2 reputation');ok(/^Carousel: .+ hire .+coaching tree grows/.test(S.news[0])&&S.news[0].includes(nm),'the move is in the news as a carousel hire');
   ok(T.coachBonus('gameOff')===T.coachBonus0('gameOff'),'an empty OC chair adds nothing on offense');
   // the offseason step
   const ix=T.offSteps().findIndex(s=>s.k==='staff'),cx=T.offSteps().findIndex(s=>s.k==='carousel');ok(ix>=0&&ix===cx-1,'the Coordinators step sits just before the carousel');

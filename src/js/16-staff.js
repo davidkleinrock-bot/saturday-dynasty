@@ -78,7 +78,8 @@ function stfLeave(sd){const st=S.staff,c=st[sd],u=S.u;if(!c)return null;const C=
   stfHrs(()=>{st[sd]=null});st.tree.unshift({n:c.n,sd,t:to,y:S.yr});if(st.tree.length>12)st.tree.length=12;
   (st.gone||(st.gone=[])).push({sd,n:c.n,t:to,y:S.yr});
   if(S.coach)S.coach.rep=cl((S.coach.rep||0)+2,0,100);
-  news(`Coaching tree: ${to!=null?tn(to)+' hire':'another school hires'} ${esc(c.n)}, ${tn(u)}'s ${STF_SD[sd].toLowerCase()}, as head coach.`);
+  const old=to!=null&&bd?bd.j.find(j=>j.id===to).o:''; // on the board it reads like every other carousel hire
+  news(to!=null?`Carousel: ${tn(to)} hire ${esc(c.n)}, ${tn(u)}'s ${STF_SD[sd].toLowerCase()}, to replace ${esc(old)}. Your coaching tree grows.`:`Coaching tree: another school hires ${esc(c.n)}, ${tn(u)}'s ${STF_SD[sd].toLowerCase()}, as head coach.`);
   return{sd,n:c.n,t:to}}
 // Odds that a coordinator is hired away. Zero unless the season had 9+ wins.
 const stfPoachP=(c,o)=>!c||!o||o.w<STF_POACH_W?0:cl(.04+.04*c.lvl+(o.w-STF_POACH_W)*.025+(o.champ===S.u?.08:0),0,.45);
@@ -121,7 +122,7 @@ function staffSeg(){const st=S.staff;if(!st)return '';const tot=stfTotals(),tr=s
   return `${chair('oc')}${chair('dc')}
   <h2>What your staff adds <span class="tag y" style="margin-left:auto">${stfPayroll()} of ${stfCap()} payroll</span></h2><div class="card"><ul class="stf-pk tot">${Object.keys(tot).map(k=>`<li><span>${STF_TX[k]?STF_TX[k](tot[k]):''}</span></li>`).join('')||'<li><span>No coordinators on staff.</span></li>'}</ul>
   <p class="mu sm" style="margin:8px 0 0">These stack with your own archetype and abilities. Salaries come out of the yearly budget when the season starts.</p></div>
-  <h2>Coaching tree${tb?` <span class="tag g" style="margin-left:auto">+${stfPct(tb)}% pitches</span>`:''}</h2>${tr.length?`<div class="list">${tr.map(x=>`<div class="li">${x.t!=null&&S.T[x.t]?badge(x.t,30):''}<div class="grow"><div class="t">${esc(x.n)}</div><div class="s">${x.t!=null&&S.T[x.t]?'Head coach at '+tn(x.t):'Head coach'} since ${x.y+1} · your ${x.sd==='oc'?'OC':'DC'}</div></div><span class="tag">${x.y}</span></div>`).join('')}</div>`
+  <h2>Coaching tree${tb?` <span class="tag g" style="margin-left:auto">+${stfPct(tb)}% pitches</span>`:''}</h2>${tr.length?`<div class="list">${tr.map(x=>`<div class="li">${x.t!=null&&S.T[x.t]?badge(x.t,30):''}<div class="grow"><div class="t">${esc(x.n)}</div><div class="s">${x.t!=null&&S.T[x.t]?'Head coach at '+tn(x.t):'Head coach elsewhere'}</div></div><span class="tag">${x.sd==='oc'?'OC':'DC'} to ${x.y}</span></div>`).join('')}</div>`
     :'<div class="card empty"><p class="mu" style="margin:0">No assistant of yours has become a head coach yet.</p></div>'}
   <p class="mu sm">After a season with ${STF_POACH_W} or more wins, another school may hire one of your coordinators as its head coach. Each one who goes adds 2% to your recruiting pitches (up to 6%) and 2 reputation.${S.ph!=='off'?` You have ${w} win${w===1?'':'s'} this season.`:''}</p>`}
 function stfStepView(o,nx){const st=S.staff;if(!st)return nx();if(!st.cand||st.cand.y!==S.yr)stfCands();

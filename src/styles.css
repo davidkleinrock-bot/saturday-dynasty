@@ -1120,6 +1120,7 @@ span.upb{background:none;border:0}
 .celc{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:64px;margin-bottom:10px;padding:0 12px 14px;border-radius:20px;text-align:center;cursor:pointer;border:1px solid color-mix(in srgb,var(--c2) 45%,var(--ln2));background:radial-gradient(90% 120% at 50% 0,color-mix(in srgb,var(--c1) 70%,#000),#0c1210 78%);animation:up .5s var(--ease) both;-webkit-tap-highlight-color:transparent}
 .celc.champ{padding:0 12px 14px;border-color:color-mix(in srgb,var(--gold) 60%,transparent)}
 .celc:active{transform:scale(.99)}
+.celc.champ .cel-sc{height:146px}.celc.champ .cel-skip{top:117px}
 .cel-sc{position:relative;align-self:stretch;height:124px;margin:0 -12px 10px;overflow:hidden;border-bottom:2px solid rgba(255,255,255,.55);background:repeating-linear-gradient(90deg,transparent 0 41px,rgba(255,255,255,.3) 41px 42.5px),repeating-linear-gradient(90deg,#2f8a4a 0 42px,#287c41 42px 84px)}
 .cel-sc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 42%,rgba(0,0,0,.28))}
 .cel-team{position:absolute;left:50%;bottom:7px;z-index:2;display:flex;align-items:flex-end;gap:12px;transform:translateX(-50%)}
@@ -1127,7 +1128,7 @@ span.upb{background:none;border:0}
 .celc .cel-fig.p-jump{animation:celJump .52s cubic-bezier(.3,0,.5,1) infinite alternate}
 .celc .cel-fig.p-lift{animation:celBob .62s .1s ease-in-out infinite alternate}
 .cel-mid{position:relative;display:flex;flex-direction:column;align-items:center}
-.celc .cel-mid .cel-cup{color:var(--gold);margin-bottom:-13px;position:relative;z-index:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));animation:celHoist .9s .25s var(--ease) both}
+.celc .cel-mid .cel-cup{color:var(--gold);margin-bottom:-7px;position:relative;z-index:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));animation:celHoist .9s .25s var(--ease) both}
 .cel-bnr{position:absolute;left:50%;top:9px;z-index:3;transform:translateX(-50%);padding:2px;background:var(--gold);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%);animation:celDrop .6s .15s var(--ease) both}
 .cel-bnr b{display:block;padding:4px 20px 5px;white-space:nowrap;background:color-mix(in srgb,var(--c1) 82%,#000);clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%,8px 50%);font:900 italic 19px/1 var(--d);text-transform:uppercase;letter-spacing:.06em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .cel-cr{position:absolute;inset:0;z-index:1;pointer-events:none}
@@ -1142,7 +1143,7 @@ span.upb{background:none;border:0}
 .celc .cel-more b{font:800 italic 21px/1.05 var(--d);text-transform:uppercase;color:#fff}
 .celc .cel-more span:not(.lab){font:700 13px/1.25 var(--d);text-transform:uppercase;letter-spacing:.08em;color:#e8dfc4}
 .celc .cel-more .lab{color:var(--gold)}
-.cel-skip{position:absolute;top:8px;right:9px;z-index:4;padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.55);font:700 11px/1 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.1em;color:#fff}
+.cel-skip{position:absolute;top:95px;right:9px;z-index:4;padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.55);font:700 11px/1 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.1em;color:#fff}
 .celc.still{padding-top:12px;animation:none}.celc.still.champ{padding-top:16px}
 .cel-f{position:absolute;inset:0;z-index:5;display:block;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cel-sh{position:relative;overflow:hidden;margin-top:10px;border-radius:16px;border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);background:linear-gradient(120deg,color-mix(in srgb,var(--c1) 55%,#0c1210),#0c1210 82%)}

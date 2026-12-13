@@ -40,15 +40,15 @@ function celCrowd(n,H,seed){const r=celHash(seed||7);let h='';
 const celConf=n=>`<div class="cft" aria-hidden="true">${'<i></i>'.repeat(n||18)}</div>`;
 // A little player in school colours. pose: v = both arms up, lift = holding the trophy overhead, jump = fist pump.
 function celFig(pose,c1,c2){const A={v:'M14 22 6 7M26 22 34 7',lift:'M14 22 12 5M26 22 28 5',jump:'M14 22 8 31M26 22 35 6'}[pose]||'M14 22 6 7M26 22 34 7',L=pose==='jump'?'M17 37 11 47M23 37 30 45':'M17 37 14 53M23 37 26 53';
-  return `<svg class="cel-fig p-${pose}" viewBox="0 0 40 56" width="40" height="56" aria-hidden="true"><path d="${L}" stroke="#eef2ee" stroke-width="5.5" stroke-linecap="round" fill="none"/><path d="${A}" stroke="${c1}" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="12.5" y="18" width="15" height="20" rx="4.5" fill="${c1}"/><path d="M15 26h10" stroke="${c2}" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="10.5" r="7.5" fill="${c1}" stroke="#0b130f" stroke-opacity=".35"/><path d="M20 3v15" stroke="${c2}" stroke-width="2.2"/></svg>`}
-function celScene(c,t){const c1=esc(lum(t.c1)>.07?t.c1:'#3a4a44'),c2=esc(lum(t.c2)>.12?t.c2:'#ffffff'),cup=c.title||c.hoist;
+  return `<svg class="cel-fig p-${pose}" viewBox="0 0 40 56" width="40" height="56" aria-hidden="true"><path d="${L}" stroke="#eef2ee" stroke-width="5.5" stroke-linecap="round" fill="none"/><path d="${A}" stroke="#fff" stroke-opacity=".7" stroke-width="6.6" stroke-linecap="round" fill="none"/><path d="${A}" stroke="${c1}" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="12.5" y="18" width="15" height="20" rx="4.5" fill="${c1}" stroke="#fff" stroke-opacity=".7" stroke-width="1"/><path d="M15 26h10" stroke="${c2}" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="10.5" r="7.5" fill="${c1}" stroke="#fff" stroke-opacity=".7" stroke-width="1"/><path d="M20 3v15" stroke="${c2}" stroke-width="2.2"/></svg>`}
+function celScene(c,t){const c1=esc(t.c1),c2=esc(lum(t.c2)>.12?t.c2:'#ffffff'),cup=c.title||c.hoist;
   return `<div class="cel-sc">${c.storm?celCrowd(60,124,t.id+3):''}<div class="cel-team">${celFig('v',c1,c2)}<span class="cel-mid">${cup?celCup(34):''}${celFig(cup?'lift':'v',c1,c2)}</span>${celFig('jump',c1,c2)}</div>${c.title?`<div class="cel-bnr"><b>${c.title.nat?'National champions':'Champions'}</b></div>`:''}${c.title||c.hoist?celConf(c.title?18:9):''}</div>`}
 const celHoistLine=h=>`Series ${h.me}-${h.them} · ${h.stk>1?h.stk+' in a row':h.kept?'the streak starts':'the streak is over'}`;
 // Headline, kicker and line for a celebration, strongest first.
 function celText(c){const u=S.u,op=c.op,o=[];
   if(c.title)o.push({k:'title',lab:c.title.nat?'National title':'Trophy game',h:esc(c.title.t),s:`${tn(u)} lift the trophy`});
   if(c.storm)o.push({k:'storm',lab:'Upset at home',h:'Field storm',s:`Fans flood the turf as ${tn(u)} take down No. ${c.storm.rk} ${tn(op)}`});
-  if(c.hoist)o.push({k:'hoist',lab:'Rivalry trophy',h:esc(c.hoist.tr),s:`${c.hoist.kept?'It stays with':'It comes back to'} ${tn(u)} · ${celHoistLine(c.hoist)}`});
+  if(c.hoist)o.push({k:'hoist',lab:'Rivalry trophy',h:esc(c.hoist.tr),s:`${c.hoist.kept?'It stays with':'It comes back to'} ${tn(u)}<br>${celHoistLine(c.hoist)}`});
   return o}
 // The card on the final screen. `fallback` is the plain trophy card (used for losses and once a celebration is cleared).
 function celCards(g,fallback){const L=celLive(g);if(!L||!L.c)return fallback||'';const c=L.c,t=T(S.u),X=celText(c),a=X[0],off=L.off,old=!off&&Date.now()-L.t0>3200;

@@ -1137,6 +1137,7 @@ span.upb{background:none;border:0}
 .celc{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;min-height:64px;margin-bottom:10px;padding:0 12px 14px;border-radius:20px;text-align:center;cursor:pointer;border:1px solid color-mix(in srgb,var(--c2) 45%,var(--ln2));background:radial-gradient(90% 120% at 50% 0,color-mix(in srgb,var(--c1) 70%,#000),#0c1210 78%);animation:up .5s var(--ease) both;-webkit-tap-highlight-color:transparent}
 .celc.champ{padding:0 12px 14px;border-color:color-mix(in srgb,var(--gold) 60%,transparent)}
 .celc:active{transform:scale(.99)}
+.celc.champ .cel-sc{height:146px}.celc.champ .cel-skip{top:117px}
 .cel-sc{position:relative;align-self:stretch;height:124px;margin:0 -12px 10px;overflow:hidden;border-bottom:2px solid rgba(255,255,255,.55);background:repeating-linear-gradient(90deg,transparent 0 41px,rgba(255,255,255,.3) 41px 42.5px),repeating-linear-gradient(90deg,#2f8a4a 0 42px,#287c41 42px 84px)}
 .cel-sc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 42%,rgba(0,0,0,.28))}
 .cel-team{position:absolute;left:50%;bottom:7px;z-index:2;display:flex;align-items:flex-end;gap:12px;transform:translateX(-50%)}
@@ -1144,7 +1145,7 @@ span.upb{background:none;border:0}
 .celc .cel-fig.p-jump{animation:celJump .52s cubic-bezier(.3,0,.5,1) infinite alternate}
 .celc .cel-fig.p-lift{animation:celBob .62s .1s ease-in-out infinite alternate}
 .cel-mid{position:relative;display:flex;flex-direction:column;align-items:center}
-.celc .cel-mid .cel-cup{color:var(--gold);margin-bottom:-13px;position:relative;z-index:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));animation:celHoist .9s .25s var(--ease) both}
+.celc .cel-mid .cel-cup{color:var(--gold);margin-bottom:-7px;position:relative;z-index:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));animation:celHoist .9s .25s var(--ease) both}
 .cel-bnr{position:absolute;left:50%;top:9px;z-index:3;transform:translateX(-50%);padding:2px;background:var(--gold);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%);animation:celDrop .6s .15s var(--ease) both}
 .cel-bnr b{display:block;padding:4px 20px 5px;white-space:nowrap;background:color-mix(in srgb,var(--c1) 82%,#000);clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%,8px 50%);font:900 italic 19px/1 var(--d);text-transform:uppercase;letter-spacing:.06em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .cel-cr{position:absolute;inset:0;z-index:1;pointer-events:none}
@@ -1159,7 +1160,7 @@ span.upb{background:none;border:0}
 .celc .cel-more b{font:800 italic 21px/1.05 var(--d);text-transform:uppercase;color:#fff}
 .celc .cel-more span:not(.lab){font:700 13px/1.25 var(--d);text-transform:uppercase;letter-spacing:.08em;color:#e8dfc4}
 .celc .cel-more .lab{color:var(--gold)}
-.cel-skip{position:absolute;top:8px;right:9px;z-index:4;padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.55);font:700 11px/1 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.1em;color:#fff}
+.cel-skip{position:absolute;top:95px;right:9px;z-index:4;padding:5px 8px;border-radius:8px;background:rgba(0,0,0,.55);font:700 11px/1 var(--d);font-style:normal;text-transform:uppercase;letter-spacing:.1em;color:#fff}
 .celc.still{padding-top:12px;animation:none}.celc.still.champ{padding-top:16px}
 .cel-f{position:absolute;inset:0;z-index:5;display:block;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cel-sh{position:relative;overflow:hidden;margin-top:10px;border-radius:16px;border:1px solid color-mix(in srgb,var(--gold) 50%,transparent);background:linear-gradient(120deg,color-mix(in srgb,var(--c1) 55%,#0c1210),#0c1210 82%)}
@@ -1672,7 +1673,8 @@ function stfLeave(sd){const st=S.staff,c=st[sd],u=S.u;if(!c)return null;const C=
   stfHrs(()=>{st[sd]=null});st.tree.unshift({n:c.n,sd,t:to,y:S.yr});if(st.tree.length>12)st.tree.length=12;
   (st.gone||(st.gone=[])).push({sd,n:c.n,t:to,y:S.yr});
   if(S.coach)S.coach.rep=cl((S.coach.rep||0)+2,0,100);
-  news(`Coaching tree: ${to!=null?tn(to)+' hire':'another school hires'} ${esc(c.n)}, ${tn(u)}'s ${STF_SD[sd].toLowerCase()}, as head coach.`);
+  const old=to!=null&&bd?bd.j.find(j=>j.id===to).o:''; // on the board it reads like every other carousel hire
+  news(to!=null?`Carousel: ${tn(to)} hire ${esc(c.n)}, ${tn(u)}'s ${STF_SD[sd].toLowerCase()}, to replace ${esc(old)}. Your coaching tree grows.`:`Coaching tree: another school hires ${esc(c.n)}, ${tn(u)}'s ${STF_SD[sd].toLowerCase()}, as head coach.`);
   return{sd,n:c.n,t:to}}
 // Odds that a coordinator is hired away. Zero unless the season had 9+ wins.
 const stfPoachP=(c,o)=>!c||!o||o.w<STF_POACH_W?0:cl(.04+.04*c.lvl+(o.w-STF_POACH_W)*.025+(o.champ===S.u?.08:0),0,.45);
@@ -1715,7 +1717,7 @@ function staffSeg(){const st=S.staff;if(!st)return '';const tot=stfTotals(),tr=s
   return `${chair('oc')}${chair('dc')}
   <h2>What your staff adds <span class="tag y" style="margin-left:auto">${stfPayroll()} of ${stfCap()} payroll</span></h2><div class="card"><ul class="stf-pk tot">${Object.keys(tot).map(k=>`<li><span>${STF_TX[k]?STF_TX[k](tot[k]):''}</span></li>`).join('')||'<li><span>No coordinators on staff.</span></li>'}</ul>
   <p class="mu sm" style="margin:8px 0 0">These stack with your own archetype and abilities. Salaries come out of the yearly budget when the season starts.</p></div>
-  <h2>Coaching tree${tb?` <span class="tag g" style="margin-left:auto">+${stfPct(tb)}% pitches</span>`:''}</h2>${tr.length?`<div class="list">${tr.map(x=>`<div class="li">${x.t!=null&&S.T[x.t]?badge(x.t,30):''}<div class="grow"><div class="t">${esc(x.n)}</div><div class="s">${x.t!=null&&S.T[x.t]?'Head coach at '+tn(x.t):'Head coach'} since ${x.y+1} · your ${x.sd==='oc'?'OC':'DC'}</div></div><span class="tag">${x.y}</span></div>`).join('')}</div>`
+  <h2>Coaching tree${tb?` <span class="tag g" style="margin-left:auto">+${stfPct(tb)}% pitches</span>`:''}</h2>${tr.length?`<div class="list">${tr.map(x=>`<div class="li">${x.t!=null&&S.T[x.t]?badge(x.t,30):''}<div class="grow"><div class="t">${esc(x.n)}</div><div class="s">${x.t!=null&&S.T[x.t]?'Head coach at '+tn(x.t):'Head coach elsewhere'}</div></div><span class="tag">${x.sd==='oc'?'OC':'DC'} to ${x.y}</span></div>`).join('')}</div>`
     :'<div class="card empty"><p class="mu" style="margin:0">No assistant of yours has become a head coach yet.</p></div>'}
   <p class="mu sm">After a season with ${STF_POACH_W} or more wins, another school may hire one of your coordinators as its head coach. Each one who goes adds 2% to your recruiting pitches (up to 6%) and 2 reputation.${S.ph!=='off'?` You have ${w} win${w===1?'':'s'} this season.`:''}</p>`}
 function stfStepView(o,nx){const st=S.staff;if(!st)return nx();if(!st.cand||st.cand.y!==S.yr)stfCands();
@@ -3216,7 +3218,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='abf31d74fab6',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='530f73100186',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -3453,7 +3455,7 @@ function legacyView(rc){const c=S.coach,t=T(UI.edit??S.u),recKeys={py:'Passing y
   <details class="set" data-k="save" ${dk.save?'open':''}><summary>Save file</summary><div><p class="mu sm">Your dynasty saves to your account after every game. A save code is a spare copy you can keep anywhere.</p><button class="btn sm" data-a="copy">Copy save code</button><label class="field" style="margin-top:12px"><span>Paste a save code</span><textarea id="code" spellcheck="false"></textarea></label><button class="btn sm" data-a="load">Load save code</button>
   <div style="border-top:1px solid var(--ln);margin-top:16px;padding-top:14px"><div class="lab" style="margin-bottom:8px">Start over</div><button class="btn sm" data-a="reset" style="${UI.reset?'background:#a4161a;color:#fff;border-color:#a4161a':''}">${UI.reset?'Tap again to erase':'Erase this dynasty'}</button></div></div></details>`}
 /* Offseason walk-through. Each step is registered with offStep({k,n,at,v:(o,nx)=>html,when?:o=>bool}); steps run in
-   order of `at` (recap 10, departures 20, signing day 30, training results 40, position changes 50, carousel 100).
+   order of `at` (recap 10, departures 20, signing day 30, training results 40, position changes 50, coordinators 95, carousel 100).
    nx(label?) renders the Next button (label defaults to the next step's name). S.off.step indexes the active list. */
 const OFFSTEPS=[];
 function offStep(d){const i=OFFSTEPS.findIndex(s=>s.k===d.k);if(i>=0)OFFSTEPS.splice(i,1);OFFSTEPS.push(d);OFFSTEPS.sort((a,b)=>a.at-b.at)}
@@ -4957,15 +4959,15 @@ function celCrowd(n,H,seed){const r=celHash(seed||7);let h='';
 const celConf=n=>`<div class="cft" aria-hidden="true">${'<i></i>'.repeat(n||18)}</div>`;
 // A little player in school colours. pose: v = both arms up, lift = holding the trophy overhead, jump = fist pump.
 function celFig(pose,c1,c2){const A={v:'M14 22 6 7M26 22 34 7',lift:'M14 22 12 5M26 22 28 5',jump:'M14 22 8 31M26 22 35 6'}[pose]||'M14 22 6 7M26 22 34 7',L=pose==='jump'?'M17 37 11 47M23 37 30 45':'M17 37 14 53M23 37 26 53';
-  return `<svg class="cel-fig p-${pose}" viewBox="0 0 40 56" width="40" height="56" aria-hidden="true"><path d="${L}" stroke="#eef2ee" stroke-width="5.5" stroke-linecap="round" fill="none"/><path d="${A}" stroke="${c1}" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="12.5" y="18" width="15" height="20" rx="4.5" fill="${c1}"/><path d="M15 26h10" stroke="${c2}" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="10.5" r="7.5" fill="${c1}" stroke="#0b130f" stroke-opacity=".35"/><path d="M20 3v15" stroke="${c2}" stroke-width="2.2"/></svg>`}
-function celScene(c,t){const c1=esc(lum(t.c1)>.07?t.c1:'#3a4a44'),c2=esc(lum(t.c2)>.12?t.c2:'#ffffff'),cup=c.title||c.hoist;
+  return `<svg class="cel-fig p-${pose}" viewBox="0 0 40 56" width="40" height="56" aria-hidden="true"><path d="${L}" stroke="#eef2ee" stroke-width="5.5" stroke-linecap="round" fill="none"/><path d="${A}" stroke="#fff" stroke-opacity=".7" stroke-width="6.6" stroke-linecap="round" fill="none"/><path d="${A}" stroke="${c1}" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="12.5" y="18" width="15" height="20" rx="4.5" fill="${c1}" stroke="#fff" stroke-opacity=".7" stroke-width="1"/><path d="M15 26h10" stroke="${c2}" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="10.5" r="7.5" fill="${c1}" stroke="#fff" stroke-opacity=".7" stroke-width="1"/><path d="M20 3v15" stroke="${c2}" stroke-width="2.2"/></svg>`}
+function celScene(c,t){const c1=esc(t.c1),c2=esc(lum(t.c2)>.12?t.c2:'#ffffff'),cup=c.title||c.hoist;
   return `<div class="cel-sc">${c.storm?celCrowd(60,124,t.id+3):''}<div class="cel-team">${celFig('v',c1,c2)}<span class="cel-mid">${cup?celCup(34):''}${celFig(cup?'lift':'v',c1,c2)}</span>${celFig('jump',c1,c2)}</div>${c.title?`<div class="cel-bnr"><b>${c.title.nat?'National champions':'Champions'}</b></div>`:''}${c.title||c.hoist?celConf(c.title?18:9):''}</div>`}
 const celHoistLine=h=>`Series ${h.me}-${h.them} · ${h.stk>1?h.stk+' in a row':h.kept?'the streak starts':'the streak is over'}`;
 // Headline, kicker and line for a celebration, strongest first.
 function celText(c){const u=S.u,op=c.op,o=[];
   if(c.title)o.push({k:'title',lab:c.title.nat?'National title':'Trophy game',h:esc(c.title.t),s:`${tn(u)} lift the trophy`});
   if(c.storm)o.push({k:'storm',lab:'Upset at home',h:'Field storm',s:`Fans flood the turf as ${tn(u)} take down No. ${c.storm.rk} ${tn(op)}`});
-  if(c.hoist)o.push({k:'hoist',lab:'Rivalry trophy',h:esc(c.hoist.tr),s:`${c.hoist.kept?'It stays with':'It comes back to'} ${tn(u)} · ${celHoistLine(c.hoist)}`});
+  if(c.hoist)o.push({k:'hoist',lab:'Rivalry trophy',h:esc(c.hoist.tr),s:`${c.hoist.kept?'It stays with':'It comes back to'} ${tn(u)}<br>${celHoistLine(c.hoist)}`});
   return o}
 // The card on the final screen. `fallback` is the plain trophy card (used for losses and once a celebration is cleared).
 function celCards(g,fallback){const L=celLive(g);if(!L||!L.c)return fallback||'';const c=L.c,t=T(S.u),X=celText(c),a=X[0],off=L.off,old=!off&&Date.now()-L.t0>3200;

@@ -113,7 +113,7 @@ function legacyView(rc){const c=S.coach,t=T(UI.edit??S.u),recKeys={py:'Passing y
   <details class="set" data-k="save" ${dk.save?'open':''}><summary>Save file</summary><div><p class="mu sm">Your dynasty saves to your account after every game. A save code is a spare copy you can keep anywhere.</p><button class="btn sm" data-a="copy">Copy save code</button><label class="field" style="margin-top:12px"><span>Paste a save code</span><textarea id="code" spellcheck="false"></textarea></label><button class="btn sm" data-a="load">Load save code</button>
   <div style="border-top:1px solid var(--ln);margin-top:16px;padding-top:14px"><div class="lab" style="margin-bottom:8px">Start over</div><button class="btn sm" data-a="reset" style="${UI.reset?'background:#a4161a;color:#fff;border-color:#a4161a':''}">${UI.reset?'Tap again to erase':'Erase this dynasty'}</button></div></div></details>`}
 /* Offseason walk-through. Each step is registered with offStep({k,n,at,v:(o,nx)=>html,when?:o=>bool}); steps run in
-   order of `at` (recap 10, departures 20, signing day 30, training results 40, position changes 50, carousel 100).
+   order of `at` (recap 10, departures 20, signing day 30, training results 40, position changes 50, coordinators 95, carousel 100).
    nx(label?) renders the Next button (label defaults to the next step's name). S.off.step indexes the active list. */
 const OFFSTEPS=[];
 function offStep(d){const i=OFFSTEPS.findIndex(s=>s.k===d.k);if(i>=0)OFFSTEPS.splice(i,1);OFFSTEPS.push(d);OFFSTEPS.sort((a,b)=>a.at-b.at)}
