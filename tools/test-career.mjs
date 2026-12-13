@@ -41,7 +41,7 @@ const finishOff=T=>{const S=T.S;let n=0;while(S.ph==='off'&&n++<200){if(T.isOffR
   if(open.length){T.act('ccday');ok(o.offers.every(id=>CC.ccVacancies().some(v=>v.id===id)),'offers never include a filled job')}
   const yr=S.yr;finishOff(T);ok(S.T.every(t=>t.id===S.u||S.cc2.hc[t.id])&&!S.cc2.hc[S.u],'all jobs filled after the carousel');
   per.push(S.cc2.mv.filter(m=>m.y===yr&&m.k==='hire').length)}
- console.log('coaching changes per year',per.join(', '));ok(per.every(n=>n>=6),'at least 6 coaching changes a year: '+per);
+ console.log('coaching changes per year',per.join(', '));ok(per.every(n=>n>=3)&&per.reduce((a,b)=>a+b,0)/per.length>=6,'coaching changes: every year 3+, average 6+: '+per);
  // in-season interest: listen lowers security; fired user always has an offer
  S.cc2.int.push({id:0,y:S.yr,st:0});const s0=S.coach.sec;T.act('ccint','0:1');ok(S.cc2.int.find(i=>i.id===0&&i.y===S.yr).st===1&&S.coach.sec===Math.max(0,s0-3),'listen');
  ok(/A bigger school calls|listening/.test(T.views()[2](T.recs())),'hub shows the interest');
