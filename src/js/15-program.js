@@ -157,6 +157,6 @@ function startDynasty(su,sel,draft){const cu=su.cust||{},hx=x=>/^#[0-9a-f]{6}$/i
   newDynasty(su.n||'Coach',sel,{n:cu.n,m:cu.m,ab:cu.ab,c1:hx(cu.c1),c2:hx(cu.c2)});
   if(draft)for(const t of S.T){const o=draft.T[t.id];if(!o)continue;for(const k in o){const v=o[k];if(k==='id'||(v!=null&&typeof v==='object'))continue;if(t.id===sel&&['n','m','ab','c1','c2'].includes(k))continue;t[k]=v}}
   const c=S.coach;c.ar=ARCH[su.ar]?su.ar:'mot';c.rg=+su.rg||0;S.set={...SET0,...(su.set||{})};
-  S.ros=genRoster(T(sel));calcUR();upgradeSave(S);rankAll();S.prk={...S.rk};
+  S.ros=genRoster(T(sel));if(S.rw)S.rw.pid0=S.pid;calcUR();upgradeSave(S);rankAll();S.prk={...S.rk};
   S.pts=20;budgetYear();S.ad=newAD();S.gh=[{y:S.yr-1,sid:S.u,v:gradeSnap(S.u)}];S.hrs=hrsWk();newEvent();
   S.news=S.news.filter(n=>!/season kicks off/.test(n));news(`${S.yr} season kicks off. ${tn(S.u)} open the year ranked ${S.rk[S.u]<=25?'#'+S.rk[S.u]:'outside the top 25'}.`)}

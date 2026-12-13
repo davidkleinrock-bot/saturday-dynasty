@@ -1344,7 +1344,7 @@ function startDynasty(su,sel,draft){const cu=su.cust||{},hx=x=>/^#[0-9a-f]{6}$/i
   newDynasty(su.n||'Coach',sel,{n:cu.n,m:cu.m,ab:cu.ab,c1:hx(cu.c1),c2:hx(cu.c2)});
   if(draft)for(const t of S.T){const o=draft.T[t.id];if(!o)continue;for(const k in o){const v=o[k];if(k==='id'||(v!=null&&typeof v==='object'))continue;if(t.id===sel&&['n','m','ab','c1','c2'].includes(k))continue;t[k]=v}}
   const c=S.coach;c.ar=ARCH[su.ar]?su.ar:'mot';c.rg=+su.rg||0;S.set={...SET0,...(su.set||{})};
-  S.ros=genRoster(T(sel));calcUR();upgradeSave(S);rankAll();S.prk={...S.rk};
+  S.ros=genRoster(T(sel));if(S.rw)S.rw.pid0=S.pid;calcUR();upgradeSave(S);rankAll();S.prk={...S.rk};
   S.pts=20;budgetYear();S.ad=newAD();S.gh=[{y:S.yr-1,sid:S.u,v:gradeSnap(S.u)}];S.hrs=hrsWk();newEvent();
   S.news=S.news.filter(n=>!/season kicks off/.test(n));news(`${S.yr} season kicks off. ${tn(S.u)} open the year ranked ${S.rk[S.u]<=25?'#'+S.rk[S.u]:'outside the top 25'}.`)}
 /* ---------- dynasty setup & schedule ---------- */
@@ -1888,8 +1888,8 @@ function nationalSigningDay(){const W=S.rw,os=W.os,u=S.u;if(!os||os.done)return;
 // endSeason calls this. Committed recruits are locked in and enroll; the rest are decided in the offseason weeks.
 function signingDay(){for(const p of S.pool)if(p.cm===S.u){p.sn=1;p.sg=4;dropPlan(p)}}
 on('endSeason',o=>{const W=S.rw,u=S.u;
-  for(const p of S.pool){p.vw=0;p.hw=0;if(p.cm!==u)continue;p.en=1;p.sn=1;p.sg=4;dropPlan(p);const np=S.ros.find(x=>x.i>W.pid0&&x.rid==null&&x.f===p.f&&x.l===p.l&&x.p===p.p);if(np){np.dt=p.dt;np.rid=p.i}}
-  for(const x of S.ros)if(x.i>W.pid0&&x.rid==null)x.wo=1;
+  for(const p of S.pool){p.vw=0;p.hw=0;if(p.cm!==u)continue;p.en=1;p.sn=1;p.sg=4;dropPlan(p);const np=S.ros.find(x=>x.rid===p.i)||S.ros.find(x=>x.i>W.pid0&&x.rid==null&&x.y===1&&x.f===p.f&&x.l===p.l&&x.p===p.p);if(np){np.dt=p.dt;np.rid=p.i}}
+  // walk-ons are flagged where endSeason creates them (x.wo); never guess from ids, a regenerated roster has new ids too
   genPortal();W.os={wk:0,done:0,u0:u};if(o)o.nsd=0;if(!W.esd){for(const p of S.pool)if(p.sn&&!p.sd&&p.cm!=null)p.sd=1;W.esd=1}
   W.sum=[];W.pend=[];startWeek(true)});
 on('userGameDone',(gm,g,won)=>resolveVisits({gm,won}));
@@ -1916,6 +1916,8 @@ function autoRecruit(){const u=S.u,W=S.rw;if(!recOpen())return;const ps=teamPres
 /* ----- upgrade: brings a v1 pool (mid-season or offseason) up to the v2 shape ----- */
 onUpgrade(S=>{const W=S.rw||(S.rw={});W.w??=1;W.sum??=[];W.pend??=[];W.esd??=0;W.auto??=0;W.rv??={};W.pid0??=S.pid;W.os??=null;
   if(S.ph==='off'&&S.off&&S.off.nsd==null)S.off.nsd=1;
+  // repair: an older build flagged a setup-flow roster as walk-ons at season end; real players are past their first year
+  if(S.ph==='off')for(const x of S.ros||[])if(x.wo&&(x.y>=2||(x.hist&&x.hist.length)||x.rid!=null))delete x.wo;
   for(const p of S.pool||[]){
     if(p.sg==null){const off=S.ph==='off';p.sc=p.sc?3:0;p.mo=(p.mo||[]).slice();for(const k of pickMo(p.st)){if(p.mo.length>=3)break;if(!p.mo.includes(k))p.mo.push(k)}
       p.gb=(p.dv??1)-1;p.dt=p.dv===2?(R()<.3?3:2):p.dv===1?(R()<.35?1:0):0;p.ci=p.ci||{};
@@ -2123,8 +2125,8 @@ function endSeason(){
   // progression
   const prog=progressRoster();
   prog.sort((a,b)=>(b.a-b.b)-(a.a-a.b));
-  for(const p of commits()){const np=newPlayer(p.p,p.o,1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;np.dt=p.dt;S.ros.push(np)}
-  let walk=0;for(const p of POS){let n=S.ros.filter(x=>x.p===p).length;while(n<NEED[p]){const w=newPlayer(p,ri(44,50)+T(u).pr*.12,1);w.st=1;S.ros.push(w);n++;walk++}}
+  for(const p of commits()){const np=newPlayer(p.p,p.o,1);np.f=p.f;np.l=p.l;np.pt=p.pt;np.st=p.st;np.dv=p.dv;np.dt=p.dt;np.rid=p.i;S.ros.push(np)}
+  let walk=0;for(const p of POS){let n=S.ros.filter(x=>x.p===p).length;while(n<NEED[p]){const w=newPlayer(p,ri(44,50)+T(u).pr*.12,1);w.st=1;w.wo=1;S.ros.push(w);n++;walk++}}
   if(S.ros.length>64){S.ros.sort((a,b)=>b.o-a.o);const keep=[];const cnt={};for(const p of S.ros){cnt[p.p]=(cnt[p.p]||0)+1;if(keep.length<64||cnt[p.p]<=NEED[p.p])keep.push(p)}S.ros=keep}
   // class ranks and CPU teams
   const cs={};for(const p of S.pool)if(p.cm!=null)cs[p.cm]=(cs[p.cm]||0)+p.st**1.4;const clsRank=classRank();

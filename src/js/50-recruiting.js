@@ -201,8 +201,8 @@ function nationalSigningDay(){const W=S.rw,os=W.os,u=S.u;if(!os||os.done)return;
 // endSeason calls this. Committed recruits are locked in and enroll; the rest are decided in the offseason weeks.
 function signingDay(){for(const p of S.pool)if(p.cm===S.u){p.sn=1;p.sg=4;dropPlan(p)}}
 on('endSeason',o=>{const W=S.rw,u=S.u;
-  for(const p of S.pool){p.vw=0;p.hw=0;if(p.cm!==u)continue;p.en=1;p.sn=1;p.sg=4;dropPlan(p);const np=S.ros.find(x=>x.i>W.pid0&&x.rid==null&&x.f===p.f&&x.l===p.l&&x.p===p.p);if(np){np.dt=p.dt;np.rid=p.i}}
-  for(const x of S.ros)if(x.i>W.pid0&&x.rid==null)x.wo=1;
+  for(const p of S.pool){p.vw=0;p.hw=0;if(p.cm!==u)continue;p.en=1;p.sn=1;p.sg=4;dropPlan(p);const np=S.ros.find(x=>x.rid===p.i)||S.ros.find(x=>x.i>W.pid0&&x.rid==null&&x.y===1&&x.f===p.f&&x.l===p.l&&x.p===p.p);if(np){np.dt=p.dt;np.rid=p.i}}
+  // walk-ons are flagged where endSeason creates them (x.wo); never guess from ids, a regenerated roster has new ids too
   genPortal();W.os={wk:0,done:0,u0:u};if(o)o.nsd=0;if(!W.esd){for(const p of S.pool)if(p.sn&&!p.sd&&p.cm!=null)p.sd=1;W.esd=1}
   W.sum=[];W.pend=[];startWeek(true)});
 on('userGameDone',(gm,g,won)=>resolveVisits({gm,won}));
@@ -229,6 +229,8 @@ function autoRecruit(){const u=S.u,W=S.rw;if(!recOpen())return;const ps=teamPres
 /* ----- upgrade: brings a v1 pool (mid-season or offseason) up to the v2 shape ----- */
 onUpgrade(S=>{const W=S.rw||(S.rw={});W.w??=1;W.sum??=[];W.pend??=[];W.esd??=0;W.auto??=0;W.rv??={};W.pid0??=S.pid;W.os??=null;
   if(S.ph==='off'&&S.off&&S.off.nsd==null)S.off.nsd=1;
+  // repair: an older build flagged a setup-flow roster as walk-ons at season end; real players are past their first year
+  if(S.ph==='off')for(const x of S.ros||[])if(x.wo&&(x.y>=2||(x.hist&&x.hist.length)||x.rid!=null))delete x.wo;
   for(const p of S.pool||[]){
     if(p.sg==null){const off=S.ph==='off';p.sc=p.sc?3:0;p.mo=(p.mo||[]).slice();for(const k of pickMo(p.st)){if(p.mo.length>=3)break;if(!p.mo.includes(k))p.mo.push(k)}
       p.gb=(p.dv??1)-1;p.dt=p.dv===2?(R()<.3?3:2):p.dv===1?(R()<.35?1:0):0;p.ci=p.ci||{};
