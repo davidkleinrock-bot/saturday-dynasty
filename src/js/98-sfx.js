@@ -96,7 +96,7 @@ const SFX_CUE={
   swell:(G,t,a)=>sfxRoar(G,t,.14*(a||1),1.6),
   score:(G,t,a)=>sfxScore(G,t,a.id,a.kind,a.pk),
   hap:(G,t,a)=>sfxHap(SFX_HAP[a])};
-function sfxCue(name,arg){if(name==='hap'){sfxHap(SFX_HAP[arg]);return}if(!sfxLive())return;const f=SFX_CUE[name];if(f)try{f(SFX,SFX.ac.currentTime+.012,arg)}catch(e){}}
+function sfxCue(name,arg){if(SFX.dbg)SFX.dbg.push(name);if(name==='hap'){sfxHap(SFX_HAP[arg]);return}if(!sfxLive())return;const f=SFX_CUE[name];if(f)try{f(SFX,SFX.ac.currentTime+.012,arg)}catch(e){}}
 // What the crowd, band and phone do about a result. x: {g,o,d,td,p6,to,sack,inc,fg:1 good / -1 missed,y,punt}; returns [[cue,arg,delay]...]
 function sfxPlan(x){const g=x.g,u=S.u,h=g.h,neu=!(g.cn>0),out=[],good=id=>{const ours=neu?1:id===h?1:0;return ours},scorer=x.p6?x.d:x.td||x.fg>0?x.o:null,ben=x.to||x.p6||x.sack||x.fg<0?x.d:x.o;
   const react=(lvl,id)=>{if(neu)out.push(['roar',lvl*.75,0]);else if(id===h)out.push(['roar',lvl,0]);else{out.push(['groan',Math.min(1,lvl),0]);if(lvl>=.9)out.push(['roar',.22,.15])}};

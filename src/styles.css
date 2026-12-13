@@ -1011,7 +1011,7 @@ span.upb{background:none;border:0}
 .g3-rp span{padding:5px 8px;border-radius:7px;background:rgba(0,0,0,.55);font:700 11px/1 var(--d);text-transform:uppercase;letter-spacing:.12em;color:#dfe7e2}
 .g3-host:has(.g3-rp){box-shadow:inset 0 0 0 2px rgba(255,201,64,.85)}
 .g3-host:has(.g3-rp)::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;box-shadow:inset 0 0 0 2px rgba(255,201,64,.8),inset 0 0 40px rgba(0,0,0,.45)}
-.g3-fint{right:8px}.g3-fint b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.g3-fint{right:8px}.g3-fint.lg b{font-size:12px;white-space:normal;line-height:1.15}.g3-fint b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 @keyframes g3Blink{to{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.g3-call,.g3-rpb,.g3-rp,.g3-rp b i{animation:none}}
 /* QA pass (season): thumb-sized season tabs and chips, playoff seed tags */

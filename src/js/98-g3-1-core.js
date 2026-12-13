@@ -133,7 +133,8 @@ const g3Busy=()=>!!(G3.anim&&G3.anim.lock);
 function g3Skip(){if(G3.anim)g3End(1)}
 // Returns true when it has taken over: the play is animated first and render() is called when it ends (or on a tap).
 function g3Snap(g,pre,a){const d=G3.lp;G3.lp=null;
-  try{if(!G3.R||!G3.cv.isConnected||g3Mode()==='2d'||g3Spd()==='i'||g3Reduced()||!document.getElementById('g3h'))return false;
+  try{if(!G3.R||!G3.cv.isConnected||g3Mode()==='2d'||g3Reduced()||!document.getElementById('g3h'))return false;
+    if(g3Spd()==='i'){/* instant: nothing is animated, but a big play can still be watched afterwards */G3.rp=null;if(d&&d.g===g&&g.log[0]!==pre.top){const q=g3Describe(g,pre,d);if(q&&g3RpBig(q))G3.rp={pd:q,g,top:g.log[0],shown:0}}return false}
     let pd=null;if(/False start/.test(g.lastTx||'')&&g.log[0]!==pre.top&&g.log[0].tx===g.lastTx){const dir=pre.pos===S.u?1:-1;pd={k:'fs',o:pre.pos,d:oth(g,pre.pos),dir,x0:dir*(50-pre.ytg),ytg:pre.ytg,y:0,lab:'False start'}}else if(d&&d.g===g)pd=g3Describe(g,pre,d);
     if(!pd)return false;
     g3PlayStart(g,pd);const gm=document.querySelector('.gm');if(gm)gm.classList.add('g3-busy');

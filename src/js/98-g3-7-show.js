@@ -21,7 +21,7 @@ function g3OverlayClear(){if(typeof document==='undefined'||!document.getElement
 function g3Overlay(){if(typeof document==='undefined'||!document.getElementById)return;g3OverlayClear();const host=document.getElementById('g3h');if(!host||!host.appendChild)return;
   const add=(tag,id,cls,html,a)=>{const e=document.createElement(tag);e.id=id;e.className=cls;e.innerHTML=html;if(a)e.setAttribute('data-a',a);host.appendChild(e);return e};
   if(G3.anim&&G3.anim.rep){add('div','g3r','g3-rp','<b><i></i>Replay</b><span>Tap the field to exit</span>');return}
-  if(G3.fin&&G3.fin.tag&&S.live&&S.live.over){add('div','g3ft','g3-call g3-fint',`<b>${esc(G3.fin.tag)}</b>`);return}
+  if(G3.fin&&G3.fin.tag&&S.live&&S.live.over){add('div','g3ft','g3-call g3-fint'+(G3.fin.tag.length>34?' lg':''),`<b>${esc(G3.fin.tag)}</b>`);return}
   if(g3RpOk()&&!(G3.anim&&G3.anim.lock))add('button','g3rb','g3-rpb','<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z" fill="currentColor"/></svg>Replay','g3rp').setAttribute('aria-label','Watch the replay')}
 function g3Replay(){const r=G3.rp,g=S&&S.live;if(!g3RpOk()||(G3.anim&&G3.anim.lock))return;try{r.shown=1;g3PlayStart(g,Object.assign({},r.pd,{free:1,rep:1}));g3Overlay();g3Wake()}catch(e){G3.anim=null;try{g3Place(g)}catch(x){}}}
 function g3RpAuto(skip){try{const g=S&&S.live;if(skip||g3Rpl()!=='a'||!g||g.tier!==2||!g3RpOk()||G3.rp.shown||g3Reduced())return;g3Replay()}catch(e){}}
@@ -76,7 +76,8 @@ float g3h1=fract(sin((aC.x+g3lap*7.13)*12.9898+aC.y*78.233)*43758.5453),g3h2=fra
 float g3y=uCh-g3m,g3lie=step(g3y,.05),g3a=mix(uCt*(3.+g3h1*5.)+g3h1*40.,1.5708,g3lie),g3b=mix(uCt*(2.+g3h2*4.),0.,g3lie)+g3h2*30.;
 vec3 g3v=position*step(0.,g3f);g3v=vec3(g3v.x,g3v.y*cos(g3a),g3v.y*sin(g3a));g3v=vec3(g3v.x*cos(g3b)+g3v.z*sin(g3b),g3v.y,g3v.z*cos(g3b)-g3v.x*sin(g3b));
 vec3 g3n=vec3(cos(g3a)*sin(g3b),-sin(g3a),cos(g3a)*cos(g3b));
-g3v+=vec3(aC.x+(g3h1-.5)*9.*min(g3lap,1.)+sin(uCt*1.3+g3h1*6.28)*.9*(1.-g3lie),max(g3y,.04+g3h1*.03),aC.y+(g3h2-.5)*7.*min(g3lap,1.)+cos(uCt*1.1+g3h2*6.28)*.7*(1.-g3lie));
+vec3 g3rot=g3v;g3v+=vec3(aC.x+(g3h1-.5)*9.*min(g3lap,1.)+sin(uCt*1.3+g3h1*6.28)*.9*(1.-g3lie),max(g3y,.04+g3h1*.03),aC.y+(g3h2-.5)*7.*min(g3lap,1.)+cos(uCt*1.1+g3h2*6.28)*.7*(1.-g3lie));
+{float g3k=smoothstep(1.5,7.,distance(cameraPosition,(modelMatrix*vec4(g3v,1.)).xyz));g3v-=g3rot*(1.-g3k);}
 vColor.xyz*=.5+.5*abs(dot(g3n,vec3(.3,.9,.3)));`).replace('#include <begin_vertex>','vec3 transformed=g3v;')};
   const m=new THREE.InstancedMesh(geo,mat,n),a=new Float32Array(n*4),I=new THREE.Matrix4(),c2=lum(t.c2)>.08&&t.c2.toLowerCase()!==t.c1.toLowerCase()?t.c2:'#ffffff',pal=[t.c1,c2,'#ffffff','#f6c64a',lum(t.c1)>.08?t.c1:c2].map(g3Col),gs=()=>(r()+r()+r()-1.5)/1.5;
   for(let i=0;i<n;i++){a[i*4]=cl(gs()*26,-46,46);a[i*4+1]=cl(1.5+gs()*15,-24,24);a[i*4+2]=r()*r()*46;a[i*4+3]=2.3+r()*2.2;m.setMatrixAt(i,I);m.setColorAt(i,pal[Math.floor(r()*pal.length)])}
@@ -112,7 +113,7 @@ function g3Storm(g){const sc=G3.sc,n=G3.q==='low'?420:900,r=g3Rnd(g.h*71+g.a*13+
 function g3FinaleOff(){if(!G3.fin)return;G3.fin=null;const sc=G3.sc;if(G3.paper){sc.remove(G3.paper.m);G3.paper=null}if(G3.storm){for(const m of G3.storm.ms)sc.remove(m);G3.storm=null}if(G3.tro){sc.remove(G3.tro);G3.tro=null}}
 function g3FinaleKind(g){const w=g.s[g.h]>g.s[g.a]?g.h:g.a,neu=g3Neu(g),rk=id=>(S.rk&&S.rk[id])||99,tro=gdTrophy(g),rv=!!g.rv,upset=!neu&&w===g.h&&rk(g.a)<=25&&rk(g.h)>rk(g.a);
   const kind=tro?(/national/i.test(String(g.lab||''))?'title':'bowl'):rv?'rival':'',storm=!neu&&w===g.h&&!tro&&(upset||rv);
-  return{w,kind,storm,name:kind==='rival'?String(T(g.h).tr||'Rivalry trophy'):tro,tag:storm?(kind?'The fans storm the field · '+String(T(g.h).tr||''):'Upset! The fans storm the field'):kind==='rival'?String(T(g.h).tr||'Rivalry trophy')+' · '+T(w).n:''}}
+  return{w,kind,storm,name:kind==='rival'?String(T(g.h).tr||'Rivalry trophy'):tro,tag:storm?(kind?String(T(g.h).tr||'Rivalry win')+' · Fans storm the field':'Upset! The fans storm the field'):kind==='rival'?String(T(g.h).tr||'Rivalry trophy')+' · '+T(w).n:''}}
 function g3Finale(g){const P=G3.P,H=G3.home,key=G3.key+'|'+g.s[g.h]+'-'+g.s[g.a];G3.anim=null;
   if(!G3.fin||G3.fin.key!==key){g3FinaleOff();const K=g3FinaleKind(g);G3.fin=Object.assign(K,{key,t:0,cut:K.storm?7.5:K.kind?3.4:0,cz:1.4,T:K.storm?30:K.kind?34:6});
     if(K.kind){if(K.kind!=='rival')g3Paper(K.w);G3.tro=g3TrophyMesh(K.kind,K.name);G3.sc.add(G3.tro)}if(K.storm)g3Storm(g);if(g3Reduced())G3.fin.t=G3.fin.T;try{sfxFinale(g,G3.fin)}catch(e){}}

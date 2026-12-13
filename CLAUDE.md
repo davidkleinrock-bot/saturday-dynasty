@@ -25,6 +25,16 @@ An original college football coaching game in one HTML page, built for phones fi
   result. All of it is inert in Node (no `requestAnimationFrame`/WebGL), so the headless tests never touch it.
   Phone check: `window.__G3.stat` has draw calls, triangles, frame time and the auto level; `__G3.dbg` can stage plays.
 
+## Game-day show (sound, replay, celebrations)
+- `src/js/98-sfx.js`: all sound is synthesized with Web Audio (no audio files) plus `navigator.vibrate`. Options `S.opt.snd|vol|hap`
+  (row added to `g3OptRow()`, so it shows in game-day options and Program > Settings). The context is created only after a tap inside a
+  game, suspended when the tab is hidden or no game is open, closed when sound is Off. 3D plays are cued from the choreography timeline
+  (`sfx3D`), 2D / instant from `on('play')`. It also listens for `timeout|halftime|bigMoment|gameEnd` if they are emitted.
+  `__SFX.test(name,arg,sec)` renders a cue offline; `__SFX.dbg=[]` logs cue names.
+- `src/js/98-g3-7-show.js`: big-play replay (`S.opt.rpl` `b` button | `a` auto in Epic games | `o` off; never locks the game, a tap or the
+  next call ends it), finale scenes (`g3Finale`: trophy hoist, paper confetti, fans storming the field), replay/finale cameras.
+- The crowd is 3D only in the lower rows and benches; upper rows are impostor cards (`g3Crowd` in `98-g3-2-stadium.js`).
+
 ## Rules that every change follows
 1. **Old saves must keep loading.** Saves live in localStorage key `saturday-dynasty-v1` (never change the key)
    and in the artifact's cloud store. Any new state goes in through `onUpgrade(S=>{...})` in your own file:
