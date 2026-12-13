@@ -21,6 +21,12 @@ An original college football coaching game in one HTML page, built for phones fi
   All of it is inert in Node (no `requestAnimationFrame`/WebGL), so the headless tests never touch it.
   Phone check: `window.__G3.stat` has draw calls, triangles and frame time; `__G3.dbg` can stage plays.
 
+- `src/js/16-sliders.js`: the five league sliders (`S.set.ups/inj/riv/grow/agg`, 0-4, 2 = Standard). Every helper
+  is neutral at Standard, and `tools/test-sliders.mjs` holds that with seeded runs; keep it that way.
+- `src/js/98-sfx.js`: synthesized sound and haptics (WebAudio, no audio files). Built on the first tap that
+  starts a game, driven by `on('play')` and `sfxAct` (called from `act`), no per-frame work. Inert in Node.
+  Phone check: `window.__SFX.n` counts what played, `__SFX.dbg('td')` stages a result; `node tools/pw-sound.cjs`.
+
 ## Rules that every change follows
 1. **Old saves must keep loading.** Saves live in localStorage key `saturday-dynasty-v1` (never change the key)
    and in the artifact's cloud store. Any new state goes in through `onUpgrade(S=>{...})` in your own file:
