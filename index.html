@@ -994,6 +994,15 @@ span.upb{background:none;border:0}
 .rhub.fl-r1{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;font-size:14px}
 .rhub.fl-r1 .lab{flex:none}.rhub.fl-r1 .grow{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mu)}
 .fl-set{padding-top:2px;padding-bottom:2px}.fl-set .tgl:first-child{border-top:0}
+/* road rattle (97-feel.js) */
+.cvis.fl-blur{filter:blur(2.4px) saturate(.6);opacity:.8;transition:filter .3s}
+.calls.fl-jit .call{animation:flJit .6s linear both}
+.calls.fl-jit .call:nth-child(2n){animation-delay:.03s}.calls.fl-jit .call:nth-child(3n){animation-direction:reverse}
+@keyframes flJit{0%,100%{transform:none}10%{transform:translate(-2px,1px) rotate(-.5deg)}25%{transform:translate(2px,-1px) rotate(.5deg)}40%{transform:translate(-2px,0) rotate(-.3deg)}55%{transform:translate(2px,1px)}70%{transform:translate(-1px,-1px)}85%{transform:translate(1px,0)}}
+.fl-settle{display:flex;align-items:baseline;gap:10px;margin-top:8px;padding:9px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--win) 45%,var(--ln2));background:linear-gradient(90deg,color-mix(in srgb,var(--win) 16%,var(--pn2)),var(--pn));animation:up .35s var(--ease) both}
+.fl-settle b{flex:none;font:900 italic 18px/1 var(--d);text-transform:uppercase;color:var(--win)}
+.fl-settle span{font-size:13px;line-height:1.3;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.calls.fl-jit .call,.fl-settle{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.show.fl-fwd .shb,.show.fl-back .shb,.fl-gr,.fl-rl li,.fl-xp{animation:none!important}}
 
 /* ===== 3D game day (98-g3-*.js) ===== */
@@ -2214,7 +2223,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='11fbd899c1ee',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='2dd5bfababd2',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -3009,12 +3018,12 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
     <button class="btn pri go" style="margin-top:12px" data-a="gdhalf">Second half ${ico('chev',20)}</button>`}
   else{const n=UI.tickN||1,lines=g.log.slice(0,n).reverse().map(l=>l.tx).join(' '),gn=UI.gain;
     const tick=`<div class="tick">${gn!=null?`<div class="gain ${gn>0?'up':gn<0?'dn':''}">${gn>0?'+':''}${gn}</div>`:`<div class="gain">${ico('bolt',18)}</div>`}<p>${lines}</p></div>`;
-    const c4=g.down===4&&uo,fgd=g.ytg+17,sg2=uo?sugOff(g):sugDef(g),OK={ri:'#5be38f',ro:'#5be38f',ps:'#6cc6ff',pd:'#6cc6ff',pa:'#c58bff'},DK={rs:'#ff9f5a',bl:'#c3d0c9',bz:'#ff6b6b',cv:'#6cc6ff'},TY={ri:'Run',ro:'Run',ps:'Pass',pd:'Pass',pa:'Play action',punt:'Kick',fg:'Kick',rs:'Vs run',bl:'Balanced',bz:'Pressure',cv:'Coverage'};
+    const RT=flRattle(g),c4=g.down===4&&uo,fgd=g.ytg+17,sg2=RT.hide?null:uo?sugOff(g):sugDef(g),OK={ri:'#5be38f',ro:'#5be38f',ps:'#6cc6ff',pd:'#6cc6ff',pa:'#c58bff'},DK={rs:'#ff9f5a',bl:'#c3d0c9',bz:'#ff6b6b',cv:'#6cc6ff'},TY={ri:'Run',ro:'Run',ps:'Pass',pd:'Pass',pa:'Play action',punt:'Kick',fg:'Kick',rs:'Vs run',bl:'Balanced',bz:'Pressure',cv:'Coverage'};
     const card=(a,k,nm,h,col,st)=>`<button class="call ${st?'st':''} ${k===sg2?'sg':''}" style="--k:${col}" data-a="${a}" data-v="${k}"><span class="ty">${TY[k]}</span>${k===sg2?'<span class="cl">Coach likes</span>':''}${pdiag(k)}<b>${nm}</b><span class="h">${h}</span></button>`;
     const sp=c4?card('oc','punt','Punt','Flip the field','#ffc940',1)+(fgd<=60?card('oc','fg','Field goal',fgd+' yards · '+Math.round(gdFgPct(g,u,fgd)*100)+'%','#ffc940',1):''):'';
     const calls=uo?sp+Object.entries(PL).map(([k,p])=>card('oc',k,p.n,p.h,OK[k])).join(''):Object.entries(DC).map(([k,p])=>card('dc',k,p.n,p.h,DK[k])).join('');
-    body=`${tick}${UI.drv?gdDriveRow(UI.drv):''}${gdVision(g)}${gdInfoCard(g)}
-    <div class="pbh"><span class="lab">${uo?'Offense · call a play':'Defense · call a front'}</span><span class="lab" style="color:var(--mu)">${g.ot?'OT':'Q'+g.q} · ${dn} &amp; ${ds}</span></div>${uo?gdTempoBar(g):''}<div class="calls ${uo?'o3':''}">${calls}</div>
+    body=`${tick}${RT.cue}${UI.drv?gdDriveRow(UI.drv):''}${flRtVis(RT,gdVision(g))}${gdInfoCard(g)}
+    <div class="pbh"><span class="lab">${uo?'Offense · call a play':'Defense · call a front'}</span><span class="lab" style="color:var(--mu)">${g.ot?'OT':'Q'+g.q} · ${dn} &amp; ${ds}</span></div>${uo?gdTempoBar(g):''}<div class="calls ${uo?'o3':''} ${RT.jit?'fl-jit':''}">${calls}</div>
     <div class="tools"><button class="btn" data-a="auto">${ico('head',18)}Coach's pick</button><button class="btn" data-a="drive">${ico('ff',18)}Sim drive</button><button class="btn" data-a="fin">${ico('end',18)}Sim to end</button></div>
     ${gdDrives(g)}${gdDet('pbp','Play by play',`<div class="log">${g.log.slice(0,24).map(l=>`<div><em>${l.q} ${l.t}</em><span>${l.tx}</span></div>`).join('')}</div>`)}${gdOpts()}`}
   const intro=UI.intro&&!g.over?gdIntro(g,recs()):'',g3=g3Field(g); // 3D field host, or '' for the flat one (98-g3-1-core.js)
@@ -3434,6 +3443,24 @@ function flInfo(g){const u=S.u,op=oth(g,u),out=[];flFill(g);const cu=g.cmp[u],co
   else if(cu>=40)out.push(['flame','Composure: '+flWord(cu).toLowerCase(),'Your team is playing loose and sharp. Execution is up across the board.']);
   else if(Math.abs(cu)>=15||Math.abs(co)>=15)out.push(['flame','Composure',`${ab(u)} ${flWord(cu).toLowerCase()} · ${ab(op)} ${flWord(co).toLowerCase()}. Big plays, turnovers and fourth downs swing it${g.cn>0?'; the crowd leans on the visitors':''}.`]);
   return out}
+
+/* ===== 2b. road rattle on the play-call screen =====
+   Your team rattled (composure -40 or worse) in a hostile road stadium: the "Coach likes" badge drops out on
+   some snaps, the coach-vision glance blurs and the play cards shake for 600 ms after each snap. A good snap
+   brings a "Settle down" cue. Home games and neutral sites (g.cn 0) never rattle. State is UI-only. */
+const flReduced=()=>{try{return !!(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}};
+const flSnapN=g=>g.bx[g.h].pl+g.bx[g.a].pl+(g.bx[g.h].pen||0)+(g.bx[g.a].pen||0);
+function flRattle(g){const u=S.u,R0={on:0,hide:0,blur:0,jit:0,cue:''};if(!g||g.over||!hasU(g))return R0;flFill(g);
+  const road=g.h!==u&&(g.cn||0)>0,c=g.cmp[u]||0,n=flSnapN(g),sd=UI.flSd&&UI.flSd.g===g&&UI.flSd.n===n;
+  const cue=sd&&road?`<div class="fl-settle" role="status"><b>Settle down</b><span>${esc(UI.flSd.tx)}</span></div>`:'';
+  if(!road||c>-40)return{...R0,cue};
+  const sev=cl((-c-40)/40,0,1),hide=gdH(n+1,g.h*131+g.a*7+(S.yr||0))<.35+.4*sev,jit=UI.flJit!==n&&!flReduced();UI.flJit=n;
+  return{on:1,hide:hide?1:0,blur:1,jit:jit?1:0,cue}}
+const flRtVis=(R,h)=>R.blur?h.replace('class="cvis"','class="cvis fl-blur"'):h;
+// a good snap for your side while you are rattled on the road earns a "Settle down" cue on the next screen
+on('play',(g,x)=>{try{if(!S||!hasU(g)||g.h===S.u||!(g.cn>0)||!g.cmp||g.cmp[S.u]>-25)return;const u=S.u,tx=x.tx||'';
+  const good=x.o===u?/TOUCHDOWN|First down|is GOOD/.test(tx)||(x.y||0)>=8:/INTERCEPT|picked off|fumbles|sacked|Turnover on downs|no good/.test(tx)||(PL[x.oc]&&x.y!=null&&x.y<=0&&x.down>=3);
+  if(good){const n=flSnapN(g),L=x.o===u?['That is the one you needed. Breathe and run it again.','Good snap. Slow the heartbeat and take the next one.','The noise drops a notch. Stay on schedule.']:['Big stop. Let the crowd stew on that.','That quiets them. Reset and line up.','Exhale. One stop at a time.'];UI.flSd={g,n,tx:L[n%3]}}}catch(e){}});
 
 /* ===== 3. one swipeable weekly recap ===== */
 function flGradeWeek(){const F=S.fl;if(!F)return null;if(F.gw&&F.gw.v&&F.gw.wk===S.wkey&&F.gw.sid===S.u)return F.gw.d||[];
@@ -4205,7 +4232,7 @@ if(typeof document!=='undefined'){
   const start=d=>{S=(d&&okSave(d.S))?upgradeSave(d.S):loadLocal();if(S&&S.live)UI.prevX=null;render();cloudInit()};
   try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
   if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
-}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive}}
+}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive,flRattle,flSnapN}}
 }
 </script>
 </body>

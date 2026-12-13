@@ -72,6 +72,24 @@ function flInfo(g){const u=S.u,op=oth(g,u),out=[];flFill(g);const cu=g.cmp[u],co
   else if(Math.abs(cu)>=15||Math.abs(co)>=15)out.push(['flame','Composure',`${ab(u)} ${flWord(cu).toLowerCase()} · ${ab(op)} ${flWord(co).toLowerCase()}. Big plays, turnovers and fourth downs swing it${g.cn>0?'; the crowd leans on the visitors':''}.`]);
   return out}
 
+/* ===== 2b. road rattle on the play-call screen =====
+   Your team rattled (composure -40 or worse) in a hostile road stadium: the "Coach likes" badge drops out on
+   some snaps, the coach-vision glance blurs and the play cards shake for 600 ms after each snap. A good snap
+   brings a "Settle down" cue. Home games and neutral sites (g.cn 0) never rattle. State is UI-only. */
+const flReduced=()=>{try{return !!(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}};
+const flSnapN=g=>g.bx[g.h].pl+g.bx[g.a].pl+(g.bx[g.h].pen||0)+(g.bx[g.a].pen||0);
+function flRattle(g){const u=S.u,R0={on:0,hide:0,blur:0,jit:0,cue:''};if(!g||g.over||!hasU(g))return R0;flFill(g);
+  const road=g.h!==u&&(g.cn||0)>0,c=g.cmp[u]||0,n=flSnapN(g),sd=UI.flSd&&UI.flSd.g===g&&UI.flSd.n===n;
+  const cue=sd&&road?`<div class="fl-settle" role="status"><b>Settle down</b><span>${esc(UI.flSd.tx)}</span></div>`:'';
+  if(!road||c>-40)return{...R0,cue};
+  const sev=cl((-c-40)/40,0,1),hide=gdH(n+1,g.h*131+g.a*7+(S.yr||0))<.35+.4*sev,jit=UI.flJit!==n&&!flReduced();UI.flJit=n;
+  return{on:1,hide:hide?1:0,blur:1,jit:jit?1:0,cue}}
+const flRtVis=(R,h)=>R.blur?h.replace('class="cvis"','class="cvis fl-blur"'):h;
+// a good snap for your side while you are rattled on the road earns a "Settle down" cue on the next screen
+on('play',(g,x)=>{try{if(!S||!hasU(g)||g.h===S.u||!(g.cn>0)||!g.cmp||g.cmp[S.u]>-25)return;const u=S.u,tx=x.tx||'';
+  const good=x.o===u?/TOUCHDOWN|First down|is GOOD/.test(tx)||(x.y||0)>=8:/INTERCEPT|picked off|fumbles|sacked|Turnover on downs|no good/.test(tx)||(PL[x.oc]&&x.y!=null&&x.y<=0&&x.down>=3);
+  if(good){const n=flSnapN(g),L=x.o===u?['That is the one you needed. Breathe and run it again.','Good snap. Slow the heartbeat and take the next one.','The noise drops a notch. Stay on schedule.']:['Big stop. Let the crowd stew on that.','That quiets them. Reset and line up.','Exhale. One stop at a time.'];UI.flSd={g,n,tx:L[n%3]}}}catch(e){}});
+
 /* ===== 3. one swipeable weekly recap ===== */
 function flGradeWeek(){const F=S.fl;if(!F)return null;if(F.gw&&F.gw.v&&F.gw.wk===S.wkey&&F.gw.sid===S.u)return F.gw.d||[];
   let v;try{v=gradeSnap(S.u)}catch(e){return null}

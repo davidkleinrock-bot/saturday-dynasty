@@ -977,6 +977,15 @@ span.upb{background:none;border:0}
 .rhub.fl-r1{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;font-size:14px}
 .rhub.fl-r1 .lab{flex:none}.rhub.fl-r1 .grow{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mu)}
 .fl-set{padding-top:2px;padding-bottom:2px}.fl-set .tgl:first-child{border-top:0}
+/* road rattle (97-feel.js) */
+.cvis.fl-blur{filter:blur(2.4px) saturate(.6);opacity:.8;transition:filter .3s}
+.calls.fl-jit .call{animation:flJit .6s linear both}
+.calls.fl-jit .call:nth-child(2n){animation-delay:.03s}.calls.fl-jit .call:nth-child(3n){animation-direction:reverse}
+@keyframes flJit{0%,100%{transform:none}10%{transform:translate(-2px,1px) rotate(-.5deg)}25%{transform:translate(2px,-1px) rotate(.5deg)}40%{transform:translate(-2px,0) rotate(-.3deg)}55%{transform:translate(2px,1px)}70%{transform:translate(-1px,-1px)}85%{transform:translate(1px,0)}}
+.fl-settle{display:flex;align-items:baseline;gap:10px;margin-top:8px;padding:9px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--win) 45%,var(--ln2));background:linear-gradient(90deg,color-mix(in srgb,var(--win) 16%,var(--pn2)),var(--pn));animation:up .35s var(--ease) both}
+.fl-settle b{flex:none;font:900 italic 18px/1 var(--d);text-transform:uppercase;color:var(--win)}
+.fl-settle span{font-size:13px;line-height:1.3;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.calls.fl-jit .call,.fl-settle{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.show.fl-fwd .shb,.show.fl-back .shb,.fl-gr,.fl-rl li,.fl-xp{animation:none!important}}
 
 /* ===== 3D game day (98-g3-*.js) ===== */
