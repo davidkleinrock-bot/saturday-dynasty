@@ -135,7 +135,7 @@ function g3Crowd(g){const q=G3.Q,D=G3D,r=g3Rnd(g.h*211+g.a*17+3),home=g3Palette(
   const rows=[];for(const[tier,keep,n]of[[D.lo,null,19],[D.up,p=>!g3Open(p),18]])for(let i=0;i<n;i++){const k=(i+.6)/n,o=g3L(tier[0],tier[1],k),y=g3L(tier[2],tier[3],k),ring=g3Ring(o);let len=0;for(let j=0;j<ring.length-1;j++)if(!keep||keep(ring[j]))len+=ring[j+1].s-ring[j].s;rows.push({ring,y,keep,len,lowr:tier===D.lo})}
   const total=rows.reduce((a,b)=>a+b.len,0),sp=Math.max(.86,total/q.fans),w=cl(sp*.74,.62,1.5),cnt=Math.ceil(total/sp)+rows.length+260;
   // a fan: shoulders, chest and a head; the bench crowd reuses the same pieces with legs
-  const sh=new THREE.BoxGeometry(w,.3,.36);sh.translate(0,.86,0);const ch=new THREE.BoxGeometry(w*.8,.62,.32);ch.translate(0,.42,0);const body=g3Merge([sh,ch]),head=new THREE.IcosahedronGeometry(.21,0);head.translate(0,1.24,0);g3Keep(head);
+  const lt=new THREE.LatheGeometry([[.36,.08],[.47,.6],[.5,.84],[.33,.98],[.12,1.04]].map(p=>new THREE.Vector2(p[0]*w,p[1])),7);lt.scale(1,1,.46/w);const body=g3Merge([lt]),head=new THREE.IcosahedronGeometry(.2,0);head.scale(1,1.12,1);head.translate(0,1.25,0);g3Keep(head);
   const mat=g3Mat('MeshLambertMaterial',{color:0xffffff});G3.uCrowd={uT:{value:0},uH:{value:new THREE.Vector2(0,0)},uAw:{value:new THREE.Vector2(D.A-D.rc-6,-(D.B-D.rc)+10)}};
   mat.onBeforeCompile=s=>{Object.assign(s.uniforms,G3.uCrowd);s.vertexShader='uniform float uT;uniform vec2 uH;uniform vec2 uAw;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=vec3(position);
 #ifdef USE_INSTANCING
@@ -144,14 +144,15 @@ float g3a=step(uAw.x,instanceMatrix[3].x)*step(instanceMatrix[3].z,uAw.y);float 
 transformed.y+=(abs(sin(uT*(5.+g3w*3.)+g3p))*.5*g3h*step(g3w,.2+g3h*.8)+sin(uT*1.1+g3p)*.03)/max(.3,length(instanceMatrix[1].xyz));
 #endif`)};
   const B=new THREE.InstancedMesh(body,mat,cnt),Hd=new THREE.InstancedMesh(head,mat,cnt),dm=new THREE.Object3D(),zero=new THREE.Matrix4().makeScale(0,0,0);let n=0;
-  const put=(x,y,z,ry,sx,sy,col,sk)=>{if(n>=cnt)return;dm.position.set(x,y,z);dm.rotation.y=ry;dm.scale.set(sx,sy,sx);dm.updateMatrix();B.setMatrixAt(n,dm.matrix);B.setColorAt(n,col);if(sk){Hd.setMatrixAt(n,dm.matrix);Hd.setColorAt(n,sk)}else Hd.setMatrixAt(n,zero);n++};
+  const fans=[],put0=(...a)=>fans.push(a),put=(x,y,z,ry,sx,sy,col,sk)=>{if(n>=cnt)return;dm.position.set(x,y,z);dm.rotation.y=ry;dm.scale.set(sx,sy,sx);dm.updateMatrix();B.setMatrixAt(n,dm.matrix);B.setColorAt(n,col);if(sk){Hd.setMatrixAt(n,dm.matrix);Hd.setColorAt(n,sk)}else Hd.setMatrixAt(n,zero);n++};
   for(const row of rows){const R2=row.ring;let acc=r()*sp;for(let j=0;j<R2.length-1;j++){const a=R2[j],b=R2[j+1];if(row.keep&&!row.keep(a))continue;const L=b.s-a.s;
     while(acc<L){const k=acc/L,x=g3L(a.x,b.x,k),z=g3L(a.z,b.z,k);acc+=sp*(.84+r()*.32);
       if(row.lowr&&x<-D.A&&Math.abs(z)<7.4&&row.y<9)continue;if(r()<.03)continue;
-      const aw=row.lowr&&a.seg===1&&row.y<11,pal=aw?away:home,s=1.02+r()*.2;put(x,row.y-.1,z,Math.atan2(-a.nx,-a.nz)+(r()-.5)*.5,s,s*(.94+r()*.14),pal[Math.floor(r()*pal.length)],skin[Math.floor(r()*r()*4.99)])}acc-=L}}
+      const aw=row.lowr&&a.seg===1&&row.y<11,pal=aw?away:home,s=1.02+r()*.2;put0(x,row.y-.1,z,Math.atan2(-a.nx,-a.nz)+(r()-.5)*.5,s,s*(.94+r()*.14),pal[Math.floor(r()*pal.length)],skin[Math.floor(r()*r()*4.99)])}acc-=L}}
   // both sidelines: players in uniform and staff standing along the team areas (legs are a second, headless piece)
   for(const[zz,id,ry]of[[-D.FW-5.4,g.a,0],[D.FW+5.4,g.h,Math.PI]]){const t=T(id),kit=G3.kits[id===g.h?0:1],jc=g3Col(kit.j),pc=g3Col(kit.p),hc=g3Col(kit.h),dk=g3Col('#1d2226'),kh=g3Col('#b9ad8f');
     for(let i=0;i<44;i++){const x=-23.5+i*1.08+r()*.5,z=zz+(r()-.5)*3.4,yw=ry+(r()-.5)*.9,pl=r()<.78,sc=(pl?1.02:.92)/w*.62;put(x,.98,z,yw,sc*1.25,1.06,pl?jc:dk,pl&&r()<.7?hc:skin[Math.floor(r()*4.99)]);put(x,0,z,yw,sc*.95,1.02,pl?pc:kh,null)}}
+  G3.fanKeep=n;for(let i=fans.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=fans[i];fans[i]=fans[j];fans[j]=t}for(const f of fans)put(...f);G3.fanN=n;G3.fanM=[B,Hd];
   B.count=Hd.count=n;B.instanceMatrix.needsUpdate=true;B.frustumCulled=Hd.frustumCulled=false;G3.sc.add(B);G3.sc.add(Hd);G3.stat.fans=n;G3.disp.push(B,Hd)}
 function g3Furniture(g){const sc=G3.sc,D=G3D,parts=[],cyl=(r,h,x,y,z,rx,rz)=>{const c=new THREE.CylinderGeometry(r,r,h,8);if(rx)c.rotateX(rx);if(rz)c.rotateZ(rz);c.translate(x,y,z);parts.push(c)};
   // goal posts on both end lines

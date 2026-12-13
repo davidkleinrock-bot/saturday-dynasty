@@ -107,7 +107,7 @@ function g3SkinPlayers(g){const L=g3SkinLib(),sc=G3.sc,q=G3.Q,lowq=G3.q==='low',
   const inst=(k,geo2,mat,n)=>{const m=new THREE.InstancedMesh(geo2,mat,n);m.frustumCulled=false;m.castShadow=!!q.sh;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);sc.add(m);P.m[k]=m;G3.disp.push(m);return m};
   const HG=g3HelmetGeo();inst('hel',HG.hel,gloss,22);inst('str',HG.stripe,gloss,22);inst('mask',HG.mask,mk,22);g3BlobNew(P);
   // where the helmet sits on the head joint (model space: head centre, scaled to the mannequin's head)
-  const hs=.98;P.helC=L.attM('head',new THREE.Matrix4().compose(new THREE.Vector3(0,L.wp[L.ix.head].y+.142,.012),new THREE.Quaternion(),new THREE.Vector3(hs,hs,hs)));
+  const hs=.87;P.helC=L.attM('head',new THREE.Matrix4().compose(new THREE.Vector3(0,L.wp[L.ix.head].y+.142,.012),new THREE.Quaternion(),new THREE.Vector3(hs,hs,hs)));
   P.palmR=L.att('handR',L.wp[L.ix.handR].x-.085,L.wp[L.ix.handR].y-.03,L.wp[L.ix.handR].z+.02);P.palmL=L.att('handL',L.wp[L.ix.handL].x+.085,L.wp[L.ix.handL].y-.03,L.wp[L.ix.handL].z+.02);
   P.chestL=L.att('spine3',0,L.wp[L.ix.spine3].y+.02,.2);P.bellyL=L.att('spine2',-.07,L.wp[L.ix.spine2].y,.2);
   const C=h=>g3Col(h),used=[{},{}],ts=lowq?256:512,hex=c=>'#'+c.getHexString();
