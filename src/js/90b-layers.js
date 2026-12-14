@@ -31,7 +31,7 @@ function menuView(){const L=slList(),ix=slIx();if(!L.length)return progSetupView
   <button class="btn wide dm-new" data-a="dmnew">${ico('plus',22)}New dynasty<small>Coach, school, league</small></button>
   <button class="dm-opt ${ix.open?'on':''}" data-a="dmopen" role="switch" aria-checked="${ix.open?'true':'false'}"><span class="grow"><b>Open straight to my dynasty</b><small>Skip this menu when the game starts. The Menu button stays at the top left.</small></span><i class="dm-sw"></i></button>
   <div class="xf-start"><p class="mu sm">Moving from another phone? Bring a dynasty with you. It is added to this menu.</p><button class="btn" data-xf="open">Import a save</button></div>
-  <p class="mu sm dm-foot">${L.length} ${L.length===1?'dynasty':'dynasties'} on this phone · ${Math.max(1,Math.round(slBytes()/1024))} KB of storage${typeof DB!=='undefined'&&DB?' · synced to your account':''}</p></div></div>`}
+  <p class="mu sm dm-foot">${L.length} ${L.length===1?'dynasty':'dynasties'} on this phone · ${Math.max(1,Math.round(slBytes()/1024))} KB of storage${typeof cloudLine==='function'?cloudLine():''}</p></div></div>`}
 /* ----- The League layer ----- */
 const LSEG=[['news','News'],['scores','Scores'],['t25','Top 25'],['conf','Standings'],['post','Playoff'],['awards','Awards'],['records','Records']];
 function lgHead(rc){const u=S.u;return `<header class="top lgt">${mnBtn()}<div class="lg-em" aria-hidden="true">${ico('globe',26)}</div><div class="hdm"><div class="nm">The League</div><div class="hrow"><span class="hrec">${S.yr}</span><span class="phc">${esc(phShort())} · ${S.T.length} schools</span></div></div>

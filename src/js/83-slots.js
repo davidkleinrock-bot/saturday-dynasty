@@ -88,7 +88,7 @@ async function slAdopt(s){if(S&&!(await slStash())){slMsg('Phone storage is full
 /* ----- cloud: other dynasties as extra docs ----- */
 const slDoc=n=>DB.collection('data/users/'+UID).doc(n);
 function slCloudIdx(){if(typeof DB==='undefined'||!DB||!cloudOK)return;const ix=slIx();slDoc('slots').set({j:JSON.stringify({L:ix.L.filter(e=>e.id!==ix.act),del:ix.del}),at:Date.now()}).catch(()=>{})}
-function slCloudSlot(id,code,at){if(typeof DB==='undefined'||!DB||!cloudOK)return;slDoc('slot-'+id).set({j:code,at:at||0}).catch(()=>{});slCloudIdx()}
+function slCloudSlot(id,code,at){if(typeof DB==='undefined'||!DB||!cloudOK)return;cloudPutBig('slot-'+id,code,at).then(()=>slCloudIdx(),()=>{try{toast("Couldn't copy that dynasty to your account")}catch(e){}})} // pieces, like the open dynasty (80-saving.js)
 function slCloudGone(id){if(typeof DB==='undefined'||!DB||!cloudOK)return;slDoc('slot-'+id).delete().catch(()=>{});slCloudIdx()}
 // cloudInit found doc 'dynasty' (rs, already parsed). Returns true when it changed what is open.
 async function slFromCloud(rs){const ix=slIx();
@@ -104,7 +104,7 @@ async function slCloudPull(){if(typeof DB==='undefined'||!DB)return 0;let n=0;
   try{const sn=await withTO(slDoc('slots').get(),10000);if(!sn||!sn.exists)return 0;const d=sn.data(),o=d&&d.j?JSON.parse(d.j):null;if(!o||!Array.isArray(o.L))return 0;const ix=slIx();
     for(const id of o.del||[])if(!ix.del.includes(id))ix.del.push(id);
     for(const m of o.L){if(!m||!m.id||slEnt(m.id)||ix.del.includes(m.id)||(S&&S.sid===m.id))continue;
-      const ds=await withTO(slDoc('slot-'+m.id).get(),10000).catch(()=>null);const j=ds&&ds.exists&&ds.data()&&ds.data().j;if(!j)continue;
+      const r=await cloudGetBig('slot-'+m.id).catch(()=>null);const j=r&&(r.code||r.j);if(!j)continue;
       let s=null;try{s=xfCheck(await decodeSave(j))}catch(e){}if(!s)continue;s.sid=m.id;if(!lsSet(slotKey(m.id),j))break;slPut(slMeta(s,m.id));n++}
     slWrite();if(n){slMsg(n===1?'1 more dynasty restored from your account':n+' more dynasties restored from your account');render()}}catch(e){}return n}
 if(typeof document==='undefined')globalThis.__SL={SL,slIx,slRead,slBoot,slList,slMeta,slOpen,slNew,slDelete,slAdopt,slStash,slClaim,slFromCloud,slCloudPull,slQuota,slSame,slotKey,SLX,KEY,reset:()=>{SL.ix=null}};

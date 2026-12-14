@@ -3209,12 +3209,41 @@ function okSave(s){return !!(s&&(s.v===1||s.v===SAVE_V)&&s.T)}
 function upgradeSave(s){if(!okSave(s))return null;const prev=S;S=s;try{for(const f of UPGRADES)f(s);s.v=SAVE_V}finally{S=prev}return s}
 function loadLocal(){try{const j=localStorage.getItem(KEY);if(j){const s=JSON.parse(j);if(okSave(s))return upgradeSave(s)}}catch(e){}return null}
 function cloudPush(){if(!cloudOK)return;clearTimeout(ctimer);ctimer=setTimeout(doPush,1200)}
-async function doPush(){if(!DB||!S)return;if(inflight){pend=true;return}inflight=true;try{await DB.collection('data/users/'+UID).doc('dynasty').set({j:JSON.stringify(S),at:S.at})}catch(e){}inflight=false;if(pend){pend=false;doPush()}}
+/* Cloud saves. A dynasty is ~300 KB of JSON, too big for one cloud document, and the old single-document write
+   failed without a word. Now a save is compressed (the save-code format, 82-transfer.js), cut into pieces of
+   CL_CH characters and written as '<name>-p<gen>-<i>'; then the small manifest doc '<name>' {z:1,g,n,len,at}
+   points at them. Pieces go to the generation the manifest does not use, so a write that dies half way leaves
+   the last good save readable. Old single-doc saves ({j}) still load. CLS keeps the last outcome for the menu. */
+const CL_CH=120000,CLG={},CLS={ok:0,err:'',fail:0,warn:0};
+const clRef=n=>DB.collection('data/users/'+UID).doc(n);
+async function cloudPutBig(name,text,at){
+  if(CLG[name]==null){try{const m=await withTO(clRef(name).get(),10000);const d=m&&m.exists&&m.data();CLG[name]=d&&d.z?d.g:-1}catch(e){CLG[name]=-1}}
+  const g=CLG[name]===0?1:0,n=Math.max(1,Math.ceil(text.length/CL_CH));
+  for(let i=0;i<n;i++)await withTO(clRef(name+'-p'+g+'-'+i).set({c:text.slice(i*CL_CH,(i+1)*CL_CH)}),20000);
+  await withTO(clRef(name).set({z:1,g,n,len:text.length,at:at||0}),20000);CLG[name]=g}
+// -> {code,at} | {j,at} (old single-doc save) | null when there is nothing (or a torn write)
+async function cloudGetBig(name){const sn=await withTO(clRef(name).get(),10000);if(!sn||!sn.exists)return null;const d=sn.data()||{};
+  if(d.j)return {j:d.j,at:d.at||0};if(!d.z||!(d.n>0))return null;CLG[name]=d.g;
+  const ps=await Promise.all(Array.from({length:d.n},(_,i)=>withTO(clRef(name+'-p'+d.g+'-'+i).get(),20000)));
+  const t=ps.map(p=>p&&p.exists&&p.data()?p.data().c||'':'').join('');return t.length===d.len?{code:t,at:d.at||0}:null}
+async function cloudReadSave(name){const r=await cloudGetBig(name);if(!r)return null;if(r.j)return JSON.parse(r.j);return await decodeSave(r.code)}
+async function doPush(){if(!DB||!S)return;if(inflight){pend=true;return}inflight=true;const at=S.at;
+  try{const code=await encodeSave(S);await cloudPutBig('dynasty',code,at);CLS.ok=Date.now();CLS.err='';CLS.fail=0;if(UI.menu)render()}
+  catch(e){CLS.fail++;CLS.err=(e&&e.message)||'error';if(Date.now()-CLS.warn>60000){CLS.warn=Date.now();try{toast("Couldn't save to your account. Retrying")}catch(x){}}
+    clearTimeout(ctimer);ctimer=setTimeout(doPush,Math.min(60000,5000*CLS.fail))}
+  inflight=false;if(pend){pend=false;doPush()}}
+// leaving the app (switching apps, locking the phone, closing the tab) saves right away instead of after the 1.2 s wait
+function cloudFlush(){if(!cloudOK||!S)return;clearTimeout(ctimer);doPush()}
+if(typeof document!=='undefined'){document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudFlush()});if(typeof addEventListener==='function')addEventListener('pagehide',cloudFlush)}
+function cloudLine(){if(typeof DB==='undefined'||!DB)return ' · not signed in to your account, saved on this device only';
+  if(CLS.fail)return ' · <b style="color:var(--bad,#ff8a7a)">not saved to your account yet, retrying</b>';
+  if(CLS.ok){const m=Math.round((Date.now()-CLS.ok)/60000);return ' · saved to your account '+(m<1?'just now':m+' min ago')}
+  return cloudOK?' · syncing with your account':' · connecting to your account'}
 function withTO(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))])}
 async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const db=await C.use('db'),user=await C.use('user');if(!db||!user)return;UID=await user.id();if(!UID)return;DB=db;
-  const snap=await withTO(DB.collection('data/users/'+UID).doc('dynasty').get(),10000);
-  if(snap&&snap.exists){const d=snap.data();if(d&&d.j){const rs=JSON.parse(d.j);if(okSave(rs)&&await slFromCloud(rs)){UI.prevX=null;render();toast('Dynasty loaded from your account')}}}
-  cloudOK=true;if(S&&(!snap||!snap.exists||(S.at||0)>((snap.data()||{}).at||0)))cloudPush();await slCloudPull();slCloudIdx()}catch(e){}}
+  let rs=null,read=false;try{rs=await cloudReadSave('dynasty');read=true}catch(e){}
+  if(rs&&okSave(rs)&&await slFromCloud(rs)){UI.prevX=null;render();toast('Dynasty loaded from your account')}
+  cloudOK=true;if(S&&read&&(!rs||(S.at||0)>(rs.at||0)))cloudPush();else if(S)CLS.ok=Date.now();await slCloudPull();slCloudIdx();if(UI.menu)render()}catch(e){CLS.err=(e&&e.message)||'error'}}
 
 /* ---------- offline: service worker, "update ready" toast, iPhone home-screen hint ----------
    sw.js (repo root) caches the page, icons, assets/*, Three.js and the fonts so the game opens with no network.
@@ -3222,7 +3251,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='88f266ef67c1',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='fc35296f4f60',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -3435,7 +3464,7 @@ async function slAdopt(s){if(S&&!(await slStash())){slMsg('Phone storage is full
 /* ----- cloud: other dynasties as extra docs ----- */
 const slDoc=n=>DB.collection('data/users/'+UID).doc(n);
 function slCloudIdx(){if(typeof DB==='undefined'||!DB||!cloudOK)return;const ix=slIx();slDoc('slots').set({j:JSON.stringify({L:ix.L.filter(e=>e.id!==ix.act),del:ix.del}),at:Date.now()}).catch(()=>{})}
-function slCloudSlot(id,code,at){if(typeof DB==='undefined'||!DB||!cloudOK)return;slDoc('slot-'+id).set({j:code,at:at||0}).catch(()=>{});slCloudIdx()}
+function slCloudSlot(id,code,at){if(typeof DB==='undefined'||!DB||!cloudOK)return;cloudPutBig('slot-'+id,code,at).then(()=>slCloudIdx(),()=>{try{toast("Couldn't copy that dynasty to your account")}catch(e){}})} // pieces, like the open dynasty (80-saving.js)
 function slCloudGone(id){if(typeof DB==='undefined'||!DB||!cloudOK)return;slDoc('slot-'+id).delete().catch(()=>{});slCloudIdx()}
 // cloudInit found doc 'dynasty' (rs, already parsed). Returns true when it changed what is open.
 async function slFromCloud(rs){const ix=slIx();
@@ -3451,7 +3480,7 @@ async function slCloudPull(){if(typeof DB==='undefined'||!DB)return 0;let n=0;
   try{const sn=await withTO(slDoc('slots').get(),10000);if(!sn||!sn.exists)return 0;const d=sn.data(),o=d&&d.j?JSON.parse(d.j):null;if(!o||!Array.isArray(o.L))return 0;const ix=slIx();
     for(const id of o.del||[])if(!ix.del.includes(id))ix.del.push(id);
     for(const m of o.L){if(!m||!m.id||slEnt(m.id)||ix.del.includes(m.id)||(S&&S.sid===m.id))continue;
-      const ds=await withTO(slDoc('slot-'+m.id).get(),10000).catch(()=>null);const j=ds&&ds.exists&&ds.data()&&ds.data().j;if(!j)continue;
+      const r=await cloudGetBig('slot-'+m.id).catch(()=>null);const j=r&&(r.code||r.j);if(!j)continue;
       let s=null;try{s=xfCheck(await decodeSave(j))}catch(e){}if(!s)continue;s.sid=m.id;if(!lsSet(slotKey(m.id),j))break;slPut(slMeta(s,m.id));n++}
     slWrite();if(n){slMsg(n===1?'1 more dynasty restored from your account':n+' more dynasties restored from your account');render()}}catch(e){}return n}
 if(typeof document==='undefined')globalThis.__SL={SL,slIx,slRead,slBoot,slList,slMeta,slOpen,slNew,slDelete,slAdopt,slStash,slClaim,slFromCloud,slCloudPull,slQuota,slSame,slotKey,SLX,KEY,reset:()=>{SL.ix=null}};
@@ -3661,7 +3690,7 @@ function menuView(){const L=slList(),ix=slIx();if(!L.length)return progSetupView
   <button class="btn wide dm-new" data-a="dmnew">${ico('plus',22)}New dynasty<small>Coach, school, league</small></button>
   <button class="dm-opt ${ix.open?'on':''}" data-a="dmopen" role="switch" aria-checked="${ix.open?'true':'false'}"><span class="grow"><b>Open straight to my dynasty</b><small>Skip this menu when the game starts. The Menu button stays at the top left.</small></span><i class="dm-sw"></i></button>
   <div class="xf-start"><p class="mu sm">Moving from another phone? Bring a dynasty with you. It is added to this menu.</p><button class="btn" data-xf="open">Import a save</button></div>
-  <p class="mu sm dm-foot">${L.length} ${L.length===1?'dynasty':'dynasties'} on this phone · ${Math.max(1,Math.round(slBytes()/1024))} KB of storage${typeof DB!=='undefined'&&DB?' · synced to your account':''}</p></div></div>`}
+  <p class="mu sm dm-foot">${L.length} ${L.length===1?'dynasty':'dynasties'} on this phone · ${Math.max(1,Math.round(slBytes()/1024))} KB of storage${typeof cloudLine==='function'?cloudLine():''}</p></div></div>`}
 /* ----- The League layer ----- */
 const LSEG=[['news','News'],['scores','Scores'],['t25','Top 25'],['conf','Standings'],['post','Playoff'],['awards','Awards'],['records','Records']];
 function lgHead(rc){const u=S.u;return `<header class="top lgt">${mnBtn()}<div class="lg-em" aria-hidden="true">${ico('globe',26)}</div><div class="hdm"><div class="nm">The League</div><div class="hrow"><span class="hrec">${S.yr}</span><span class="phc">${esc(phShort())} · ${S.T.length} schools</span></div></div>

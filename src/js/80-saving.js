@@ -7,10 +7,39 @@ function okSave(s){return !!(s&&(s.v===1||s.v===SAVE_V)&&s.T)}
 function upgradeSave(s){if(!okSave(s))return null;const prev=S;S=s;try{for(const f of UPGRADES)f(s);s.v=SAVE_V}finally{S=prev}return s}
 function loadLocal(){try{const j=localStorage.getItem(KEY);if(j){const s=JSON.parse(j);if(okSave(s))return upgradeSave(s)}}catch(e){}return null}
 function cloudPush(){if(!cloudOK)return;clearTimeout(ctimer);ctimer=setTimeout(doPush,1200)}
-async function doPush(){if(!DB||!S)return;if(inflight){pend=true;return}inflight=true;try{await DB.collection('data/users/'+UID).doc('dynasty').set({j:JSON.stringify(S),at:S.at})}catch(e){}inflight=false;if(pend){pend=false;doPush()}}
+/* Cloud saves. A dynasty is ~300 KB of JSON, too big for one cloud document, and the old single-document write
+   failed without a word. Now a save is compressed (the save-code format, 82-transfer.js), cut into pieces of
+   CL_CH characters and written as '<name>-p<gen>-<i>'; then the small manifest doc '<name>' {z:1,g,n,len,at}
+   points at them. Pieces go to the generation the manifest does not use, so a write that dies half way leaves
+   the last good save readable. Old single-doc saves ({j}) still load. CLS keeps the last outcome for the menu. */
+const CL_CH=120000,CLG={},CLS={ok:0,err:'',fail:0,warn:0};
+const clRef=n=>DB.collection('data/users/'+UID).doc(n);
+async function cloudPutBig(name,text,at){
+  if(CLG[name]==null){try{const m=await withTO(clRef(name).get(),10000);const d=m&&m.exists&&m.data();CLG[name]=d&&d.z?d.g:-1}catch(e){CLG[name]=-1}}
+  const g=CLG[name]===0?1:0,n=Math.max(1,Math.ceil(text.length/CL_CH));
+  for(let i=0;i<n;i++)await withTO(clRef(name+'-p'+g+'-'+i).set({c:text.slice(i*CL_CH,(i+1)*CL_CH)}),20000);
+  await withTO(clRef(name).set({z:1,g,n,len:text.length,at:at||0}),20000);CLG[name]=g}
+// -> {code,at} | {j,at} (old single-doc save) | null when there is nothing (or a torn write)
+async function cloudGetBig(name){const sn=await withTO(clRef(name).get(),10000);if(!sn||!sn.exists)return null;const d=sn.data()||{};
+  if(d.j)return {j:d.j,at:d.at||0};if(!d.z||!(d.n>0))return null;CLG[name]=d.g;
+  const ps=await Promise.all(Array.from({length:d.n},(_,i)=>withTO(clRef(name+'-p'+d.g+'-'+i).get(),20000)));
+  const t=ps.map(p=>p&&p.exists&&p.data()?p.data().c||'':'').join('');return t.length===d.len?{code:t,at:d.at||0}:null}
+async function cloudReadSave(name){const r=await cloudGetBig(name);if(!r)return null;if(r.j)return JSON.parse(r.j);return await decodeSave(r.code)}
+async function doPush(){if(!DB||!S)return;if(inflight){pend=true;return}inflight=true;const at=S.at;
+  try{const code=await encodeSave(S);await cloudPutBig('dynasty',code,at);CLS.ok=Date.now();CLS.err='';CLS.fail=0;if(UI.menu)render()}
+  catch(e){CLS.fail++;CLS.err=(e&&e.message)||'error';if(Date.now()-CLS.warn>60000){CLS.warn=Date.now();try{toast("Couldn't save to your account. Retrying")}catch(x){}}
+    clearTimeout(ctimer);ctimer=setTimeout(doPush,Math.min(60000,5000*CLS.fail))}
+  inflight=false;if(pend){pend=false;doPush()}}
+// leaving the app (switching apps, locking the phone, closing the tab) saves right away instead of after the 1.2 s wait
+function cloudFlush(){if(!cloudOK||!S)return;clearTimeout(ctimer);doPush()}
+if(typeof document!=='undefined'){document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudFlush()});if(typeof addEventListener==='function')addEventListener('pagehide',cloudFlush)}
+function cloudLine(){if(typeof DB==='undefined'||!DB)return ' · not signed in to your account, saved on this device only';
+  if(CLS.fail)return ' · <b style="color:var(--bad,#ff8a7a)">not saved to your account yet, retrying</b>';
+  if(CLS.ok){const m=Math.round((Date.now()-CLS.ok)/60000);return ' · saved to your account '+(m<1?'just now':m+' min ago')}
+  return cloudOK?' · syncing with your account':' · connecting to your account'}
 function withTO(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))])}
 async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const db=await C.use('db'),user=await C.use('user');if(!db||!user)return;UID=await user.id();if(!UID)return;DB=db;
-  const snap=await withTO(DB.collection('data/users/'+UID).doc('dynasty').get(),10000);
-  if(snap&&snap.exists){const d=snap.data();if(d&&d.j){const rs=JSON.parse(d.j);if(okSave(rs)&&await slFromCloud(rs)){UI.prevX=null;render();toast('Dynasty loaded from your account')}}}
-  cloudOK=true;if(S&&(!snap||!snap.exists||(S.at||0)>((snap.data()||{}).at||0)))cloudPush();await slCloudPull();slCloudIdx()}catch(e){}}
+  let rs=null,read=false;try{rs=await cloudReadSave('dynasty');read=true}catch(e){}
+  if(rs&&okSave(rs)&&await slFromCloud(rs)){UI.prevX=null;render();toast('Dynasty loaded from your account')}
+  cloudOK=true;if(S&&read&&(!rs||(S.at||0)>(rs.at||0)))cloudPush();else if(S)CLS.ok=Date.now();await slCloudPull();slCloudIdx();if(UI.menu)render()}catch(e){CLS.err=(e&&e.message)||'error'}}
 
