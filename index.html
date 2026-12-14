@@ -1771,7 +1771,7 @@ const wkLab=i=>'Week '+wkNo(i);
 function newSeason(){
   if(S.T.length<TD0.length)expandLeague();
   for(const p of S.ros){for(const k in p.s)p.c[k]=(p.c[k]||0)+p.s[k];p.s={};p.c.gp=(p.c.gp||0)+(p.gp||0);p.gp=0}
-  S.sch=genSched();S.ccg=[];S.po=[[],[],[],[]];S.bowls=[];S.bowl=null;S.seed=null;S.cch=[];S.ph='reg';S.wk=0;S.hrs=hrsWk();S.live=null;S.off=null;S.rk={};S.cp={};S.cr={};S.pcr={};S.idn=null;S.mod={off:0,def:0};
+  S.sch=(typeof sbTakeNext==="function"&&sbTakeNext())||genSched();S.ccg=[];S.po=[[],[],[],[]];S.bowls=[];S.bowl=null;S.seed=null;S.cch=[];S.ph='reg';S.wk=0;S.hrs=hrsWk();S.live=null;S.off=null;S.rk={};S.cp={};S.cr={};S.pcr={};S.idn=null;S.mod={off:0,def:0};
   genPool();rankAll();S.prk={...S.rk};S.pcp={...S.cp};
   newEvent();
   emit('newSeason');
@@ -1815,6 +1815,116 @@ const uBowl=()=>(S.bowls||[]).find(hasU)||S.bowl||null;   // the user's bowl gam
 function gLabel(g){if(S.ph==='reg')return `${wkLab(S.wk)} · ${g.rv?'Rivalry game for the '+T(g.h).tr:g.c?'Conference game':'Non-conference'}`;if(S.ph==='ccg')return cfn(g.cf)+' championship';if(g.n)return g.n;
   if(S.ph[1]==='o')return ['Playoff quarterfinal','Playoff semifinal','National championship'][+S.ph[2]-1];return PRN[+S.ph[1]-1]||'Postseason'}
 const roundName=()=>S.ph==='reg'?wkLab(S.wk):S.ph==='ccg'?'Conference championships':S.ph==='off'?'Offseason':S.ph[1]==='o'?['Playoff quarterfinals','Playoff semifinals','National championship'][+S.ph[2]-1]:['Playoff first round & bowls','Playoff quarterfinals','Playoff semifinals','National championship'][+S.ph[1]-1];
+/* ---------- schedule builder: validator and edit operations ----------
+   The user sets his own non-conference games. Everything here works on a calendar W in the
+   S.sch shape (W[week] = [{h,a,hs,as,c,rv?}]), so it covers this season's S.sch and next season's S.nsch alike.
+   Rules
+   - Conference games (c) and rivalry games (rv) are fixed by the league; played games never change.
+   - The user picks any school outside his conference that is not already on his schedule, for any week where the
+     move works out. The other school must be free that week; if it already has a non-conference game there, that game
+     is broken up and its two schools are re-paired (with each other's old partners, or a 3-way swap), so every school
+     keeps exactly the same number of games, nobody is double booked, nobody plays itself or a school twice, and CPU
+     home games go to whichever side has fewer.
+   - When: in the offseason (next season's calendar, built on demand into S.nsch and used by newSeason), and in the
+     preseason, i.e. Week 0 before any game of the season has been played and no game is live. Once results exist,
+     the polls, strength of schedule, storylines and committee are already built on that calendar, and swapping a
+     hot opponent away after seeing his results would be an exploit, so the schedule is locked for the season.
+   - schCheck(W,base,from) is the validator: run after every edit (an edit that fails it is thrown away) and in tests.
+   S.nsch = {yr,n,W}: next season's calendar (yr = the season it is for, n = league size when built), or null. */
+onUpgrade(S=>{if(S.nsch===undefined)S.nsch=null});
+const sbKey=g=>Math.min(g.h,g.a)+'-'+Math.max(g.h,g.a);
+const sbOf=(W,w,t)=>(W[w]||[]).find(g=>g.h===t||g.a===t)||null;
+const sbIdle=(W,w,t)=>!sbOf(W,w,t);
+const sbMeets=(W,a,b)=>W.some(wk=>wk.some(g=>(g.h===a&&g.a===b)||(g.h===b&&g.a===a)));
+const sbLocked=g=>g.hs!=null||!!g.c||!!g.rv;
+function schCounts(W){const n={};for(const t of S.T)n[t.id]=0;for(const wk of W)for(const g of wk){n[g.h]=(n[g.h]||0)+1;n[g.a]=(n[g.a]||0)+1}return n}
+function schHomes(W){const n={};for(const t of S.T)n[t.id]=0;for(const wk of W)for(const g of wk)n[g.h]=(n[g.h]||0)+1;return n}
+// Structural problems of a calendar (empty list = sound).
+function schErrors(W){const E=[],N=S.T.length,pairs=new Map();if(!Array.isArray(W))return ['not a list of weeks'];
+  W.forEach((wk,w)=>{if(!Array.isArray(wk)){E.push(`week ${w} is not a list`);return}const seen=new Set();
+    for(const g of wk){if(!g||!Number.isInteger(g.h)||!Number.isInteger(g.a)||g.h<0||g.a<0||g.h>=N||g.a>=N){E.push(`week ${w}: a game names a school that does not exist`);continue}
+      if(g.h===g.a)E.push(`week ${w}: ${g.h} plays itself`);
+      for(const t of [g.h,g.a]){if(seen.has(t))E.push(`week ${w}: ${t} double booked`);seen.add(t)}
+      if((g.hs==null)!==(g.as==null))E.push(`week ${w}: half a score`);
+      if(!!g.c!==(T(g.h).cf===T(g.a).cf))E.push(`week ${w}: ${g.h}-${g.a} conference flag`);
+      if(g.rv&&T(g.h).riv!==g.a)E.push(`week ${w}: ${g.h}-${g.a} rivalry flag`);
+      const k=sbKey(g);pairs.set(k,(pairs.get(k)||0)+1)}});
+  for(const [k,n] of pairs)if(n>1)E.push(`${k} meet ${n} times`);
+  return E}
+/* The validator: W must be as sound as base (no new structural problems), every school must have the same number
+   of games, and played games, conference/rivalry games and weeks before `from` must be untouched. */
+const SBC=new WeakMap(); // base calendar -> its errors and counts (a base is never mutated, edits copy it)
+function schCheck(W,B,from){from=from|0;const E=[];if(!Array.isArray(W)||!Array.isArray(B)||W.length!==B.length)return ['calendar length changed'];
+  let bc=SBC.get(B);if(!bc||bc.n!==B.reduce((s,wk)=>s+wk.length,0)){bc={e:schErrors(B),c:schCounts(B),n:B.reduce((s,wk)=>s+wk.length,0)};SBC.set(B,bc)}
+  const old=new Map();for(const e of bc.e)old.set(e,(old.get(e)||0)+1);
+  for(const e of schErrors(W)){const n=old.get(e)||0;if(n)old.set(e,n-1);else E.push(e)}
+  const cB=bc.c,cW=schCounts(W);for(const id in cB)if(cB[id]!==cW[id])E.push(`school ${id}: ${cB[id]} games became ${cW[id]}`);
+  const fp=g=>`${g.h}-${g.a}-${g.hs}-${g.as}-${g.c?1:0}-${g.rv?1:0}`;
+  B.forEach((wk,w)=>{const have=new Set((W[w]||[]).map(fp));
+    if(w<from){if(wk.length!==(W[w]||[]).length||wk.some(g=>!have.has(fp(g))))E.push(`week ${w} is closed but changed`);return}
+    for(const g of wk)if(sbLocked(g)&&!have.has(fp(g)))E.push(`week ${w}: fixed game ${g.h}-${g.a} moved`)});
+  return E}
+const schValid=(W,B,from)=>!schCheck(W,B,from).length;
+
+/* ----- when and what ----- */
+const sbOffOk=()=>S.ph==='off'&&!!S.off&&S.T.length>=TD0.length; // a v1 league grows at the next kickoff: its calendar is not known yet
+const sbPreOk=()=>S.ph==='reg'&&S.wk===0&&!S.live&&!(S.sch||[]).some(wk=>wk.some(g=>g.hs!=null));
+const sbOpen=()=>!!S&&(sbOffOk()||sbPreOk());
+const sbW=()=>S.ph==='off'?(S.nsch&&S.nsch.yr===S.yr+1&&S.nsch.n===S.T.length?S.nsch.W:null):S.sch;
+const sbFrom=()=>S.ph==='off'?0:S.wk;
+const sbYear=()=>S.ph==='off'?S.yr+1:S.yr;
+function sbEnsure(){if(!sbOffOk())return sbW();if(!sbW())S.nsch={yr:S.yr+1,n:S.T.length,W:genSched()};return S.nsch.W}
+function sbTakeNext(){const n=S.nsch;S.nsch=null;if(!n||n.yr!==S.yr||n.n!==S.T.length||!Array.isArray(n.W)||schErrors(n.W).length)return null;
+  for(const wk of n.W)for(const g of wk){g.hs=null;g.as=null}return n.W}
+const sbWeekOk=(W,w,from)=>w>=from&&w<W.length&&!(W[w]||[]).some(g=>g.hs!=null);
+// weeks the user could move a game to or from (any non-closed week; week 13 is rivalry week and always full)
+const sbEditable=g=>g&&!sbLocked(g);
+
+/* ----- the edit: put the user's game from week wS in week wT against school x (uh: user at home) -----
+   Returns {W, notes} with a new calendar that passed the validator, or {err}. W itself is never changed. */
+function schPlace(W,o,from){const U=S.u,{wS,wT,x}=o;from=from??0;
+  if(!sbWeekOk(W,wS,from)||!sbWeekOk(W,wT,from))return {err:'That week is already closed.'};
+  const g0=sbOf(W,wS,U);if(!g0)return {err:'You have no game that week.'};if(!sbEditable(g0))return {err:g0.rv?'Rivalry games are locked.':'Conference games are set by the league.'};
+  const O=oth(g0,U);if(x==null||!S.T[x]||x===U)return {err:'Pick another school.'};
+  if(T(x).cf===T(U).cf)return {err:'Conference games are set by the league.'};
+  if(x!==O&&sbMeets(W,U,x))return {err:`${T(x).n} are already on your schedule.`};
+  const W1=W.map(wk=>wk.slice());W1[wS]=W1[wS].filter(g=>g!==g0);
+  if(!sbIdle(W1,wT,U))return {err:'You already play that week.'};
+  const gx=sbOf(W1,wT,x);if(gx){if(!sbEditable(gx))return {err:`${T(x).n} have a ${gx.rv?'rivalry':'conference'} game that week.`};W1[wT]=W1[wT].filter(g=>g!==gx)}
+  W1[wT].push({h:o.uh?U:x,a:o.uh?x:U,hs:null,as:null,c:false});
+  const cB=schCounts(W);
+  // x gained a game (it was free in wT): it gives up one of its other open non-conference games
+  const drops=[null];if(!gx&&x!==O){drops.length=0;W1.forEach((wk,w)=>{if(w===wT||!sbWeekOk(W1,w,from))return;const g=sbOf(W1,w,x);if(g&&sbEditable(g)&&!hasU(g))drops.push({w,g})})}
+  for(const d of drops){const W2=d?W1.map((wk,w)=>w===d.w?wk.filter(g=>g!==d.g):wk):W1;
+    const cN=schCounts(W2),need=Object.keys(cB).map(Number).filter(id=>cN[id]<cB[id]);
+    if(need.some(id=>cB[id]-cN[id]>1)||Object.keys(cB).some(id=>cN[id]>cB[id]))continue;
+    if(!need.length){if(schValid(W2,W,from))return {W:W2,notes:sbNotes(W,W2)};continue}
+    if(need.length!==2)continue;
+    const r=sbRepair(W2,need[0],need[1],[wS,wT,d&&d.w].filter(v=>v!=null),W,from);if(r)return {W:r,notes:sbNotes(W,r)}}
+  return {err:x===O?`${T(O).n} can't play that week.`:`No way to fit ${T(x).n} in without breaking another school's schedule.`}}
+// give schools A and B (one game short each) a game: with each other, or with the two sides of an open CPU game (3-way)
+function sbRepair(W,A,B,pref,base,from){const U=S.u,wks=[...new Set([...pref,...W.map((_,w)=>w)])].filter(w=>sbWeekOk(W,w,from));
+  const can=(Wx,w,a,b)=>a!==b&&a!==U&&b!==U&&T(a).cf!==T(b).cf&&sbIdle(Wx,w,a)&&sbIdle(Wx,w,b)&&!sbMeets(Wx,a,b);
+  const hm=(Wx,a,b)=>{const H=schHomes(Wx);return H[a]<H[b]||(H[a]===H[b]&&a<b)};
+  const add=(Wx,w,a,b)=>{const ah=hm(Wx,a,b);Wx[w]=Wx[w].concat([{h:ah?a:b,a:ah?b:a,hs:null,as:null,c:false}])};
+  for(const w of wks)if(can(W,w,A,B)){const Wx=W.map(wk=>wk.slice());add(Wx,w,A,B);if(schValid(Wx,base,from))return Wx}
+  for(const w of wks){if(!sbIdle(W,w,A)||!sbIdle(W,w,B))continue;
+    for(const gz of W[w]){if(!sbEditable(gz)||hasU(gz))continue;
+      for(const [P,Q] of [[gz.h,gz.a],[gz.a,gz.h]]){const Wx=W.map(wk=>wk.slice());Wx[w]=Wx[w].filter(g=>g!==gz);
+        if(!can(Wx,w,A,P))continue;add(Wx,w,A,P);if(!can(Wx,w,B,Q))continue;add(Wx,w,B,Q);if(schValid(Wx,base,from))return Wx}}}
+  return null}
+// plain list of what changed for other schools, for the toast and the confirmation line
+function sbNotes(A,B){const fp=(g,w)=>w+':'+sbKey(g),a=new Set(),b=new Set(),out=[];A.forEach((wk,w)=>wk.forEach(g=>a.add(fp(g,w))));B.forEach((wk,w)=>wk.forEach(g=>b.add(fp(g,w))));
+  B.forEach((wk,w)=>wk.forEach(g=>{if(!a.has(fp(g,w))&&!hasU(g))out.push({w,h:g.h,a:g.a})}));return out}
+function schFlip(W,w,from){const g=sbOf(W,w,S.u);if(!g||!sbEditable(g)||!sbWeekOk(W,w,from??0))return {err:'That game is locked.'};
+  const W1=W.map(wk=>wk.slice());W1[w]=W1[w].map(x=>x===g?{...g,h:g.a,a:g.h}:x);return schValid(W1,W,from)?{W:W1,notes:[]}:{err:'That change does not fit.'}}
+// commit an edit to the calendar being built (S.sch in the preseason, S.nsch in the offseason)
+function sbApply(r){if(!r||r.err||!r.W)return false;const W=sbW(),from=sbFrom();if(!W||!schValid(r.W,W,from))return false;
+  if(S.ph==='off')S.nsch.W=r.W;else S.sch=r.W;return true}
+/* stakes: how the opponent compares, and what a win or loss is worth */
+function sbStake(x){const me=T(S.u),o=T(x),d=Math.round((o.off+o.def)/2-(me.off+me.def)/2),rk=S.rk&&S.rk[x]<=25;
+  const k=d>=6?['Giant','y']:d>=2?['Tough','o']:d>-2?['Even','']:d>-6?['Favored','g']:['Tune-up','m'];
+  return {d,k:k[0],c:k[1],rk,s:rk?'Ranked: a win moves you up the polls':d>=6?'Upset chance, a loss costs little':d<=-6?'A win does little for the polls':'Even fight'}}
 /* ---------- game engine ---------- */
 function newGame(h,a,quiet){const g={h,a,s:{[h]:0,[a]:0},q:1,t:900,ot:0,otn:0,pos:h,ytg:75,down:1,dist:10,log:[],over:false,quiet:!!quiet,nm:{},ps:{},bx:{[h]:{py:0,ry:0,to:0},[a]:{py:0,ry:0,to:0}}};gdFill(g);const rcv=R()<.5?h:a;g.k2=rcv===h?a:h;setPos(g,rcv,75);if(!quiet)lg(g,`${T(rcv).ab} will receive the opening kickoff.`);return g}
 const oth=(g,id)=>id===g.h?g.a:g.h;
@@ -1915,7 +2025,7 @@ onUpgrade(ensureAll);
 function growthMult(){let m=1;if(typeof coachBonus==='function'){try{const b=+coachBonus('growth')||0;m*=1+(b>1?b/100:b)}catch(e){}}return m*slMul('grow')}
 
 /* ----- effective rating & depth ----- */
-const planOf=p=>p.inj>0?'off':(p.pp&&PLAN[p.pp]?p.pp:(S.prac&&S.prac.g&&S.prac.g[grpOf(p.p)])||'lim');
+const planOf=p=>p.inj>0||(p.sus!=null&&p.sus===S.wkey&&S.ph!=='off')?'off':(p.pp&&PLAN[p.pp]?p.pp:(S.prac&&S.prac.g&&S.prac.g[grpOf(p.p)])||'lim');
 const wearPen=p=>Math.max(0,((p.wr||0)-25)*.11);
 function effOvr(p){return Math.round(cl(p.o+(p.hc||0)*3-wearPen(p),30,99))}
 const rsProt=p=>p.rsx&&!p.rsd&&(p.gp||0)<4;
@@ -2018,6 +2128,58 @@ function rosterAct(a,v){ensureAll();const P=()=>S.ros.find(x=>x.i===+v);const do
   if(a==='prom'){const p=P();if(!p||!retainOpen()||p.promN===S.yr+1)return true;if(promLeft()<=0){toast('You can only make three promises a year');return true}p.promN=S.yr+1;return done(`You promised ${p.f} ${p.l} a starting job`)}
   if(a==='pmv'){const [id,to]=v.split(':');return movePos(+id,to)?done('Position changed'):true}
   return false}
+/* ---------- roster control: release, suspend, depth moves (logic; views in 93b-manage-views.js) ----------
+   Release (cut) works mid-season and in the offseason. A released player leaves S.ros for good, drops out of the
+   manual depth chart (S.dc) and so out of every later lineup and box score, and frees his scholarship: recruiting
+   class space comes straight from openSpots(), which counts S.ros. The game has no chemistry meter, so the cost of
+   cutting a starter mid-season uses the existing weekly locker-room modifier (S.mod, the one weekly decisions move):
+   -1 offense or defense for this week's game, plus a news item. Released players with some talent may land at a
+   CPU school through the portal at season's end (a news line; CPU rosters are not modelled player by player).
+   Limits: never below ROS_MIN players, never below posMin(pos) at a position the release touches, and in season
+   never fewer healthy players than starters there. No releases while a game is live.
+   Suspend: p.sus = the round (S.wkey) he sits; planOf treats him as a week off, so he only plays if nobody else can.
+   State: S.cutL [{i,n,p,o,yr,st,tm?}] (released players, newest last, kept short), p.sus. */
+const ROS_MIN=45;
+const posMin=pos=>(START[pos]||1)+(pos==='K'||pos==='P'?0:1);
+onUpgrade(S=>{S.cutL??=[];if(!Array.isArray(S.cutL))S.cutL=[]});
+const isStarter=p=>POS.some(q=>starters(q).includes(p));
+// '' if these players can go, else the reason
+function cutBlock(ids){ids=[].concat(ids).map(Number);const set=new Set(ids);if(!S||S.live)return 'Finish the game in progress first.';
+  const L=S.ros.filter(p=>set.has(p.i));if(!L.length)return 'Pick a player first.';
+  const left=S.ros.filter(p=>!set.has(p.i));if(left.length<ROS_MIN)return `A roster needs at least ${ROS_MIN} players. This would leave ${left.length}.`;
+  for(const pos of new Set(L.map(p=>p.p))){const at=left.filter(p=>p.p===pos),fit=at.filter(p=>!(p.inj>0)),m=posMin(pos);
+    if(at.length<m)return `You need at least ${m} ${pos}${m>1?'s':''} on the roster. This would leave ${at.length}.`;
+    if(S.ph!=='off'&&fit.length<START[pos])return `Only ${fit.length} healthy ${pos}${fit.length===1?'':'s'} would be left, and ${START[pos]} must start.`}
+  return ''}
+// what a release would do, for the confirmation sheet
+function cutInfo(ids){ids=[].concat(ids).map(Number);const set=new Set(ids),L=S.ros.filter(p=>set.has(p.i)),b=openSpots(),keep=S.ros;
+  let a=b;try{S.ros=keep.filter(p=>!set.has(p.i));a=openSpots()}finally{S.ros=keep}
+  const st=L.filter(isStarter),inS=S.ph!=='off';
+  return {L,st,spB:b,spA:a,off:inS&&st.some(p=>OW[p.p]),def:inS&&st.some(p=>DW[p.p]),sr:L.filter(p=>p.y>=4).length,why:cutBlock(ids)}}
+function cutPlayers(ids){ids=[].concat(ids).map(Number);const why=cutBlock(ids);if(why)return {err:why};const inf=cutInfo(ids),set=new Set(ids);
+  S.ros=S.ros.filter(p=>!set.has(p.i));for(const k in S.dc){S.dc[k]=S.dc[k].filter(i=>!set.has(i));if(!S.dc[k].length)delete S.dc[k]}
+  if(UI.open!=null&&set.has(UI.open))UI.open=null;
+  if(inf.off)S.mod.off=(S.mod.off||0)-1;if(inf.def)S.mod.def=(S.mod.def||0)-1;
+  const stI=new Set(inf.st.map(p=>p.i));
+  for(const p of inf.L){S.cutL.push({i:p.i,n:p.f+' '+p.l,p:p.p,o:p.o,yr:S.yr,st:stI.has(p.i)?1:0});
+    if(stI.has(p.i)||p.o>=75)news(`${tn(S.u)} release ${p.p} ${esc(p.f+' '+p.l)}${stI.has(p.i)?', a starter,':''} ${S.ph==='off'?'this offseason':'in the middle of the season'}.`)}
+  if(S.cutL.length>40)S.cutL=S.cutL.slice(-40);
+  calcUR();emit('rosterCut',inf.L);return {ok:1,inf}}
+// portal landing spots for released players, decided when the season ends
+on('endSeason',()=>{for(const c of S.cutL||[]){if(c.yr!==S.yr||c.tm!=null)continue;c.tm=-1;if(c.o<58||R()>.6)continue;
+  const L=S.T.filter(t=>t.id!==S.u&&t.pr<=60+c.o*.3);const t=L.length?pick(L):null;if(!t)continue;c.tm=t.id;
+  news(`Released by ${tn(S.u)}, ${c.p} ${esc(c.n)} lands at ${tn(t.id)} through the transfer portal.`)}});
+/* suspension: sits this round's game */
+const susOn=p=>!!p&&p.sus!=null&&p.sus===S.wkey&&S.ph!=='off';
+function suspend(id){const p=S.ros.find(x=>x.i===+id);if(!p||S.ph==='off'||S.live)return false;if(susOn(p)){p.sus=null;return true}
+  if(!uGame())return false;p.sus=S.wkey;return true}
+/* depth: move a player within his position's order (S.dc), to the top, or one slot either way */
+function depthMove(id,how){const p=S.ros.find(x=>x.i===+id);if(!p||p.inj>0)return false;const L=depth(p.p).map(x=>x.i),i=L.indexOf(p.i);if(i<0)return false;
+  if(how==='top'){if(i===0)return false;L.splice(i,1);L.unshift(p.i)}else if(how==='up'){if(i===0)return false;[L[i-1],L[i]]=[L[i],L[i-1]]}
+  else if(how==='down'){if(i>=L.length-1)return false;[L[i+1],L[i]]=[L[i],L[i+1]]}else return false;S.dc[p.p]=L;calcUR();return true}
+// why a position change is not possible right now ('' = it is)
+function posMoveWhy(p,to){if(!PMV[p.p]||!PMV[p.p].includes(to))return 'Not a position he can learn.';if(p.pmv===S.yr)return 'He already changed position this year.';
+  if(S.live)return 'Finish the game first.';if(S.ros.filter(x=>x.p===p.p).length<=NEED[p.p]&&S.ros.length>=64)return `You are thin at ${p.p} and the roster is full, so no walk-on can replace him.`;return ''}
 /* ---------- weeks & postseason ---------- */
 function mergeStats(g){for(const id in g.ps){const p=S.ros.find(x=>x.i==id);if(!p)continue;for(const k in g.ps[id])p.s[k]=(p.s[k]||0)+g.ps[id][k]}const pl=playedIds(g);for(const p of S.ros)if(pl.has(p.i))p.gp=(p.gp||0)+1}
 function finishUser(g){const gm=uGame();if(!gm){S.live=null;return}gm.hs=g.s[gm.h];gm.as=g.s[gm.a];gm.ot=g.ot?1:0;mergeStats(g);
@@ -3222,7 +3384,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='88f266ef67c1',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='97b140cce9d5',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -3482,7 +3644,7 @@ function render0(){const app=document.getElementById('app'),cls=(k,on)=>{if(app.
   if(S.live){app.innerHTML=gameView();animBall();UI.flash=null;UI.pop=null;const gb=app.querySelector&&app.querySelector('.gbody');if(gb&&gb.insertAdjacentHTML)gb.insertAdjacentHTML('beforeend',`<button class="lv-exit" data-a="menu">${ico('layers',18)}Dynasty menu · this game stays saved</button>`);return}
   const rc=recs(),u=S.u,tab=normTab(),an=UI.anim; // sections, section homes, sub pages and the status strip: 90c-menus.js
   const off=S.ph==='off'&&tab==='home',body=off?offView():mnBody(tab,rc),t=T(u),cta=tab==='home'&&!off&&(!mnSubOpen(tab)||['game','ev'].includes(UI.hk||'game'));
-  const sheet=tab==='team'&&UI.open!=null?playerSheet(UI.open):'';
+  const sheet=(tab==='team'&&UI.open!=null?playerSheet(UI.open):'')+(typeof rmConfirm==='function'?rmConfirm():'');
   cls('lgl',tab==='league');
   app.innerHTML=`${tab==='league'?lgHead(rc):`<header class="top">${mnBtn()}${badge(u,44)}<div class="hdm"><div class="nm">${tn(u)}</div><div class="hrow"><span class="hrec">${recStr(u,rc)}</span><span class="hrk">${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</span><span class="phc">${phaseChip()}</span></div></div><div class="yr">${S.yr}</div></header>`}
   ${mnBar(tab)}${off?'':mnSubHead(tab)}<main id="main" class="${an?'enter':''} mn-main">${body}</main><div class="mn-foot">${cta?ctaBar():''}${mnStrip(tab)}</div>${sheet}`;
@@ -3816,7 +3978,7 @@ const mnVs=(a,b)=>`<span class="mn-vs">${badge(a,40)}<i>vs</i>${badge(b,40)}</sp
 function mnBody(tab,rc){if(tab==='recruit')return recruitView(); // recruiting draws its own home, lists and prospect page (91-recruit-views.js)
   return mnSubOpen(tab)?mnPage(tab,rc):mnHome(tab,rc)}
 function mnHome(tab,rc){const H={home:hubHome,team:teamHome,legacy:progHome,league:lgHome,records:recHome}[tab]||hubHome;return H(rc)}
-const HUBP={game:'Game week',ev:'Decision',report:'Weekly report',sched:'Schedule'},TEAMP={ros:'Roster',dep:'Depth chart',prac:'Practice',sch:'Schedule'},
+const HUBP={game:'Game week',ev:'Decision',report:'Weekly report',sched:'Schedule',sbld:'Edit schedule'},TEAMP={ros:'Roster',dep:'Depth chart',prac:'Practice',sch:'Schedule',man:'Manage roster'},
   PROGP={coach:'Coach',staff:'Staff',school:'School & budget',set:'Settings'},RECP={hist:'Trophy room',rb:'School records',rbl:'League records'};
 function mnTitle(tab){switch(tab){
   case'home':return HUBP[UI.hk]||'Game week';case'team':return TEAMP[UI.rseg]||'Roster';case'legacy':return PROGP[UI.pseg]||'Coach';
@@ -3828,7 +3990,8 @@ function mnPage(tab,rc){
   if(tab==='home'){const k=UI.hk||'game';
     if(k==='ev')return hubEv()||`<div class="card empty"><p class="mu" style="margin:0">No decision is waiting this week.</p></div>`;
     if(k==='report')return hubReport(rc);
-    if(k==='sched'){UI.sid=null;return schedView(rc)}
+    if(k==='sched'){UI.sid=null;return (typeof sbEntry==='function'?sbEntry():'')+schedView(rc)}
+    if(k==='sbld')return typeof sbView==='function'?sbView():'';
     return hubTop(rc)+hubEv()}
   if(tab==='team')return rosterView(true);
   if(tab==='legacy'){const sg=UI.pseg||'coach';return({staff:staffSeg,school:schoolSeg,set:setSeg}[sg]||coachSeg)(rc)}
@@ -3856,7 +4019,7 @@ function hubHome(rc){const u=S.u,gm=uGame(),L=S.lastRes,left=S.ph==='reg'?S.sch.
   const rows=[{v:'home:game',ic:'play',n:'Game week',s:gm?`${vsAt(gm)} ${tagOf(oth(gm,u))}${tn(oth(gm,u))} · ${S.ph==='reg'?wkLab(S.wk):esc(gLabel(gm))}`:esc(uIdle().t)},
     S.ev&&gm?{v:'home:ev',ic:'bolt',n:'Decision',s:'One choice for the staff before kickoff',tag:'1',tt:'y',hot:1}:null,
     {v:'home:report',ic:'megaphone',n:'Weekly report',s:cc?'A school is calling about you':L?`${L.won?'W':'L'} ${L.us}-${L.them} vs ${esc(T(L.op).ab)} · stories, goals, awards`:'Stories, goals and awards',hot:cc,tag:cc?'Call':'',tt:'y'},
-    {v:'home:sched',ic:'season',n:'Schedule',s:`${recStr(u,rc)}${S.ph==='reg'?` · ${left} game${left===1?'':'s'} left`:' · season results'}`},
+    {v:'home:sched',ic:'season',n:'Schedule',s:`${recStr(u,rc)}${S.ph==='reg'?` · ${left} game${left===1?'':'s'} left`:' · season results'}`,tag:typeof sbOpen==='function'&&sbOpen()&&S.ph==='reg'?'Edit':'',tt:'y'},
     {a:'tab',v:'league',ic:'globe',n:'The League',s:esc(news)}];
   return mnFeat('home',hubFeat(rc))+mnRows(rows)}
 
@@ -3869,7 +4032,7 @@ function teamHome(rc){ensureAll();const u=S.u,r=S.ur,inj=S.ros.filter(p=>p.inj>0
   if(risky)F.push({k:'Retention',t:`${risky} at risk of leaving`,s:'Talk to them before the season ends.',vis:mnBig(risky,'Gd'),a:'rgrp',v:'RISK'});
   mnSafe(()=>{const rp=S.prac&&S.prac.rep;if(rp&&S.ph!=='off')F.push({k:'Practice report',t:'This week in practice',s:'Who stood out and who wore down.',vis:`<span class="mn-ico">${ico('whistle',40)}</span>`,a:'mnrow',v:'team:prac'})});
   const rows=[{v:'team:ros',ic:'team',n:'Roster',s:`${S.ros.length} players · ${inj.length} injured`},{v:'team:dep',ic:'list',n:'Depth chart',s:best?`QB1 ${esc((starters('QB')[0]||best).l)} · starters and backups`:'Starters and backups'},
-    {v:'team:prac',ic:'whistle',n:'Practice',s:'Practice plan and game-day rotation'},{v:'team:sch',ic:'season',n:'Schedule',s:`${recStr(u,rc)}${S.ph==='reg'?` · ${left} left${gm?` · next ${vsAt(gm)} ${esc(T(oth(gm,u)).ab)}`:''}`:''}`},
+    {v:'team:prac',ic:'whistle',n:'Practice',s:'Practice plan and game-day rotation'},{v:'team:man',ic:'pen',n:'Manage roster',s:`${S.ros.length} players · ${mnSafe(()=>Math.max(0,spotsLeft()),0)} open scholarship${mnSafe(()=>spotsLeft(),0)===1?'':'s'} · release, cut-down day`},{v:'team:sch',ic:'season',n:'Schedule',s:`${recStr(u,rc)}${S.ph==='reg'?` · ${left} left${gm?` · next ${vsAt(gm)} ${esc(T(oth(gm,u)).ab)}`:''}`:''}`},
     {a:'rgrp',v:'INJ',ic:'x',n:'Injuries',s:inj.length?`${inj.length} out this week`:'Nobody hurt',tag:inj.length||'',tt:'L'},{a:'rgrp',v:'RISK',ic:'eye',n:'At risk',s:risky?`${risky} could leave · retention talks`:'Nobody likely to leave',tag:risky||'',tt:'y'}];
   return mnFeat('team',F)+mnRows(rows)}
 
@@ -3952,6 +4115,7 @@ function mnAct(a,v){if(!S||UI.menu||S.live)return false;
     if(t==='legacy'&&k==='school'&&S.bud)S.bud.seen=1;UI.anim=1;render();mnScroll0();return true}
   if(a==='mnhub'){UI.tab='home';UI.pg='home';UI.hk=v;UI.rpid=null;UI.anim=1;render();mnScroll0();return true}
   if(a==='mnback'){const tab=normTab();
+    if(tab==='home'&&UI.hk==='sbld'&&UI.sbw!=null){UI.sbw=null;UI.anim=1;render();mnScroll0();return true}
     if(tab==='recruit'&&UI.rpid!=null){UI.rpid=null;UI.anim=1;render();const m=document.getElementById&&document.getElementById('main');if(m&&UI.rsy)m.scrollTop=UI.rsy;return true}
     if(tab==='league'&&UI.lseg==='sched'){UI.sid=null;UI.lseg=UI.lsegB||'news';if(UI.lgRet!=='sub')UI.pg=null;UI.lgRet=null;UI.anim=1;render();mnScroll0();return true}
     UI.pg=null;UI.anim=1;render();mnScroll0();return true}
@@ -4393,7 +4557,7 @@ const xc=(t,c)=>`<span class="xc ${c||''}">${t}</span>`;
 const trChip=p=>p.dt>0?xc(TRAITS[p.dt],'t'+p.dt):'';
 const rsCand=p=>!p.rsd&&S.ph!=='off'&&(p.gp||0)<=4&&(!(p.gs>0)||p.rsx);
 const rsShow=p=>rsCand(p)&&(p.y<=2||p.rsx); // the chip and Redshirt list: young players and protected ones, not every senior in week 0
-function stChips(p,o){o=o||{};const a=[];if(p.inj>0)a.push(xc('Out '+p.inj+'w','inj'));else if(planOf(p)==='off')a.push(xc('Week off','off'));
+function stChips(p,o){o=o||{};const a=[];if(p.inj>0)a.push(xc('Out '+p.inj+'w','inj'));else if(typeof susOn==='function'&&susOn(p))a.push(xc('Suspended','inj'));else if(planOf(p)==='off')a.push(xc('Week off','off'));
   if(p.hc>0)a.push(xc('Hot','hot'));if(p.hc<0)a.push(xc('Cold','cold'));if(!o.nt)a.push(trChip(p));
   if(rsShow(p))a.push(xc(p.rsx?'RS hold':'RS '+(p.gp||0)+'/4','rs'));return a.join('')}
 const wbar=w=>`<span class="wbar" title="Wear ${w}"><i style="width:${cl(w,0,100)}%;background:${w>=60?'var(--loss)':w>=35?'var(--gold)':'var(--win)'}"></i></span>`;
@@ -4404,7 +4568,7 @@ function rosterView(bare){ensureAll();const seg=UI.rseg||'ros',r=S.ur,inj=S.ros.
   const head=`<div class="card"><div class="gauges">${gauge(r.off,'Offense')}${gauge(r.def,'Defense')}${gauge(ovr(S.u),'Overall')}</div>
     <div class="hstrip"><button data-a="rgrp" data-v="INJ"><b class="${inj?'L':''}">${inj}</b><span>Injured</span></button><div><b class="${aw>=40?'Gd':''}">${aw}</b><span>Avg wear</span></div><button data-a="rgrp" data-v="RISK"><b class="${risky?'Gd':''}">${risky}</b><span>High risk</span></button></div></div>`;
   const segs=`<div class="seg" style="margin-top:14px">${[['ros','Roster'],['dep','Depth'],['prac','Practice'],['sch','Schedule']].map(([k,n])=>`<button class="${seg===k?'on':''}" data-a="rseg" data-v="${k}">${n}</button>`).join('')}</div>`;
-  if(bare===true)return (seg==='ros'?head:'')+(seg==='sch'?(UI.sid=null,schedView(recs())):seg==='dep'?depthView():seg==='prac'?pracView():rosList(tg)); // a Team sub page (90c-menus.js)
+  if(bare===true)return seg==='man'&&typeof rmView==='function'?rmView():(seg==='ros'?head:'')+(seg==='sch'?(UI.sid=null,(typeof sbEntry==='function'?sbEntry():'')+schedView(recs())):seg==='dep'?depthView():seg==='prac'?pracView():rosList(tg)); // a Team sub page (90c-menus.js)
   return head+segs+(seg==='sch'?(UI.sid=null,schedView(recs())):seg==='dep'?depthView():seg==='prac'?pracView():rosList(tg))}
 const RGRPS=[['STR','Starters'],['QB','QB'],['RB','RB'],['REC','WR/TE'],['OL','OL'],['DL','DL'],['LB','LB'],['DB','DB'],['SP','K/P'],['RISK','At risk'],['INJ','Injured'],['RS','Redshirt']];
 function rosList(tg){const f=UI.rgrp||'STR',pos=PGRP[f]||POS;let L;
@@ -4455,7 +4619,7 @@ function playerSheet(id){const x=S.ros.find(p=>p.i===id);if(!x)return '';ensureP
   const hist=x.hist.length?`<div class="pcs"><div class="lab">History</div><div class="hist">${x.hist.slice().reverse().map(h=>`<div><b>${h.yr}</b><span>${YR[cl(h.y,1,4)]}</span><span>${h.o}→<b class="${h.a>h.o?'W':''}">${h.a}</b></span><span>${h.gp} GP · ${h.gs} GS</span>${h.ln?`<span class="hln">${esc(h.ln)}</span>`:''}</div>`).join('')}</div></div>`:'';
   return `<div class="shade" data-a="pl" data-v="${x.i}"></div><div class="psheet" role="dialog" aria-label="Player card"><div class="grab"></div><div class="pch" style="--o:${tier(e)}"><div class="pob"><b>${e}</b><span>${e!==x.o?'BASE '+x.o:'OVR'}</span></div><div class="grow"><div class="lab">${x.p} · ${yrl(x)} · ${esc(t.ab)}</div><div class="pnm">${esc(x.f)}<br>${esc(x.l)}</div><div class="ptg">${st?'<span class="tag t">Starter</span>':`<span class="tag">${dep?'Depth #'+dep:'Out'}</span>`}<span class="tag ${['','','y','g'][x.dt]}">${TRAITS[x.dt]}</span>${stChips(x,{nt:1})}</div></div></div>
   <div class="trio"><div><b>${grade(x.pt)}</b><span>Potential</span></div><div><b>${x.pt}</b><span>Ceiling</span></div><div><b class="stars" style="font-size:16px">${stars(x.st||1)}</b><span>Recruited</span></div></div>
-  ${cond}${hap}
+  ${typeof rmCard==='function'?rmCard(x):''}${cond}${hap}
   <div class="pcs"><div class="lab">This season</div><p>${sl||'No stats yet this season.'}</p><div class="lab">Career</div><p>${car.length?car.map(([k,v])=>`${v.toLocaleString()} ${CK[k]||k}`).join(', '):'First season with the team.'}</p></div>${typeof honorsBlock==='function'?honorsBlock(x):''}${hist}
   <button class="btn wide" data-a="pl" data-v="${x.i}">Close</button></div>`}
 
@@ -4468,6 +4632,156 @@ offStep({k:'posmv',n:'Position changes',at:50,v:(o,nx)=>{const mv=posMoves(),don
   return `<h1>Position changes</h1><p class="mu" style="margin:0 0 12px">Move a player stuck on the bench to a spot where he would start. He loses 3 OVR while he learns the new spot.</p>
   ${done.length?`<div class="list" style="margin-bottom:12px">${done.map(p=>`<div class="li">${obx(p)}<div class="grow"><div class="t">${esc(p.f+' '+p.l)}</div><div class="s">${p.pfr} → <b class="pp">${p.p}</b></div></div><span class="tag g">Moved</span></div>`).join('')}</div>`:''}
   <div class="list">${mv.map(m=>{const p=S.ros.find(x=>x.i===m.i);return `<div class="li">${obx(p)}<div class="grow"><div class="t">${esc(p.f+' '+p.l)}</div><div class="s">${p.p} → ${m.to} · would be #${m.rk+1} at ${m.to} (${m.no})</div></div><button class="btn sm" data-a="pmv" data-v="${p.i}:${m.to}">Move</button></div>`}).join('')||'<div class="li mu">No sensible moves this year</div>'}</div>${nx()}`}});
+/* ---------- roster control and schedule builder: views and actions ----------
+   Player card: a Manage block (depth: start him / up / down, position change, suspend, release).
+   Team > Manage roster (rseg 'man'): compact list by position, multi-select, "Suggest cuts", one confirmation for all.
+   Release confirmation: rmConfirm() (UI.cut = {ids}), drawn over whatever screen asked for it.
+   Schedule builder: Coach Central > Schedule > Edit schedule (UI.hk 'sbld', preseason) and the offseason step
+   'Next season's schedule'. UI.sbw = the week open in the builder, UI.sbh = 1 home / 0 away for the next pick,
+   UI.sbc = conference filter, UI.sbU = one level of undo (screen state, not saved). */
+const rmB=(a,v,t,o)=>`<button class="btn sm rmb ${(o&&o.c)||''}" data-a="${a}" data-v="${esc(String(v))}" ${o&&o.dis?'disabled':''}${o&&o.lbl?` aria-label="${esc(o.lbl)}"`:''}>${t}</button>`;
+function rmCard(x){if(S.live)return '';const inj=x.inj>0,L=depth(x.p).map(p=>p.i),i=L.indexOf(x.i),n=START[x.p]||1,off=S.ph==='off';
+  const dep=inj?`<p class="sm mu" style="margin:6px 0">Injured players drop off the depth chart until healthy.</p>`:`<div class="rmrow"><span class="grow sm">${i<0?'Off the chart':`#${i+1} at ${x.p}`}${i>=0&&i<n?' · <b class="W">starting</b>':''}</span>
+    ${rmB('rmdep',x.i+':top',i===0?'At the top':'Start him',{dis:i<=0,c:i>0&&i>=n?'pri':''})}${rmB('rmdep',x.i+':up','▲',{dis:i<=0,lbl:'Move up the depth chart'})}${rmB('rmdep',x.i+':down','▼',{dis:i<0||i>=L.length-1,lbl:'Move down the depth chart'})}</div>`;
+  const tos=PMV[x.p]||[],moved=x.pmv===S.yr;
+  const pos=tos.length?`<div class="lab rml">Position</div><div class="rmrow">${moved?`<span class="sm mu grow">Moved from ${esc(x.pfr||'')} this year. One change a year.</span>`:tos.map(t=>rmB('rmpos',x.i+':'+t,'To '+t,{dis:!!posMoveWhy(x,t)})).join('')}</div>${moved?'':`<p class="sm mu" style="margin:4px 0 0">He drops 3 overall while he learns the spot.</p>`}`:'';
+  const sus=off?'':`<div class="lab rml">Discipline</div><div class="rmrow">${susOn(x)?`<span class="sm grow">Suspended for this week’s game.</span>${rmB('rmsus',x.i,'Lift')}`:`<span class="sm mu grow">${uGame()?'Sits this week’s game unless you run out of bodies.':'No game this week.'}</span>${rmB('rmsus',x.i,'Suspend',{dis:!uGame()})}`}</div>`;
+  return `<div class="pcs rmc"><div class="lab">Manage</div>${dep}${pos}${sus}<button class="btn wide rmcut" data-a="rmcut" data-v="${x.i}">${ico('x',18)} Release from team</button></div>`}
+/* ----- release confirmation ----- */
+function rmConfirm(){const c=UI.cut;if(!c||!S||S.live)return '';const f=cutInfo(c.ids);if(!f.L.length){UI.cut=null;return ''}const N=f.L.length,one=N===1;
+  const who=f.L.slice(0,8).map(p=>`<div class="li">${obx(p)}<div class="grow"><div class="t">${esc(p.f+' '+p.l)}</div><div class="s"><b class="pp">${p.p}</b> ${yrl(p)}${f.st.includes(p)?' · Starter':''}</div></div></div>`).join('')+(N>8?`<div class="li mu">+${N-8} more</div>`:'');
+  const fx=[];const gain=f.spA-f.spB;
+  fx.push(gain>0?`Frees ${gain} scholarship${gain>1?'s':''}: room for <b>${f.spA}</b> signees in this class (was ${f.spB}).`:f.sr===N&&S.ph!=='off'?`${one?'He is a senior, so this':'They are seniors, so this'} frees no room in this recruiting class.`:`Class space stays at ${f.spB}${f.spB>=25?' (the most a class can hold)':''}.`);
+  if(f.off||f.def)fx.push(`Cutting a starter mid-season shakes the locker room: <b class="L">−1 ${[f.off?'offense':'',f.def?'defense':''].filter(Boolean).join(' and ')}</b> for this week’s game.`);
+  if(f.st.length||f.L.some(p=>p.o>=75))fx.push('It will make the news around the league.');
+  fx.push(`${one?'He leaves':'They leave'} the program for good. Another school may pick ${one?'him':'them'} up in the portal.`);
+  return `<div class="shade rmsh" data-a="rmno"></div><div class="psheet rmcf" role="dialog" aria-label="Release players"><div class="grab"></div>
+  <h2 style="margin:4px 0 10px">Release ${one?esc(f.L[0].f+' '+f.L[0].l):N+' players'}?</h2><div class="list">${who}</div>
+  ${f.why?`<div class="card rmblk"><b class="L">Can’t do that.</b> ${esc(f.why)}</div>`:`<ul class="why rmfx">${fx.map(x=>`<li>${x}</li>`).join('')}</ul>`}
+  <div class="rmact"><button class="btn" data-a="rmno">Keep ${one?'him':'them'}</button><button class="btn rmdng" data-a="rmyes" ${f.why?'disabled':''}>Release${one?'':' '+N}</button></div></div>`}
+/* ----- Team > Manage roster ----- */
+const RMG=[['ALL','All'],['QB','QB'],['RB','RB'],['REC','WR/TE'],['OL','OL'],['DL','DL'],['LB','LB'],['DB','DB'],['SP','K/P']];
+// cut-down suggestions: backups at positions with extras first, then walk-ons, lowest rated first; never past the limits
+function rmSuggest(){const out=[],cnt={};for(const p of S.ros)cnt[p.p]=(cnt[p.p]||0)+1;
+  const st=new Set(POS.flatMap(q=>starters(q).map(x=>x.i))),sc=p=>(cnt[p.p]>NEED[p.p]?0:1000)+(p.wo?0:500)+p.o+p.pt;
+  const L=S.ros.filter(p=>!st.has(p.i)&&(S.ph==='off'||p.y<4)).sort((a,b)=>sc(a)-sc(b));
+  for(const p of L){if(out.length>=5)break;if(cnt[p.p]<=NEED[p.p]&&!p.wo)continue;if(cutBlock(out.concat(p.i)))continue;out.push(p.i);cnt[p.p]--}return out}
+function rmView(){ensureAll();const f=UI.rmF||'ALL',sel=new Set(UI.rmSel||[]),pos=PGRP[f]||POS,st=new Set(POS.flatMap(q=>starters(q).map(x=>x.i)));
+  const sp=Math.max(0,spotsLeft()),off=S.ph==='off';
+  const head=`<div class="card rmhd"><div class="stats3"><div><b>${S.ros.length}</b><span>Players</span></div><div><b class="${sp?'W':''}">${sp}</b><span>Open spots</span></div><div><b>${off?ROSTER_MAX:ROS_MIN}</b><span>${off?'Roster cap':'Minimum'}</span></div></div>
+    <p class="mu sm" style="margin:10px 0 0">${off?'Cut-down day: trim the roster before the new season. Every release opens a spot for this recruiting class.':'Releases work during the season too. Each one frees a scholarship for the class you are recruiting.'} Tap players to select them.</p></div>`;
+  const grp=q=>{const L=S.ros.filter(p=>p.p===q).sort((a,b)=>b.o-a.o),m=posMin(q);if(!L.length)return '';
+    return `<div class="rmph"><b>${q}</b><span class="${L.length<=m?'L':L.length<NEED[q]?'Gd':'mu'}">${L.length} · need ${NEED[q]} · min ${m}</span></div><div class="list">${L.map(p=>{const on=sel.has(p.i);
+      return `<button class="li rmli ${on?'on':''}" data-a="rmsel" data-v="${p.i}" aria-pressed="${on}"><span class="rmck">${on?ico('check',16):''}</span>${obx(p)}<div class="grow"><div class="t">${esc(p.f+' '+p.l)}</div><div class="s">${yrl(p)} · pot ${p.pt}${st.has(p.i)?' · <b>Starter</b>':''}${p.wo?' · Walk-on':''} ${stChips(p)}</div></div></button>`}).join('')}</div>`};
+  const bar=`<div class="rmbar"><span class="grow"><b>${sel.size}</b> selected</span>${sel.size?rmB('rmclr',0,'Clear'):rmB('rmsug',0,'Suggest cuts')}<button class="btn sm pri rmb" data-a="rmmany" ${sel.size?'':'disabled'}>Release${sel.size?' '+sel.size:''}</button></div>`;
+  return `${head}<div class="chips" style="margin-top:12px">${RMG.map(([k,n])=>`<button class="chip ${f===k?'on':''}" data-a="rmf" data-v="${k}">${n}</button>`).join('')}</div>${pos.map(grp).join('')}${bar}`}
+
+/* ----- schedule builder ----- */
+function sbEntry(){if(!S||UI.sid!=null&&UI.sid!==S.u)return '';
+  if(S.ph==='off'){if(!sbOffOk())return '';return `<div class="card sbent"><div class="grow"><div class="lab">${S.yr+1} season</div><b>Build next season’s schedule</b><span class="mu sm">Pick your non-conference opponents in the offseason steps.</span></div><button class="btn sm pri rmb" data-a="sbgo">Open</button></div>`}
+  if(!sbOpen())return S.ph==='reg'?`<p class="mu sm sbnote">${ico('lock',14)} The schedule locks once the season’s first games are played. Build next year’s in the offseason.</p>`:'';
+  return `<div class="card sbent"><div class="grow"><div class="lab">Preseason</div><b>Edit your schedule</b><span class="mu sm">Choose non-conference opponents, dates and home or away before Week 0 kicks off.</span></div><button class="btn sm pri rmb" data-a="sbgo">Edit</button></div>`}
+const sbRate=id=>Math.round((T(id).off+T(id).def)/2);
+function sbRow(W,w,from){const U=S.u,g=sbOf(W,w,U),wl=W.length>12?w:w+1,open=sbWeekOk(W,w,from);
+  if(!g){const can=open&&w<W.length-1;return `<${can?'button':'div'} class="li sbr sbo ${UI.sbw===w?'me':''}" ${can?`data-a="sbwk" data-v="${w}"`:''}><div class="wk"><span class="lab">Wk</span><b>${wl}</b></div><div class="grow"><div class="t mu">Open date</div><div class="s">${can?'Move a game here':'Bye'}</div></div>${can?ico('chev',18):''}</${can?'button':'div'}>`}
+  const op=oth(g,U),ed=open&&sbEditable(g),sk=sbStake(op),home=g.h===U;
+  const sub=g.rv?esc(T(g.h).tr||'Rivalry'):g.c?'Conference':`${sk.k} · rating ${sbRate(op)}`;
+  return `<${ed?'button':'div'} class="li sbr ${UI.sbw===w?'me':''} ${ed?'':'sbl'}" ${ed?`data-a="sbwk" data-v="${w}"`:''}><div class="wk"><span class="lab">Wk</span><b>${wl}</b></div>${badge(op,34)}<div class="grow"><div class="t">${home?'vs':'@'} ${rkTag(op)}${tn(op)}</div><div class="s">${sub}</div></div>${ed?`<span class="tag ${sk.c?'sk'+sk.c:''}">${esc(sk.k)}</span>${ico('chev',18)}`:`<span class="sblk" aria-label="Locked">${ico('lock',16)}</span>`}</${ed?'button':'div'}>`}
+function sbSum(W){const U=S.u,G=W.flatMap(wk=>wk.filter(hasU)),nc=G.filter(g=>!g.c),h=G.filter(g=>g.h===U).length,ops=G.map(g=>oth(g,U)),avg=ops.length?Math.round(ops.reduce((s,o)=>s+sbRate(o),0)/ops.length):0;
+  return `<div class="card stats3 sbsum"><div><b>${G.length}</b><span>Games</span></div><div><b>${h}-${G.length-h}</b><span>Home-away</span></div><div><b>${avg}</b><span>Opp. rating</span></div></div>`}
+function sbView(){const W=sbW();if(!W)return `<div class="card empty"><p class="mu" style="margin:0">The schedule can’t be changed right now.</p></div>`;
+  const from=sbFrom(),w=UI.sbw;if(w!=null&&w>=0&&w<W.length)return sbWeek(W,w,from);
+  const ok=sbOpen();
+  return `${sbSum(W)}<p class="mu sm" style="margin:10px 2px">${ok?`Tap a non-conference game or an open date. Conference and rivalry games ${ico('lock',13)} are set by the league.`:'Locked: the season is under way.'}</p>
+  ${UI.sbU&&ok?`<button class="btn sm gh wide rmb" style="margin-bottom:8px" data-a="sbundo">${ico('arrowL',16)} Undo last change</button>`:''}<div class="list">${W.map((_,i)=>sbRow(W,i,ok?from:99)).join('')}</div>`}
+function sbOppRows(W,w,from,uh){const U=S.u,cf=UI.sbc==null?-1:+UI.sbc,ok=[],no=[];
+  for(const t of S.T){const x=t.id;if(x===U||t.cf===T(U).cf||(cf>=0&&t.cf!==cf))continue;const g=sbOf(W,w,U),cur=g&&oth(g,U)===x;if(cur)continue;
+    let C=UI._sbc;if(!C||C.W!==W||C.w!==w||C.uh!==uh||C.f!==from)C=UI._sbc={W,w,uh,f:from,m:new Map()};let r=C.m.get(x);if(!r){r=schPlace(W,{wS:w,wT:w,x,uh},from);C.m.set(x,r)}(r.err?no:ok).push({x,r})}
+  ok.sort((a,b)=>sbRate(b.x)-sbRate(a.x));
+  const row=({x,r})=>{const sk=sbStake(x),busy=sbOf(W,w,x),n=r.notes||[];const how=r.err?esc(r.err):busy?`Their game vs ${esc(T(oth(busy,x)).ab)} is reshuffled`:n.length?'Open that week · schedules shift elsewhere':'Open that week';
+    return `<button class="li sbop ${r.err?'dim':''}" ${r.err?'disabled':`data-a="sbpick" data-v="${x}"`}>${badge(x,34)}<div class="grow"><div class="t">${rkTag(x)}${tn(x)}</div><div class="s">${esc(cfs(T(x).cf))} · ${recStr(x)} · ${how}</div></div><div class="sbst"><span class="tag ${sk.c?'sk'+sk.c:''}">${esc(sk.k)}</span><span class="sbm"><i style="width:${cl((sbRate(x)-50)/45*100,6,100)}%"></i></span></div></button>`};
+  return `<div class="list">${ok.map(row).join('')||'<div class="li mu">Nobody fits this week</div>'}</div>${no.length?`<details class="how sbno"><summary>Not available (${no.length})</summary><div class="list">${no.map(row).join('')}</div></details>`:''}`}
+function sbWeek(W,w,from){const U=S.u,g=sbOf(W,w,U),wl=(W.length>12)?w:w+1,uh=UI.sbh??(g?(g.h===U?1:0):1),cs=confs().filter(c=>c!==T(U).cf);
+  const back=S.ph==='off'?`<button class="btn sm gh rmb" data-a="sbclose">${ico('arrowL',16)} All weeks</button>`:'';
+  if(!g){const mine=[];W.forEach((wk,i)=>{const x=wk.find(hasU);if(x&&sbEditable(x)&&sbWeekOk(W,i,from)){const r=schPlace(W,{wS:i,wT:w,x:oth(x,U),uh:x.h===U},from);mine.push({i,x,r})}});
+    return `${back}<div class="card sbwh"><div class="lab">Week ${wl}</div><h2 style="margin:4px 0">Open date</h2><p class="mu sm" style="margin:0">Move one of your non-conference games here. Then you can change the opponent.</p></div>
+    <div class="list" style="margin-top:10px">${mine.map(({i,x,r})=>{const op=oth(x,U);return `<button class="li sbop ${r.err?'dim':''}" ${r.err?'disabled':`data-a="sbmove" data-v="${i}"`}>${badge(op,34)}<div class="grow"><div class="t">${x.h===U?'vs':'@'} ${tn(op)}</div><div class="s">Now week ${W.length>12?i:i+1} · ${r.err?esc(r.err):'Move here'}</div></div></button>`}).join('')||'<div class="li mu">No games can move</div>'}</div>`}
+  const op=oth(g,U),sk=sbStake(op);
+  return `${back}<div class="card sbwh" style="--fb:${esc(T(op).c1)}"><div class="sbwt">${badge(op,52)}<div class="grow"><div class="lab">Week ${wl} · non-conference</div><h2 style="margin:4px 0">${g.h===U?'vs':'@'} ${tn(op)}</h2><div class="mu sm">${esc(sk.s)} · ${recStr(op)}</div></div></div>
+    <div class="seg sbha" style="margin:12px 0 0"><button class="${g.h===U?'on':''}" data-a="sbflip" data-v="${g.h===U?'':1}">Home</button><button class="${g.h!==U?'on':''}" data-a="sbflip" data-v="${g.h!==U?'':1}">Away</button></div></div>
+  <h2>Pick an opponent</h2><p class="mu sm" style="margin:-4px 2px 8px">New games are ${uh?'at home':'on the road'}. Strongest first.</p>
+  <div class="chips">${[-1,...cs].map(c=>`<button class="chip ${(UI.sbc==null?-1:+UI.sbc)===c?'on':''}" data-a="sbcf" data-v="${c}">${c<0?'All':esc(cfs(c))}</button>`).join('')}</div>
+  ${sbOppRows(W,w,from,!!uh)}`}
+offStep({k:'nsched',n:'Next season’s schedule',at:90,when:()=>sbOffOk(),v:(o,nx)=>{const W=sbW();
+  if(!W)return `<h1>${S.yr+1} schedule</h1><div class="card"><p style="margin:0 0 10px">Your conference schedule and rivalry game are set by the league. The non-conference games are yours to pick: who, which week, home or away.</p><button class="btn pri wide" data-a="sbgen">${ico('season',18)} Set my non-conference games</button><p class="mu sm" style="margin:10px 0 0">Skip it and the league fills them in at kickoff.</p></div>${nx()}`;
+  return `<h1 style="margin-bottom:8px">${S.yr+1} schedule</h1>${sbView()}${UI.sbw==null?nx():''}`}});
+function sbDo(r,msg,keep){if(!r||r.err){toast(r&&r.err?r.err:'That change does not fit');return true}const W0=sbW();if(!sbApply(r)){toast('That change does not fit');return true}
+  UI.sbU=W0;if(!keep)UI.sbw=null;UI.anim=1;save();render();const n=(r.notes||[]).length;toast(msg+(n?` · ${n} other game${n>1?'s':''} reshuffled`:''));const m=typeof document!=='undefined'&&document.getElementById('main');if(m)m.scrollTop=0;return true}
+
+/* ----- actions ----- */
+function rmAct(a,v){if(!S||S.live)return false;
+  if(a==='rmcut'){UI.cut={ids:[+v]};UI.open=null;render();return true}
+  if(a==='rmmany'){if((UI.rmSel||[]).length){UI.cut={ids:UI.rmSel.slice()};render()}return true}
+  if(a==='rmno'){UI.cut=null;render();return true}
+  if(a==='rmyes'){const c=UI.cut;UI.cut=null;if(!c){render();return true}const r=cutPlayers(c.ids);if(r.err){toast(r.err);render();return true}
+    UI.rmSel=(UI.rmSel||[]).filter(i=>!c.ids.includes(i));save();render();const n=r.inf.L.length;toast(n===1?`${r.inf.L[0].f} ${r.inf.L[0].l} released`:`${n} players released`);return true}
+  if(a==='rmsel'){const s=new Set(UI.rmSel||[]),i=+v;s.has(i)?s.delete(i):s.add(i);UI.rmSel=[...s];render();return true}
+  if(a==='rmclr'){UI.rmSel=[];render();return true}
+  if(a==='rmsug'){UI.rmSel=rmSuggest();render();toast(UI.rmSel.length?`${UI.rmSel.length} suggested: lowest rated backups where you have extras`:'No obvious cuts');return true}
+  if(a==='rmf'){UI.rmF=v;render();return true}
+  if(a==='rmdep'){const [id,h]=String(v).split(':');if(depthMove(+id,h)){save();render();toast(h==='top'?'Moved to the top of the depth chart':'Depth chart updated')}return true}
+  if(a==='rmpos'){const [id,to]=String(v).split(':'),p=S.ros.find(x=>x.i===+id);if(!p)return true;const why=posMoveWhy(p,to);if(why){toast(why);return true}
+    if(movePos(p.i,to)){save();render();toast(`${p.f} ${p.l} moves to ${to}`)}else toast('He can’t move right now');return true}
+  if(a==='rmsus'){const p=S.ros.find(x=>x.i===+v);if(p&&suspend(p.i)){calcUR();save();render();toast(susOn(p)?`${p.f} ${p.l} sits this week`:'Suspension lifted')}return true}
+  // schedule builder
+  if(a==='sbgo'){if(S.ph==='off'){if(!sbOffOk())return true;const L=offSteps(),i=L.findIndex(s=>s.k==='nsched');if(i>=0){S.off.step=i;UI.tab='home';UI.pg=null;UI.sbw=null;UI.anim=1;save();render();mnScroll0()}return true}
+    if(!sbOpen()){toast('The schedule is locked for this season');return true}UI.tab='home';UI.pg='home';UI.hk='sbld';UI.sbw=null;UI.sbU=null;UI.anim=1;render();mnScroll0();return true}
+  if(a==='sbgen'){if(sbOffOk()){sbEnsure();UI.sbU=null;save();render()}return true}
+  if(!sbOpen()||!sbW()){if(/^sb/.test(a)){render();return true}return false}
+  const W=sbW(),from=sbFrom();
+  if(a==='sbwk'){UI.sbw=+v;UI.sbc=null;const g=sbOf(W,+v,S.u);UI.sbh=g?(g.h===S.u?1:0):1;UI.anim=1;render();mnScroll0();return true}
+  if(a==='sbclose'){UI.sbw=null;UI.anim=1;render();return true}
+  if(a==='sbcf'){UI.sbc=+v<0?null:+v;render();return true}
+  if(a==='sbflip'){if(!v)return true;const w=UI.sbw;UI.sbh=UI.sbh?0:1;return sbDo(schFlip(W,w,from),'Home and away switched',1)}
+  if(a==='sbpick'){const w=UI.sbw,x=+v;return sbDo(schPlace(W,{wS:w,wT:w,x,uh:!!UI.sbh},from),`Week ${W.length>12?w:w+1}: ${T(x).n}`)}
+  if(a==='sbmove'){const wS=+v,wT=UI.sbw,g=sbOf(W,wS,S.u);if(!g)return true;return sbDo(schPlace(W,{wS,wT,x:oth(g,S.u),uh:g.h===S.u},from),`Moved to week ${W.length>12?wT:wT+1}`)}
+  if(a==='sbundo'){const B=UI.sbU;if(B&&schValid(B,W,from)){if(S.ph==='off')S.nsch.W=B;else S.sch=B;UI.sbU=null;save();render();toast('Change undone')}return true}
+  return false}
+Object.assign(IC,{lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',check:IC.check||'<path d="m5 12 5 5 9-10"/>',x:IC.x||'<path d="M6 6l12 12M18 6 6 18"/>',pen:IC.pen||'<path d="M4 20h4L19 9l-4-4L4 16z"/>'});
+const RMCSS=`
+.rmc .rmrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+.rmc .rml{margin-top:12px}
+.btn.rmb{min-height:44px;min-width:44px}
+.rmcut{margin-top:14px;color:var(--loss);border-color:color-mix(in srgb,var(--loss) 45%,var(--ln2));background:color-mix(in srgb,var(--loss) 10%,var(--pn3))}
+.rmcf h2{font:800 24px/1.05 var(--d);text-transform:uppercase}
+.rmfx{margin:12px 0 4px;padding-left:18px;font-size:14.5px;line-height:1.35}.rmfx li{margin:6px 0}
+.rmblk{margin-top:12px;font-size:14.5px}
+.rmact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.rmact .btn{min-height:50px}
+.btn.rmdng{background:linear-gradient(180deg,#c8372c,#8f1d16);border-color:#e0574b;color:#fff}
+.rmhd .stats3{margin:0}
+.rmph{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 6px}.rmph b{font:800 18px/1 var(--d);text-transform:uppercase}.rmph span{font:700 13px/1 var(--d);text-transform:uppercase;letter-spacing:.05em}.rmph .mu{color:var(--mu)}
+.rmli{gap:10px}.rmli.on{background:color-mix(in srgb,var(--loss) 14%,var(--pn))}
+.rmck{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--ln2);display:grid;place-items:center;color:#fff}.rmli.on .rmck{background:var(--loss);border-color:var(--loss)}
+.rmbar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:8px;margin:12px -4px 0;padding:8px 10px;border-radius:14px;background:rgba(12,18,16,.96);border:1px solid var(--ln2);box-shadow:0 -8px 20px rgba(0,0,0,.5)}
+.rmbar .grow{font:700 15px/1 var(--d);text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}.rmbar b{color:var(--ink);font-size:20px}
+.sbent{display:flex;align-items:center;gap:12px;margin-bottom:12px;border-color:color-mix(in srgb,var(--gold) 40%,var(--ln))}.sbent .grow{display:flex;flex-direction:column;gap:3px;min-width:0}.sbent b{font:800 19px/1.05 var(--d);text-transform:uppercase}
+.sbnote{display:flex;align-items:center;gap:6px;margin:0 2px 10px}
+.sbsum{margin:0}
+.sbr .wk{flex:none;width:34px;text-align:center}.sbr .wk b{display:block;font:800 20px/1 var(--d)}
+.sbr.sbl{opacity:.72}.sblk{color:var(--mu2);display:grid;place-items:center;width:28px}
+.sbr.sbo .t{font-size:16px;letter-spacing:.06em}
+.tag.sky{background:color-mix(in srgb,var(--gold) 22%,var(--pn3));color:#ffe8a8;border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.tag.sko{background:color-mix(in srgb,var(--loss) 16%,var(--pn3));color:#ffd1cb}
+.tag.skg{background:color-mix(in srgb,var(--win) 16%,var(--pn3));color:#c9ffdd}
+.tag.skm{color:var(--mu)}
+.sbop.dim{opacity:.5}.sbop .s{white-space:normal}
+.sbst{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.sbm{display:block;width:54px;height:5px;border-radius:3px;background:var(--pn3);overflow:hidden}.sbm i{display:block;height:100%;background:var(--gold)}
+.sbwh{background:linear-gradient(115deg,color-mix(in srgb,var(--fb,var(--tc)) 45%,#000),var(--pn) 70%)}
+.sbwt{display:flex;align-items:center;gap:12px}.sbwh h2{font:800 24px/1.05 var(--d);text-transform:uppercase;margin:0}
+.sbha button{min-height:44px}
+.sbno{margin-top:12px}.sbno summary{min-height:44px;display:flex;align-items:center}`;
+if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=RMCSS;document.head.appendChild(st)}
 /* ---------- game day presentation (workstream E) ----------
    Hub strip (kickoff, weather, stakes), pre-game entrance, play-call screen, stat sheets and the
    weekly results show. Shared files call in through: gdHubStrip, gdIntro, gdGameView, gdFlash,
@@ -4804,6 +5118,7 @@ function act(a,v){
   if(celAct(a,v))return; // celebrations: one tap clears the field (97d-celebrate.js)
   if(typeof ccAct==='function'&&ccAct(a,v))return; // coaching carousel: interest calls, board days (71-carousel.js)
   if(recruitAct(a,v))return; // recruiting actions live in 91-recruit-views.js
+  if(typeof rmAct==='function'&&rmAct(a,v))return; // roster control and the schedule builder (93b-manage-views.js)
   if(typeof rosterAct==='function'&&rosterAct(a,v))return;
   if(a==='seg'){UI.seg=v;UI.anim=1;render();return}
   if(a==='go'){UI.tab='league';UI.lseg=v==='t25'?'t25':'conf';UI.rk=v;UI.anim=1;render();return}
@@ -6794,6 +7109,8 @@ if(typeof document!=='undefined'){
   try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
   if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 }else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive,mmTrig,mmSim,mmAuto,saTargets,saRun,saBtn,rbSchool,rbTop,rbView,rbTabs,rbShowStrip,rbScan,rbBreaks,RBLOG,RBK,T:id=>T(id),flRattle,flSnapN,flMoves,flMvRows,flMvAct,flMvCard,boothStrip,bthWho,bthX:()=>[...BTH_X],ccHubCard,ccBoardView,ccDay,ccOffers,coachName,endSeason,homeView,stSync,stCards,stHub,STT,STK,lkPat,lkOnside,lkTwo,lkP2,lkOnP,lkResolve,lkRow,lkDecide,htOpts,htPick,htStrip,htRows,htSeen,htStart,HTA,staffBonus,coachBonus0,stfFx,stfPoach,stfPoachP,stfLeave,stfHire,stfCands,stfWin,stfFill,stfCap,stfPayroll,stfDefault,staffSeg,stfStepView,STF_AR,STF_PK,gLabel,celCalc,celField,celCards,celShowStrip,celRecap,gdGameView,leagueView,menuView,lyTeaser,lyHubStory,mnBody,mnHome,mnPage,mnStrip,mnBar,hubReport,hubHome,MNS}}
+
+if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{schErrors,schCheck,schValid,schPlace,schFlip,schCounts,sbApply,sbW,sbFrom,sbOpen,sbOffOk,sbEnsure,sbView,sbEntry,cutBlock,cutInfo,cutPlayers,suspend,susOn,depthMove,posMoveWhy,rmView,rmCard,rmConfirm,rmSuggest,playerSheet,posMin,ROS_MIN,openSpots,spotsLeft,mnPage,teamHome,render0:()=>render0()});
 }
 </script>
 </body>

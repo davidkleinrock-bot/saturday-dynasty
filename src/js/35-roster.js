@@ -34,7 +34,7 @@ onUpgrade(ensureAll);
 function growthMult(){let m=1;if(typeof coachBonus==='function'){try{const b=+coachBonus('growth')||0;m*=1+(b>1?b/100:b)}catch(e){}}return m*slMul('grow')}
 
 /* ----- effective rating & depth ----- */
-const planOf=p=>p.inj>0?'off':(p.pp&&PLAN[p.pp]?p.pp:(S.prac&&S.prac.g&&S.prac.g[grpOf(p.p)])||'lim');
+const planOf=p=>p.inj>0||(p.sus!=null&&p.sus===S.wkey&&S.ph!=='off')?'off':(p.pp&&PLAN[p.pp]?p.pp:(S.prac&&S.prac.g&&S.prac.g[grpOf(p.p)])||'lim');
 const wearPen=p=>Math.max(0,((p.wr||0)-25)*.11);
 function effOvr(p){return Math.round(cl(p.o+(p.hc||0)*3-wearPen(p),30,99))}
 const rsProt=p=>p.rsx&&!p.rsd&&(p.gp||0)<4;

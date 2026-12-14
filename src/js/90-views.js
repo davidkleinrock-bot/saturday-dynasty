@@ -25,7 +25,7 @@ function render0(){const app=document.getElementById('app'),cls=(k,on)=>{if(app.
   if(S.live){app.innerHTML=gameView();animBall();UI.flash=null;UI.pop=null;const gb=app.querySelector&&app.querySelector('.gbody');if(gb&&gb.insertAdjacentHTML)gb.insertAdjacentHTML('beforeend',`<button class="lv-exit" data-a="menu">${ico('layers',18)}Dynasty menu · this game stays saved</button>`);return}
   const rc=recs(),u=S.u,tab=normTab(),an=UI.anim; // sections, section homes, sub pages and the status strip: 90c-menus.js
   const off=S.ph==='off'&&tab==='home',body=off?offView():mnBody(tab,rc),t=T(u),cta=tab==='home'&&!off&&(!mnSubOpen(tab)||['game','ev'].includes(UI.hk||'game'));
-  const sheet=tab==='team'&&UI.open!=null?playerSheet(UI.open):'';
+  const sheet=(tab==='team'&&UI.open!=null?playerSheet(UI.open):'')+(typeof rmConfirm==='function'?rmConfirm():'');
   cls('lgl',tab==='league');
   app.innerHTML=`${tab==='league'?lgHead(rc):`<header class="top">${mnBtn()}${badge(u,44)}<div class="hdm"><div class="nm">${tn(u)}</div><div class="hrow"><span class="hrec">${recStr(u,rc)}</span><span class="hrk">${S.rk[u]<=25?'#'+S.rk[u]:'NR'}</span><span class="phc">${phaseChip()}</span></div></div><div class="yr">${S.yr}</div></header>`}
   ${mnBar(tab)}${off?'':mnSubHead(tab)}<main id="main" class="${an?'enter':''} mn-main">${body}</main><div class="mn-foot">${cta?ctaBar():''}${mnStrip(tab)}</div>${sheet}`;
