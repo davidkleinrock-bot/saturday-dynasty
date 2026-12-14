@@ -20,6 +20,7 @@ function act(a,v){
   if(celAct(a,v))return; // celebrations: one tap clears the field (97d-celebrate.js)
   if(typeof ccAct==='function'&&ccAct(a,v))return; // coaching carousel: interest calls, board days (71-carousel.js)
   if(recruitAct(a,v))return; // recruiting actions live in 91-recruit-views.js
+  if(typeof rmAct==='function'&&rmAct(a,v))return; // roster control and the schedule builder (93b-manage-views.js)
   if(typeof rosterAct==='function'&&rosterAct(a,v))return;
   if(a==='seg'){UI.seg=v;UI.anim=1;render();return}
   if(a==='go'){UI.tab='league';UI.lseg=v==='t25'?'t25':'conf';UI.rk=v;UI.anim=1;render();return}

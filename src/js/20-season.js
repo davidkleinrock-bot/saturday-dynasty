@@ -34,7 +34,7 @@ const wkLab=i=>'Week '+wkNo(i);
 function newSeason(){
   if(S.T.length<TD0.length)expandLeague();
   for(const p of S.ros){for(const k in p.s)p.c[k]=(p.c[k]||0)+p.s[k];p.s={};p.c.gp=(p.c.gp||0)+(p.gp||0);p.gp=0}
-  S.sch=genSched();S.ccg=[];S.po=[[],[],[],[]];S.bowls=[];S.bowl=null;S.seed=null;S.cch=[];S.ph='reg';S.wk=0;S.hrs=hrsWk();S.live=null;S.off=null;S.rk={};S.cp={};S.cr={};S.pcr={};S.idn=null;S.mod={off:0,def:0};
+  S.sch=(typeof sbTakeNext==="function"&&sbTakeNext())||genSched();S.ccg=[];S.po=[[],[],[],[]];S.bowls=[];S.bowl=null;S.seed=null;S.cch=[];S.ph='reg';S.wk=0;S.hrs=hrsWk();S.live=null;S.off=null;S.rk={};S.cp={};S.cr={};S.pcr={};S.idn=null;S.mod={off:0,def:0};
   genPool();rankAll();S.prk={...S.rk};S.pcp={...S.cp};
   newEvent();
   emit('newSeason');

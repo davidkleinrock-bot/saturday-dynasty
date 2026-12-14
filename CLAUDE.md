@@ -38,6 +38,16 @@ An original college football coaching game in one HTML page, built for phones fi
 - `src/js/97d-celebrate.js`: field storm, rivalry trophy hoist and title confetti, all CSS. `celCalc` is the only
   place that decides what a win earns; it uses no random numbers. `tools/test-celebrate.mjs`, `tools/pw-celebrate.cjs`.
 
+- `src/js/36-manage.js` + `93b-manage-views.js`: roster control. Release (`cutPlayers`, blocked by `cutBlock`: roster
+  minimum `ROS_MIN`, `posMin(pos)` at the positions touched, enough healthy starters in season, no live game), suspend
+  (`p.sus` = the round he sits; `planOf` treats it as a week off), depth moves and position change from the player page,
+  Team > Manage roster (multi-select cut-down). Released players go to `S.cutL`. `tools/test-roster-manage.mjs`.
+- `src/js/21-schedule.js`: the non-conference schedule builder. `schCheck(W,base,from)` is the validator (same game count
+  for every school, no double booking/self/repeat games, conference, rivalry and played games untouched); every edit
+  (`schPlace`, `schFlip`) must pass it. Edits are open in the offseason (next season's calendar `S.nsch`, built on
+  demand, taken by `newSeason`) and in the preseason (Week 0 before any result). `tools/test-schedule.mjs`,
+  `tools/pw-roster-schedule.cjs`.
+
 ## Rules that every change follows
 1. **Old saves must keep loading.** Saves live in localStorage key `saturday-dynasty-v1` (never change the key)
    and in the artifact's cloud store. Any new state goes in through `onUpgrade(S=>{...})` in your own file:

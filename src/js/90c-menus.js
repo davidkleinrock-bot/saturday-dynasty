@@ -36,19 +36,20 @@ const mnVs=(a,b)=>`<span class="mn-vs">${badge(a,40)}<i>vs</i>${badge(b,40)}</sp
 function mnBody(tab,rc){if(tab==='recruit')return recruitView(); // recruiting draws its own home, lists and prospect page (91-recruit-views.js)
   return mnSubOpen(tab)?mnPage(tab,rc):mnHome(tab,rc)}
 function mnHome(tab,rc){const H={home:hubHome,team:teamHome,legacy:progHome,league:lgHome,records:recHome}[tab]||hubHome;return H(rc)}
-const HUBP={game:'Game week',ev:'Decision',report:'Weekly report',sched:'Schedule'},TEAMP={ros:'Roster',dep:'Depth chart',prac:'Practice',sch:'Schedule'},
+const HUBP={game:'Game week',ev:'Decision',report:'Weekly report',sched:'Schedule',sbld:'Edit schedule'},TEAMP={ros:'Roster',dep:'Depth chart',prac:'Practice',sch:'Schedule',man:'Manage roster'},
   PROGP={coach:'Coach',staff:'Staff',school:'School & budget',set:'Settings'},RECP={hist:'Trophy room',rb:'School records',rbl:'League records'};
 function mnTitle(tab){switch(tab){
   case'home':return HUBP[UI.hk]||'Game week';case'team':return TEAMP[UI.rseg]||'Roster';case'legacy':return PROGP[UI.pseg]||'Coach';
   case'league':if(UI.lseg==='sched'&&UI.sid!=null)return tn(UI.sid);return esc((LSEG.find(x=>x[0]===UI.lseg)||LSEG[0])[1]);
   case'records':return RECP[UI.hseg]||'Trophy room';case'recruit':return UI.rpid!=null?'Prospect':recTitle()}return ''}
-function mnSubHead(tab){if(!mnSubOpen(tab))return '';const back=tab==='recruit'&&UI.rpid!=null&&UI.pg==='recruit'?'Board':tab==='league'&&UI.lseg==='sched'&&UI.lgRet==='sub'?'Back':mnName(tab);
+function mnSubHead(tab){if(!mnSubOpen(tab))return '';const back=tab==='recruit'&&UI.rpid!=null&&UI.pg==='recruit'?'Board':tab==='league'&&UI.lseg==='sched'&&UI.lgRet==='sub'?'Back':tab==='home'&&UI.hk==='sbld'?(UI.sbw!=null?'Weeks':'Schedule'):mnName(tab);
   return `<div class="mn-sh"><button class="mn-bk" data-a="mnback" aria-label="Back to ${esc(back)}">${ico('arrowL',20)}<span>${esc(back)}</span></button><h1>${mnTitle(tab)}</h1></div>`}
 function mnPage(tab,rc){
   if(tab==='home'){const k=UI.hk||'game';
     if(k==='ev')return hubEv()||`<div class="card empty"><p class="mu" style="margin:0">No decision is waiting this week.</p></div>`;
     if(k==='report')return hubReport(rc);
-    if(k==='sched'){UI.sid=null;return schedView(rc)}
+    if(k==='sched'){UI.sid=null;return (typeof sbEntry==='function'?sbEntry():'')+schedView(rc)}
+    if(k==='sbld')return typeof sbView==='function'?sbView():'';
     return hubTop(rc)+hubEv()}
   if(tab==='team')return rosterView(true);
   if(tab==='legacy'){const sg=UI.pseg||'coach';return({staff:staffSeg,school:schoolSeg,set:setSeg}[sg]||coachSeg)(rc)}
@@ -76,7 +77,7 @@ function hubHome(rc){const u=S.u,gm=uGame(),L=S.lastRes,left=S.ph==='reg'?S.sch.
   const rows=[{v:'home:game',ic:'play',n:'Game week',s:gm?`${vsAt(gm)} ${tagOf(oth(gm,u))}${tn(oth(gm,u))} · ${S.ph==='reg'?wkLab(S.wk):esc(gLabel(gm))}`:esc(uIdle().t)},
     S.ev&&gm?{v:'home:ev',ic:'bolt',n:'Decision',s:'One choice for the staff before kickoff',tag:'1',tt:'y',hot:1}:null,
     {v:'home:report',ic:'megaphone',n:'Weekly report',s:cc?'A school is calling about you':L?`${L.won?'W':'L'} ${L.us}-${L.them} vs ${esc(T(L.op).ab)} · stories, goals, awards`:'Stories, goals and awards',hot:cc,tag:cc?'Call':'',tt:'y'},
-    {v:'home:sched',ic:'season',n:'Schedule',s:`${recStr(u,rc)}${S.ph==='reg'?` · ${left} game${left===1?'':'s'} left`:' · season results'}`},
+    {v:'home:sched',ic:'season',n:'Schedule',s:`${recStr(u,rc)}${S.ph==='reg'?` · ${left} game${left===1?'':'s'} left`:' · season results'}`,tag:typeof sbOpen==='function'&&sbOpen()&&S.ph==='reg'?'Edit':'',tt:'y'},
     {a:'tab',v:'league',ic:'globe',n:'The League',s:esc(news)}];
   return mnFeat('home',hubFeat(rc))+mnRows(rows)}
 
@@ -89,7 +90,7 @@ function teamHome(rc){ensureAll();const u=S.u,r=S.ur,inj=S.ros.filter(p=>p.inj>0
   if(risky)F.push({k:'Retention',t:`${risky} at risk of leaving`,s:'Talk to them before the season ends.',vis:mnBig(risky,'Gd'),a:'rgrp',v:'RISK'});
   mnSafe(()=>{const rp=S.prac&&S.prac.rep;if(rp&&S.ph!=='off')F.push({k:'Practice report',t:'This week in practice',s:'Who stood out and who wore down.',vis:`<span class="mn-ico">${ico('whistle',40)}</span>`,a:'mnrow',v:'team:prac'})});
   const rows=[{v:'team:ros',ic:'team',n:'Roster',s:`${S.ros.length} players · ${inj.length} injured`},{v:'team:dep',ic:'list',n:'Depth chart',s:best?`QB1 ${esc((starters('QB')[0]||best).l)} · starters and backups`:'Starters and backups'},
-    {v:'team:prac',ic:'whistle',n:'Practice',s:'Practice plan and game-day rotation'},{v:'team:sch',ic:'season',n:'Schedule',s:`${recStr(u,rc)}${S.ph==='reg'?` · ${left} left${gm?` · next ${vsAt(gm)} ${esc(T(oth(gm,u)).ab)}`:''}`:''}`},
+    {v:'team:prac',ic:'whistle',n:'Practice',s:'Practice plan and game-day rotation'},{v:'team:man',ic:'pen',n:'Manage roster',s:`${mnSafe(()=>Math.max(0,spotsLeft()),0)} open spot${mnSafe(()=>spotsLeft(),0)===1?'':'s'} · release players${S.ph==='off'?' · cut-down day':''}`},{v:'team:sch',ic:'season',n:'Schedule',s:`${recStr(u,rc)}${S.ph==='reg'?` · ${left} left${gm?` · next ${vsAt(gm)} ${esc(T(oth(gm,u)).ab)}`:''}`:''}`},
     {a:'rgrp',v:'INJ',ic:'x',n:'Injuries',s:inj.length?`${inj.length} out this week`:'Nobody hurt',tag:inj.length||'',tt:'L'},{a:'rgrp',v:'RISK',ic:'eye',n:'At risk',s:risky?`${risky} could leave · retention talks`:'Nobody likely to leave',tag:risky||'',tt:'y'}];
   return mnFeat('team',F)+mnRows(rows)}
 
@@ -172,6 +173,7 @@ function mnAct(a,v){if(!S||UI.menu||S.live)return false;
     if(t==='legacy'&&k==='school'&&S.bud)S.bud.seen=1;UI.anim=1;render();mnScroll0();return true}
   if(a==='mnhub'){UI.tab='home';UI.pg='home';UI.hk=v;UI.rpid=null;UI.anim=1;render();mnScroll0();return true}
   if(a==='mnback'){const tab=normTab();
+    if(tab==='home'&&UI.hk==='sbld'){if(UI.sbw!=null)UI.sbw=null;else UI.hk='sched';UI.anim=1;render();mnScroll0();return true} // builder: week -> all weeks -> Schedule
     if(tab==='recruit'&&UI.rpid!=null){UI.rpid=null;UI.anim=1;render();const m=document.getElementById&&document.getElementById('main');if(m&&UI.rsy)m.scrollTop=UI.rsy;return true}
     if(tab==='league'&&UI.lseg==='sched'){UI.sid=null;UI.lseg=UI.lsegB||'news';if(UI.lgRet!=='sub')UI.pg=null;UI.lgRet=null;UI.anim=1;render();mnScroll0();return true}
     UI.pg=null;UI.anim=1;render();mnScroll0();return true}
