@@ -32,6 +32,11 @@ An original college football coaching game in one HTML page, built for phones fi
   starts a game, driven by `on('play')` and `sfxAct` (called from `act`), no per-frame work. Inert in Node.
   Phone check: `window.__SFX.n` counts what played, `__SFX.dbg('td')` stages a result; `node tools/pw-sound.cjs`.
 
+- `src/js/31-ratings.js`: player ratings in the play engine. `roster(g,id)` gives every name on the field a rating `r`
+  (the user's: `effOvr`; CPU teams: hashed per season around their off/def) plus the line `ol`, pass rush `pr` and
+  coverage `cv`; `play()` settles each snap by those matchups, measured beyond the team gap so league scoring holds.
+  Tuning lives in `RT`. `node tools/engine-corr.mjs 1500 --assert` measures rating against result (catches, drops,
+  deep balls, picks, carries, sacks) and must pass; `tools/test-ratings.mjs` covers old live games and the play text.
 - `src/js/16-staff.js`: the two coordinators (`S.staff.oc/dc`: archetype, two perks, level 1-5, salary). It wraps
   `coachBonus` once (`coachBonus0` is the head coach alone), so staff effects reach the user's team only.
   `tools/test-coords.mjs` holds the rules (poaching only after 9+ wins, default staff on old saves).

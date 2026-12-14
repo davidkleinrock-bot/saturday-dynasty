@@ -39,9 +39,17 @@ const rtShift=id=>{const t=T(id),ur=S.ur||{};return{o:ur.off!=null?t.off-ur.off:
 const rtR=(p,sh)=>Math.round(cl((p?effOvr(p):45)+sh,30,99));
 function rtUnits(R0,sh){R0.ol=Math.round(posVal('OL')+sh.o);R0.pr=Math.round((posVal('DL')*DW.DL+posVal('LB')*DW.LB)/(DW.DL+DW.LB)+sh.d);R0.cv=Math.round((posVal('CB')*DW.CB+posVal('S')*DW.S)/(DW.CB+DW.S)+sh.d);return R0}
 // who covers each target: CB1 on WR1, CB2 on WR2, the safety on WR3 and the tight end, a linebacker on the back
-const RT_COV=[0,1,2,2,3];
+const RT_COV=[0,1,2,2,3],RT_W={ps:[28,22,15,18,17],pd:[40,30,18,8,4],pa:[30,24,16,18,12]};
 // pick the target: the play's slot weights, leaning to better receivers and to the ones who beat their man
-const rtPC=new WeakMap(); // target weights per (offence, defence, play), cached while a game's CPU rosters stay the same object
-function rtPick(ro,rd,oc){let C=rtPC.get(ro);if(!C||C.rd!==rd){C={rd};rtPC.set(ro,C)}const pool=[ro.WR[0],ro.WR[1],ro.WR[2],ro.TE,ro.RB[0]];let W=C[oc];
-  if(!W){const w=oc==='pd'?[40,30,18,8,4]:oc==='pa'?[30,24,16,18,12]:[28,22,15,18,17];let tot=0;const ww=pool.map((x,i)=>{const c=rd.D[RT_COV[i]]||rd.D[0],v=w[i]*Math.exp(RT.tw*((x.r??60)-(c.r??60)));tot+=v;return v});W=C[oc]={ww,tot}}
-  let x=R()*W.tot;for(let i=0;i<5;i++){x-=W.ww[i];if(x<=0)return{x:pool[i],c:rd.D[RT_COV[i]]||rd.D[0]}}return{x:pool[0],c:rd.D[0]}}
+// weights are cached on the offence's roster object (not enumerable, so never saved) while it faces the same defence
+function rtPick(ro,rd,oc){let C=ro._pw;if(!C||C.rd!==rd){C={rd};Object.defineProperty(ro,'_pw',{value:C,writable:true,configurable:true})}
+  const D=rd.D,P=[ro.WR[0],ro.WR[1],ro.WR[2],ro.TE,ro.RB[0]];let W=C[oc];
+  if(!W){const w=RT_W[oc]||RT_W.ps;W=C[oc]=[];let s=0;for(let i=0;i<5;i++){s+=w[i]*Math.exp(RT.tw*(P[i].r-D[RT_COV[i]].r));W.push(s)}}
+  const x=R()*W[4];for(let i=0;i<4;i++)if(x<W[i])return{x:P[i],c:D[RT_COV[i]]};return{x:P[4],c:D[3]}}
+// The matchup line on the user's offensive play cards: who carries the play, against whom (94-gameday-ui.js)
+function rtCard(g,k){try{const P=PL[k];if(!P||!S||g.pos!==S.u)return '';const ro=roster(g,S.u),rd=roster(g,oth(g,S.u));let t,e;
+    if(P.t==='r'){t=`RB ${ro.RB[0].r} · OL ${ro.ol} v ${rd.pr}`;e=(ro.RB[0].r-rd.pr)+(ro.ol-rd.pr)}
+    else{let i=0;if(k==='ps'){let b=-99;[0,1,2,3].forEach(j=>{const x=[ro.WR[0],ro.WR[1],ro.WR[2],ro.TE][j],c=rd.D[RT_COV[j]];if(x.r-c.r>b){b=x.r-c.r;i=j}})}
+      const x=[ro.WR[0],ro.WR[1],ro.WR[2],ro.TE][i],c=rd.D[RT_COV[i]];t=`QB ${ro.QB.r} · ${i<3?'WR':'TE'} ${x.r} v ${c.r}`;e=(x.r-c.r)+(ro.QB.r-rd.cv)*(k==='pd'?1.5:.5)}
+    return `<span class="rtmx" style="color:var(--${e>=0?'win':'loss'})">${t}</span>`}catch(err){return ''}}
+if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent='.rtmx{display:block;margin-top:4px;font:700 12px/1.1 var(--d);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';document.head.appendChild(st)}
