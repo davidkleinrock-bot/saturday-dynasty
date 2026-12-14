@@ -63,6 +63,8 @@ function gdFlash(g,pre){const u=S.u,nw=[];for(const l of g.log){if(l===pre.top)b
   else if(/field goal is no good/.test(tx))f={t:'No good',c:mine?'bad':'good'};
   else if(/sacked/.test(tx))f={t:'Sack',c:mine?'bad':'good'};
   else if(/False start/.test(tx)&&nw.length===1)f={t:'False start',c:mine?'bad':'good'};
+  else if(/brilliant grab/.test(tx))f={t:'What a catch',c:mine?'good':'bad',shake:1};
+  else if(/drops it/.test(tx))f={t:'Dropped',c:mine?'bad':'good'};
   else if(/breaks free|wide open|goes deep\.\.\. caught/.test(tx))f={t:/before it is set/.test(tx)?'Caught unset':'Big play',c:mine?'good':'bad',shake:1};
   else if(/punt/i.test(tx)&&g.pos!==pre.pos)f={t:'Punt',c:''};
   else if(/incomplete/i.test(tx))f={t:'Incomplete',c:mine?'bad':'good'};
@@ -143,7 +145,7 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
   else{const n=UI.tickN||1,lines=g.log.slice(0,n).reverse().map(l=>l.tx).join(' '),gn=UI.gain;
     const tick=`<div class="tick">${gn!=null?`<div class="gain ${gn>0?'up':gn<0?'dn':''}">${gn>0?'+':''}${gn}</div>`:`<div class="gain">${ico('bolt',18)}</div>`}<p>${lines}</p></div>`+boothStrip(g);
     const RT=flRattle(g),c4=g.down===4&&uo,fgd=g.ytg+17,sg2=RT.hide?null:uo?sugOff(g):sugDef(g),OK={ri:'#5be38f',ro:'#5be38f',ps:'#6cc6ff',pd:'#6cc6ff',pa:'#c58bff'},DK={rs:'#ff9f5a',bl:'#c3d0c9',bz:'#ff6b6b',cv:'#6cc6ff'},TY={ri:'Run',ro:'Run',ps:'Pass',pd:'Pass',pa:'Play action',punt:'Kick',fg:'Kick',rs:'Vs run',bl:'Balanced',bz:'Pressure',cv:'Coverage'};
-    const card=(a,k,nm,h,col,st)=>`<button class="call ${st?'st':''} ${k===sg2?'sg':''}" style="--k:${col}" data-a="${a}" data-v="${k}"><span class="ty">${TY[k]}</span>${k===sg2?'<span class="cl">Coach likes</span>':''}${pdiag(k)}<b>${nm}</b><span class="h">${h}</span></button>`;
+    const card=(a,k,nm,h,col,st)=>`<button class="call ${st?'st':''} ${k===sg2?'sg':''}" style="--k:${col}" data-a="${a}" data-v="${k}"><span class="ty">${TY[k]}</span>${k===sg2?'<span class="cl">Coach likes</span>':''}${pdiag(k)}<b>${nm}</b><span class="h">${h}</span>${a==='oc'?rtCard(g,k):''}</button>`; // matchup line (31-ratings.js)
     const sp=c4?card('oc','punt','Punt','Flip the field','#ffc940',1)+(fgd<=60?card('oc','fg','Field goal',fgd+' yards · '+Math.round(gdFgPct(g,u,fgd)*100)+'%','#ffc940',1):''):'';
     const calls=uo?sp+Object.entries(PL).map(([k,p])=>card('oc',k,p.n,p.h,OK[k])).join(''):Object.entries(DC).map(([k,p])=>card('dc',k,p.n,p.h,DK[k])).join('');
     const dec=lkDecide(g),gate=dec?'':mmGate(g); // a try / kickoff decision replaces the cards (97d-latekit.js); Big Moments: no moment right now, one button instead of the cards (97b-moments.js)
