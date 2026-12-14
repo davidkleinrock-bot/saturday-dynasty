@@ -22,7 +22,7 @@ function rmConfirm(){const c=UI.cut;if(!c||!S||S.live)return '';const f=cutInfo(
   if(f.st.length||f.L.some(p=>p.o>=75))fx.push('It will make the news around the league.');
   fx.push(`${one?'He leaves':'They leave'} the program for good. Another school may pick ${one?'him':'them'} up in the portal.`);
   return `<div class="shade rmsh" data-a="rmno"></div><div class="psheet rmcf" role="dialog" aria-label="Release players"><div class="grab"></div>
-  <h2 style="margin:4px 0 10px">Release ${one?esc(f.L[0].f+' '+f.L[0].l):N+' players'}?</h2><div class="list">${who}</div>
+  <div class="rmt">Release ${one?esc(f.L[0].f+' '+f.L[0].l):N+' players'}?</div><div class="list">${who}</div>
   ${f.why?`<div class="card rmblk"><b class="L">Can’t do that.</b> ${esc(f.why)}</div>`:`<ul class="why rmfx">${fx.map(x=>`<li>${x}</li>`).join('')}</ul>`}
   <div class="rmact"><button class="btn" data-a="rmno">Keep ${one?'him':'them'}</button><button class="btn rmdng" data-a="rmyes" ${f.why?'disabled':''}>Release${one?'':' '+N}</button></div></div>`}
 /* ----- Team > Manage roster ----- */
@@ -52,28 +52,28 @@ function sbRow(W,w,from){const U=S.u,g=sbOf(W,w,U),wl=W.length>12?w:w+1,open=sbW
   if(!g){const can=open&&w<W.length-1;return `<${can?'button':'div'} class="li sbr sbo ${UI.sbw===w?'me':''}" ${can?`data-a="sbwk" data-v="${w}"`:''}><div class="wk"><span class="lab">Wk</span><b>${wl}</b></div><div class="grow"><div class="t mu">Open date</div><div class="s">${can?'Move a game here':'Bye'}</div></div>${can?ico('chev',18):''}</${can?'button':'div'}>`}
   const op=oth(g,U),ed=open&&sbEditable(g),sk=sbStake(op),home=g.h===U;
   const sub=g.rv?esc(T(g.h).tr||'Rivalry'):g.c?'Conference':`${sk.k} · rating ${sbRate(op)}`;
-  return `<${ed?'button':'div'} class="li sbr ${UI.sbw===w?'me':''} ${ed?'':'sbl'}" ${ed?`data-a="sbwk" data-v="${w}"`:''}><div class="wk"><span class="lab">Wk</span><b>${wl}</b></div>${badge(op,34)}<div class="grow"><div class="t">${home?'vs':'@'} ${rkTag(op)}${tn(op)}</div><div class="s">${sub}</div></div>${ed?`<span class="tag ${sk.c?'sk'+sk.c:''}">${esc(sk.k)}</span>${ico('chev',18)}`:`<span class="sblk" aria-label="Locked">${ico('lock',16)}</span>`}</${ed?'button':'div'}>`}
+  return `<${ed?'button':'div'} class="li sbr ${UI.sbw===w?'me':''} ${ed?'':'sbl'}" ${ed?`data-a="sbwk" data-v="${w}"`:''}><div class="wk"><span class="lab">Wk</span><b>${wl}</b></div>${badge(op,34)}<div class="grow"><div class="t">${home?'vs':'@'} ${rkTag(op)}${tn(op)}</div><div class="s">${sub}</div></div>${ed?`<span class="tag ${sk.c?'sbk'+sk.c:''}">${esc(sk.k)}</span>${ico('chev',18)}`:`<span class="sblk" aria-label="Locked">${ico('lock',16)}</span>`}</${ed?'button':'div'}>`}
 function sbSum(W){const U=S.u,G=W.flatMap(wk=>wk.filter(hasU)),nc=G.filter(g=>!g.c),h=G.filter(g=>g.h===U).length,ops=G.map(g=>oth(g,U)),avg=ops.length?Math.round(ops.reduce((s,o)=>s+sbRate(o),0)/ops.length):0;
   return `<div class="card stats3 sbsum"><div><b>${G.length}</b><span>Games</span></div><div><b>${h}-${G.length-h}</b><span>Home-away</span></div><div><b>${avg}</b><span>Opp. rating</span></div></div>`}
 function sbView(){const W=sbW();if(!W)return `<div class="card empty"><p class="mu" style="margin:0">The schedule can’t be changed right now.</p></div>`;
   const from=sbFrom(),w=UI.sbw;if(w!=null&&w>=0&&w<W.length)return sbWeek(W,w,from);
   const ok=sbOpen();
-  return `${sbSum(W)}<p class="mu sm" style="margin:10px 2px">${ok?`Tap a non-conference game or an open date. Conference and rivalry games ${ico('lock',13)} are set by the league.`:'Locked: the season is under way.'}</p>
+  return `${sbSum(W)}<p class="mu sm sbp" style="margin:10px 2px">${ok?`Tap a non-conference game or an open date. Conference and rivalry games ${ico('lock',13)} are set by the league.`:'Locked: the season is under way.'}</p>
   ${UI.sbU&&ok?`<button class="btn sm gh wide rmb" style="margin-bottom:8px" data-a="sbundo">${ico('arrowL',16)} Undo last change</button>`:''}<div class="list">${W.map((_,i)=>sbRow(W,i,ok?from:99)).join('')}</div>`}
 function sbOppRows(W,w,from,uh){const U=S.u,cf=UI.sbc==null?-1:+UI.sbc,ok=[],no=[];
   for(const t of S.T){const x=t.id;if(x===U||t.cf===T(U).cf||(cf>=0&&t.cf!==cf))continue;const g=sbOf(W,w,U),cur=g&&oth(g,U)===x;if(cur)continue;
     let C=UI._sbc;if(!C||C.W!==W||C.w!==w||C.uh!==uh||C.f!==from)C=UI._sbc={W,w,uh,f:from,m:new Map()};let r=C.m.get(x);if(!r){r=schPlace(W,{wS:w,wT:w,x,uh},from);C.m.set(x,r)}(r.err?no:ok).push({x,r})}
   ok.sort((a,b)=>sbRate(b.x)-sbRate(a.x));
-  const row=({x,r})=>{const sk=sbStake(x),busy=sbOf(W,w,x),n=r.notes||[];const how=r.err?esc(r.err):busy?`Their game vs ${esc(T(oth(busy,x)).ab)} is reshuffled`:n.length?'Open that week · schedules shift elsewhere':'Open that week';
-    return `<button class="li sbop ${r.err?'dim':''}" ${r.err?'disabled':`data-a="sbpick" data-v="${x}"`}>${badge(x,34)}<div class="grow"><div class="t">${rkTag(x)}${tn(x)}</div><div class="s">${esc(cfs(T(x).cf))} · ${recStr(x)} · ${how}</div></div><div class="sbst"><span class="tag ${sk.c?'sk'+sk.c:''}">${esc(sk.k)}</span><span class="sbm"><i style="width:${cl((sbRate(x)-50)/45*100,6,100)}%"></i></span></div></button>`};
+  const row=({x,r})=>{const sk=sbStake(x),busy=sbOf(W,w,x),n=r.notes||[];const how=r.err?esc(r.err):busy?`Swaps out of their ${esc(T(oth(busy,x)).ab)} game`:n.length?'Free that week · trades a date':'Free that week';
+    return `<button class="li sbop ${r.err?'dim':''}" ${r.err?'disabled':`data-a="sbpick" data-v="${x}"`}>${badge(x,34)}<div class="grow"><div class="t">${rkTag(x)}${tn(x)}</div><div class="s">${esc(cfs(T(x).cf))} · ${recStr(x)} · ${how}</div></div><div class="sbst"><span class="tag ${sk.c?'sbk'+sk.c:''}">${esc(sk.k)}</span><span class="sbm"><i style="width:${cl((sbRate(x)-50)/45*100,6,100)}%"></i></span></div></button>`};
   return `<div class="list">${ok.map(row).join('')||'<div class="li mu">Nobody fits this week</div>'}</div>${no.length?`<details class="how sbno"><summary>Not available (${no.length})</summary><div class="list">${no.map(row).join('')}</div></details>`:''}`}
 function sbWeek(W,w,from){const U=S.u,g=sbOf(W,w,U),wl=(W.length>12)?w:w+1,uh=UI.sbh??(g?(g.h===U?1:0):1),cs=confs().filter(c=>c!==T(U).cf);
   const back=S.ph==='off'?`<button class="btn sm gh rmb" data-a="sbclose">${ico('arrowL',16)} All weeks</button>`:'';
   if(!g){const mine=[];W.forEach((wk,i)=>{const x=wk.find(hasU);if(x&&sbEditable(x)&&sbWeekOk(W,i,from)){const r=schPlace(W,{wS:i,wT:w,x:oth(x,U),uh:x.h===U},from);mine.push({i,x,r})}});
-    return `${back}<div class="card sbwh"><div class="lab">Week ${wl}</div><h2 style="margin:4px 0">Open date</h2><p class="mu sm" style="margin:0">Move one of your non-conference games here. Then you can change the opponent.</p></div>
+    return `${back}<div class="card sbwh"><div class="lab">Week ${wl}</div><div class="sbwn">Open date</div><p class="mu sm" style="margin:0">Move one of your non-conference games here. Then you can change the opponent.</p></div>
     <div class="list" style="margin-top:10px">${mine.map(({i,x,r})=>{const op=oth(x,U);return `<button class="li sbop ${r.err?'dim':''}" ${r.err?'disabled':`data-a="sbmove" data-v="${i}"`}>${badge(op,34)}<div class="grow"><div class="t">${x.h===U?'vs':'@'} ${tn(op)}</div><div class="s">Now week ${W.length>12?i:i+1} · ${r.err?esc(r.err):'Move here'}</div></div></button>`}).join('')||'<div class="li mu">No games can move</div>'}</div>`}
   const op=oth(g,U),sk=sbStake(op);
-  return `${back}<div class="card sbwh" style="--fb:${esc(T(op).c1)}"><div class="sbwt">${badge(op,52)}<div class="grow"><div class="lab">Week ${wl} · non-conference</div><h2 style="margin:4px 0">${g.h===U?'vs':'@'} ${tn(op)}</h2><div class="mu sm">${esc(sk.s)} · ${recStr(op)}</div></div></div>
+  return `${back}<div class="card sbwh" style="--fb:${esc(T(op).c1)}"><div class="sbwt">${badge(op,52)}<div class="grow"><div class="lab">Week ${wl} · non-conference</div><div class="sbwn">${g.h===U?'vs':'@'} ${tn(op)}</div><div class="mu sm">${esc(sk.s)} · ${recStr(op)}</div></div></div>
     <div class="seg sbha" style="margin:12px 0 0"><button class="${g.h===U?'on':''}" data-a="sbflip" data-v="${g.h===U?'':1}">Home</button><button class="${g.h!==U?'on':''}" data-a="sbflip" data-v="${g.h!==U?'':1}">Away</button></div></div>
   <h2>Pick an opponent</h2><p class="mu sm" style="margin:-4px 2px 8px">New games are ${uh?'at home':'on the road'}. Strongest first.</p>
   <div class="chips">${[-1,...cs].map(c=>`<button class="chip ${(UI.sbc==null?-1:+UI.sbc)===c?'on':''}" data-a="sbcf" data-v="${c}">${c<0?'All':esc(cfs(c))}</button>`).join('')}</div>
@@ -119,7 +119,9 @@ const RMCSS=`
 .rmc .rml{margin-top:12px}
 .btn.rmb{min-height:44px;min-width:44px}
 .rmcut{margin-top:14px;color:var(--loss);border-color:color-mix(in srgb,var(--loss) 45%,var(--ln2));background:color-mix(in srgb,var(--loss) 10%,var(--pn3))}
-.rmcf h2{font:800 24px/1.05 var(--d);text-transform:uppercase}
+.rmt{margin:4px 0 10px;font:800 24px/1.05 var(--d);text-transform:uppercase}
+.sbwn{margin:4px 0;font:800 24px/1.05 var(--d);text-transform:uppercase}
+.sbp svg{display:inline-block;vertical-align:-2px}
 .rmfx{margin:12px 0 4px;padding-left:18px;font-size:14.5px;line-height:1.35}.rmfx li{margin:6px 0}
 .rmblk{margin-top:12px;font-size:14.5px}
 .rmact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.rmact .btn{min-height:50px}
@@ -136,15 +138,15 @@ const RMCSS=`
 .sbr .wk{flex:none;width:34px;text-align:center}.sbr .wk b{display:block;font:800 20px/1 var(--d)}
 .sbr.sbl{opacity:.72}.sblk{color:var(--mu2);display:grid;place-items:center;width:28px}
 .sbr.sbo .t{font-size:16px;letter-spacing:.06em}
-.tag.sky{background:color-mix(in srgb,var(--gold) 22%,var(--pn3));color:#ffe8a8;border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
-.tag.sko{background:color-mix(in srgb,var(--loss) 16%,var(--pn3));color:#ffd1cb}
-.tag.skg{background:color-mix(in srgb,var(--win) 16%,var(--pn3));color:#c9ffdd}
-.tag.skm{color:var(--mu)}
+.tag.sbky{background:color-mix(in srgb,var(--gold) 22%,var(--pn3));color:#ffe8a8;border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+.tag.sbko{background:color-mix(in srgb,var(--loss) 16%,var(--pn3));color:#ffd1cb}
+.tag.sbkg{background:color-mix(in srgb,var(--win) 16%,var(--pn3));color:#c9ffdd}
+.tag.sbkm{color:var(--mu)}
 .sbop.dim{opacity:.5}.sbop .s{white-space:normal}
 .sbst{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .sbm{display:block;width:54px;height:5px;border-radius:3px;background:var(--pn3);overflow:hidden}.sbm i{display:block;height:100%;background:var(--gold)}
 .sbwh{background:linear-gradient(115deg,color-mix(in srgb,var(--fb,var(--tc)) 45%,#000),var(--pn) 70%)}
-.sbwt{display:flex;align-items:center;gap:12px}.sbwh h2{font:800 24px/1.05 var(--d);text-transform:uppercase;margin:0}
+.sbwt{display:flex;align-items:center;gap:12px}
 .sbha button{min-height:44px}
 .sbno{margin-top:12px}.sbno summary{min-height:44px;display:flex;align-items:center}`;
 if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=RMCSS;document.head.appendChild(st)}

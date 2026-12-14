@@ -106,5 +106,5 @@ function sbApply(r){if(!r||r.err||!r.W)return false;const W=sbW(),from=sbFrom();
   if(S.ph==='off')S.nsch.W=r.W;else S.sch=r.W;return true}
 /* stakes: how the opponent compares, and what a win or loss is worth */
 function sbStake(x){const me=T(S.u),o=T(x),d=Math.round((o.off+o.def)/2-(me.off+me.def)/2),rk=S.rk&&S.rk[x]<=25;
-  const k=d>=6?['Giant','y']:d>=2?['Tough','o']:d>-2?['Even','']:d>-6?['Favored','g']:['Tune-up','m'];
+  const k=d>=6?['Giant','y']:d>=2?['Tough','o']:rk?['Ranked','y']:d>-2?['Even','']:d>-6?['Favored','g']:['Tune-up','m'];
   return {d,k:k[0],c:k[1],rk,s:rk?'Ranked: a win moves you up the polls':d>=6?'Upset chance, a loss costs little':d<=-6?'A win does little for the polls':'Even fight'}}
