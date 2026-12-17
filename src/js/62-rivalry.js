@@ -53,4 +53,4 @@ if(typeof document!=='undefined'&&document.head&&document.createElement){const s
 .rw-ls,.rw-st{display:flex;flex-direction:column;gap:3px;font-size:14px}.rw-st{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.12);color:var(--mu,#aab)}
 .rw-st b,.rw-ls b{color:#fff}
 .rw-in{display:flex;flex-direction:column;gap:2px;margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(255,214,90,.12);border:1px solid rgba(255,214,90,.35);font-size:13px;text-align:center}
-.rw-in b{font:800 16px/1.2 var(--d);text-transform:uppercase;color:#ffd65a}`;document.head.appendChild(st)}
+.rw-in b{display:flex;justify-content:center;align-items:center;gap:6px;font:800 16px/1.2 var(--d);text-transform:uppercase;color:#ffd65a}`;document.head.appendChild(st)}

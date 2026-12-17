@@ -53,7 +53,7 @@ if(typeof document!=='undefined'&&document.head&&document.createElement){const s
 .cl-tx{display:flex;flex-direction:column;gap:3px}.cl-tx b{display:flex;align-items:center;gap:6px;font:800 16px/1.1 var(--d);text-transform:uppercase;color:#ffc940}.cl-tx span{font-size:13px;color:var(--mu,#aab)}
 .cl-bt{display:flex;gap:8px}.cl-bt .btn{flex:1;min-height:44px}.cl-ban.on .cl-bt .btn{flex:none;padding:0 14px}
 .cl-call b{font-size:15px;line-height:1.15}.cl-call .rtmx{color:var(--tx,#e8efe9);opacity:.85;white-space:normal}
-.cl-more{min-height:60px!important;justify-content:center}`;document.head.appendChild(st)}
+.cl-more{grid-column:1/-1;min-height:52px!important;padding-top:8px!important;justify-content:center}.cl-more .ty{position:static!important;margin-bottom:2px!important}`;document.head.appendChild(st)}
 // test hook for the gameday-legacy features (tools/test-gameday-legacy.mjs); kept apart from __T to keep merges simple
 if(typeof globalThis!=='undefined')globalThis.__GL={rwInfo,rwSync,rwHeld,rwHub,rwIntro,rwGame,RW_REC,RW_LOSS,RW_EDGE,NIGHT_EDGE,NIGHT_VIS,clEligible,clState,clOpts,clBanner,clCalls,
   gdNightPick,glHub,wxBooth,BTH,gdWxFx:(g,oc)=>gdWxFx(g,oc),WX_SNOW,FAC,facLv,facCost,facBuy,facInj,facRec,facPx,bstEarn,bstAttend,troShelves,troItem,troCount,trophySeg,boostSeg,troSheet,
