@@ -42,10 +42,13 @@ function rtUnits(R0,sh){R0.ol=Math.round(posVal('OL')+sh.o);R0.pr=Math.round((po
 const RT_COV=[0,1,2,2,3],RT_W={ps:[28,22,15,18,17],pd:[40,30,18,8,4],pa:[30,24,16,18,12]};
 // pick the target: the play's slot weights, leaning to better receivers and to the ones who beat their man
 // weights are cached on the offence's roster object (not enumerable, so never saved) while it faces the same defence
-function rtPick(ro,rd,oc){let C=ro._pw;if(!C||C.rd!==rd){C={rd};Object.defineProperty(ro,'_pw',{value:C,writable:true,configurable:true})}
+function rtPick(ro,rd,oc,G){let C=ro._pw;if(!C||C.rd!==rd){C={rd};Object.defineProperty(ro,'_pw',{value:C,writable:true,configurable:true})}
   const D=rd.D,P=[ro.WR[0],ro.WR[1],ro.WR[2],ro.TE,ro.RB[0]];let W=C[oc];
   if(!W){const w=RT_W[oc]||RT_W.ps;W=C[oc]=[];let s=0;for(let i=0;i<5;i++){s+=w[i]*Math.exp(RT.tw*(P[i].r-D[RT_COV[i]].r));W.push(s)}}
-  const x=R()*W[4];for(let i=0;i<4;i++)if(x<W[i])return{x:P[i],c:D[RT_COV[i]]};return{x:P[4],c:D[3]}}
+  const tg=G&&G.tg;if(tg&&tg.p>0&&R()<tg.p)return{x:P[tg.i],c:D[RT_COV[tg.i]]}; // gameplan target lean (97e-gameplan.js)
+  const x=R()*W[4];let k=4;for(let i=0;i<4;i++)if(x<W[i]){k=i;break}
+  if(tg&&tg.p<0&&k===tg.i&&R()<-tg.p){const wi=i=>W[i]-(i?W[i-1]:0);let y=R()*(W[4]-wi(k));for(let i=0;i<5;i++){if(i===k)continue;y-=wi(i);if(y<0){k=i;break}}}
+  return{x:P[k],c:D[RT_COV[k]]}}
 // The matchup line on the user's offensive play cards: who carries the play, against whom (94-gameday-ui.js)
 function rtCard(g,k){try{const P=PL[k];if(!P||!S||g.pos!==S.u)return '';const ro=roster(g,S.u),rd=roster(g,oth(g,S.u));let t,e;
     if(P.t==='r'){t=`RB ${ro.RB[0].r} · OL ${ro.ol} v ${rd.pr}`;e=(ro.RB[0].r-rd.pr)+(ro.ol-rd.pr)}

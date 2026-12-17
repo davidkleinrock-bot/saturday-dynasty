@@ -50,7 +50,7 @@ function mnPage(tab,rc){
     if(k==='report')return hubReport(rc);
     if(k==='sched'){UI.sid=null;return (typeof sbEntry==='function'?sbEntry():'')+schedView(rc)}
     if(k==='sbld')return typeof sbView==='function'?sbView():'';
-    return hubTop(rc)+hubEv()}
+    return hubTop(rc)+hubEv()+(typeof gpView==='function'?gpView():'')}
   if(tab==='team')return rosterView(true);
   if(tab==='legacy'){const sg=UI.pseg||'coach';return({staff:staffSeg,school:schoolSeg,set:setSeg}[sg]||coachSeg)(rc)}
   if(tab==='league')return lgBody(UI.lseg||'news',rc);

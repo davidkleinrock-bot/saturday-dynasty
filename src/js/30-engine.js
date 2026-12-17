@@ -33,7 +33,7 @@ function play(g,oc,dc,opts){
       if(R()<.012*G.fum*Math.exp(-RT.fum*db)){const yy=cl(y,0,g.ytg-1);tx=`${rb.n} fumbles after ${yy}! ${T(d).ab} recover.`;cr(g,rb,'ra',1);cr(g,rb,'ry',yy);g.bx[o].ry+=yy;g.bx[o].to++;cr(g,rd.D[3],'ff',1);to=true;give(g,d,cl(100-(g.ytg-yy),1,99))}
       else{y=Math.min(y,g.ytg);cr(g,rb,'ra',1);cr(g,rb,'ry',y);g.bx[o].ry+=y;if(y>=g.ytg)cr(g,rb,'rt',1);
         tx=y>=15?`${rb.n} breaks free${brk?' through a tackle':''} on the ${oc==='ri'?'inside':'outside'} run for ${y}!`:brk&&y>0?`${rb.n} ${rb.r>=85?'spins out of a tackle':'breaks a tackle'} and picks up ${y}.`:y>0?`${rb.n} runs ${oc==='ri'?'up the middle':'to the outside'} for ${y}.`:y===0?`${rb.n} is stopped for no gain.`:`${rb.n} is dropped for a loss of ${-y}.`}}
-    else{const qb=ro.QB,tg=rtPick(ro,rd,oc),rc=tg.x,cv=tg.c,ep=e-eT*RT.tp,dq=(qb.r??70)-rd.cv-gp,dw=(rc.r??70)-(cv.r??70)-gp,dp=(ro.ol??70)-rd.pr-gp,deep=oc==='pd';
+    else{const qb=ro.QB,tg=rtPick(ro,rd,oc,G),rc=tg.x,cv=tg.c,ep=e-eT*RT.tp,dq=(qb.r??70)-rd.cv-gp,dw=(rc.r??70)-(cv.r??70)-gp,dp=(ro.ol??70)-rd.pr-gp,deep=oc==='pd';
       let sk=(.045+(dc==='bz'?.07:0)+(oc==='pd'?.025:oc==='pa'?.015:0)-ep*.008)*RT.sk0*Math.exp(-RT.sk*dp-RT.skq*((qb.r??70)-rd.pr-gp));if(oc==='ps')sk*=.5;sk*=G.sk;
       if(R()<sk){y=-ri(3,9);tx=`${qb.n} is sacked for a loss of ${-y}.`;cr(g,pick(rd.PR||rd.D),'sk',1);if(g.ytg-y>=100)y=-(99-g.ytg)-1}
       else if(R()<(P.i+G.i+(dc==='cv'?.012:0)-ep*.004)*RT.i0*Math.exp(-RT.qi[oc]*dq-RT.wi*dw)){const air=oc==='pd'?ri(18,38):oc==='pa'?ri(10,22):ri(3,10),sp=g.ytg-air,db=cv;cr(g,qb,'pa',1);cr(g,qb,'pi',1);cr(g,db,'di',1);g.bx[o].to++;to=true;
@@ -59,8 +59,8 @@ function autoOff(g){lkCpuTO(g,g.pos);const o=g.pos,d=oth(g,o),lead=g.s[o]-g.s[d]
     if(late&&lead<0&&(lead<-3||fgd>52))return goCall(g);if(late&&lead<=0&&lead>=-3&&fgd<=52)return 'fg';
     if(g.dist<=1+A.d&&g.ytg<=60+A.f&&g.ytg>3)return goCall(g);if(fgd<=52)return 'fg';if(g.dist<=2+A.d&&g.ytg<=45+A.f)return goCall(g);return 'punt'}
   return goCall(g)}
-function goCall(g){const w=g.dist<=3?[36,22,24,4,14]:g.dist>=8?[10,15,40,22,13]:[24,22,30,10,14];const late=(g.q===2||g.q===4)&&g.t<=150&&g.s[g.pos]<g.s[oth(g,g.pos)];if(late){w[0]=4;w[1]=6}w[3]*=slAgg(g).deep;flCall(g,w);let x=R()*w.reduce((a,b)=>a+b);const k=['ri','ro','ps','pd','pa'];for(let i=0;i<5;i++){x-=w[i];if(x<=0)return k[i]}return 'ps'}
-function autoDef(g){lkCpuTO(g,oth(g,g.pos));const w=g.dist<=3?[45,30,18,7]:g.dist>=8?[8,32,28,32]:[22,42,20,16];let x=R()*100;const k=['rs','bl','bz','cv'];for(let i=0;i<4;i++){x-=w[i];if(x<=0)return k[i]}return 'bl'}
+function goCall(g){const w=g.dist<=3?[36,22,24,4,14]:g.dist>=8?[10,15,40,22,13]:[24,22,30,10,14];const late=(g.q===2||g.q===4)&&g.t<=150&&g.s[g.pos]<g.s[oth(g,g.pos)];if(late){w[0]=4;w[1]=6}w[3]*=slAgg(g).deep;flCall(g,w);gpCall(g,w); /* the opponent's style in your games (97e-gameplan.js) */let x=R()*w.reduce((a,b)=>a+b);const k=['ri','ro','ps','pd','pa'];for(let i=0;i<5;i++){x-=w[i];if(x<=0)return k[i]}return 'ps'}
+function autoDef(g){lkCpuTO(g,oth(g,g.pos));const w=gpDef(g,g.dist<=3?[45,30,18,7]:g.dist>=8?[8,32,28,32]:[22,42,20,16]);let x=R()*(w[0]+w[1]+w[2]+w[3]);const k=['rs','bl','bz','cv'];for(let i=0;i<4;i++){x-=w[i];if(x<=0)return k[i]}return 'bl'}
 function simGame(g){let n=0;while(!g.over&&n++<500)play(g,autoOff(g),autoDef(g));if(!g.over){g.over=true;if(g.s[g.h]===g.s[g.a])g.s[R()<.5?g.h:g.a]+=3}return g}
 function simDrive(g){const p=g.pos,q=g.q;let n=0;while(!g.over&&g.pos===p&&n++<40){play(g,autoOff(g),autoDef(g));if(q===2&&g.q===3)break}}
 function quickGame(gm){const g=simGame(newGame(gm.h,gm.a,true));gm.hs=g.s[gm.h];gm.as=g.s[gm.a];gm.ot=g.ot?1:0;emit('quickGame',gm,g)}

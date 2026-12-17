@@ -54,7 +54,7 @@ function lkResolve(g,ch){const L=g.lk;if(!L)return;const o=L.o,d=oth(g,o),s0={..
 function lkClock(g,sec){if(g.burn){g.burn=0;sec=Math.max(sec,40)}if(g.tc){g.tc=0;sec=Math.min(sec,7)}return sec}
 function lkAfter(g,G,o,oc,tx){
   g.ck=!g.over&&!g.ot&&!g.lk&&g.q===G.q&&g.pos===o&&g.s[g.h]+g.s[g.a]===G.so+G.sd&&(!!PL[oc]||oc==='kn')&&!/incomplete/.test(tx)?1:0;
-  if(!g.quiet&&/sacked/.test(tx)){const b=g.bx[o];b.sk=(b.sk||0)+1}}
+  if((!g.quiet||hasU(g))&&/sacked/.test(tx)){const b=g.bx[o];b.sk=(b.sk||0)+1}}
 // CPU timeouts (called from autoOff / autoDef before the call): a trailing defense stops the clock late,
 // a trailing offense saves time in its two-minute drill. The user's own sideline is never spent for him in a game he is calling.
 function lkCpuTO(g,id){if(g.quiet||!g.to||!g.ck||g.tc||g.ot||g.over||!(g.to[id]>0))return;if(S&&id===S.u&&!g.quiet&&!g.ns)return;
