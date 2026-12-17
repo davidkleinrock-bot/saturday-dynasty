@@ -48,7 +48,7 @@ onUpgrade(S=>{const W=S.rw;if(!W)return;W.as??={k:'bal',fl:0,pos:[],home:0};cons
 /* ----- view: Recruiting > Assistant strategy ----- */
 function asTune(A){const x=[];if(A.fl)x.push(A.fl+'★+');if((A.pos||[]).length)x.push(A.pos.join(' '));if(A.home)x.push(REG[treg(T(S.u))]);return x.join(' · ')}
 function asPanelRow(){const W=S.rw,A=asState(),s=ASTR[A.k]||ASTR.bal,tu=asTune(A),lg=W.alog;
-  return `<button class="rwm rwa" data-a="mnrow" data-v="recruit:asst"><span class="lab Gd">Assistant strategy</span><span class="grow"><b>${esc(s.n)}</b>${tu?` <small class="mu">${esc(tu)}</small>`:''}</span><b class="mu">${W.auto?'On':'Off'}</b>${ico('chev',16)}</button>${W.auto&&lg&&lg.tx?`<p class="mu sm rwal">${esc(lg.tx)}</p>`:''}`}
+  return `<button class="rwm rwa" data-a="mnrow" data-v="recruit:asst"><span class="lab Gd">Strategy</span><span class="grow"><b>${esc(s.n)}</b>${tu?` <small class="mu">${esc(tu)}</small>`:''}</span><b class="mu">${W.auto?'On':'Off'}</b>${ico('chev',16)}</button>${W.auto&&lg&&lg.tx?`<p class="mu sm rwal">${esc(lg.tx)}</p>`:''}`}
 function asView(){const W=S.rw,A=asState(),hr=treg(T(S.u)),lg=W.alog,open=recOpen();
   const card=k=>{const s=ASTR[k],on=A.k===k;return `<button class="asp ${on?'on':''}" data-a="rgy" data-v="${k}" aria-pressed="${on}"><span class="asr" aria-hidden="true"></span><span class="grow"><b>${esc(s.n)}</b><small>${esc(s.h)}</small></span><em>${esc(s.s)}</em></button>`};
   return `<div class="card"><p class="mu sm" style="margin:0 0 10px">How your assistants spend recruiting hours when they run the board${W.auto?'':' (turn them on below, or tap Auto-assign for a one-off pass)'}. Prospects you pin with ★ are left exactly as you set them.</p>
@@ -75,5 +75,6 @@ const ASCSS=`.asl{display:grid;gap:8px}
 .asps button{min-height:44px;border-radius:10px;background:var(--pn2);border:1px solid var(--ln2);font:800 15px/1 var(--d);color:var(--mu)}
 .asps button.on{background:var(--tc);border-color:var(--tc2);color:var(--tct)}
 .rwa .grow b{font:800 15px/1 var(--d);text-transform:uppercase;color:var(--ink)}.rwa .grow small{font-size:12px}
-.rwal{margin:6px 2px 0;font-size:12.5px;line-height:1.3}`;
+.rwal{margin:6px 2px 0;font-size:12.5px;line-height:1.3}
+.rwk .acts .btn{min-height:44px}`;
 if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=ASCSS;document.head.appendChild(st)}

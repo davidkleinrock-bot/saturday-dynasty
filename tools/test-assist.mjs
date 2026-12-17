@@ -77,7 +77,7 @@ console.log(`     (${((Date.now()-t0)/1000).toFixed(0)}s for ${5*SEEDS.length*YE
   ok(W.as&&W.as.k==='bal'&&W.as.fl===0&&Array.isArray(W.as.pos)&&W.as.home===0,'a v1 save mid-season gains the Balanced strategy');
   const j=JSON.parse(JSON.stringify(B.T.S));j.rw.as={k:'nope',pos:['QB','XX','RB','WR','TE']};const up=B.T.upgradeSave(j);ok(up.rw.as.k==='bal'&&up.rw.as.pos.join()==='QB,RB,WR'&&up.rw.as.fl===0,'bad strategy values are repaired');
   const again=B.T.upgradeSave(JSON.parse(JSON.stringify(up)));ok(JSON.stringify(again.rw.as)===JSON.stringify(up.rw.as),'the upgrade is idempotent');
-  const T=B.T;T.S.rw.auto=1;T.autoRecruit();const h=T.recHome0();ok(/Assistant strategy/.test(h)&&/Balanced/.test(h)&&/Assistants \(Balanced\)/.test(h),'the This week panel shows the strategy and the last pass');
+  const T=B.T;T.S.rw.auto=1;T.autoRecruit();const h=T.recHome0();ok(/data-v="recruit:asst"/.test(h)&&/Strategy/.test(h)&&/Balanced/.test(h)&&/Assistants \(Balanced\)/.test(h),'the This week panel shows the strategy and the last pass');
   T.UI.pg='recruit';T.UI.rt='asst';T.UI.rpid=null;const v=T.recruitView();ok(['Win now','Long-term upside','Elite only','Needs first','Balanced','Star floor','Position priorities','Home-region focus'].every(s=>v.includes(s)),'the strategy page lists every preset and the tuning');
   T.act('rgy','up');ok(T.S.rw.as.k==='up','tapping a preset sets it');T.act('rgyf','3');ok(T.S.rw.as.fl===3,'star floor set');
   for(const p of ['QB','WR','CB','S'])T.act('rgyp',p);ok(T.S.rw.as.pos.join()==='QB,WR,CB','position priorities stop at three');T.act('rgyp','WR');ok(T.S.rw.as.pos.join()==='QB,CB','tapping a position again clears it');
