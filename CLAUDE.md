@@ -52,6 +52,16 @@ An original college football coaching game in one HTML page, built for phones fi
   (`schPlace`, `schFlip`) must pass it. Edits are open in the offseason (next season's calendar `S.nsch`, built on
   demand, taken by `newSeason`) and in the preseason (Week 0 before any result). `tools/test-schedule.mjs`,
   `tools/pw-roster-schedule.cjs`.
+- `src/js/17-parity.js`: league shape. `prPull` (prestige reverts toward 66, hard above 85, so few schools hold 97),
+  `cpuTgt` (prestige + class -> the off/def CPU schools drift toward, compressed above 83, tuning in `PAR`) and `earlyGo`
+  (juniors leave early only at 86+). CPU ratings are calibrated to what a real roster reaches: an elite recruiter's
+  roster levels out around 85-86 overall, so CPU powers sit at 84-88. Old saves need no upgrade; inflated CPU ratings
+  correct 38% a season at rollover.
+- `src/js/51-assist.js`: assistant recruiting strategy `S.rw.as={k,fl,pos,home}` (presets in `ASTR`: bal, win, up,
+  elite, need; star floor, up to 3 position priorities, home-region focus) read by `autoRecruit` (50-recruiting.js).
+  Plain Balanced must play exactly like the pre-strategy assistants; pinned prospects (`p.fav`) are never dropped or
+  re-planned; each pass writes `S.rw.alog` and a Last week line (kind `a`). Recruiting > Strategy page (`UI.rt='asst'`).
+  `tools/test-assist.mjs` (presets shift classes over seeded runs, ~2 min), `tools/pw-assist.cjs`.
 
 ## Rules that every change follows
 1. **Old saves must keep loading.** Saves live in localStorage key `saturday-dynasty-v1` (never change the key)
