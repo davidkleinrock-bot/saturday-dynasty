@@ -75,11 +75,11 @@ const render=T=>{for(const v of T.views())if(!/^(offView|gameView|setupView|prog
       ok(toStep(T,'portal')&&/Transfer portal/.test(T.offView()),'portal step draws');
       if(P.out.length){tried++;const e=P.out[0],r=T.ptlTalk(0);ok(P.talk===1&&(r.ok?S.ros.includes(e.p)&&e.st===1&&!S.off.deps.some(d=>d.n===e.p.f+' '+e.p.l&&/portal/.test(d.why)):e.st===2),'one talk: he stays or he says no');if(r.ok)back++;
         ok(T.ptlTalk(P.out.length>1?1:0).err,'only one talk a year')}
-      const pool=T.ptlPool();ok(pool.length>20&&pool.every(p=>p.tp&&p.y>=2&&p.y<=4&&p.mo.slice(0,2).every(k=>['pt','win','home','pro'].includes(k))),`CPU players are in the portal (${pool.length}) with a class year and plain wants`);
+      const pool=T.ptlPool();ok(pool.length>20&&pool.every(p=>p.tp&&p.y>=2&&p.y<=4&&p.pw.length===2&&p.pw.every(k=>['pt','win','home','pro'].includes(k))),`CPU players are in the portal (${pool.length}) with a class year and plain wants`);
       // scholarship limits: chase five, the cap is three
       S.set.portal=3;const sp0=T.spotsLeft();let added=0;for(const p of pool.slice().sort((a,b)=>a.st-b.st)){if(added>=5)break;if(!T.ptlAdd(p.i))added++}
       ok(P.tg.length===added&&added<=5&&(T.ptlAdd(pool[pool.length-1].i)||added<5),'five targets at most');
-      for(let r=0;r<3;r++){let n=0;for(const p of T.ptlTg()){const e=T.ptlPitch(p.i,p.mo[0]);if(!e){n++;p.ui+=400}}ok(n<=3&&P.used<=3,'three pitches a round');
+      for(let r=0;r<3;r++){let n=0;for(const p of T.ptlTg()){const e=T.ptlPitch(p.i,p.pw[0]);if(!e){n++;p.ui+=400}}ok(n<=3&&P.used<=3,'three pitches a round');
         const t0=T.ptlTg()[0];if(t0)ok(!!T.ptlPitch(t0.i,'pt'),'no second pitch to the same player or past the limit');
         T.act('ptnext');T.offView()}
       ok(P.done&&P.rd===3&&!T.ptlRound(),'three rounds, then the window is closed');
@@ -126,6 +126,13 @@ const render=T=>{for(const v of T.views())if(!/^(offView|gameView|setupView|prog
     for(let y=0;y<5;y++){const S=toOff(T);seasons++;if(!S.off.fired&&S.off.offers.length)withOffer++;if(S.off.fired)break;finishOff(T);if(T.S.u!==u)moved++}}
   console.log(`     offers in ${withOffer} of ${seasons} offseasons`);ok(moved===0,'you never move unless you take a job');ok(withOffer<seasons,'offers do not come every year')}
 
+// a coach who has outgrown a small school can get one call after an ordinary year
+{let x=0,n=0;for(let seed=83;seed<89;seed++){const {T}=boot(html,seed);T.newDynasty('Jobs',45);for(let y=0;y<3;y++){const S=T.S;S.coach.ten=4;let k=0;while(S.ph!=='off'&&k++<400){S.coach.rep=92;step(T)}n++;
+    if(S.jb.xoY===S.yr){x++;ok(!S.off.fired&&S.off.offers.length===1&&S.off.offers[0]===S.jb.xo&&!T.ccJob(S.jb.xo).st&&S.T[S.jb.xo].pr>=S.off.prB+2&&S.off.w>=3,'the outgrown call is one open, bigger job, after a passable year');
+      T.ccOffers(S.off);ok(S.off.offers.includes(S.jb.xo),'and it stays on the list while the job is open')}
+    if(S.off.fired)break;finishOff(T)}}
+  console.log(`     outgrown calls in ${x} of ${n} offseasons`);ok(x>=1&&x<n/2,'outgrown calls happen, rarely')}
+
 // ---------- 5. a real save: upgrade, play through the rollover ----------
 {const path=process.argv[2]||'/tmp/claude-0/s/314250394769/scratchpad/usersave/dynasty.json';
   if(!existsSync(path))console.log('skip a real save (none at '+path+')');
@@ -136,7 +143,7 @@ const render=T=>{for(const v of T.views())if(!/^(offView|gameView|setupView|prog
     render(T);ok(T.cbOpen().length===0,'no camp card in mid-season');T.UI.rseg='dev';ok(/Succession/.test(T.mnPage('team')),'Development page works on the save');
     T.dvAuto();toOff(T);ok(T.S.ptl&&T.offSteps().some(s=>s.k==='portal'),'season ends with a portal window');
     for(const s of T.offSteps()){toStep(T,s.k);ok(T.offView().length>50,'offseason step draws: '+s.n)}
-    toStep(T,'portal');const pool=T.ptlPool();for(const p of pool.slice(0,3))T.ptlAdd(p.i);for(let r=0;r<3;r++){for(const p of T.ptlTg())T.ptlPitch(p.i,p.mo[0]);T.act('ptnext')}
+    toStep(T,'portal');const pool=T.ptlPool();for(const p of pool.slice(0,3))T.ptlAdd(p.i);for(let r=0;r<3;r++){for(const p of T.ptlTg())T.ptlPitch(p.i,p.pw[0]);T.act('ptnext')}
     T.S.off.step=0;finishOff(T);ok(T.S.yr===yr+1&&T.S.ph==='reg'&&T.S.u===u,'rolled over into '+(yr+1));ok(T.S.camp&&T.S.camp.y===yr+1,'preseason camp was checked');validRoster(T,'the save');render(T);
     T.S.camp.b.forEach((x,i)=>T.act('cbcamp',String(i)));toOff(T);finishOff(T);ok(T.S.yr===yr+2,'and a second season after that');validRoster(T,'the save, year two');
     ok(JSON.parse(JSON.stringify(T.S)).ros.length===T.S.ros.length,'still saves as plain JSON')}}

@@ -3540,14 +3540,15 @@ function ccAct(a,v){const C=S&&S.cc2;if(!C)return false;
    prospect. This file adds the window itself:
      out   the user's players who entered: who and why, one chance to talk one back, then they land at CPU schools
      in    a quick board: up to PT_TG targets, PT_PIT pitches a round for PT_RDS rounds. A pitch that matches what he
-           wants (p.mo[0..1], always from PT_WANT for transfers) moves his interest (p.ui, the recruiting number) a
+           wants (p.pw, two of PT_WANT; his recruiting motivations p.mo are left alone) moves his interest (p.ui, the recruiting number) a
            lot. CPU schools work the same players each round (the weekly recruiting step, transfers only).
            A transfer who picks you signs at once and joins the roster with his class year (addSignee). Scholarship
            room, position limits and the league's portal cap are the recruiting rules (stageStep's room()).
    Anyone still undecided when the window closes stays in the pool for the normal offseason recruiting weeks.
    League balance: CPU rosters are not modelled, so a transfer nudges ratings instead: the school he joins may gain a
    point on his side of the ball and the school he left (p.fr) may lose one, with the same odds. Net zero across the
-   league; it runs for every signed transfer (ptlBal), also when the window is skipped.
+   league. It runs for every transfer signed in a window the coach played (ptlBal, also at signing day for the ones
+   still open then). A window nobody touches changes nothing, so a hands-off season sims exactly as it did before.
    State: S.ptl {y,u,out:[{p,why,v,st,tm}],talk,rd,tg:[ids],pit:{id:key},used,done,in:[..],log:[..]}
      out.st 0 in the portal, 1 talked back, 2 talk failed (tf stays set), 3 landed at tm, 4 found no school. */
 const PT_RDS=3,PT_TG=5,PT_PIT=3,PT_WANT=['pt','win','home','pro'],PT_PN={pt:'Playing time',win:'Contender',home:'Close to home',pro:'Development'};
@@ -3555,13 +3556,17 @@ const ptl=()=>S&&S.ptl&&S.ptl.y===S.yr&&S.ptl.u===S.u&&S.ph==='off'?S.ptl:null;
 const ptlSide=pos=>OW[pos]?'off':DW[pos]?'def':null;
 const ptlNudge=(id,side,d)=>{const t=S.T[id];if(t&&side)t[side]=cl(t[side]+d,45,96)};
 const ptlOdds=st=>cl(.3+.2*((st||2)-2),.2,.9);
+// Everything that runs on its own (dressing the pool, balance, where leavers land) draws from a hash of the player
+// and the season, not Math.random, so seeded runs that never open the window keep their random sequence.
+const ptlH=(p,k)=>rtH((p.i|0)*31+k,(S.yr|0)*13+5);
 function ptlBal(p){if(p.bal||p.cm==null)return;p.bal=1;const side=ptlSide(p.p),d=ptlOdds(p.st);
-  if(p.cm!==S.u&&R()<d)ptlNudge(p.cm,side,1);
-  if(p.fr!=null&&p.fr!==S.u&&p.fr!==p.cm&&R()<d)ptlNudge(p.fr,side,-1)}
-function ptlWants(){const w={pt:45,win:25,home:20,pro:10},a=[];while(a.length<2){let tot=0;for(const k in w)tot+=w[k];let x=R()*tot;for(const k in w){x-=w[k];if(x<=0){a.push(k);delete w[k];break}}}return a}
-// transfers get a school they are leaving and two plain wants
-function ptlDress(){for(const p of S.pool){if(!p.tp||p.fr!==undefined)continue;const c=pickCands(p.st,p.rg,3)[0];p.fr=c?c.id:null;
-    const w=ptlWants();p.mo=w.concat((p.mo||[]).filter(k=>!w.includes(k))).slice(0,3)}}
+  if(p.cm!==S.u&&ptlH(p,1)<d)ptlNudge(p.cm,side,1);
+  if(p.fr!=null&&p.fr!==S.u&&p.fr!==p.cm&&ptlH(p,2)<d)ptlNudge(p.fr,side,-1)}
+function ptlWants(p){const w={pt:45,win:25,home:20,pro:10},a=[];while(a.length<2){let tot=0;for(const k in w)tot+=w[k];let x=ptlH(p,3+a.length)*tot;let got=null;for(const k in w){got=k;x-=w[k];if(x<=0)break}a.push(got);delete w[got]}return a}
+// transfers get a school they are leaving (one near their level) and two plain wants
+function ptlDress(){const L=S.T.filter(t=>t.id!==S.u);for(const p of S.pool){if(!p.tp||p.fr!==undefined)continue;const want=30+p.st*13,c=L.slice().sort((a,b)=>Math.abs(a.pr-want)-Math.abs(b.pr-want)||a.id-b.id).slice(0,14);
+    p.fr=c.length?c[Math.floor(ptlH(p,7)*c.length)].id:null;p.pw=ptlWants(p)}}
+const ptlWant=p=>p.pw||(p.mo||[]).slice(0,2);
 function ptlOpen(){const out=[];for(const p of S._trp||[]){if(p.y>=4)continue;p.o=cl(Math.round(p.o+Math.max(0,p.pt-p.o)*.23+.75),38,p.pt);p.y++;out.push({p,why:p.trw||'Wants a fresh start',v:p.trv||20,st:0,tm:null})}
   delete S._trp;ptlDress();
   S.ptl={y:S.yr,u:S.u,out,talk:0,rd:0,tg:[],pit:{},used:0,done:0,in:[],log:[]}}
@@ -3577,11 +3582,11 @@ function ptlTalk(ix){const P=ptl(),e=P&&P.out[ix];if(!e||e.st!==0)return {err:'H
   const p=e.p;e.st=1;p.tro=0;delete p.trw;delete p.trv;if(S.ros.length>=ROSTER_MAX){const ix=S.ros.findIndex(x=>x.wo);if(ix>=0)S.ros.splice(ix,1)}
   S.ros.push(ensureP(p));const o=S.off;if(o&&o.deps){const n=p.f+' '+p.l,i=o.deps.findIndex(d=>d.n===n&&d.p===p.p&&/portal/.test(d.why));if(i>=0)o.deps.splice(i,1)}
   calcUR();news(`${p.p} ${esc(p.f+' '+p.l)} pulls his name out of the portal and stays at ${tn(S.u)}.`);return {ok:1}}
-function ptlLand(e){const p=e.p;if(p.o<56&&R()<.5){e.st=4;return}
-  const L=S.T.filter(t=>t.id!==S.u).map(t=>({t,k:Math.abs(ovr(t.id)-(p.o+4))+rf(0,6)})).sort((a,b)=>a.k-b.k),t=L[0].t;e.st=3;e.tm=t.id;
-  if(R()<cl((p.o-ovr(t.id)+12)/20,.1,.9))ptlNudge(t.id,ptlSide(p.p),1);
+function ptlLand(e){const p=e.p;if(p.o<56&&ptlH(p,8)<.5){e.st=4;return}
+  const L=S.T.filter(t=>t.id!==S.u).map(t=>({t,k:Math.abs(ovr(t.id)-(p.o+4))+rtH(p.i*17+t.id,S.yr)*6})).sort((a,b)=>a.k-b.k),t=L[0].t;e.st=3;e.tm=t.id;
+  if(S.ptl.rd>0&&ptlH(p,9)<cl((p.o-ovr(t.id)+12)/20,.1,.9))ptlNudge(t.id,ptlSide(p.p),1);
   if(p.o>=72)news(`Portal: ${p.p} ${esc(p.f+' '+p.l)} leaves ${tn(S.u)} for ${tn(t.id)}.`)}
-function ptlLandSome(all){const P=S.ptl;if(!P||P.u!==S.u)return;for(const e of P.out)if((e.st===0||e.st===2)&&(all||R()<.5))ptlLand(e)}
+function ptlLandSome(all){const P=S.ptl;if(!P||P.u!==S.u)return;for(const e of P.out)if((e.st===0||e.st===2)&&(all||ptlH(e.p,10+P.rd)<.5))ptlLand(e)}
 
 /* ----- the board ----- */
 const ptlPool=()=>S.pool.filter(p=>p.tp&&p.cm==null&&!p.sn&&!p.lo);
@@ -3594,8 +3599,8 @@ function ptlAdd(id){const P=ptl(),p=S.pool.find(x=>x.i===+id);if(!P||P.done||!p|
   if(P.tg.length>=PT_TG)return `You can chase ${PT_TG} transfers at a time. Drop one first.`;
   if(!p.b){const e=boardAdd(p);if(e)return e}p.of=1;P.tg.push(p.i);return ''}
 function ptlDrop(id){const P=ptl();if(!P)return;P.tg=P.tg.filter(i=>i!==+id);delete P.pit[+id]}
-const ptlHit=(p,k)=>p.mo[0]===k?2:p.mo[1]===k?1:0;
-function ptlGain(p,k){const h=ptlHit(p,k);return th(p)*[.14,.36,.42][h]*cl(.45+(gN(S.u,k,p)-40)/50,.35,1.4)*(dbOK(p)?1:.4)*(1+cbon('recruitPitch'))*rdiff().u}
+const ptlHit=(p,k)=>{const w=ptlWant(p);return w[0]===k?2:w[1]===k?1:0};
+function ptlGain(p,k){const h=ptlHit(p,k);return th(p)*[.1,.26,.32][h]*cl(.45+(gN(S.u,k,p)-40)/50,.35,1.4)*starGap(p)*(dbOK(p)?1:.4)*(1+cbon('recruitPitch'))*rdiff().u}
 function ptlPitch(id,k){const P=ptl(),p=S.pool.find(x=>x.i===+id);if(!P||P.done||!p||!P.tg.includes(p.i)||!PT_PN[k])return 'The window is closed.';
   if(P.pit[p.i])return 'You already pitched him this round.';if(P.used>=PT_PIT)return `Only ${PT_PIT} pitches a round. Advance to the next round.`;
   const g=ptlGain(p,k);p.ui=Math.max(0,p.ui+g);P.pit[p.i]=k;P.used++;return ''}
@@ -3614,15 +3619,15 @@ function ptlRound(){const P=ptl();if(!P||P.done)return false;const u=S.u,cnt={},
   P.rd++;P.used=0;P.pit={};ptlLandSome(P.rd>=PT_RDS);for(const e of P.out)if(e.st===3&&!e.lg){e.lg=1;log.push({k:'o',tx:`${e.p.p} ${e.p.f} ${e.p.l} lands at ${T(e.tm).n}.`})}
   P.log=log;if(P.rd>=PT_RDS){P.done=1;news(`The transfer portal window closes. ${tn(u)} add ${P.in.length} transfer${P.in.length===1?'':'s'} and lose ${P.out.filter(e=>e.st!==1).length}.`)}
   return true}
-// signing day settles every transfer still open; a skipped window resolves here too
-on('signingDone',()=>{for(const p of S.pool)if(p.tp&&p.cm!=null)ptlBal(p);const P=S.ptl;if(P&&!P.fin){P.fin=1;ptlLandSome(true);P.done=1}});
+// signing day settles the transfers still open in a window the coach played; a skipped window only finds its leavers a home
+on('signingDone',()=>{const P=S.ptl;if(!P||P.fin)return;P.fin=1;if(P.rd>0&&P.u===S.u)for(const p of S.pool)if(p.tp&&p.cm!=null)ptlBal(p);ptlLandSome(true);P.done=1});
 /* ---------- job offers for the user: the offer sheet, leverage, a clean move ----------
    The carousel (71-carousel.js) already decides which open jobs call after a strong season, and takeJob (70-offseason.js)
    moves the coach. This file adds:
      jbPerks(id)   what a school offers (prestige, facilities, budget, staff levels, AD, expected wins) for the sheet
      jbFilter      called by ccOffers: the Job offers setting (S.set.jobs, off = no calls unless you are let go),
                    offers you turned down stay gone, and the 'outgrown' call: a coach whose reputation has passed a
-                   smaller school by JB_GAP can get one offer even after an ordinary year (rare).
+                   smaller school by JB_GAP can get one offer even after an ordinary year (rare, and never after a bad one).
      jbLev(id,k)   turn an offer down and use it as leverage: one raise from your AD (facilities, recruiting staff or
                    budget), at most once every JB_LEV_YRS seasons at a school.
      jobChange     everything keyed on the old school is reset when S.u changes (hooked on takeJob's event):
@@ -3632,7 +3637,7 @@ on('signingDone',()=>{for(const p of S.pool)if(p.tp&&p.cm!=null)ptlBal(p);const 
    State: S.jb {levY,levU,dec:[ids],decY,xo,xoY}. Views: 93c-depth-views.js. */
 const JB_GAP=12,JB_LEV_YRS=3;
 const jbOn=()=>setting('jobs')!==0;
-const jbUp=id=>{const pr=T(id).pr;return{str:cl(Math.round((pr-56)/11),0,4),rec:cl(Math.round((pr-52)/12),0,4)}};
+const jbUp=id=>{const pr=T(id).pr;return{str:cl(Math.round((pr-60)/14),0,2),rec:cl(Math.round((pr-58)/14),0,2)}};
 function jbPerks(id){const t=T(id),up=jbUp(id),A=ADT[adtOf(id)]||ADT[1];
   return{id,pr:t.pr,st:pstar(t.pr),fac:t.fac||1,bud:schoolBudget(id),ovr:ovr(id),ad:A.n,adh:A.h,exp:Math.round(cl(6+(t.pr-62)/6,2.5,11.5)),str:up.str,rec:up.rec,cf:t.cf,riv:t.riv,tr:t.tr}}
 const jbLevOk=()=>{const J=S.jb;return !!J&&!(S.off&&S.off.fired)&&(J.levU!==S.u||J.levY==null||S.yr-J.levY>=JB_LEV_YRS)};
@@ -3651,9 +3656,9 @@ function jbFilter(bd,o,of,open){const J=S.jb;if(!J||o.fired)return of;if(!jbOn()
   const dec=J.decY===S.yr?J.dec:[];of=of.filter(id=>!dec.includes(id));
   if(J.xoY===S.yr&&J.xo!=null&&open.includes(J.xo)&&!dec.includes(J.xo)&&!of.includes(J.xo)&&of.length<3)of.push(J.xo);return of}
 on('endSeason',o=>{const J=S.jb,c=S.coach,bd=S.cc2&&S.cc2.bd;if(!J||!bd||!o||o.fired||!jbOn()||(o.offers||[]).length)return;
-  if(c.rep<o.prB+JB_GAP||(c.ten||0)<3||R()>=.3)return;
+  if(c.rep<o.prB+JB_GAP||(c.ten||0)<3||o.w-ccExp(o.prB)<-2||rtH(S.yr*7+S.u,991+c.w*13+c.l*5+(c.xp|0))>=.3)return; // a hash, not Math.random: seeded seasons keep their sequence
   const L=bd.j.filter(j=>!j.st&&j.id!==S.u&&T(j.id).pr>=o.prB+2&&T(j.id).pr<=c.rep+40).map(j=>j.id);if(!L.length)return;
-  J.xo=pick(L);J.xoY=S.yr;bd.of=[J.xo];o.offers=[J.xo];news(`Rumor mill: ${tn(J.xo)} think ${esc(c.n)} has outgrown ${tn(S.u)}.`)});
+  J.xo=L[Math.floor(rtH(S.yr*11+S.u,77+c.w)*L.length)];J.xoY=S.yr;bd.of=[J.xo];o.offers=[J.xo];news(`Rumor mill: ${tn(J.xo)} think ${esc(c.n)} has outgrown ${tn(S.u)}.`)});
 on('jobChange',(old,id)=>{S.dc={};S.camp=null;S.cutL=[];if(S.prac){S.prac.g={};S.prac.rep=null;S.prac.done=-1}if(S.ptl){S.ptl.done=1;S.ptl.fin=1}
   S.up={...jbUp(id)};if(S.jb){S.jb.dec=[];S.jb.xo=null}if(typeof UI!=='undefined'){UI.open=null;UI.jb=null;UI.rpid=null;UI.dpos=null}
   for(const p of S.ros)if(typeof ensureP==='function')ensureP(p);calcUR()});
@@ -3709,7 +3714,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='d083e761de83',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='f64d02a1967e',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -5134,8 +5139,8 @@ const DVG=[['ST','Starters'],['YNG','Young'],['QB','QB'],['RB','RB'],['REC','WR/
 function dvView(){ensureAll();const g=UI.dvg||'ST',st=new Set(POS.flatMap(q=>starters(q).map(x=>x.i))),set=S.ros.filter(p=>dvFo(p)!=='bal').length;
   let L=g==='ST'?POS.flatMap(q=>starters(q)):g==='YNG'?S.ros.filter(p=>p.y<=2).sort((a,b)=>b.pt-a.pt).slice(0,24):(PGRP[g]||[]).flatMap(q=>depth(q,1));
   const SC=dvSucc(),SL={ready:['Ready','g'],close:['Close','y'],gap:['Gap','b']};
-  const succ=SC.length?`<div class="list">${SC.map(s=>{const [l,c]=SL[s.st];return `<button class="li pr" data-a="pl" data-v="${(s.nx||s.out).i}">${pdOb(s.out.o)}<div class="grow" style="min-width:0"><div class="t"><b class="pp">${s.pos}</b> ${pdNm(s.out)}</div><div class="s">${s.why} · ${s.nx?`next up ${yrl(s.nx)} ${esc(s.nx.l)}, ${s.po} next year`:'nobody behind him'}</div></div><span class="tag ${c}">${l}</span></button>`}).join('')}</div>
-    <p class="mu sm" style="margin:8px 2px 0">Ready: the next man projects within 2 of the starter he replaces. Gap: recruit or use the portal.</p>`
+  const succ=SC.length?`<div class="list">${SC.map(s=>{const [l,c]=SL[s.st];return `<button class="li pr" data-a="pl" data-v="${(s.nx||s.out).i}">${pdOb(s.out.o)}<div class="grow" style="min-width:0"><div class="t"><b class="pp">${s.pos}</b> ${pdNm(s.out)}</div><div class="s">${s.why} · ${s.nx?`then ${yrl(s.nx)} ${esc(s.nx.l)} (${s.po})`:'nobody behind him'}</div></div><span class="tag ${c}">${l}</span></button>`}).join('')}</div>
+    <p class="mu sm" style="margin:8px 2px 0">The number is the next man’s projected overall next year. Ready: within 2 of the starter he replaces. Gap: recruit or use the portal.</p>`
     :'<div class="card empty"><p class="mu" style="margin:0">No starter is due to leave after this season.</p></div>';
   const rows=L.map(p=>{const a=dvProj(p),f=dvFo(p);return `<button class="li pr" data-a="pl" data-v="${p.i}">${obx(p)}<div class="grow" style="min-width:0"><div class="t">${pdNm(p)}</div><div class="s"><b class="pp">${p.p}</b> ${yrl(p)}${st.has(p.i)&&g!=='ST'?' · Starter':''} · <span class="${f==='bal'?'':'dv-on'}">${esc(dvName(f,p.p))}</span></div></div><span class="dv-mini">${a.length>1?a.slice(1).map(x=>`<b style="color:${tier(x.o)}">${x.o}</b>`).join('<i>›</i>'):'<i>Sr</i>'}</span>${potb(p)}</button>`}).join('');
   return `<div class="card"><div class="lab">Development plans</div><p class="mu sm" style="margin:6px 0 10px">Give a player a focus and it tilts how he grows. Balanced changes nothing, so you can leave anyone alone. ${set} of ${S.ros.length} have a focus.</p>
@@ -5148,7 +5153,7 @@ function dvTeamRow(){const set=S.ros.filter(p=>dvFo(p)!=='bal').length,gap=dvSuc
   return {v:'team:dev',ic:'bolt',n:'Development',s:`${set?set+' player plans':'Player plans and projections'} · ${gap?gap+' succession gap'+(gap>1?'s':''):'succession'}`,tag:gap||'',tt:'y'}}
 
 /* ----- fall camp ----- */
-function cbHubRow(){const n=cbOpen().length;if(!n)return null;return {v:'home:camp',ic:'whistle',n:'Fall camp',s:`${n} position battle${n>1?'s':''} to settle before the opener`,tag:n,tt:'y',hot:1}}
+function cbHubRow(){const n=cbOpen().length;if(!n)return null;return {v:'home:camp',ic:'whistle',n:'Fall camp',s:`${n} battle${n>1?'s':''} to settle before the opener`,tag:n,tt:'y',hot:1}}
 function cbHubFeat(){const L=cbOpen();if(!L.length)return null;const x=L[0],A=cbP(x.a),B=cbP(x.b);
   return {k:`${ico('whistle',14)} Fall camp`,t:`${x.pos} battle: ${esc(A.l)} or ${esc(B.l)}`,s:`${L.length} job${L.length>1?'s are':' is'} too close to call. Name a starter or let camp decide.`,vis:mnBig(L.length,'Gd'),a:'mnrow',v:'home:camp',bg:'#8a6a12',cls:'gold'}}
 function cbSide(p,tag){return `<div class="cb-p"><div class="cb-ph">${obx(p)}${potb(p)}</div><div class="cb-n">${esc(p.f)}<br><b>${esc(p.l)}</b></div><div class="mu sm">${yrl(p)} ${trChip(p)}</div>${tag||''}</div>`}
@@ -5173,7 +5178,7 @@ const ptlFrom=p=>p.fr!=null&&S.T[p.fr]?tn(p.fr):'';
 const ptlOv=p=>{const r=rRange(p);return Math.round((r[0]+r[1])/2)};
 function ptlTargetCard(p,P){const me=pct(p.ui,p),rv=topRival(p),rp=rv&&rv.id!=null?pct(rv.v,p):0,pit=P.pit[p.i],can=!P.done&&!pit&&P.used<PT_PIT,db=!dbOK(p);
   return `<div class="card pt-t"><div class="pt-h">${pdOb(ptlOv(p))}<div class="grow" style="min-width:0"><div class="t">${pdNm(p)}</div><div class="s"><b class="pp">${p.p}</b> ${YR[cl(p.y|0,1,4)]} · ${'★'.repeat(p.st)}${ptlFrom(p)?' · from '+ptlFrom(p):''}</div></div><button class="pt-x" data-a="ptdrop" data-v="${p.i}" aria-label="Drop ${pdNm(p)}">${ico('x',18)}</button></div>
-  <div class="pt-w"><span class="lab">Wants</span>${p.mo.slice(0,2).map(k=>`<span class="tag ${pit===k?'t':''}">${esc(PT_PN[k]||GN[k]||k)}</span>`).join('')}${db?`<span class="tag b">Dealbreaker: ${esc(GN[p.db.k]||p.db.k)}</span>`:''}</div>
+  <div class="pt-w"><span class="lab">Wants</span>${ptlWant(p).map(k=>`<span class="tag ${pit===k?'t':''}">${esc(PT_PN[k]||GN[k]||k)}</span>`).join('')}${db?`<span class="tag b">Dealbreaker: ${esc(GN[p.db.k]||p.db.k)}</span>`:''}</div>
   <div class="pt-bar"><span>You</span><div class="meter ${me>=100?'':'y'}"><i style="width:${me}%"></i></div><b>${me}%</b></div>
   ${rv&&rv.id!=null?`<div class="pt-bar rv"><span>${esc(T(rv.id).ab)}</span><div class="meter r"><i style="width:${rp}%"></i></div><b>${rp}%</b></div>`:''}
   ${P.done?'<p class="mu sm" style="margin:8px 0 0">Still deciding. Keep working him from the recruiting board before signing day.</p>':`<div class="pt-p">${PT_WANT.map(k=>`<button class="${pit===k?'on':''}" data-a="ptpit" data-v="${p.i}:${k}" ${can?'':'disabled'}>${PT_PN[k]}<small>${gradeLetter(gN(S.u,k,p))}</small></button>`).join('')}</div>
@@ -5181,7 +5186,7 @@ function ptlTargetCard(p,P){const me=pct(p.ui,p),rv=topRival(p),rp=rv&&rv.id!=nu
 function ptlStepView(o,nx){const P=ptl();if(!P)return nx();const cap=portalCap(),tg=ptlTg(),need=needMap(),f=UI.ptp||'Need';
   const outs=P.out.map((e,ix)=>{const p=e.p,can=e.st===0&&!P.talk&&!P.done;
     const tag=e.st===1?'<span class="tag g">Staying</span>':e.st===3?`<span class="tag">To ${esc(T(e.tm).ab)}</span>`:e.st===4?'<span class="tag">No offers</span>':e.tf?'<span class="tag b">Said no</span>':can?`<button class="btn pt-tk" data-a="ptalk" data-v="${ix}">Talk · ${ptlTalkOdds(e)}%</button>`:'<span class="tag y">In portal</span>';
-    return `<div class="li pr">${pdOb(p.o)}<div class="grow" style="min-width:0"><div class="t">${pdNm(p)}</div><div class="s"><b class="pp">${p.p}</b> ${YR[cl(p.y,1,4)]} · ${esc(e.why)}</div></div>${tag}</div>`}).join('');
+    return `<div class="li pr">${pdOb(p.o)}<div class="grow" style="min-width:0"><div class="t">${pdNm(p)}</div><div class="s"><b class="pp">${p.p}</b> ${YR[cl(p.y,1,4)]} next year</div><div class="s pt-why">${esc(e.why)}</div></div>${tag}</div>`}).join('');
   const outB=`<h2>Leaving your program</h2>${P.out.length?`<div class="list">${outs}</div><p class="mu sm" style="margin:8px 2px 0">${P.talk?'You have had your one talk this year.':P.done?'The window is closed.':'You can sit down with one of them. It does not always work, and you only get one talk a year.'}</p>`:'<div class="card empty"><p class="mu" style="margin:0">Nobody from your roster entered the portal.</p></div>'}`;
   const inB=P.in.length?`<h2>Signed</h2><div class="list">${P.in.map(x=>`<div class="li pr">${pdOb(x.o)}<div class="grow" style="min-width:0"><div class="t">${esc(x.n)}</div><div class="s"><b class="pp">${x.p}</b> ${YR[cl(x.y,1,4)]} · ${'★'.repeat(x.st)}${x.fr!=null&&S.T[x.fr]?' · from '+tn(x.fr):''}</div></div><span class="tag g">Joined</span></div>`).join('')}</div>`:'';
   const logB=P.log&&P.log.length?`<div class="card rep"><div class="lab" style="margin-bottom:6px">Round ${P.rd} news</div>${P.log.slice(0,8).map(l=>`<div class="rpl"><span class="lab ${l.k==='in'?'W':l.k==='x'?'L':''}">${l.k==='in'?'Signed':l.k==='x'?'Lost':l.k==='o'?'Gone':'Portal'}</span> ${esc(l.tx)}</div>`).join('')}</div>`:'';
@@ -5191,7 +5196,7 @@ function ptlStepView(o,nx){const P=ptl();if(!P)return nx();const cap=portalCap()
     const top=fl.sort((a,b)=>b.st-a.st||b.o-a.o).slice(0,10),room=ptlCanSign()&&tg.length<PT_TG&&!P.done;
     board=`<h2>Your targets · ${tg.length}/${PT_TG}</h2>${tg.map(p=>ptlTargetCard(p,P)).join('')||`<div class="card empty"><p class="mu" style="margin:0">${P.done?'No targets left open.':'Add up to '+PT_TG+' transfers from the list below, then pitch them.'}</p></div>`}
     ${P.done?'':`<h2>In the portal · ${pool.length}</h2><div class="chips pd-ch">${['Need','All'].concat(POS).map(k=>`<button class="chip ${f===k?'on':''}" data-a="ptpos" data-v="${k}">${k==='Need'?'Needs':k}</button>`).join('')}</div>
-    <div class="list">${top.map(p=>`<div class="li pr">${pdOb(ptlOv(p))}<div class="grow" style="min-width:0"><div class="t">${pdNm(p)}</div><div class="s"><b class="pp">${p.p}</b> ${YR[cl(p.y|0,1,4)]} · ${'★'.repeat(p.st)} · ${p.mo.slice(0,2).map(k=>esc(PT_PN[k]||GN[k]||k)).join(', ')}</div></div><button class="btn pt-tk" data-a="ptadd" data-v="${p.i}" ${room&&!posFull(p)?'':'disabled'}>${ico('plus',16)}Add</button></div>`).join('')||'<div class="li mu">Nobody here</div>'}</div>
+    <div class="list">${top.map(p=>`<div class="li pr">${pdOb(ptlOv(p))}<div class="grow" style="min-width:0"><div class="t">${pdNm(p)}</div><div class="s"><b class="pp">${p.p}</b> ${YR[cl(p.y|0,1,4)]} · ${'★'.repeat(p.st)} · ${ptlWant(p).map(k=>esc(PT_PN[k]||GN[k]||k)).join(', ')}</div></div><button class="btn pt-tk" data-a="ptadd" data-v="${p.i}" ${room&&!posFull(p)?'':'disabled'}>${ico('plus',16)}Add</button></div>`).join('')||'<div class="li mu">Nobody here</div>'}</div>
     ${fl.length>10?`<p class="mu sm" style="margin:8px 2px 0;text-align:center">Showing the best 10 of ${fl.length}. The rest are on the recruiting board.</p>`:''}`}`}
   const left=PT_RDS-P.rd;
   return `<div class="champ nsd"><div class="lab Gd">Transfer portal</div><h1>${P.done?'Window closed':'Round '+(P.rd+1)+' of '+PT_RDS}</h1><p class="mu" style="margin:0">${P.done?`${P.in.length} in, ${P.out.filter(e=>e.st!==1).length} out.`:'Players move fast here. Pitch what each one wants, then advance the round.'}</p></div>
@@ -5206,7 +5211,7 @@ function jbSheet(){const id=UI.jb,o=S.off;if(id==null||!o||S.ph!=='off'||!S.T[id
   const row=(n,v,s)=>`<div class="li jb-r"><div class="grow"><div class="s" style="margin:0">${n}</div><div class="t">${v}</div></div>${s?`<span class="mu sm">${s}</span>`:''}</div>`;
   const lev=o.fired?'':`<div class="lab" style="margin:16px 0 6px">Or stay and use it as leverage</div>${jbLevOk()?`<p class="mu sm" style="margin:0 0 8px">Turn ${tn(id)} down and your AD answers with one raise. You can do this once every ${JB_LEV_YRS} years.</p><div class="jb-lv">${Object.keys(JB_LEV).filter(k=>JB_LEV[k].ok()).map(k=>`<button class="btn" data-a="jblev" data-v="${id}:${k}"><b>${JB_LEV[k].n}</b><small>${JB_LEV[k].h}</small></button>`).join('')}</div>`:`<p class="mu sm" style="margin:0">Your AD gave you a raise in ${S.jb.levY}. He will not do it again so soon.</p>`}`;
   return `<div class="shade" data-a="jbx"></div><div class="psheet jb-sh" role="dialog" aria-label="Job offer"><div class="grab"></div>
-  <div class="jb-h" style="background:linear-gradient(120deg,color-mix(in srgb,${esc(t.c1)} 45%,var(--pn2)),var(--pn))">${badge(id,60)}<div class="grow"><div class="lab">${o.fired?'Interested in you':'Job offer'}</div><h2 style="margin:2px 0">${tn(id)}</h2><div class="mu sm">${esc(cfn(t.cf))} · <span class="stars">${'★'.repeat(P.st)}</span></div></div></div>
+  <div class="jb-h" style="background:linear-gradient(120deg,color-mix(in srgb,${esc(t.c1)} 45%,var(--pn2)),var(--pn))">${badge(id,60)}<div class="grow"><div class="lab">${o.fired?'Interested in you':'Job offer'}</div><div class="jb-n">${tn(id)}</div><div class="mu sm">${esc(cfn(t.cf))} · <span class="stars">${'★'.repeat(P.st)}</span></div></div></div>
   ${here?'':'<p class="L" style="margin:10px 0 0">This job has been filled.</p>'}
   <div class="trio"><div><b>${P.pr}</b><span>Prestige</span></div><div><b>${JB_FAC[cl(P.fac,1,5)]}</b><span>Facilities</span></div><div><b>${P.bud}</b><span>Budget a year</span></div></div>
   <div class="list">${row('Team overall',P.ovr,`yours ${ovr(S.u)}`)}${row('Prestige',P.pr,`yours ${me.pr}`)}${row('Budget',P.bud,`yours ${schoolBudget(S.u)}`)}
@@ -5274,6 +5279,7 @@ if(typeof document!=='undefined'&&document.head&&document.createElement){const s
 .pt-p button small{font:800 14px/1 var(--d);color:var(--gold)}.pt-p button.on{background:var(--tc);color:var(--tct);border-color:transparent}.pt-p button[disabled]:not(.on){opacity:.4}
 .btn.pt-tk{flex:none;min-height:44px;padding:0 10px;font-size:14px}
 .jb-h{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;margin-top:6px}
+.jb-n{font:800 28px/1.05 var(--d);text-transform:uppercase;margin:2px 0}.li .s.pt-why{white-space:normal}
 .jb-r{min-height:48px;padding:6px 12px}.jb-r .t{font-size:17px}
 .jb-lv{display:grid;gap:8px}.jb-lv .btn{flex-direction:column;align-items:flex-start;gap:3px;padding:9px 12px;min-height:56px;text-align:left}.jb-lv .btn small{font:500 13px/1.2 Barlow,sans-serif;text-transform:none;letter-spacing:0;color:var(--mu)}
 `;document.head.appendChild(st)}

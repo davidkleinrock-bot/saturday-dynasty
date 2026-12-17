@@ -52,6 +52,19 @@ An original college football coaching game in one HTML page, built for phones fi
   (`schPlace`, `schFlip`) must pass it. Edits are open in the offseason (next season's calendar `S.nsch`, built on
   demand, taken by `newSeason`) and in the preseason (Week 0 before any result). `tools/test-schedule.mjs`,
   `tools/pw-roster-schedule.cjs`.
+- Program depth (`tools/test-program-depth.mjs`, `tools/pw-program-depth.cjs`; views and taps in `93c-depth-views.js`, `pdAct`):
+  - `37-devplans.js`: a development focus per player (`p.fo`, missing = Balanced = no change). `dvM(p,k)` is the only
+    thing 35-roster.js asks for (practice XP, game XP, offseason gain, trait odds). `dvProj` projects overall by year,
+    `dvSucc` lines up who replaces a leaving starter. Team > Development, and a block on the player card.
+  - `38-camp.js`: fall camp battles (`S.camp`), found at `newSeason` where the last starter and the next man are
+    within 2. Pick the starter or let camp decide; an open battle lapses at the first kickoff with no effect.
+    The loser may carry `p.cb` (read by `riskOf`). Coach Central > Fall camp, preseason only.
+  - `72-portal.js`: the offseason portal window (`S.ptl`, step `portal` at 25). Leavers chosen by 35-roster.js are
+    kept in `S._trp` and shown with a reason and one talk; incoming transfers are the pool's `p.tp` prospects, pitched
+    over three rounds on the recruiting numbers (`p.ui`, `stageStep`), signed through `addSignee`. `ptlBal` keeps CPU
+    ratings level (the school he joins may gain a point, the one he left may lose one).
+  - `73-jobs.js`: the job offer sheet (`jbPerks`), leverage (`jbLev`, once every three years), the Job offers setting
+    (`S.set.jobs`), and the `jobChange` hook that resets everything keyed on the old school when `takeJob` runs.
 
 ## Rules that every change follows
 1. **Old saves must keep loading.** Saves live in localStorage key `saturday-dynasty-v1` (never change the key)
