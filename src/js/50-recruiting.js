@@ -214,23 +214,37 @@ on('endSeason',o=>{const W=S.rw,u=S.u;
 on('userGameDone',(gm,g,won)=>resolveVisits({gm,won}));
 on('newSeason',()=>{for(const x of S.ros)if(x.wo)delete x.wo});
 
-/* ----- assistants: a sensible plan for whatever hours are left (also the Auto-assign button) ----- */
-function autoRecruit(){const u=S.u,W=S.rw;if(!recOpen())return;const ps=teamPrestige(u),need=needMap(),hr=treg(T(u));
-  for(const p of S.pool)if(p.b&&(p.lo||(p.sn&&p.cm!==u)))boardDrop(p);
-  const val=p=>p.st*10*starGap(p)+(need[p.p]>0?12:0)+(fitOf(u,p)-60)*.3+(dbOK(p)?0:-25)+(p.rg===hr?5:0)-Math.max(0,p.st-ps-1)*14+(p.tp?6:0)+(p.fav?30:0)-(posFull(p)?60:0);
-  if(boardN()<BOARD_MAX){const pok=portalIn()<portalCap(),av=S.pool.filter(p=>!p.b&&!p.lo&&p.cm==null&&!p.sn&&(!p.tp||pok)).map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0]);for(const [,p] of av){if(boardN()>=BOARD_MAX)break;p.b=1}}
+/* ----- assistants: a sensible plan for whatever hours are left (also the Auto-assign button) -----
+   The strategy (51-assist.js) adds to the value read and can narrow the board; plain Balanced is the original plan.
+   Pinned prospects (p.fav) are never dropped or re-planned. Returns the summary line. */
+function autoRecruit(){const u=S.u,W=S.rw;if(!recOpen())return '';const ps=teamPrestige(u),need=needMap(),hr=treg(T(u)),A=asCfg(),L=asNewLog(A),nd=A.plain?null:asNeeds(need);
+  for(const p of S.pool)if(p.b&&!p.fav&&(p.lo||(p.sn&&p.cm!==u))){boardDrop(p);L.gone++}
+  const val=p=>p.st*10*starGap(p)+(need[p.p]>0?12:0)+(fitOf(u,p)-60)*.3+(dbOK(p)?0:-25)+(p.rg===hr?5:0)-Math.max(0,p.st-ps-1)*14+(p.tp?6:0)+(p.fav?30:0)-(posFull(p)?60:0)+asAdj(p,A,nd,hr);
   const pri=p=>{const t=th(p),me=p.ui/t,rv=topRival(p).v/t;return val(p)+45*Math.min(1,me)-(p.cm!=null&&p.cm!==u?18:0)-(rv>.8&&me<rv-.3?40:0)};
-  const tg=S.pool.filter(p=>canWork(p)).map(p=>[pri(p),p]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  // A strategy reshapes the board: prospects it would never chase and long shots make room (never pins or your commits);
+  // their scholarship offer is withdrawn so it can go to someone the staff is really chasing.
+  if(!A.plain){const keep=p=>p.fav||p.cm===u;for(const p of S.pool)if(p.b&&!keep(p)&&(!asOk(p,A)||asLong(p))){boardDrop(p);p.of=0;L.long++}
+    if(boardN()>A.bm){const xs=S.pool.filter(p=>p.b&&!keep(p)).map(p=>[pri(p),p]).sort((a,b)=>a[0]-b[0]);for(const [,p] of xs){if(boardN()<=A.bm)break;boardDrop(p);p.of=0;L.long++}}}
+  {const pok=portalIn()<portalCap(),av=S.pool.filter(p=>!p.b&&!p.lo&&p.cm==null&&!p.sn&&(!p.tp||pok)&&(A.plain||(asOk(p,A)&&!asLong(p)))).map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0]);let i=0;
+    for(;i<av.length&&boardN()<A.bm;i++){av[i][1].b=1;L.add++}
+    // a full board still turns over under a strategy: up to six names nobody has offered give way to clearly better fits (new portal entries, say)
+    if(!A.plain){const wk=S.pool.filter(p=>p.b&&!p.fav&&p.cm!==u&&!p.of).map(p=>[val(p),p]).sort((a,b)=>a[0]-b[0]);for(let j=0;j<wk.length&&i<av.length&&L.swap<6;j++,i++){if(av[i][0]<wk[j][0]+15)break;boardDrop(wk[j][1]);av[i][1].b=1;L.swap++}}}
+  L.pin=S.pool.filter(p=>p.b&&p.fav&&!p.sn).length;
+  const tg=S.pool.filter(p=>canWork(p)&&!p.fav).map(p=>[pri(p),p]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
   for(const p of tg){S.hrs+=planCost(p);const sw=p.sw;dropPlan(p);if(sw&&S.hrs>=RCOST.sway){p.sw=sw;S.hrs-=RCOST.sway}}
-  let no=0;for(const p of tg)if(!p.of&&p.cm==null&&spotsLeft()>0&&!posFull(p)&&no<12&&S.hrs>hrsBase()*.5&&!doOffer(p))no++;
-  const mine=tg.filter(p=>p.cm===u),hunt=tg.filter(p=>p.cm!==u&&p.of);
+  let no=0;for(const p of tg)if(!p.of&&p.cm==null&&spotsLeft()>0&&!posFull(p)&&no<12&&S.hrs>hrsBase()*.5&&!doOffer(p))no++;L.off=no;
+  const mine=tg.filter(p=>p.cm===u),hunt=tg.filter(p=>p.cm!==u&&p.of);if(A.k==='win')hunt.sort((a,b)=>(b.tp|0)-(a.tp|0)); // portal battles are over in two weeks: work them first
   for(const p of mine)setContact(p,'sm');
-  if(visitCtx().ok)for(const p of hunt)if(!p.v&&visitors().length<VISMAX)doVisit(p);
+  if(visitCtx().ok)for(const p of hunt)if(!p.v&&visitors().length<VISMAX&&p.vw!==W.w&&!doVisit(p))L.vis++;
+  // Upside scouts first: two trips show his real potential and whether he is a gem.
+  if(A.k==='up'){let n=0;for(const p of hunt){if(n>=4||S.hrs<RACT.fam.h+RCOST.scout*2)break;if(p.sc<3)n++;while(p.sc<3&&!doScout(p))L.sc++}}
   // go deep on the best battles first, then spread what is left
-  for(const p of hunt){if(S.hrs<RACT.fam.h)break;if(p.sc<2)doScout(p);
+  for(const p of hunt){if(S.hrs<RACT.fam.h)break;if(p.sc<2&&!doScout(p))L.sc++;
     const k=p.mo.slice(0,knownMo(p)).find(k=>motOK(k,p));if(k)setSell(p,'soft',k);
     for(const c of ['house','fam','dm'])if(!setPlan(p,{ac:c}))break}
-  for(const p of hunt){if(S.hrs<1)break;if(!p.ac)for(const c of ['dm','sm'])if(!setPlan(p,{ac:c}))break}}
+  for(const p of hunt){if(S.hrs<1)break;if(!p.ac)for(const c of ['dm','sm'])if(!setPlan(p,{ac:c}))break}
+  for(const p of hunt)if(p.ac){L.calls++;if(p.st>=4)L.hi++}
+  return asFinish(L,A)}
 
 /* ----- upgrade: brings a v1 pool (mid-season or offseason) up to the v2 shape ----- */
 onUpgrade(S=>{const W=S.rw||(S.rw={});W.w??=1;W.sum??=[];W.pend??=[];W.esd??=0;W.auto??=0;W.rv??={};W.pid0??=S.pid;W.os??=null;

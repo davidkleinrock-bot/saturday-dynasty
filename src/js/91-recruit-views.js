@@ -13,7 +13,7 @@ function rfilters(){const sel=(k,lab,opts)=>`<select class="rsel" data-rf="${k}"
   return `<div class="rfil">${sel('rp','Position',[['All','Position'],...POS.map(p=>[p,p])])}${sel('rs','Stars',[[0,'Stars'],[5,'5 star'],[4,'4 star'],[3,'3 star'],[2,'2 star'],[1,'1 star']])}${sel('rrg','Region',[[-1,'Region'],...REG.map((r,i)=>[i,r])])}${sel('rsg','Stage',[[-1,'Stage'],[0,'Open'],[1,'Top 5'],[2,'Top 3'],[3,'Committed'],[9,'Transfers']])}</div>`}
 function rpass(p){const sgf=UI.rsg==null?-1:+UI.rsg;return(!UI.rp||UI.rp==='All'||p.p===UI.rp)&&(!+UI.rs||p.st===+UI.rs)&&(UI.rrg==null||+UI.rrg<0||p.rg===+UI.rrg)&&(sgf<0||(sgf===9?!!p.tp:sgf===3?p.cm!=null:p.cm==null&&p.sg===sgf))}
 const rfiltered=()=>(UI.rp&&UI.rp!=='All')||+UI.rs||(UI.rrg!=null&&+UI.rrg>=0)||(UI.rsg!=null&&+UI.rsg>=0);
-function sumCard(max){const W=S.rw,L=W.sum||[];if(!L.length)return '';const ord={c:0,h:1,x:2,l:3,e:4,v:5,s:6,t:7},cls={c:'W',h:'W',x:'L',l:'L',e:'Gd',v:'',s:'Gd',t:''},ic={c:'✓',h:'🔒',x:'✕',l:'✕',e:'✎',v:'⌂',s:'↻',t:'▲'};
+function sumCard(max){const W=S.rw,L=W.sum||[];if(!L.length)return '';const ord={c:0,h:1,x:2,l:3,e:4,v:5,s:6,t:7,a:8},cls={c:'W',h:'W',x:'L',l:'L',e:'Gd',v:'',s:'Gd',t:'',a:'Gd'},ic={c:'✓',h:'🔒',x:'✕',l:'✕',e:'✎',v:'⌂',s:'↻',t:'▲',a:'»'};
   const all=UI.rsumAll||L.length<=max,items=L.slice().sort((a,b)=>ord[a.k]-ord[b.k]).slice(0,all?99:max);
   return `<div class="card rsum"><div class="lab">Recruiting movement · last week</div><ul>${items.map(x=>`<li ${x.i?`data-a="ropen" data-v="${x.i}"`:''}><b class="${cls[x.k]||''}">${ic[x.k]==='🔒'?ico('pen',14):ic[x.k]}</b><span>${x.tx}</span></li>`).join('')}</ul>${all?'':`<button class="btn sm gh wide" data-a="rsumall">Show all ${L.length}</button>`}</div>`}
 function dtChip(p){return S.rw.rv[p.i]?`<span class="dtc d${p.dt}">${DTN[p.dt]}</span>`:'<span class="dtc q">?</span>'}
@@ -32,7 +32,7 @@ function classView(){const u=S.u,cm=commits().sort((a,b)=>b.st-a.st||b.o-a.o),pe
    lists     UI.rt board|offers|visits|class|find, one compact row per prospect, filter chips on top
    prospect  UI.rpid: his own page, the actions as big buttons with their hour costs, disabled with the reason */
 const RCH=[['board','Board'],['offers','Offers'],['visits','Visits'],['class','Committed'],['find','Search pool']];
-const RSUBT={moves:'Three moves',sum:'Last week',how:'How recruiting works'};
+const RSUBT={moves:'Three moves',sum:'Last week',how:'How recruiting works',asst:'Assistant strategy'};
 function recTitle(){return RSUBT[UI.rt]||'Recruiting board'}
 function recHowCard(){return `<div class="card how-c"><ul class="how-l"><li>Set weekly actions on a prospect. They repeat every week until you change them, up to ${RCAP}h a week on each prospect.</li><li>He trims his list to a top 5, then a top 3. Fall below the cut and you are locked out.</li><li>Fill his bar with an offer out and he gives a verbal. Verbals can be flipped until he becomes a hard commit.</li><li>Scout to learn what he cares about and his dealbreaker. Sell him on topics he cares about where your grade is strong.</li><li>Official visits need an offer and a top 5 spot, at a home game or a bye. A win in a big game counts for more.</li><li>Offers out: ${offersOut()} of ${maxOffers()}.</li></ul></div>`}
 function recHrs(){const bd=S.pool.filter(p=>p.b),off=S.ph==='off',plan=bd.reduce((s,p)=>s+planCost(p),0),spent=S.pool.reduce((s,p)=>s+(p.hw||0),0),tot=Math.max(off?hrsWk(true):hrsWk(),plan+spent+S.hrs,1);return{plan,spent,tot}}
@@ -42,9 +42,10 @@ function recruitView(){const W=S.rw;if(!W)return '';
   if(UI.rt==='moves')return flMvCard()||`<div class="card empty"><p class="mu" style="margin:0">${W.auto?'Your assistants are running recruiting, so there are no suggested moves.':'No moves to suggest right now.'}</p></div>`;
   if(UI.rt==='sum'){return sumCard(99)||'<div class="card empty"><p class="mu" style="margin:0">Nothing moved last week.</p></div>'}
   if(UI.rt==='how')return recHowCard();
+  if(UI.rt==='asst')return asView();
   return recList()}
 function recHome0(){const W=S.rw,open=recOpen(),cm=commits(),bd=S.pool.filter(p=>p.b),u=S.u,os=W.os,off=S.ph==='off';
-  const L=(W.sum||[]).slice().sort((a,b)=>'chxlevst'.indexOf(a.k)-'chxlevst'.indexOf(b.k)),KN={c:'Commitment',h:'Hard commit',x:'Lost',l:'Locked out',e:'Signed',v:'Visit',s:'Swayed',t:'Moving up'};
+  const L=(W.sum||[]).filter(x=>x.k!=='a').sort((a,b)=>'chxlevst'.indexOf(a.k)-'chxlevst'.indexOf(b.k)),KN={c:'Commitment',h:'Hard commit',x:'Lost',l:'Locked out',e:'Signed',v:'Visit',s:'Swayed',t:'Moving up'};
   const F=L.slice(0,4).map(x=>{const p=x.i?S.pool.find(q=>q.i===x.i):null;return{k:'Last week · '+(KN[x.k]||'Recruiting'),t:p?`${'★'.repeat(p.st)} ${p.p} ${esc(p.f+' '+p.l)}`:esc(KN[x.k]||'Recruiting'),s:x.tx,vis:p?`<span class="mn-big ${'ch'.includes(x.k)?'W':'xl'.includes(x.k)?'L':''}">${p.p}</span>`:`<span class="mn-ico">${ico('recruit',40)}</span>`,a:p?'ropen':'mnrow',v:p?p.i:'recruit:sum'}});
   mnSafe(()=>{const vs=visitStakes();if(vs)F.unshift({k:`${ico('home2',14)} On campus this week`,t:`${vs.vs.length} official visit${vs.vs.length>1?'s':''}`,s:vs.tx,vis:mnBig(vs.vs.length),a:'mnrow',v:'recruit:visits'})});
   F.push({k:'Your class',t:`${cm.length} commit${cm.length===1?'':'s'} · class #${classRank()}`,s:`${Math.max(0,spotsLeft())} spots left of ${openSpots()}.`,vis:mnBig('#'+classRank(),'Gd'),a:'mnrow',v:'recruit:class'});
@@ -57,7 +58,7 @@ function recHome0(){const W=S.rw,open=recOpen(),cm=commits(),bd=S.pool.filter(p=
     <div class="rwg">${cell('board',calls,'Calls',idle?idle+' without a plan':'weekly contact set',idle?'y':'')}${cell('visits',vc.ok?vn+'/'+VISMAX:'—','Visits',vc.ok?(vn?'booked':'open slots'):'not this week')}${cell('offers',offersOut()+'/'+maxOffers(),'Offers',maxOffers()-offersOut()+' left')}${cell('board',sc,'Scouting',sc?'to scout':'all done')}</div>
     ${mv.length?`<button class="rwm" data-a="mnrow" data-v="recruit:moves"><span class="lab Gd">Three moves</span><span class="grow">${nxt?esc(nxt.lab||nxt.t||''):'All three done'}</span><b>${3-md>0?(mv.length-md)+' left':'Done'}</b>${ico('chev',16)}</button>`:''}
     ${isOffRec()?`<div class="acts">${os.wk>=OFFWKS?`<button class="btn pri" data-a="rnsd">${ico('pen',18)} Signing day</button>`:`<button class="btn pri" data-a="rnext">${ico('ff',18)} Next week</button>`}</div>`:''}
-    <div class="acts"><button class="btn sm" data-a="rauto">${ico('bolt',16)} Auto-assign</button><button class="btn sm ${W.auto?'pri':''}" data-a="rasst" aria-pressed="${!!W.auto}">${ico('head',16)} Assistants ${W.auto?'on':'off'}</button></div></div>`}
+    <div class="acts"><button class="btn sm" data-a="rauto">${ico('bolt',16)} Auto-assign</button><button class="btn sm ${W.auto?'pri':''}" data-a="rasst" aria-pressed="${!!W.auto}">${ico('head',16)} Assistants ${W.auto?'on':'off'}</button></div>${asPanelRow()}</div>`}
   const need=needMap(),nl=POS.filter(p=>need[p]>0),tr=S.pool.filter(p=>p.tp&&p.cm==null&&!p.lo).length,avail=S.pool.filter(p=>!p.b&&!p.lo&&!p.sn&&p.cm==null).length;
   const rows=[open?{v:'recruit:board',ic:'list',n:'Board',s:`${bd.length} of ${BOARD_MAX} · ${bd.filter(p=>p.of&&p.cm==null).length} offered · ${bd.filter(p=>p.cm===u).length} committed`}:null,
     {v:'recruit:class',ic:'pen',n:'Committed class',s:`${cm.length} of ${openSpots()} · class #${classRank()}${cm.some(p=>p.sd&&!W.rv[p.i])?' · reveal signees':''}`,hot:cm.some(p=>p.sd&&!W.rv[p.i])},
@@ -146,6 +147,7 @@ function recruitAct(a,v){
   if(a==='tab'){UI.rpid=null;return false}
   if(a[0]!=='r'||!S.rw)return false;
   const ok=m=>{save();rrender();if(m)toast(m);return true},id=String(v??'').split(':'),p=S.pool.find(x=>x.i==id[0]),k=id[1];
+  if(a.slice(0,3)==='rgy')return asAct(a,v,ok);
   const run=(e,m)=>e?(toast(e),true):ok(m);
   switch(a){
     case'rt':UI.rt=v;UI.rpid=null;UI.pg='recruit';UI.anim=1;render();return true;
@@ -167,7 +169,7 @@ function recruitAct(a,v){
     case'rsl':return p?run((UI.rsm||'soft')==='sway'?setSway(p,k):setSell(p,UI.rsm||'soft',k)):true;
     case'rvis':if(!p)return true;if(p.vw===S.rw.w){cancelVisit(p);return ok('Visit cancelled')}return run(doVisit(p),'Visit booked');
     case'rnil':return p?run(doNil(p,+k),'NIL offer made'):true;
-    case'rauto':if(!recOpen())return true;autoRecruit();return ok('Assistants set your board and hours');
+    case'rauto':if(!recOpen())return true;{const tx=autoRecruit();return ok(tx||'Assistants set your board and hours')}
     case'rasst':S.rw.auto=S.rw.auto?0:1;return ok(S.rw.auto?'Assistants will recruit for you every week':'You are running recruiting yourself');
     case'rnext':if(!isOffRec())return true;if(S.rw.os.wk>=OFFWKS)nationalSigningDay();else recruitWeek();UI.rsumAll=0;UI.anim=1;return ok();
     case'rnsd':if(!isOffRec())return true;while(S.rw.os.wk<OFFWKS)recruitWeek();nationalSigningDay();UI.rpid=null;UI.tab='home';UI.anim=1;return ok();
