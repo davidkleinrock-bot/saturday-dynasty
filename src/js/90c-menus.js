@@ -50,6 +50,7 @@ function mnPage(tab,rc){
     if(k==='report')return hubReport(rc);
     if(k==='sched'){UI.sid=null;return (typeof sbEntry==='function'?sbEntry():'')+schedView(rc)}
     if(k==='sbld')return typeof sbView==='function'?sbView():'';
+    if(k==='camp'&&typeof cbView==='function')return cbView();
     return hubTop(rc)+hubEv()+(typeof gpView==='function'?gpView():'')}
   if(tab==='team')return rosterView(true);
   if(tab==='legacy'){const sg=UI.pseg||'coach';return({staff:staffSeg,school:schoolSeg,set:setSeg,trophy:trophySeg,boost:boostSeg}[sg]||coachSeg)(rc)}
@@ -70,6 +71,7 @@ function hubFeat(rc){const u=S.u,gm=uGame(),L=S.lastRes,F=[];
   mnSafe(()=>{stSync();const st=S.st,A=st&&(st.a||[]).filter(a=>a.ln&&(a.t===u||a.k==='rec'||a.k==='bub')).sort((x,y)=>y.lw-x.lw);if(A&&A.length&&S.ph!=='off')F.push({k:`${ico('megaphone',14)} Story`,t:esc(STK[A[0].k]||'Storyline'),s:A[0].ln,vis:badge(A[0].t!=null&&S.T[A[0].t]?A[0].t:u,56),a:'mnrow',v:'home:report'})});
   mnSafe(()=>{if(!S.rw||S.ph==='off')return;const vs=visitStakes();if(vs){F.push({k:`${ico('home2',14)} Recruits on campus`,t:`${vs.vs.length} official visit${vs.vs.length>1?'s':''} this week`,s:vs.tx,vis:mnBig(vs.vs.length),a:'tab',v:'recruit'});return}
     const x=(S.rw.sum||[]).find(x=>'chx'.includes(x.k));if(x)F.push({k:`${ico('recruit',14)} Recruiting`,t:x.k==='c'||x.k==='h'?'A new commitment':'Board news',s:x.tx,vis:mnBig(commits().length,'sm'),a:'tab',v:'recruit'})});
+  if(typeof cbHubFeat==='function')mnSafe(()=>{const x=cbHubFeat();if(x)F.splice(1,0,x)});
   return F.slice(0,6)}
 function homeView(rc){return hubHome(rc)} // Coach Central home (the old long hub is now its sub pages)
 function hubHome(rc){const u=S.u,gm=uGame(),L=S.lastRes,left=S.ph==='reg'?S.sch.slice(S.wk).filter(w=>w.some(hasU)).length:0,cc=mnSafe(()=>/cc-call/.test(ccHubCard()),false);
@@ -79,6 +81,7 @@ function hubHome(rc){const u=S.u,gm=uGame(),L=S.lastRes,left=S.ph==='reg'?S.sch.
     {v:'home:report',ic:'megaphone',n:'Weekly report',s:cc?'A school is calling about you':L?`${L.won?'W':'L'} ${L.us}-${L.them} vs ${esc(T(L.op).ab)} · stories, goals, awards`:'Stories, goals and awards',hot:cc,tag:cc?'Call':'',tt:'y'},
     {v:'home:sched',ic:'season',n:'Schedule',s:`${recStr(u,rc)}${S.ph==='reg'?` · ${left} game${left===1?'':'s'} left`:' · season results'}`,tag:typeof sbOpen==='function'&&sbOpen()&&S.ph==='reg'?'Edit':'',tt:'y'},
     {a:'tab',v:'league',ic:'globe',n:'The League',s:esc(news)}];
+  if(typeof cbHubRow==='function'){const r=mnSafe(()=>cbHubRow(),null);if(r)rows.splice(1,0,r)}
   return mnFeat('home',hubFeat(rc))+mnRows(rows)}
 
 /* ----- Team ----- */
@@ -90,7 +93,7 @@ function teamHome(rc){ensureAll();const u=S.u,r=S.ur,inj=S.ros.filter(p=>p.inj>0
   if(risky)F.push({k:'Retention',t:`${risky} at risk of leaving`,s:'Talk to them before the season ends.',vis:mnBig(risky,'Gd'),a:'rgrp',v:'RISK'});
   mnSafe(()=>{const rp=S.prac&&S.prac.rep;if(rp&&S.ph!=='off')F.push({k:'Practice report',t:'This week in practice',s:'Who stood out and who wore down.',vis:`<span class="mn-ico">${ico('whistle',40)}</span>`,a:'mnrow',v:'team:prac'})});
   const rows=[{v:'team:ros',ic:'team',n:'Roster',s:`${S.ros.length} players · ${inj.length} injured`},{v:'team:dep',ic:'list',n:'Depth chart',s:best?`QB1 ${esc((starters('QB')[0]||best).l)} · starters and backups`:'Starters and backups'},
-    {v:'team:prac',ic:'whistle',n:'Practice',s:'Practice plan and game-day rotation'},{v:'team:man',ic:'pen',n:'Manage roster',s:`${mnSafe(()=>Math.max(0,spotsLeft()),0)} open spot${mnSafe(()=>spotsLeft(),0)===1?'':'s'} · release players${S.ph==='off'?' · cut-down day':''}`},{v:'team:sch',ic:'season',n:'Schedule',s:`${recStr(u,rc)}${S.ph==='reg'?` · ${left} left${gm?` · next ${vsAt(gm)} ${esc(T(oth(gm,u)).ab)}`:''}`:''}`},
+    {v:'team:prac',ic:'whistle',n:'Practice',s:'Practice plan and game-day rotation'},typeof dvTeamRow==='function'?mnSafe(()=>dvTeamRow(),null):null,{v:'team:man',ic:'pen',n:'Manage roster',s:`${mnSafe(()=>Math.max(0,spotsLeft()),0)} open spot${mnSafe(()=>spotsLeft(),0)===1?'':'s'} · release players${S.ph==='off'?' · cut-down day':''}`},{v:'team:sch',ic:'season',n:'Schedule',s:`${recStr(u,rc)}${S.ph==='reg'?` · ${left} left${gm?` · next ${vsAt(gm)} ${esc(T(oth(gm,u)).ab)}`:''}`:''}`},
     {a:'rgrp',v:'INJ',ic:'x',n:'Injuries',s:inj.length?`${inj.length} out this week`:'Nobody hurt',tag:inj.length||'',tt:'L'},{a:'rgrp',v:'RISK',ic:'eye',n:'At risk',s:risky?`${risky} could leave · retention talks`:'Nobody likely to leave',tag:risky||'',tt:'y'}];
   return mnFeat('team',F)+mnRows(rows)}
 

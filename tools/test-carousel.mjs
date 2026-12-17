@@ -6,7 +6,7 @@ const ok=(c,m)=>{if(!c)throw new Error('FAIL: '+m)};
 const HIRE=/^Carousel: .+ hire /;
 const openIds=()=>T.S.cc2.bd.j.filter(j=>!j.st).map(j=>j.id);
 const offersOpen=tag=>{const S=T.S,op=openIds();for(const id of S.off.offers){ok(op.includes(id),tag+': offer '+S.T[id].n+' is an open job');ok(id!==S.u,tag+': no offer from your own school')}
-  const html=T.ccBoardView(S.off,()=>''),btn=[...html.matchAll(/data-a="job" data-v="(\d+)"/g)].map(m=>+m[1]);ok(btn.length===S.off.offers.length&&btn.every(id=>op.includes(id)),tag+': every Take job button is an open job')};
+  const html=T.ccBoardView(S.off,()=>''),btn=[...html.matchAll(/data-a="(?:job|jbopen)" data-v="(\d+)"/g)].map(m=>+m[1]);ok(btn.length===S.off.offers.length&&btn.every(id=>op.includes(id)),tag+': every Take job button is an open job')};
 const toCarousel=()=>{while(T.S.off.step<T.offSteps().length-1)T.act('next')};
 const toOff=(each)=>{let g=0;while(T.S.ph!=='off'&&g++<400){if(each)each();if(T.uGame())T.act('sim');else T.completeRound()}};
 

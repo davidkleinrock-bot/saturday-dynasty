@@ -203,6 +203,7 @@ function nationalSigningDay(){const W=S.rw,os=W.os,u=S.u;if(!os||os.done)return;
   const cr=classRanks();W.cr=cr.slice(0,10);os.rank=cr.findIndex(x=>x.id===u)+1;os.late=late;os.walk=walk;os.done=1;W.sum=W.pend;W.pend=[];
   if(S.off&&here)emit('classFinal',os.rank,S.off.clsRank);
   if(S.off&&here){S.off.cls=commits().map(p=>({n:p.f+' '+p.l,p:p.p,st:p.st,o:p.o,dt:p.dt,tp:p.tp?1:0}));S.off.clsRank=os.rank;S.off.walk=walk;S.off.nsd=1}
+  emit('signingDone');
   news(`National signing day: ${tn(u)} sign the #${os.rank} class.`);}
 // endSeason calls this. Committed recruits are locked in and enroll; the rest are decided in the offseason weeks.
 function signingDay(){for(const p of S.pool)if(p.cm===S.u){p.sn=1;p.sg=4;dropPlan(p)}}

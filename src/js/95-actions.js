@@ -23,6 +23,7 @@ function act(a,v){
   if(typeof awAct==='function'&&awAct(a,v))return; // awards, bracket reveal (96-awards-views.js) // game day: tempo, weekly show, options (94-gameday-ui.js)
   if(stfAct(a,v))return; // coordinators: hire, chair toggle (16-staff.js)
   if(celAct(a,v))return; // celebrations: one tap clears the field (97d-celebrate.js)
+  if(typeof pdAct==='function'&&pdAct(a,v))return; // development plans, camp battles, portal window, job offers (93c-depth-views.js)
   if(typeof ccAct==='function'&&ccAct(a,v))return; // coaching carousel: interest calls, board days (71-carousel.js)
   if(recruitAct(a,v))return; // recruiting actions live in 91-recruit-views.js
   if(typeof rmAct==='function'&&rmAct(a,v))return; // roster control and the schedule builder (93b-manage-views.js)
