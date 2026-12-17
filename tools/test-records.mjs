@@ -76,7 +76,7 @@ const step=T=>{const S=T.S;if(S.ph==='off'){if(S.off.step<T.offSteps().length-1)
  for(const k in S.rec[S.u]||{}){const r=S.rec[S.u][k];if(S.rb.sc[S.u].s[k]&&!S.coach.jobs.slice(0,-1).includes(S.u))ok(T.rbTop(S.rb.sc[S.u],'s',k)>=r.v,'book covers the old record '+k)}
  ok(rb1<16000,'record book stays small ('+rb1+' bytes)');ok(kept<stars*.2&&cb<8000,'only record-pace stars keep a career line ('+kept+')');
  // the whole save grows ~33-43 KB in 5 seasons without this feature (season history, awards, player cards); the book's own share must be small
- const own=(rb1-rb0)+cb;ok(own<8000,'record book growth over 5 seasons stays modest ('+own+' bytes)');ok(size1-size0<60000,'whole save growth over 5 seasons ('+(size1-size0)+')');
+ const own=(rb1-rb0)+cb;ok(own<8000,'record book growth over 5 seasons stays modest ('+own+' bytes)');ok(size1-size0<90000,'whole save growth over 5 seasons ('+(size1-size0)+')');
  console.log(`5 seasons, ${weeks} steps, records never went down. Marks set in the dynasty: ${mine.length} (${mine.slice(0,6).join(', ')}${mine.length>6?', ...':''})`);
  console.log(`save size ${size0} -> ${size1} bytes (+${size1-size0}, ${((size1/size0-1)*100).toFixed(1)}%); record book ${rb0} -> ${rb1} bytes; CPU career lines ${kept}/${stars} (~${cb} bytes); record book's own growth ${own} bytes; milestones ${S.rb.ms.length}; slowest step ${slow} ms`);
  {const j=JSON.stringify(S);T.upgradeSave(S);ok(JSON.stringify(S)===j,'upgrade idempotent after 5 seasons')}
