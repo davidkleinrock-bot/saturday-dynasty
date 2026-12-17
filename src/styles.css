@@ -1175,3 +1175,9 @@ span.upb{background:none;border:0}
 .stf-pk.tot{margin-top:0}.stf-pk.tot li span{color:var(--ink);text-align:left}
 .stf .mrow{margin-top:12px}.stf-hire{margin-top:12px;min-height:46px}
 .stf-gone{margin:0 0 12px}.stf-gone h3{margin-bottom:6px}.stf-gone p{margin:0;font-size:14px;line-height:1.4;color:var(--mu)}
+
+/* potential badge (depth chart + roster list) */
+.potb{flex:none;width:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0;border-radius:9px;border:1px solid color-mix(in srgb,var(--o) 45%,transparent);background:color-mix(in srgb,var(--o) 10%,transparent)}
+.potb b{font:800 16px/1 var(--d);color:var(--o)}
+.potb i{font:700 10px/1 var(--d);font-style:normal;letter-spacing:.04em;color:var(--mu)}
+.dthd{display:flex;align-items:center;gap:8px;margin:4px 0 6px;padding:0 6px}

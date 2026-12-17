@@ -1192,6 +1192,12 @@ span.upb{background:none;border:0}
 .stf-pk.tot{margin-top:0}.stf-pk.tot li span{color:var(--ink);text-align:left}
 .stf .mrow{margin-top:12px}.stf-hire{margin-top:12px;min-height:46px}
 .stf-gone{margin:0 0 12px}.stf-gone h3{margin-bottom:6px}.stf-gone p{margin:0;font-size:14px;line-height:1.4;color:var(--mu)}
+
+/* potential badge (depth chart + roster list) */
+.potb{flex:none;width:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0;border-radius:9px;border:1px solid color-mix(in srgb,var(--o) 45%,transparent);background:color-mix(in srgb,var(--o) 10%,transparent)}
+.potb b{font:800 16px/1 var(--d);color:var(--o)}
+.potb i{font:700 10px/1 var(--d);font-style:normal;letter-spacing:.04em;color:var(--mu)}
+.dthd{display:flex;align-items:center;gap:8px;margin:4px 0 6px;padding:0 6px}
 </style>
 </head>
 <body>
@@ -3471,7 +3477,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='8eaed7d17577',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='00ddc2d4b652',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -4648,6 +4654,7 @@ function stChips(p,o){o=o||{};const a=[];if(p.inj>0)a.push(xc('Out '+p.inj+'w','
   if(p.hc>0)a.push(xc('Hot','hot'));if(p.hc<0)a.push(xc('Cold','cold'));if(!o.nt)a.push(trChip(p));
   if(rsShow(p))a.push(xc(p.rsx?'RS hold':'RS '+(p.gp||0)+'/4','rs'));return a.join('')}
 const wbar=w=>`<span class="wbar" title="Wear ${w}"><i style="width:${cl(w,0,100)}%;background:${w>=60?'var(--loss)':w>=35?'var(--gold)':'var(--win)'}"></i></span>`;
+function potb(p){const pt=Math.max(p.pt||p.o,p.o),r=pt-p.o;return `<span class="potb" style="--o:${tier(pt)}" aria-label="Potential ${pt}, ${grade(pt)}"><b>${pt}</b><i>${r>0?'+'+r:'MAX'}</i></span>`}
 function obx(p){const e=effOvr(p);return `<span class="ob rob" style="--o:${tier(e)}">${e}${e!==p.o?`<small>${p.o}</small>`:''}</span>`}
 const arrow=p=>p.sg>0?`<i class="dl up">▲${p.sg}</i>`:'';
 function rosterView(bare){ensureAll();const seg=UI.rseg||'ros',r=S.ur,inj=S.ros.filter(p=>p.inj>0).length,tg=teamGP();
@@ -4662,11 +4669,11 @@ function rosList(tg){const f=UI.rgrp||'STR',pos=PGRP[f]||POS;let L;
   if(f==='STR')L=POS.flatMap(p=>starters(p));else if(f==='RISK')L=S.ros.filter(p=>p.y<4).sort((a,b)=>riskOf(b,tg).v-riskOf(a,tg).v).slice(0,15);
   else if(f==='INJ')L=S.ros.filter(p=>p.inj>0).sort((a,b)=>b.inj-a.inj);else if(f==='RS')L=S.ros.filter(p=>rsShow(p)||p.rsd).sort((a,b)=>(a.rsd-b.rsd)||b.pt-a.pt);
   else L=pos.flatMap(p=>depth(p,1));const st=new Set(POS.flatMap(p=>starters(p).map(x=>x.i)));const ro=retainOpen();
-  const rows=L.map(x=>{const rk=riskOf(x,tg),[rl,rc]=riskLab(rk.v);return `<button class="li pr rrow" data-a="pl" data-v="${x.i}">${obx(x)}<div class="grow"><div class="t">${esc(x.f+' '+x.l)}${arrow(x)}</div><div class="s"><b class="pp">${x.p}</b> ${yrl(x)}${st.has(x.i)&&f!=='STR'?' · Starter':''} ${stChips(x)}</div></div><div class="rside">${wbar(x.wr||0)}<span class="rk ${x.y>=4?'':rc}">${x.y>=4?'Sr':rl}</span></div></button>`}).join('');
+  const rows=L.map(x=>{const rk=riskOf(x,tg),[rl,rc]=riskLab(rk.v);return `<button class="li pr rrow" data-a="pl" data-v="${x.i}">${obx(x)}<div class="grow"><div class="t">${esc(x.f+' '+x.l)}${arrow(x)}</div><div class="s"><b class="pp">${x.p}</b> ${yrl(x)}${st.has(x.i)&&f!=='STR'?' · Starter':''} ${stChips(x)}</div></div>${potb(x)}<div class="rside">${wbar(x.wr||0)}<span class="rk ${x.y>=4?'':rc}">${x.y>=4?'Sr':rl}</span></div></button>`}).join('');
   const note=f==='RISK'?`<p class="mu sm" style="margin:0 0 10px">${ro?'Tap a player to talk to him. NIL deals and playing-time promises lower his risk of leaving.':'Retention talks open late in the season. Starters and happy players rarely leave.'}</p>`:f==='RS'?'<p class="mu sm" style="margin:0 0 10px">Players who appear in four games or fewer keep a year of eligibility (once per career). Tap one to protect his redshirt.</p>':'';
   const rep=S.prac&&S.prac.rep&&S.ph!=='off'?repCard(S.prac.rep):'';
   return `${rep}<div class="chips">${RGRPS.map(([k,n])=>`<button class="chip ${f===k?'on':''}" data-a="rgrp" data-v="${k}">${n}</button>`).join('')}</div>${note}
-  <div class="thd"><span style="width:44px">Ovr</span><span class="grow">Player</span><span>Wear · Risk</span></div><div class="list">${rows||'<div class="li mu">Nobody here</div>'}</div>
+  <div class="thd"><span style="width:44px">Ovr</span><span class="grow">Player</span><span style="width:40px;text-align:center">Pot</span><span style="width:58px;text-align:right">Risk</span></div><div class="list">${rows||'<div class="li mu">Nobody here</div>'}</div>
   <p class="mu sm" style="margin-top:10px;text-align:center">${S.ros.length} players. Small number is base OVR before wear and form.</p>`}
 function repCard(r){const nm=ids=>ids.map(i=>S.ros.find(p=>p.i===i)).filter(Boolean);const st=new Set(POS.flatMap(p=>starters(p).map(x=>x.i)).concat(S.ros.filter(p=>p.inj).map(p=>p.i)));
   const line=(lab,ids,c)=>{const a=nm(ids).filter(p=>c||st.has(p.i)||p.o>=70);return a.length?`<div class="rpl"><span class="lab ${c||''}">${lab}</span> ${a.slice(0,4).map(p=>esc(p.p+' '+p.l)).join(', ')}${a.length>4?' +'+(a.length-4):''}</div>`:''};
@@ -4674,13 +4681,13 @@ function repCard(r){const nm=ids=>ids.map(i=>S.ros.find(p=>p.i===i)).filter(Bool
   return body?`<div class="card rep"><div class="lab" style="margin-bottom:6px">${esc(r.lab||'This week')} practice report</div>${body}</div>`:''}
 function depthView(){const pos=UI.dpos||'QB',L=depth(pos,1),n=START[pos],man=!!(S.dc[pos]&&S.dc[pos].length);
   const ok=L.filter(p=>dTier(p,subS())<3),out=L.filter(p=>dTier(p,subS())>=3);
-  const row=(p,i)=>`<div class="li drow"><span class="dn">${i+1}</span>${obx(p)}<button class="grow dnm" data-a="pl" data-v="${p.i}"><div class="t">${esc(p.f+' '+p.l)}${arrow(p)}</div><div class="s">${yrl(p)} · wear ${p.wr||0} ${stChips(p)}</div></button>${i>0?`<button class="upb" data-a="dup" data-v="${p.i}" aria-label="Move up">▲</button>`:'<span class="upb"></span>'}</div>`;
+  const row=(p,i)=>`<div class="li drow"><span class="dn">${i+1}</span>${obx(p)}<button class="grow dnm" data-a="pl" data-v="${p.i}"><div class="t">${esc(p.f+' '+p.l)}${arrow(p)}</div><div class="s">${yrl(p)} · wear ${p.wr||0} ${stChips(p)}</div></button>${potb(p)}${i>0?`<button class="upb" data-a="dup" data-v="${p.i}" aria-label="Move up">▲</button>`:'<span class="upb"></span>'}</div>`;
   return `<div class="chips">${POS.map(p=>`<button class="chip ${pos===p?'on':''}" data-a="dpos" data-v="${p}">${p}</button>`).join('')}</div>
   <div class="dhd"><span class="lab">${man?'Your order':'Auto: best effective rating'}</span>${man?`<button class="btn sm gh" data-a="dauto" data-v="${pos}">Reset to auto</button>`:''}</div>
-  <div class="lab" style="margin:4px 0 6px">Starters (${n})</div><div class="list">${ok.slice(0,n).map(row).join('')||'<div class="li mu">No one available</div>'}</div>
+  <div class="thd dthd"><span class="lab grow">Starters (${n})</span><span class="lab">Pot</span><span style="width:44px"></span></div><div class="list">${ok.slice(0,n).map(row).join('')||'<div class="li mu">No one available</div>'}</div>
   ${ok.length>n?`<div class="lab" style="margin:14px 0 6px">Backups</div><div class="list">${ok.slice(n).map((p,i)=>row(p,i+n)).join('')}</div>`:''}
-  ${out.length?`<div class="lab" style="margin:14px 0 6px">Unavailable</div><div class="list">${out.map(p=>`<button class="li pr dim" data-a="pl" data-v="${p.i}">${obx(p)}<div class="grow"><div class="t">${esc(p.f+' '+p.l)}</div><div class="s">${p.inj>0?esc(p.ijn||'Injured')+' · out '+p.inj+' wk':'Week off'}</div></div></button>`).join('')}</div>`:''}
-  <p class="mu sm" style="margin-top:10px">Tap ▲ to move a player up; that locks your order at ${pos}. Injured and week-off players drop out and the next man up starts.${subS().out<101?` Worn players (wear ${subS().out}+) slide behind fresh backups (${esc(subS().n)}).`:''}</p>`}
+  ${out.length?`<div class="lab" style="margin:14px 0 6px">Unavailable</div><div class="list">${out.map(p=>`<button class="li pr dim" data-a="pl" data-v="${p.i}">${obx(p)}<div class="grow"><div class="t">${esc(p.f+' '+p.l)}</div><div class="s">${p.inj>0?esc(p.ijn||'Injured')+' · out '+p.inj+' wk':'Week off'}</div></div>${potb(p)}</button>`).join('')}</div>`:''}
+  <p class="mu sm" style="margin-top:10px">Pot is the highest overall a player can reach; +N is how much room he has left to grow. Tap ▲ to move a player up; that locks your order at ${pos}. Injured and week-off players drop out and the next man up starts.${subS().out<101?` Worn players (wear ${subS().out}+) slide behind fresh backups (${esc(subS().n)}).`:''}</p>`}
 function pctRisk(p,k){const P=PLAN[k],w=p?(p.wf||0)+Math.max(0,(p.wr||0)-(p.wf||0))*(1-P.rec):0;const pr=P.inj*(1+w/60),gm=k==='off'?0:(p&&p.p==='RB'?.02:.012)*(1+w/45)*subS().ij;return {r:(pr+gm)*100,w:Math.round(w)}}
 function pracView(){const sb=S.sub??1;
   const subc=`<div class="card"><div class="lab">Game-day rotation</div><div class="seg sm3" style="margin:8px 0 6px">${SUBS.map((s,i)=>`<button class="${sb===i?'on':''}" data-a="sub" data-v="${i}">${s.n}</button>`).join('')}</div><p class="mu sm" style="margin:0">${esc(SUBS[sb].h)}</p></div>`;
