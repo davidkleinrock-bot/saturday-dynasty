@@ -33,7 +33,7 @@ function play(g,oc,dc,opts){
       if(R()<.012*G.fum*Math.exp(-RT.fum*db)){const yy=cl(y,0,g.ytg-1);tx=`${rb.n} fumbles after ${yy}! ${T(d).ab} recover.`;cr(g,rb,'ra',1);cr(g,rb,'ry',yy);g.bx[o].ry+=yy;g.bx[o].to++;cr(g,rd.D[3],'ff',1);to=true;give(g,d,cl(100-(g.ytg-yy),1,99))}
       else{y=Math.min(y,g.ytg);cr(g,rb,'ra',1);cr(g,rb,'ry',y);g.bx[o].ry+=y;if(y>=g.ytg)cr(g,rb,'rt',1);
         tx=y>=15?`${rb.n} breaks free${brk?' through a tackle':''} on the ${oc==='ri'?'inside':'outside'} run for ${y}!`:brk&&y>0?`${rb.n} ${rb.r>=85?'spins out of a tackle':'breaks a tackle'} and picks up ${y}.`:y>0?`${rb.n} runs ${oc==='ri'?'up the middle':'to the outside'} for ${y}.`:y===0?`${rb.n} is stopped for no gain.`:`${rb.n} is dropped for a loss of ${-y}.`}}
-    else{const qb=ro.QB,tg=rtPick(ro,rd,oc),rc=tg.x,cv=tg.c,ep=e-eT*RT.tp,dq=(qb.r??70)-rd.cv-gp,dw=(rc.r??70)-(cv.r??70)-gp,dp=(ro.ol??70)-rd.pr-gp,deep=oc==='pd';
+    else{const qb=ro.QB,tg=(g.tgt!=null&&clTgt(g,ro,rd))||rtPick(ro,rd,oc),rc=tg.x,cv=tg.c,ep=e-eT*RT.tp,dq=(qb.r??70)-rd.cv-gp,dw=(rc.r??70)-(cv.r??70)-gp,dp=(ro.ol??70)-rd.pr-gp,deep=oc==='pd';
       let sk=(.045+(dc==='bz'?.07:0)+(oc==='pd'?.025:oc==='pa'?.015:0)-ep*.008)*RT.sk0*Math.exp(-RT.sk*dp-RT.skq*((qb.r??70)-rd.pr-gp));if(oc==='ps')sk*=.5;sk*=G.sk;
       if(R()<sk){y=-ri(3,9);tx=`${qb.n} is sacked for a loss of ${-y}.`;cr(g,pick(rd.PR||rd.D),'sk',1);if(g.ytg-y>=100)y=-(99-g.ytg)-1}
       else if(R()<(P.i+G.i+(dc==='cv'?.012:0)-ep*.004)*RT.i0*Math.exp(-RT.qi[oc]*dq-RT.wi*dw)){const air=oc==='pd'?ri(18,38):oc==='pa'?ri(10,22):ri(3,10),sp=g.ytg-air,db=cv;cr(g,qb,'pa',1);cr(g,qb,'pi',1);cr(g,db,'di',1);g.bx[o].to++;to=true;

@@ -12,6 +12,8 @@ function act(a,v){
   if(g3Act(a,v))return;
   if(flAct(a,v))return; // recap swipe/back (97-feel.js)
   if(saAct(a,v))return; // hub "Sim to…" (96b-simahead.js)
+  if(typeof clAct==='function'&&clAct(a,v))return; // clutch drives: take the call (97e-clutch.js)
+  if(typeof glAct==='function'&&glAct(a,v))return; // trophy room, boosters (92c-gl-views.js)
   if(lkAct(a,v))return; // late-game kit, halftime adjustment (97d-latekit.js)
   if(mmAct(a,v))return; // Big Moments, sim to quarter / half (97b-moments.js)
   if(gdAct(a,v))return;
