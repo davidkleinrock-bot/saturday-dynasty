@@ -29,7 +29,7 @@ function schErrors(W){const E=[],N=S.T.length,pairs=new Map();if(!Array.isArray(
       if(g.h===g.a)E.push(`week ${w}: ${g.h} plays itself`);
       for(const t of [g.h,g.a]){if(seen.has(t))E.push(`week ${w}: ${t} double booked`);seen.add(t)}
       if((g.hs==null)!==(g.as==null))E.push(`week ${w}: half a score`);
-      if(!!g.c!==(T(g.h).cf===T(g.a).cf))E.push(`week ${w}: ${g.h}-${g.a} conference flag`);
+      if(!!g.c!==sameCf(g.h,g.a))E.push(`week ${w}: ${g.h}-${g.a} conference flag`);
       if(g.rv&&T(g.h).riv!==g.a)E.push(`week ${w}: ${g.h}-${g.a} rivalry flag`);
       const k=sbKey(g);pairs.set(k,(pairs.get(k)||0)+1)}});
   for(const [k,n] of pairs)if(n>1)E.push(`${k} meet ${n} times`);
@@ -50,7 +50,7 @@ function schCheck(W,B,from){from=from|0;const E=[];if(!Array.isArray(W)||!Array.
 const schValid=(W,B,from)=>!schCheck(W,B,from).length;
 
 /* ----- when and what ----- */
-const sbOffOk=()=>S.ph==='off'&&!!S.off&&S.T.length>=TD0.length; // a v1 league grows at the next kickoff: its calendar is not known yet
+const sbOffOk=()=>S.ph==='off'&&!!S.off&&S.lgv>=2; // an older league realigns at the next kickoff: its calendar is not known yet
 const sbPreOk=()=>S.ph==='reg'&&S.wk===0&&!S.live&&!(S.sch||[]).some(wk=>wk.some(g=>g.hs!=null));
 const sbOpen=()=>!!S&&(sbOffOk()||sbPreOk());
 const sbW=()=>S.ph==='off'?(S.nsch&&S.nsch.yr===S.yr+1&&S.nsch.n===S.T.length?S.nsch.W:null):S.sch;
@@ -69,7 +69,7 @@ function schPlace(W,o,from){const U=S.u,{wS,wT,x}=o;from=from??0;
   if(!sbWeekOk(W,wS,from)||!sbWeekOk(W,wT,from))return {err:'That week is already closed.'};
   const g0=sbOf(W,wS,U);if(!g0)return {err:'You have no game that week.'};if(!sbEditable(g0))return {err:g0.rv?'Rivalry games are locked.':'Conference games are set by the league.'};
   const O=oth(g0,U);if(x==null||!S.T[x]||x===U)return {err:'Pick another school.'};
-  if(T(x).cf===T(U).cf)return {err:'Conference games are set by the league.'};
+  if(sameCf(x,U))return {err:'Conference games are set by the league.'};
   if(x!==O&&sbMeets(W,U,x))return {err:`${T(x).n} are already on your schedule.`};
   const W1=W.map(wk=>wk.slice());W1[wS]=W1[wS].filter(g=>g!==g0);
   if(!sbIdle(W1,wT,U))return {err:'You already play that week.'};
@@ -87,7 +87,7 @@ function schPlace(W,o,from){const U=S.u,{wS,wT,x}=o;from=from??0;
   return {err:x===O?`${T(O).n} can't play that week.`:`No way to fit ${T(x).n} in without breaking another school's schedule.`}}
 // give schools A and B (one game short each) a game: with each other, or with the two sides of an open CPU game (3-way)
 function sbRepair(W,A,B,pref,base,from){const U=S.u,wks=[...new Set([...pref,...W.map((_,w)=>w)])].filter(w=>sbWeekOk(W,w,from));
-  const can=(Wx,w,a,b)=>a!==b&&a!==U&&b!==U&&T(a).cf!==T(b).cf&&sbIdle(Wx,w,a)&&sbIdle(Wx,w,b)&&!sbMeets(Wx,a,b);
+  const can=(Wx,w,a,b)=>a!==b&&a!==U&&b!==U&&!sameCf(a,b)&&sbIdle(Wx,w,a)&&sbIdle(Wx,w,b)&&!sbMeets(Wx,a,b);
   const hm=(Wx,a,b)=>{const H=schHomes(Wx);return H[a]<H[b]||(H[a]===H[b]&&a<b)};
   const add=(Wx,w,a,b)=>{const ah=hm(Wx,a,b);Wx[w]=Wx[w].concat([{h:ah?a:b,a:ah?b:a,hs:null,as:null,c:false}])};
   for(const w of wks)if(can(W,w,A,B)){const Wx=W.map(wk=>wk.slice());add(Wx,w,A,B);if(schValid(Wx,base,from))return Wx}

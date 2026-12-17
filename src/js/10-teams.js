@@ -21,18 +21,40 @@ function calcUR(){let off=0,def=0;for(const p in OW)off+=OW[p]*posVal(p);for(con
 const tK=id=>id===S.u?S.ur.k:72;
 
 
-/* ---------- league structure (v2): 72 schools, 6 conferences of 12 ----------
+/* ---------- league structure ----------
    Each team carries t.sk (its row in TD0), t.cf (conference index into CONF), t.rg (recruiting region into REG).
-   Rival of school row k is row k^1; its trophy is TROPHY[k>>1]. */
+   S.lgv>=2: the real league (2026 realignment): conference = TD0[sk][7], rivals from RIVALS (one each, some have none).
+   Older saves (no S.lgv) keep their 6 invented conferences of 12 (cf = floor(sk/12), rival row sk^1, TROPHY[sk>>1])
+   until their next season rollover, when realignLeague() adds the new schools and moves everyone. */
 const CSZ=12;
-const confs=()=>[...new Set(S.T.map(t=>t.cf))].sort((a,b)=>a-b);
-const cfn=c=>CONF[c]||'Conference', cfs=c=>cfn(c).split(' ')[0];
-function schoolTeam(sk,id){const d=TD0[sk];return{id,sk,n:d[0],m:'',ab:d[2],c1:d[3],c2:d[4],cf:Math.floor(sk/CSZ),rg:d[6],pr:d[5],fac:cl(Math.round((d[5]-50)/9)+ri(-1,1),1,5),aca:ri(1,5),riv:null,tr:null,off:cl(Math.round(d[5]*.75+18)+ri(-3,3),50,95),def:cl(Math.round(d[5]*.75+18)+ri(-3,3),50,95)}}
-function setRivals(){const by={};for(const t of S.T)by[t.sk]=t;for(const t of S.T){const o=by[t.sk^1];if(o){t.riv=o.id;t.tr=TROPHY[t.sk>>1]}}}
-// Grows a 40-team v1 league to the full 72 (called from newSeason, between seasons only).
-function expandLeague(){const used=new Set(S.T.map(t=>t.sk));TD0.forEach((d,sk)=>{if(!used.has(sk))S.T.push(schoolTeam(sk,S.T.length))});
-  for(const t of S.T){const d=TD0[t.sk];t.cf=Math.floor(t.sk/CSZ);t.rg=d[6]}setRivals();upgradeSave(S);
-  news(`The league expands to ${S.T.length} schools in ${confs().length} conferences, with a 12-team playoff.`)}
+const allCfs=()=>[...new Set(S.T.map(t=>t.cf))].sort((a,b)=>a-b);
+// conferences that crown a champion (independents are not a conference)
+const confs=()=>{const n={};for(const t of S.T)n[t.cf]=(n[t.cf]||0)+1;return Object.keys(n).map(Number).filter(c=>c!==CF_IND&&n[c]>1).sort((a,b)=>a-b)};
+const cfn=c=>CONF[c]||'Conference', cfs=c=>CFS[c]||cfn(c).split(' ')[0];
+const isInd=id=>T(id).cf===CF_IND;
+const sameCf=(a,b)=>T(a).cf===T(b).cf&&T(a).cf!==CF_IND;   // a conference game (two independents meeting is not one)
+const tdCf=sk=>TD0[sk]&&TD0[sk][7]!=null?TD0[sk][7]:CF_IND;
+function schoolTeam(sk,id){const d=TD0[sk];return{id,sk,n:d[0],m:'',ab:d[2],c1:d[3],c2:d[4],cf:tdCf(sk),rg:d[6],pr:d[5],fac:cl(Math.round((d[5]-50)/9)+ri(-1,1),1,5),aca:ri(1,5),riv:null,tr:null,off:cl(Math.round(d[5]*.75+18)+ri(-3,3),50,95),def:cl(Math.round(d[5]*.75+18)+ri(-3,3),50,95)}}
+// TD0 rows a brand-new dynasty uses (the original league's FCS schools only live on in older saves)
+const newLeagueRows=()=>TD0.map((d,sk)=>sk).filter(sk=>!TD_OLD.has(sk));
+const RIVN=(()=>{const m={};for(const [a,b,tr] of RIVALS){m[a]={o:b,tr};m[b]={o:a,tr}}return m})();
+function setRivals(){const by={},byN={};for(const t of S.T){by[t.sk]=t;if(t.sk!=null&&TD0[t.sk])byN[TD0[t.sk][0]]=t}
+  if(!(S.lgv>=2)){for(const t of S.T){const o=by[t.sk^1];if(o){t.riv=o.id;t.tr=TROPHY[t.sk>>1]}}return}
+  for(const t of S.T){t.riv=null;t.tr=null}
+  for(const t of S.T){const d=t.sk!=null&&TD0[t.sk],r=d&&RIVN[d[0]],o=r&&byN[r.o];if(o&&o!==t){t.riv=o.id;t.tr=r.tr}}}
+/* The 2026 realignment (from newSeason, between seasons only): every school of the real league that is missing joins
+   with a new id, every school moves to its real conference, rivals follow the real pairings. Ids, ratings, prestige,
+   history and running rivalry series are untouched. Also grows a 40-team v1 league. */
+function realignLeague(){const used=new Set(S.T.map(t=>t.sk)),n0=S.T.length;
+  for(const sk of newLeagueRows())if(!used.has(sk))S.T.push(schoolTeam(sk,S.T.length));
+  for(const t of S.T){if(t.sk!=null&&TD0[t.sk]){t.cf=tdCf(t.sk);t.rg??=TD0[t.sk][6]}else t.cf=CF_IND}
+  for(const g of allGames())if(g.hs!=null)g.rvr=1;   // last season's games were not rivalry games for pairs that are rivals only from now on
+  S.lgv=2;setRivals();
+  // new rivalries get their back story ending the year before the season just played (which they did not play)
+  if(S.rv&&typeof rvSeed==='function')for(const t of S.T)if(t.riv!=null&&t.id<t.riv&&!S.rv[rvKey(t.id,t.riv)])S.rv[rvKey(t.id,t.riv)]=rvSeed(t.id,t.riv,S.yr-1);
+  upgradeSave(S);const u=T(S.u);
+  news(`Realignment: the league ${S.T.length>n0?'grows to '+S.T.length+' schools and ':''}moves to the real conferences. ${esc(u.n)} play in the ${esc(cfn(u.cf))}${u.riv!=null?`, with ${esc(T(u.riv).n)} as the rivalry game`:''}.`)}
+const expandLeague=realignLeague;
 /* v1 default school names and mascots (original/index.v1.html TD0), used only to upgrade old saves */
 const V1N=[["Kingsbridge","Knights"],["Harbor City","Gulls"],["Marlow State","Marauders"],["Wexford","Wolves"],["Pinecrest Tech","Engineers"],["Bayport","Pelicans"],["Ashford","Foxes"],["Grayson State","Bison"],["Saltmarsh","Herons"],["Cedar Ridge","Rams"],["Prairie State","Stampede"],["Ironwood","Miners"],["Fort Lyle","Cavalry"],["Ridgeway","Rangers"],["Maple Falls","Lumberjacks"],["Blue River","Otters"],["Clearwater Tech","Comets"],["Redfield","Raptors"],["Hollow Creek","Hornets"],["Granite Bluff","Goats"],["Magnolia State","Monarchs"],["Palmetto Bay","Sharks"],["Delta Valley","Gators"],["Live Oak","Lions"],["Tidewater","Titans"],["Cypress Point","Cougars"],["Bayou Tech","Bayhawks"],["Copper Springs","Coyotes"],["Crescent Bay","Crusaders"],["Sable Coast","Stingrays"],["Canyon State","Condors"],["Summit Valley","Eagles"],["Sierra Tech","Sentinels"],["Timberline","Bears"],["Mesa Grande","Mustangs"],["Silver Peak","Scorpions"],["High Desert","Hawks"],["Westport","Sea Lions"],["Redrock","Rattlers"],["Golden Plains","Pronghorns"]];
 const V1CF=[0,2,1,5]; // v1 conference -> v2 conference (Coastal->Seaboard, Heartland->Heartland, Southern Pines->Magnolia, Frontier->Redwood)

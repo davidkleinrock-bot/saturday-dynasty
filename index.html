@@ -1210,27 +1210,67 @@ const R=Math.random,ri=(a,b)=>Math.floor(a+R()*(b-a+1)),rf=(a,b)=>a+R()*(b-a),cl
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='saturday-dynasty-v1';
-const CONF=['Seaboard Conference','Magnolia Conference','Heartland League','Prairie Conference','Mesa Conference','Redwood Conference'];
+/* Conferences. 0-5 are the original invented league (old saves keep them until their next season rollover, and their history
+   keeps naming them); 6-16 are the real conferences, by plain-text name only, from the 2026 realignment on (S.lgv>=2). */
+const CONF=['Seaboard Conference','Magnolia Conference','Heartland League','Prairie Conference','Mesa Conference','Redwood Conference',
+  'SEC','Big Ten','ACC','Big 12','Pac-12','Mountain West','American','Sun Belt','MAC','Conference USA','Independent'];
+const CFS=['Seaboard','Magnolia','Heartland','Prairie','Mesa','Redwood','SEC','Big Ten','ACC','Big 12','Pac-12','Mountain West','American','Sun Belt','MAC','C-USA','Independent'];
+const CFG=[8,8,8,8,8,8,9,9,8,9,7,8,8,8,8,8,0];   // conference games per school (capped by conference size)
+const CF_IND=16,CF_NEW=[6,7,8,9,10,11,12,13,14,15,16];
+const TD_OLD=new Set([57,70,71]);   // FCS schools of the original league: not in new dynasties; independents in older ones
+/* Rivalries: one rival per school, real pairings; trophy names are the game's own. Missing schools are skipped. */
+const RIVALS=[['Alabama','Auburn','Yellowhammer Cup'],['Ohio State','Michigan','Great Lakes Crown'],['Clemson','South Carolina','Palmetto Lantern'],
+  ['Florida','Florida State','Everglades Cup'],['Georgia','Georgia Tech','Peachtree Lantern'],['Notre Dame','Southern California','Two Coasts Cup'],
+  ['Texas','Texas A&M','Brazos Bell'],['Oklahoma','Oklahoma State','Red Dirt Bell'],['Mississippi','Mississippi State','Delta Lantern'],
+  ['Louisiana State','Arkansas','Ozark Paddle'],['Tennessee','Vanderbilt','Cumberland Jug'],['Kentucky','Louisville','Ohio River Oar'],
+  ['Missouri','Kansas','River Drum'],['Iowa State','Kansas State','Flint Hills Plow'],['Iowa','Nebraska','Golden Corn Trophy'],
+  ['Penn State','Michigan State','Keystone Bell'],['Indiana','Purdue','Limestone Lamp'],['Illinois','Northwestern','Prairie Lantern'],
+  ['Wisconsin','Minnesota','Timber Saw'],['Maryland','Rutgers','Turnpike Cup'],['Oregon','Oregon State','Cascade Timber'],
+  ['Washington','Washington State','Puget Sound Bell'],['Virginia','Virginia Tech','Blue Ridge Lantern'],['North Carolina','North Carolina State','Longleaf Pine Trophy'],
+  ['Duke','Wake Forest','Tobacco Road Lamp'],['Pittsburgh','West Virginia','Coal Lamp'],['Syracuse','Boston College','Erie Canal Cup'],
+  ['Stanford','California','Gold Rush Pan'],['Southern Methodist','Texas Christian','Trinity River Pan'],['Arizona','Arizona State','Saguaro Cup'],
+  ['Utah','Brigham Young','Summit Flag'],['Colorado','Colorado State','Front Range Rifle'],['Houston','Rice','Oil Derrick Trophy'],
+  ['Cincinnati','Miami (Ohio)','Queen City Oar'],['Baylor','Texas Tech','Caprock Spur'],['Central Florida','South Florida','Gulf Breeze Trophy'],
+  ['Boise State','Fresno State','Orchard Lantern'],['Wyoming','Utah State','Bear River Rifle'],['New Mexico State','UTEP','Rio Grande Lantern'],
+  ['Nevada','UNLV','Great Basin Spike'],['San Jose State','Hawaii','Pacific Paddle'],['Army','Navy','Garrison Cup'],['Texas State','UTSA','Hill Country Saddle'],
+  ['Tulane','Southern Mississippi','Pine Belt Bell'],['Memphis','Arkansas State','Bluff City Plow'],['Florida Atlantic','Florida International','Biscayne Cup'],
+  ['Appalachian State','Georgia Southern','Mountain Marsh Trophy'],['James Madison','Old Dominion','Tidewater Crown'],['Louisiana','Louisiana-Monroe','Bayou Lantern'],
+  ['Troy','South Alabama','Wiregrass Cup'],['Western Kentucky','Middle Tennessee','Barren River Jug'],['Ohio','Marshall','Hocking River Lamp'],
+  ['Toledo','Bowling Green','Maumee Anchor'],['Central Michigan','Western Michigan','Mitten Cup'],['Akron','Kent State','Cuyahoga Anchor'],
+  ['Ball State','Northern Illinois','Corn Belt Lamp'],['Connecticut','Massachusetts','Yankee Lantern'],['Montana','Montana State','Treasure State Spur']];
 const REG=['Atlantic','Southeast','Great Lakes','Plains','Mountain','Pacific']; // recruiting regions (team t.rg, prospect p.rg)
-const TD0=[ // 72 schools: [name, (no mascot), shield letters, main, trim, prestige, region]; 12 per conference in CONF order, rows 2k/2k+1 are rivals
-['Penn State','','PNST','#041e42','#ffffff',86,0],['Maryland','','MD','#e03a3e','#ffd520',66,0],['Virginia','','VA','#232d4b','#f84c1e',64,0],['Virginia Tech','','VTEC','#630031','#cf4420',71,0],['North Carolina','','NC','#7bafd4','#13294b',72,0],['North Carolina State','','NCST','#cc0000','#ffffff',70,0],
-['Pittsburgh','','PITT','#003594','#ffb81c',69,0],['West Virginia','','WV','#002855','#eaaa00',69,0],['Syracuse','','SYR','#f76900','#000e54',65,0],['Boston College','','BC','#8a100b','#bc9b6a',63,0],['Louisville','','LOU','#ad0000','#000000',72,1],['Cincinnati','','CIN','#e00122','#000000',66,2],
-['Alabama','','ALA','#9e1b32','#ffffff',91,1],['Auburn','','AUB','#0c2340','#e87722',79,1],['Georgia','','GA','#ba0c2f','#000000',91,1],['Florida','','FLA','#0021a5','#fa4616',82,1],['Florida State','','FLST','#782f40','#ceb888',80,1],['Miami','','MIA','#f47321','#005030',79,1],
-['Mississippi','','MISS','#ce1126','#14213d',77,1],['Mississippi State','','MSST','#660000','#ffffff',68,1],['Tennessee','','TENN','#ff8200','#ffffff',81,1],['Kentucky','','KY','#0033a0','#ffffff',68,1],['Louisiana State','','LA','#461d7c','#fdd023',86,1],['Arkansas','','ARK','#9d2235','#ffffff',70,1],
-['Ohio State','','OHST','#bb0000','#666666',92,2],['Michigan','','MICH','#00274c','#ffcb05',88,2],['Michigan State','','MIST','#18453b','#ffffff',72,2],['Indiana','','IND','#990000','#eeedeb',70,2],['Wisconsin','','WIS','#c5050c','#ffffff',76,2],['Minnesota','','MINN','#7a0019','#ffcc33',69,2],
-['Iowa','','IOWA','#000000','#ffcd00',75,2],['Iowa State','','IAST','#c8102e','#f1be48',70,2],['Illinois','','ILL','#13294b','#e84a27',67,2],['Northern Illinois','','NILL','#ba0c2f','#000000',58,2],['Ohio','','OHIO','#00694e','#ffffff',58,2],['Toledo','','TOL','#15397f','#ffda00',60,2],
-['Texas','','TEX','#bf5700','#ffffff',89,3],['Texas Tech','','TXTC','#cc0000','#000000',70,3],['Oklahoma','','OKLA','#841617','#fdf9d8',85,3],['Oklahoma State','','OKST','#ff7300','#000000',74,3],['Kansas','','KAN','#0051ba','#e8000d',63,3],['Kansas State','','KAST','#512888','#d1d1d1',72,3],
-['Missouri','','MIZ','#f1b82d','#000000',74,3],['Nebraska','','NEB','#e41c38','#ffffff',74,3],['Houston','','HOU','#c8102e','#ffffff',64,3],['Tulsa','','TLSA','#002d72','#c5b783',57,3],['North Texas','','NTX','#00853e','#ffffff',57,3],['Texas State','','TXST','#501214','#8d734a',57,3],
-['Arizona','','ARIZ','#cc0033','#003366',70,4],['Arizona State','','AZST','#8c1d40','#ffc627',72,4],['Colorado','','COLO','#cfb87c','#000000',72,4],['Utah','','UTAH','#cc0000','#ffffff',78,4],['Colorado State','','COST','#1e4d2b','#c8c372',60,4],['Wyoming','','WYO','#492f24','#ffc425',59,4],
-['New Mexico','','NMEX','#ba0c2f','#a7a8aa',54,4],['New Mexico State','','NMST','#861f41','#ffffff',52,4],['Boise State','','BOIS','#0033a0','#d64309',72,4],['Idaho','','IDHO','#b5985a','#000000',52,4],['Utah State','','UTST','#0f2439','#8a8d8f',60,4],['Nevada','','NEV','#003366','#807f84',56,4],
-['Oregon','','ORE','#154733','#fee123',88,5],['Oregon State','','ORST','#dc4405','#000000',66,5],['Washington','','WASH','#4b2e83','#b7a57a',82,5],['Washington State','','WAST','#981e32','#5e6a71',66,5],['California','','CAL','#003262','#fdb515',68,5],['Sacramento State','','SAC','#043927','#c4b581',52,5],
-['Fresno State','','FRES','#db0032','#002e6d',63,5],['San Jose State','','SJST','#0055a2','#e5a823',58,5],['San Diego State','','SDST','#a6192e','#000000',62,5],['Hawaii','','HAW','#024731','#ffffff',56,5],['Montana','','MONT','#70003c','#999999',56,4],['Montana State','','MTST','#003875','#b9975b',57,4]
+const TD0=[ // schools: [name, (no mascot), shield letters, main, trim, prestige, region, conference]. Rows are never renumbered or removed (saves keep t.sk);
+   // rows 0-71 are the original league (6 invented conferences of 12 by row position), later rows joined at the 2026 realignment.
+['Penn State','','PNST','#041e42','#ffffff',86,0,7],['Maryland','','MD','#e03a3e','#ffd520',66,0,7],['Virginia','','VA','#232d4b','#f84c1e',64,0,8],['Virginia Tech','','VTEC','#630031','#cf4420',71,0,8],['North Carolina','','NC','#7bafd4','#13294b',72,0,8],['North Carolina State','','NCST','#cc0000','#ffffff',70,0,8],
+['Pittsburgh','','PITT','#003594','#ffb81c',69,0,8],['West Virginia','','WV','#002855','#eaaa00',69,0,9],['Syracuse','','SYR','#f76900','#000e54',65,0,8],['Boston College','','BC','#8a100b','#bc9b6a',63,0,8],['Louisville','','LOU','#ad0000','#000000',72,1,8],['Cincinnati','','CIN','#e00122','#000000',66,2,9],
+['Alabama','','ALA','#9e1b32','#ffffff',91,1,6],['Auburn','','AUB','#0c2340','#e87722',79,1,6],['Georgia','','GA','#ba0c2f','#000000',91,1,6],['Florida','','FLA','#0021a5','#fa4616',82,1,6],['Florida State','','FLST','#782f40','#ceb888',80,1,8],['Miami','','MIA','#f47321','#005030',79,1,8],
+['Mississippi','','MISS','#ce1126','#14213d',77,1,6],['Mississippi State','','MSST','#660000','#ffffff',68,1,6],['Tennessee','','TENN','#ff8200','#ffffff',81,1,6],['Kentucky','','KY','#0033a0','#ffffff',68,1,6],['Louisiana State','','LA','#461d7c','#fdd023',86,1,6],['Arkansas','','ARK','#9d2235','#ffffff',70,1,6],
+['Ohio State','','OHST','#bb0000','#666666',92,2,7],['Michigan','','MICH','#00274c','#ffcb05',88,2,7],['Michigan State','','MIST','#18453b','#ffffff',72,2,7],['Indiana','','IND','#990000','#eeedeb',70,2,7],['Wisconsin','','WIS','#c5050c','#ffffff',76,2,7],['Minnesota','','MINN','#7a0019','#ffcc33',69,2,7],
+['Iowa','','IOWA','#000000','#ffcd00',75,2,7],['Iowa State','','IAST','#c8102e','#f1be48',70,2,9],['Illinois','','ILL','#13294b','#e84a27',67,2,7],['Northern Illinois','','NILL','#ba0c2f','#000000',58,2,11],['Ohio','','OHIO','#00694e','#ffffff',58,2,14],['Toledo','','TOL','#15397f','#ffda00',60,2,14],
+['Texas','','TEX','#bf5700','#ffffff',89,3,6],['Texas Tech','','TXTC','#cc0000','#000000',70,3,9],['Oklahoma','','OKLA','#841617','#fdf9d8',85,3,6],['Oklahoma State','','OKST','#ff7300','#000000',74,3,9],['Kansas','','KAN','#0051ba','#e8000d',63,3,9],['Kansas State','','KAST','#512888','#d1d1d1',72,3,9],
+['Missouri','','MIZ','#f1b82d','#000000',74,3,6],['Nebraska','','NEB','#e41c38','#ffffff',74,3,7],['Houston','','HOU','#c8102e','#ffffff',64,3,9],['Tulsa','','TLSA','#002d72','#c5b783',57,3,12],['North Texas','','NTX','#00853e','#ffffff',57,3,12],['Texas State','','TXST','#501214','#8d734a',57,3,10],
+['Arizona','','ARIZ','#cc0033','#003366',70,4,9],['Arizona State','','AZST','#8c1d40','#ffc627',72,4,9],['Colorado','','COLO','#cfb87c','#000000',72,4,9],['Utah','','UTAH','#cc0000','#ffffff',78,4,9],['Colorado State','','COST','#1e4d2b','#c8c372',60,4,10],['Wyoming','','WYO','#492f24','#ffc425',59,4,11],
+['New Mexico','','NMEX','#ba0c2f','#a7a8aa',54,4,11],['New Mexico State','','NMST','#861f41','#ffffff',52,4,15],['Boise State','','BOIS','#0033a0','#d64309',72,4,10],['Idaho','','IDHO','#b5985a','#000000',52,4,16],['Utah State','','UTST','#0f2439','#8a8d8f',60,4,10],['Nevada','','NEV','#003366','#807f84',56,4,11],
+['Oregon','','ORE','#154733','#fee123',88,5,7],['Oregon State','','ORST','#dc4405','#000000',66,5,10],['Washington','','WASH','#4b2e83','#b7a57a',82,5,7],['Washington State','','WAST','#981e32','#5e6a71',66,5,10],['California','','CAL','#003262','#fdb515',68,5,8],['Sacramento State','','SAC','#043927','#c4b581',52,5,14],
+['Fresno State','','FRES','#db0032','#002e6d',63,5,10],['San Jose State','','SJST','#0055a2','#e5a823',58,5,11],['San Diego State','','SDST','#a6192e','#000000',62,5,10],['Hawaii','','HAW','#024731','#ffffff',56,5,11],['Montana','','MONT','#70003c','#999999',56,4,16],['Montana State','','MTST','#003875','#b9975b',57,4,16],
+['Texas A&M','','TXAM','#500000','#ffffff',82,3,6],['South Carolina','','SC','#73000a','#000000',74,1,6],['Vanderbilt','','VAND','#000000','#a8996e',62,1,6],['Southern California','','SCAL','#990000','#ffc72c',84,5,7],['UCLA','','UCLA','#2d68c4','#f2a900',72,5,7],['Northwestern','','NW','#4e2a84','#ffffff',62,2,7],
+['Purdue','','PUR','#000000','#cfb991',63,2,7],['Rutgers','','RUTG','#cc0033','#5f6a72',62,0,7],['Clemson','','CLEM','#f56600','#522d80',86,1,8],['Duke','','DUKE','#003087','#ffffff',64,0,8],['Wake Forest','','WAKE','#000000','#9e7e38',60,0,8],['Georgia Tech','','GATC','#003057','#b3a369',68,1,8],
+['Stanford','','STAN','#8c1515','#ffffff',66,5,8],['Southern Methodist','','SMET','#0033a0','#c8102e',70,3,8],['Baylor','','BAY','#154734','#ffb81c',71,3,9],['Brigham Young','','BYNG','#002e5d','#ffffff',72,4,9],['Texas Christian','','TXCR','#4d1979','#a3a9ac',73,3,9],['Central Florida','','CFLA','#000000','#ba9b37',70,1,9],
+['Air Force','','AIRF','#003087','#8a8d8f',60,4,11],['UNLV','','UNLV','#cf0a2c','#666666',61,4,11],['UTEP','','UTEP','#041e42','#ff8200',50,4,11],['Army','','ARMY','#000000','#d4bf91',61,0,12],['Navy','','NAVY','#00205b','#c5b783',62,0,12],['Charlotte','','CHAR','#005035','#a49665',50,0,12],
+['East Carolina','','ECAR','#592a8a','#fdc82f',57,0,12],['Florida Atlantic','','FATL','#003366','#cc0000',54,1,12],['Memphis','','MEM','#003087','#898d8d',64,1,12],['Rice','','RICE','#00205b','#c1c6c8',52,3,12],['South Florida','','SFLA','#006747','#cfc493',59,1,12],['Temple','','TEM','#9d2235','#ffffff',52,0,12],
+['Tulane','','TUL','#006747','#71c5e8',63,1,12],['UAB','','UAB','#1e6b52','#f4c300',53,1,12],['UTSA','','UTSA','#0c2340','#f15a22',59,3,12],['Appalachian State','','APP','#000000','#ffcc00',61,0,13],['Coastal Carolina','','CCAR','#006f71','#a27752',56,0,13],['Georgia Southern','','GASO','#041e42','#87714d',54,1,13],
+['Georgia State','','GAST','#0039a6','#c60c30',50,1,13],['James Madison','','JMAD','#450084','#cbb677',62,0,13],['Marshall','','MRSH','#00b140','#ffffff',57,0,13],['Old Dominion','','ODOM','#003057','#7c878e',51,0,13],['Arkansas State','','ARST','#cc092f','#000000',52,1,13],['Louisiana','','LAFY','#ce181e','#ffffff',56,1,13],
+['Louisiana-Monroe','','LAMO','#840029','#bd955a',48,1,13],['South Alabama','','SALA','#00205b','#bf0d3e',53,1,13],['Southern Mississippi','','SMIS','#000000','#ffab00',53,1,13],['Troy','','TROY','#8a2432','#b3b5b8',56,1,13],['Louisiana Tech','','LATC','#002f8b','#e31b23',53,1,13],['Akron','','AKR','#041e42','#a89968',46,2,14],
+['Ball State','','BALL','#ba0c2f','#ffffff',50,2,14],['Bowling Green','','BGRN','#fe5000','#4f2c1d',52,2,14],['Buffalo','','BUF','#005bbb','#ffffff',51,0,14],['Central Michigan','','CMI','#6a0032','#ffc82e',52,2,14],['Eastern Michigan','','EMI','#006633','#ffffff',50,2,14],['Kent State','','KENT','#002664','#eaab00',45,2,14],
+['Miami (Ohio)','','MIOH','#c3142d','#ffffff',56,2,14],['Western Michigan','','WMI','#6c4023','#b5a167',53,2,14],['Massachusetts','','MASS','#881c1c','#ffffff',45,0,14],['Delaware','','DEL','#00539f','#ffd200',48,0,15],['Florida International','','FINT','#081e3f','#b6862c',48,1,15],['Jacksonville State','','JXST','#cc0000','#ffffff',54,1,15],
+['Kennesaw State','','KNST','#fdbb30','#000000',47,1,15],['Liberty','','LIB','#002d62','#c41230',60,0,15],['Middle Tennessee','','MTN','#0066cc','#ffffff',50,1,15],['Missouri State','','MOST','#5e0009','#ffffff',47,3,15],['Sam Houston','','SAMH','#f76800','#ffffff',48,3,15],['Western Kentucky','','WKY','#c60c30','#ffffff',55,1,15],
+['Notre Dame','','ND','#0c2340','#c99700',87,2,16],['Connecticut','','CONN','#000e2f','#ffffff',55,0,16]
 ];
 const FN='Jalen Marcus DeShawn Tyler Caleb Isaiah Jaylen Malik Bryce Cole Tre Darius Ethan Logan Xavier Javon Hunter Cam Jordan Trey Mason Elijah Quincy Roman Andre Devin Zion Kade Brody Colton Micah Josiah Terrell Nico Rashad Grant Dante Cooper Landon Amari Keon Drew Silas Tavion Reid Omar Jace Beau Kamari Luke Zach Miles Theo Dakota Corey Emeka Kobe Riley Jett Ty'.split(' ');
 const LN='Brooks Hale Carter Jennings Moss Whitfield Sanders Pryor Okafor Delgado Reeves Lockett Banks Holloway Fairley Mercer Dawson Price Calloway Vance Tatum Odom Kincaid Bishop Garner Ruffin Marsh Cobb Abernathy Pruitt Stokes Langford Mack Pettaway Shelton Ingram Wofford Boykin Haskins Truitt Ellison Barlow Cantrell Fontenot Hargrove Neal Rhodes Sims Thibodeaux Upshaw Varner Walton Yates Zeller Adeyemi Burrell Castillo Dunbar Easley Fuller Gaines Hollis Irby Jamison Kemp Lyle Mayfield Nash Oakes Pickens Quarles Rollins Strickland Tolliver Underwood Whitaker'.split(' ');
-const BOWLS=['Evergreen Bowl','Desert Classic','Harbor Lights Bowl','Lone Pine Bowl','Gulf Coast Classic','Canyon Bowl','Lakeshore Bowl','Rolling Hills Bowl','Pacific Mist Bowl','Riverboat Bowl','Prairie Wind Bowl','Copper State Bowl','Sunrise Bowl','Saltwater Bowl','Red Clay Bowl','Blue Ridge Bowl','Cypress Bowl','Silver Spur Bowl','Northern Lights Bowl','Old Mission Bowl','Lighthouse Bowl','Granite Bowl','Sandhills Bowl','Starlight Bowl','Iron Range Bowl','High Timber Bowl'];
+const BOWLS=['Evergreen Bowl','Desert Classic','Harbor Lights Bowl','Lone Pine Bowl','Gulf Coast Classic','Canyon Bowl','Lakeshore Bowl','Rolling Hills Bowl','Pacific Mist Bowl','Riverboat Bowl','Prairie Wind Bowl','Copper State Bowl','Sunrise Bowl','Saltwater Bowl','Red Clay Bowl','Blue Ridge Bowl','Cypress Bowl','Silver Spur Bowl','Northern Lights Bowl','Old Mission Bowl','Lighthouse Bowl','Granite Bowl','Sandhills Bowl','Starlight Bowl','Iron Range Bowl','High Timber Bowl',
+  'Spanish Moss Bowl','Limestone Bowl','Mesa Verde Bowl','Tidewater Bowl','High Plains Bowl','Sea Island Bowl','Prairie Fire Bowl','Cypress Knee Bowl','Smoky Mountain Bowl','Pinewood Bowl','Badlands Bowl','Harvest Moon Bowl','Coral Reef Bowl','Golden Valley Bowl','Riverbend Bowl'];
 const TROPHY=['Keystone Bell','Blue Ridge Lantern','Longleaf Pine Trophy','Coal Lamp','Erie Canal Cup','Ohio River Oar','Yellowhammer Cup','Okefenokee Trophy','Everglades Cup','Delta Lantern','Cumberland Jug','Ozark Paddle','Great Lakes Crown','Mackinac Bell','Timber Saw','Golden Corn Trophy','Corn Belt Lamp','Maumee Anchor','Caprock Spur','Red Dirt Bell','Flint Hills Plow','River Drum','Oil Derrick Trophy','Hill Country Saddle','Saguaro Cup','Summit Flag','Front Range Rifle','Rio Grande Lantern','Snake River Oar','Great Basin Spike','Cascade Timber','Puget Sound Bell','Gold Rush Pan','Orchard Lantern','Pacific Paddle','Treasure State Spur'];
-const RPAIR=[[0,1],[2,3],[4,5],[6,7],[8,9],[10,11]]; // rival slots inside a conference of 12
 const MOT={fac:'Facilities',aca:'Academics',win:'Contender',pt:'Playing time',pro:'Pro potential',home:'Close to home'};
 const DEV=['Bust','Solid','Gem'];
 const POS=['QB','RB','WR','TE','OL','DL','LB','CB','S','K','P'];
@@ -1282,18 +1322,40 @@ function calcUR(){let off=0,def=0;for(const p in OW)off+=OW[p]*posVal(p);for(con
 const tK=id=>id===S.u?S.ur.k:72;
 
 
-/* ---------- league structure (v2): 72 schools, 6 conferences of 12 ----------
+/* ---------- league structure ----------
    Each team carries t.sk (its row in TD0), t.cf (conference index into CONF), t.rg (recruiting region into REG).
-   Rival of school row k is row k^1; its trophy is TROPHY[k>>1]. */
+   S.lgv>=2: the real league (2026 realignment): conference = TD0[sk][7], rivals from RIVALS (one each, some have none).
+   Older saves (no S.lgv) keep their 6 invented conferences of 12 (cf = floor(sk/12), rival row sk^1, TROPHY[sk>>1])
+   until their next season rollover, when realignLeague() adds the new schools and moves everyone. */
 const CSZ=12;
-const confs=()=>[...new Set(S.T.map(t=>t.cf))].sort((a,b)=>a-b);
-const cfn=c=>CONF[c]||'Conference', cfs=c=>cfn(c).split(' ')[0];
-function schoolTeam(sk,id){const d=TD0[sk];return{id,sk,n:d[0],m:'',ab:d[2],c1:d[3],c2:d[4],cf:Math.floor(sk/CSZ),rg:d[6],pr:d[5],fac:cl(Math.round((d[5]-50)/9)+ri(-1,1),1,5),aca:ri(1,5),riv:null,tr:null,off:cl(Math.round(d[5]*.75+18)+ri(-3,3),50,95),def:cl(Math.round(d[5]*.75+18)+ri(-3,3),50,95)}}
-function setRivals(){const by={};for(const t of S.T)by[t.sk]=t;for(const t of S.T){const o=by[t.sk^1];if(o){t.riv=o.id;t.tr=TROPHY[t.sk>>1]}}}
-// Grows a 40-team v1 league to the full 72 (called from newSeason, between seasons only).
-function expandLeague(){const used=new Set(S.T.map(t=>t.sk));TD0.forEach((d,sk)=>{if(!used.has(sk))S.T.push(schoolTeam(sk,S.T.length))});
-  for(const t of S.T){const d=TD0[t.sk];t.cf=Math.floor(t.sk/CSZ);t.rg=d[6]}setRivals();upgradeSave(S);
-  news(`The league expands to ${S.T.length} schools in ${confs().length} conferences, with a 12-team playoff.`)}
+const allCfs=()=>[...new Set(S.T.map(t=>t.cf))].sort((a,b)=>a-b);
+// conferences that crown a champion (independents are not a conference)
+const confs=()=>{const n={};for(const t of S.T)n[t.cf]=(n[t.cf]||0)+1;return Object.keys(n).map(Number).filter(c=>c!==CF_IND&&n[c]>1).sort((a,b)=>a-b)};
+const cfn=c=>CONF[c]||'Conference', cfs=c=>CFS[c]||cfn(c).split(' ')[0];
+const isInd=id=>T(id).cf===CF_IND;
+const sameCf=(a,b)=>T(a).cf===T(b).cf&&T(a).cf!==CF_IND;   // a conference game (two independents meeting is not one)
+const tdCf=sk=>TD0[sk]&&TD0[sk][7]!=null?TD0[sk][7]:CF_IND;
+function schoolTeam(sk,id){const d=TD0[sk];return{id,sk,n:d[0],m:'',ab:d[2],c1:d[3],c2:d[4],cf:tdCf(sk),rg:d[6],pr:d[5],fac:cl(Math.round((d[5]-50)/9)+ri(-1,1),1,5),aca:ri(1,5),riv:null,tr:null,off:cl(Math.round(d[5]*.75+18)+ri(-3,3),50,95),def:cl(Math.round(d[5]*.75+18)+ri(-3,3),50,95)}}
+// TD0 rows a brand-new dynasty uses (the original league's FCS schools only live on in older saves)
+const newLeagueRows=()=>TD0.map((d,sk)=>sk).filter(sk=>!TD_OLD.has(sk));
+const RIVN=(()=>{const m={};for(const [a,b,tr] of RIVALS){m[a]={o:b,tr};m[b]={o:a,tr}}return m})();
+function setRivals(){const by={},byN={};for(const t of S.T){by[t.sk]=t;if(t.sk!=null&&TD0[t.sk])byN[TD0[t.sk][0]]=t}
+  if(!(S.lgv>=2)){for(const t of S.T){const o=by[t.sk^1];if(o){t.riv=o.id;t.tr=TROPHY[t.sk>>1]}}return}
+  for(const t of S.T){t.riv=null;t.tr=null}
+  for(const t of S.T){const d=t.sk!=null&&TD0[t.sk],r=d&&RIVN[d[0]],o=r&&byN[r.o];if(o&&o!==t){t.riv=o.id;t.tr=r.tr}}}
+/* The 2026 realignment (from newSeason, between seasons only): every school of the real league that is missing joins
+   with a new id, every school moves to its real conference, rivals follow the real pairings. Ids, ratings, prestige,
+   history and running rivalry series are untouched. Also grows a 40-team v1 league. */
+function realignLeague(){const used=new Set(S.T.map(t=>t.sk)),n0=S.T.length;
+  for(const sk of newLeagueRows())if(!used.has(sk))S.T.push(schoolTeam(sk,S.T.length));
+  for(const t of S.T){if(t.sk!=null&&TD0[t.sk]){t.cf=tdCf(t.sk);t.rg??=TD0[t.sk][6]}else t.cf=CF_IND}
+  for(const g of allGames())if(g.hs!=null)g.rvr=1;   // last season's games were not rivalry games for pairs that are rivals only from now on
+  S.lgv=2;setRivals();
+  // new rivalries get their back story ending the year before the season just played (which they did not play)
+  if(S.rv&&typeof rvSeed==='function')for(const t of S.T)if(t.riv!=null&&t.id<t.riv&&!S.rv[rvKey(t.id,t.riv)])S.rv[rvKey(t.id,t.riv)]=rvSeed(t.id,t.riv,S.yr-1);
+  upgradeSave(S);const u=T(S.u);
+  news(`Realignment: the league ${S.T.length>n0?'grows to '+S.T.length+' schools and ':''}moves to the real conferences. ${esc(u.n)} play in the ${esc(cfn(u.cf))}${u.riv!=null?`, with ${esc(T(u.riv).n)} as the rivalry game`:''}.`)}
+const expandLeague=realignLeague;
 /* v1 default school names and mascots (original/index.v1.html TD0), used only to upgrade old saves */
 const V1N=[["Kingsbridge","Knights"],["Harbor City","Gulls"],["Marlow State","Marauders"],["Wexford","Wolves"],["Pinecrest Tech","Engineers"],["Bayport","Pelicans"],["Ashford","Foxes"],["Grayson State","Bison"],["Saltmarsh","Herons"],["Cedar Ridge","Rams"],["Prairie State","Stampede"],["Ironwood","Miners"],["Fort Lyle","Cavalry"],["Ridgeway","Rangers"],["Maple Falls","Lumberjacks"],["Blue River","Otters"],["Clearwater Tech","Comets"],["Redfield","Raptors"],["Hollow Creek","Hornets"],["Granite Bluff","Goats"],["Magnolia State","Monarchs"],["Palmetto Bay","Sharks"],["Delta Valley","Gators"],["Live Oak","Lions"],["Tidewater","Titans"],["Cypress Point","Cougars"],["Bayou Tech","Bayhawks"],["Copper Springs","Coyotes"],["Crescent Bay","Crusaders"],["Sable Coast","Stingrays"],["Canyon State","Condors"],["Summit Valley","Eagles"],["Sierra Tech","Sentinels"],["Timberline","Bears"],["Mesa Grande","Mustangs"],["Silver Peak","Scorpions"],["High Desert","Hawks"],["Westport","Sea Lions"],["Redrock","Rattlers"],["Golden Plains","Pronghorns"]];
 const V1CF=[0,2,1,5]; // v1 conference -> v2 conference (Coastal->Seaboard, Heartland->Heartland, Southern Pines->Magnolia, Frontier->Redwood)
@@ -1370,7 +1432,7 @@ function gradeNum(id,k,ctx){const t=T(id),u=id===S.u,rk=(S.rk&&S.rk[id])||99,c=S
     case'fac':v=34+(t.fac||3)*12;break;
     case'aca':v=t.acaN??(36+(t.aca||3)*12);break;
     case'camp':v=t.camp??(46+((id*37)%45));break;
-    case'conf':{const cf=S.T.filter(x=>x.cf===t.cf);v=cf.reduce((a,x)=>a+x.pr,0)/cf.length*1.05+8;break}
+    case'conf':{const cf=t.cf===CF_IND?[t]:S.T.filter(x=>x.cf===t.cf);v=cf.reduce((a,x)=>a+x.pr,0)/cf.length*1.05+8;break}
     case'cpres':v=u?30+(c.rep||0)*.68:40+t.pr*.5;break;
     case'stab':v=u?28+(c.sec||50)*.45+Math.min(c.ten||0,8)*3:60;break;
     case'home':{if(!ctx||ctx.rg==null)return 60;v=ctx.rg===(t.rg??t.cf)?92:52;break}
@@ -1467,6 +1529,7 @@ function newAD(mid){const u=S.u,t=T(u),tp=adtOf(u),pr=t.pr,ex=Math.round(expW(u)
   if(pr>=84){F.push({k:'rk',n:10});X.push({k:'po'},{k:'conf'})}else if(pr>=72){F.push({k:'rk',n:25},{k:'bowl'});X.push({k:'rk',n:10},{k:'conf'})}else{F.push({k:'bowl'});X.push({k:'rk',n:25})}
   const cn=Math.max(3,Math.round(N*(pr>=84?.12:pr>=72?.28:pr>=60?.45:.6)));F.push({k:'cls',n:cn});X.push({k:'cls',n:Math.max(3,Math.round(cn*.4))});
   X.push({k:'ppg',n:pr>=75?35:28},{k:'pa',n:pr>=75?17:22});if((t.fac||1)<5)X.push({k:'fac'});
+  if(t.cf===CF_IND)for(const L of [F,X])for(let i=L.length-1;i>=0;i--)if(L[i].k==='conf')L.splice(i,1);
   const g=[{...F[0],f:1}],used=new Set(['win']);const take=(L,f,n)=>{for(const x of shuf(L)){if(n<=0)break;if(used.has(x.k))continue;used.add(x.k);g.push({...x,f});n--}};
   take(F.slice(1),1,tp===0?0:1);take(X,0,3-g.length);
   const ad={y:S.yr,sid:u,g,rv:0,cm:[],mid:0,warn:0};
@@ -1743,7 +1806,7 @@ function stfAct(a,v){if(!S||!S.staff)return false;
   return false}
 /* ---------- dynasty setup & schedule ---------- */
 function newDynasty(coach,uid,cust){
-  S={v:1,at:0,yr:2027,pid:0,u:uid,T:TD0.map((d,i)=>schoolTeam(i,i)),
+  S={v:1,at:0,yr:2027,pid:0,u:uid,lgv:2,T:newLeagueRows().map((sk,i)=>schoolTeam(sk,i)),
     coach:{n:coach||'Coach',rep:35,w:0,l:0,nt:0,cc:0,bw:0,po:0,yrs:0,sec:60,ten:0,rw:0,rl:0,jobs:[uid]},pts:20,up:{str:0,rec:0},idn:null,ev:null,mod:{off:0,def:0},wkey:0,hist:[],champs:[],rec:{},news:[],ph:'reg',wk:0,hrs:50,pool:[],ros:[],sch:[],ccg:[],po:[[],[],[],[]],bowls:[],bowl:null,live:null,rk:{},prk:{}};
   setRivals();
   if(cust){const t=T(uid);if(cust.n)t.n=cust.n;if(cust.ab)t.ab=cust.ab.toUpperCase().slice(0,4);if(cust.c1)t.c1=cust.c1;if(cust.c2)t.c2=cust.c2}
@@ -1751,31 +1814,61 @@ function newDynasty(coach,uid,cust){
 }
 function rr(ids){const n=ids.length,a=ids.slice(),out=[];for(let r=0;r<n-1;r++){const rd=[];for(let i=0;i<n/2;i++)rd.push([a[i],a[n-1-i]]);out.push(rd);a.splice(1,0,a.pop())}return out}
 const mk=(x,y,c)=>R()<.5?{h:x,a:y,hs:null,as:null,c}:{h:y,a:x,hs:null,as:null,c};
-/* Calendar (v2): S.sch[0..13] = Week 0 .. Week 13.
-   Weeks 1-4 non-conference (each conference meets a different conference each week, so no repeats),
-   weeks 5-12 seven conference games plus one bye per conference, week 13 rivalry week (every school plays its rival).
-   Week 0 borrows a few week-1 games. 12 games per team: 8 conference (rival included) + 4 non-conference. */
-function genSched(){
-  const cs=confs(),W=Array.from({length:14},()=>[]),ids=c=>S.T.filter(t=>t.cf===c).map(t=>t.id);
-  shuf(rr(shuf(cs))).slice(0,4).forEach((rd,r)=>{for(const [x,y] of rd){const B=shuf(ids(y));shuf(ids(x)).forEach((id,i)=>W[r+1].push(mk(id,B[i],false)))}});
-  const byes=shuf([5,6,7,8,9,10,11,12]);
-  cs.forEach((c,ci)=>{const L=ids(c),seen=new Set(),a=new Array(L.length);let k=0;
-    for(const id of L){if(seen.has(id))continue;const rv=T(id).riv;seen.add(id);const i=k++;a[i]=id;if(rv!=null&&L.includes(rv)&&!seen.has(rv)){seen.add(rv);a[L.length-1-i]=rv}}
-    const rest=L.filter(id=>!a.includes(id));for(let i=0;i<a.length;i++)if(a[i]==null)a[i]=rest.shift();   // schools without an in-conference rival
-    const rds=rr(a),last=rds[0],mid=shuf(rds.slice(1)).slice(0,7),bw=byes[ci%byes.length];let r=0;
-    for(let w=5;w<=12;w++){if(w===bw)continue;const rd=mid[r++];if(rd)for(const [x,y] of rd)W[w].push(mk(x,y,true))}
-    for(const [x,y] of last){const g=mk(x,y,true);if(T(x).riv===y)g.rv=1;W[13].push(g)}});
+/* Calendar: S.sch[0..13] = Week 0 .. Week 13, 12 games per school.
+   Conference games: each conference plays CFG[c] games a school (capped at size-1), no divisions; the schedule inside a
+   conference is a circulant graph on a shuffled ring (rival pairs sit side by side, so they always meet).
+   Rivalry week (13): every rival pair meets, in or out of conference. Non-conference games fill each school up to 12
+   (independents play all 12 that way). Games are then placed into weeks: conference games prefer weeks 5-12, the
+   others weeks 1-4; any clash is repaired by swapping an alternating chain of two weeks (Kempe chain). 12 games in
+   weeks 1-13 fits about three times in four; a miss is simply drawn again. Week 0 borrows a few week-1 showcase games. */
+const cfGames=(c,n)=>{let k=Math.min(CFG[c]??8,n-1);if(k<0)k=0;if((n*k)%2)k--;return k};
+let GS_TRIES=0;
+function genSched(){for(let i=0;i<200;i++){GS_TRIES++;const W=genSchedTry();if(W)return W}
+  throw new Error('schedule generation failed')}
+function genSchedTry(){
+  const N=S.T.length,E=[],met=new Set(),deg=new Array(N).fill(0),key=(a,b)=>a<b?a+'_'+b:b+'_'+a;
+  const add=(a,b,c,rv)=>{const k=key(a,b);if(met.has(k)){if(rv){const e=E.find(e=>key(e.a,e.b)===k);if(e)e.rv=1}return}met.add(k);E.push({a,b,c,rv:rv?1:0,w:-1});deg[a]++;deg[b]++};
+  const rivOk=t=>t.riv!=null&&S.T[t.riv]&&T(t.riv).riv===t.id;
+  for(const c of confs()){const L=S.T.filter(t=>t.cf===c),n=L.length,k=cfGames(c,n);if(k<1)continue;
+    const units=[],done=new Set();for(const t of shuf(L)){if(done.has(t.id))continue;done.add(t.id);
+      if(rivOk(t)&&T(t.riv).cf===c&&!done.has(t.riv)){done.add(t.riv);units.push([t.id,t.riv])}else units.push([t.id])}
+    const ring=shuf(units).flat(),ds=[];for(let d=1;d<=Math.floor(k/2);d++)ds.push(d);if(k%2)ds.push(n/2);
+    for(const d of ds)for(let i=0;i<n;i++){const j=(i+d)%n;if(d===n/2&&i>=n/2)continue;add(ring[i],ring[j],true,0)}}
+  for(const t of S.T)if(rivOk(t)&&t.id<t.riv)add(t.id,t.riv,sameCf(t.id,t.riv),1);
+  // non-conference fill: most games still needed first, partner from another conference, never a repeat
+  const need=deg.map(d=>12-d);if(need.some(x=>x<0))return null;
+  for(;;){let a=-1;for(let i=0;i<N;i++)if(need[i]>0&&(a<0||need[i]>need[a]||(need[i]===need[a]&&R()<.3)))a=i;if(a<0)break;
+    const C=[];for(let b=0;b<N;b++)if(b!==a&&need[b]>0&&!sameCf(a,b)&&!met.has(key(a,b)))C.push(b);if(!C.length)return null;
+    C.sort((x,y)=>need[y]-need[x]+(R()-.5)*1.5);const b=C[Math.floor(R()*Math.min(C.length,4))];
+    add(a,b,false,0);need[a]--;need[b]--}
+  // weeks
+  const NW=14,at=Array.from({length:N},()=>new Array(NW).fill(null));
+  const put=(e,w)=>{e.w=w;at[e.a][w]=e;at[e.b][w]=e},free=(t,w)=>!at[t][w];
+  const R13=[13],C5=()=>[...shuf([5,6,7,8,9,10,11,12]),13,...shuf([1,2,3,4])],N1=()=>[...shuf([1,2,3,4]),...shuf([5,6,7,8,9,10,11,12]),13];
+  const ind=e=>isInd(e.a)||isInd(e.b);
+  const order=[...E.filter(e=>e.rv),...shuf(E.filter(e=>!e.rv&&ind(e))),...shuf(E.filter(e=>!e.rv&&!ind(e)&&e.c)),...shuf(E.filter(e=>!e.rv&&!ind(e)&&!e.c))];
+  for(const e of order){const pref=e.rv?R13:e.c?C5():N1();let w=pref.find(w=>free(e.a,w)&&free(e.b,w));
+    if(w==null&&!e.rv)w=kempe(e);if(w==null)return null;put(e,w)}
+  // swap the two weeks a and b along the chain that starts at school v (a used at v, b free at v); rivalry games stay put
+  function kempe(e){const u=e.a,v=e.b,Fu=[],Fv=[];for(let w=1;w<NW;w++){if(free(u,w))Fu.push(w);if(free(v,w))Fv.push(w)}
+    for(const [x,y,p,q] of [[u,v,Fu,Fv],[v,u,Fv,Fu]])for(const a of shuf(p))for(const b of shuf(q)){if(free(y,a)||free(x,b))continue;
+      const path=[];let s=y,c=a,ok=true;while(at[s][c]){const g=at[s][c];if(g.rv){ok=false;break}path.push(g);s=g.a===s?g.b:g.a;c=c===a?b:a;if(s===x){ok=false;break}}
+      if(!ok)continue;for(const g of path){at[g.a][g.w]=null;at[g.b][g.w]=null}for(const g of path)put(g,g.w===a?b:a);
+      if(free(x,a)&&free(y,a))return a}
+    return null}
+  const W=Array.from({length:NW},()=>[]);
+  for(const e of E){const g=mk(e.a,e.b,!!e.c);if(e.rv)g.rv=1;W[e.w].push(g)}
   W[13].sort((a,b)=>(b.rv||0)-(a.rv||0));
   // Week 0: a few early kickoffs pulled forward from week 1 (those schools get week 1 off)
-  const w1=shuf(W[1]).sort((a,b)=>(T(b.h).pr+T(b.a).pr)-(T(a.h).pr+T(a.a).pr)),w0=new Set([w1[0],w1[3],w1[7],w1[12]].filter(Boolean));
-  W[0]=[...w0];W[1]=W[1].filter(g=>!w0.has(g));
+  const z=new Set(W[0].flatMap(g=>[g.h,g.a])),w1=W[1].filter(g=>!g.c&&!z.has(g.h)&&!z.has(g.a)).sort((a,b)=>(T(b.h).pr+T(b.a).pr)-(T(a.h).pr+T(a.a).pr)),mv=new Set([w1[0],w1[3],w1[7],w1[12]].filter(Boolean));
+  W[0]=W[0].concat([...mv]);W[1]=W[1].filter(g=>!mv.has(g));
   return W;
 }
 const isPost=()=>!!S&&typeof S.ph==='string'&&S.ph[0]==='p';   // any postseason round (v2 p1-p4, or a v1 save's po1-po3)
 const wkNo=i=>S.sch.length>12?i:i+1;                          // v2 calendars start at Week 0; v1 ones at Week 1
 const wkLab=i=>'Week '+wkNo(i);
 function newSeason(){
-  if(S.T.length<TD0.length)expandLeague();
+  if(!(S.lgv>=2))realignLeague();   // older saves: the real league arrives with the next season
   for(const p of S.ros){for(const k in p.s)p.c[k]=(p.c[k]||0)+p.s[k];p.s={};p.c.gp=(p.c.gp||0)+(p.gp||0);p.gp=0}
   S.sch=(typeof sbTakeNext==="function"&&sbTakeNext())||genSched();S.ccg=[];S.po=[[],[],[],[]];S.bowls=[];S.bowl=null;S.seed=null;S.cch=[];S.ph='reg';S.wk=0;S.hrs=hrsWk();S.live=null;S.off=null;S.rk={};S.cp={};S.cr={};S.pcr={};S.idn=null;S.mod={off:0,def:0};
   genPool();rankAll();S.prk={...S.rk};S.pcp={...S.cp};
@@ -1852,7 +1945,7 @@ function schErrors(W){const E=[],N=S.T.length,pairs=new Map();if(!Array.isArray(
       if(g.h===g.a)E.push(`week ${w}: ${g.h} plays itself`);
       for(const t of [g.h,g.a]){if(seen.has(t))E.push(`week ${w}: ${t} double booked`);seen.add(t)}
       if((g.hs==null)!==(g.as==null))E.push(`week ${w}: half a score`);
-      if(!!g.c!==(T(g.h).cf===T(g.a).cf))E.push(`week ${w}: ${g.h}-${g.a} conference flag`);
+      if(!!g.c!==sameCf(g.h,g.a))E.push(`week ${w}: ${g.h}-${g.a} conference flag`);
       if(g.rv&&T(g.h).riv!==g.a)E.push(`week ${w}: ${g.h}-${g.a} rivalry flag`);
       const k=sbKey(g);pairs.set(k,(pairs.get(k)||0)+1)}});
   for(const [k,n] of pairs)if(n>1)E.push(`${k} meet ${n} times`);
@@ -1873,7 +1966,7 @@ function schCheck(W,B,from){from=from|0;const E=[];if(!Array.isArray(W)||!Array.
 const schValid=(W,B,from)=>!schCheck(W,B,from).length;
 
 /* ----- when and what ----- */
-const sbOffOk=()=>S.ph==='off'&&!!S.off&&S.T.length>=TD0.length; // a v1 league grows at the next kickoff: its calendar is not known yet
+const sbOffOk=()=>S.ph==='off'&&!!S.off&&S.lgv>=2; // an older league realigns at the next kickoff: its calendar is not known yet
 const sbPreOk=()=>S.ph==='reg'&&S.wk===0&&!S.live&&!(S.sch||[]).some(wk=>wk.some(g=>g.hs!=null));
 const sbOpen=()=>!!S&&(sbOffOk()||sbPreOk());
 const sbW=()=>S.ph==='off'?(S.nsch&&S.nsch.yr===S.yr+1&&S.nsch.n===S.T.length?S.nsch.W:null):S.sch;
@@ -1892,7 +1985,7 @@ function schPlace(W,o,from){const U=S.u,{wS,wT,x}=o;from=from??0;
   if(!sbWeekOk(W,wS,from)||!sbWeekOk(W,wT,from))return {err:'That week is already closed.'};
   const g0=sbOf(W,wS,U);if(!g0)return {err:'You have no game that week.'};if(!sbEditable(g0))return {err:g0.rv?'Rivalry games are locked.':'Conference games are set by the league.'};
   const O=oth(g0,U);if(x==null||!S.T[x]||x===U)return {err:'Pick another school.'};
-  if(T(x).cf===T(U).cf)return {err:'Conference games are set by the league.'};
+  if(sameCf(x,U))return {err:'Conference games are set by the league.'};
   if(x!==O&&sbMeets(W,U,x))return {err:`${T(x).n} are already on your schedule.`};
   const W1=W.map(wk=>wk.slice());W1[wS]=W1[wS].filter(g=>g!==g0);
   if(!sbIdle(W1,wT,U))return {err:'You already play that week.'};
@@ -1910,7 +2003,7 @@ function schPlace(W,o,from){const U=S.u,{wS,wT,x}=o;from=from??0;
   return {err:x===O?`${T(O).n} can't play that week.`:`No way to fit ${T(x).n} in without breaking another school's schedule.`}}
 // give schools A and B (one game short each) a game: with each other, or with the two sides of an open CPU game (3-way)
 function sbRepair(W,A,B,pref,base,from){const U=S.u,wks=[...new Set([...pref,...W.map((_,w)=>w)])].filter(w=>sbWeekOk(W,w,from));
-  const can=(Wx,w,a,b)=>a!==b&&a!==U&&b!==U&&T(a).cf!==T(b).cf&&sbIdle(Wx,w,a)&&sbIdle(Wx,w,b)&&!sbMeets(Wx,a,b);
+  const can=(Wx,w,a,b)=>a!==b&&a!==U&&b!==U&&!sameCf(a,b)&&sbIdle(Wx,w,a)&&sbIdle(Wx,w,b)&&!sbMeets(Wx,a,b);
   const hm=(Wx,a,b)=>{const H=schHomes(Wx);return H[a]<H[b]||(H[a]===H[b]&&a<b)};
   const add=(Wx,w,a,b)=>{const ah=hm(Wx,a,b);Wx[w]=Wx[w].concat([{h:ah?a:b,a:ah?b:a,hs:null,as:null,c:false}])};
   for(const w of wks)if(can(W,w,A,B)){const Wx=W.map(wk=>wk.slice());add(Wx,w,A,B);if(schValid(Wx,base,from))return Wx}
@@ -3088,7 +3181,7 @@ function stPick(k,ph,c){const L=STT[k][ph],used=S.st.used,prev=new Set(S.st.prev
   const pool=ok.length?ok:old;return pool.length?pool[Math.floor(R()*pool.length)]:null}
 
 /* ----- the weekly passes ----- */
-function stCtx(id,W){return{T:tn(id),R:stNR(id,W.rk),u:id===S.u,cf:esc(cfs(T(id).cf)),wl:W.lab,post:W.ph!=='reg'&&W.ph!=='ccg'}}
+function stCtx(id,W){return{T:tn(id),R:stNR(id,W.rk),u:id===S.u,cf:T(id).cf===CF_IND?'country':esc(cfs(T(id).cf)),wl:W.lab,post:W.ph!=='reg'&&W.ph!=='ccg'}}
 const stNew=(k,t,W,x)=>({i:++S.st.n,k,t,o:null,s:0,n:0,w0:W.key,lw:W.key,ln:'',x:x||{}});
 // cands: {a, ph:'o'|'u'|'p', pri, c, mk?} where mk() creates the arc for an opening
 function stChoose(W,cands,max){const out=W.cards;cands.sort((x,y)=>y.pri-x.pri);let opens=0;
@@ -3477,7 +3570,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='00ddc2d4b652',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='18bd391007da',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -3748,15 +3841,15 @@ function render0(){const app=document.getElementById('app'),cls=(k,on)=>{if(app.
   saAfterRender(app,tab,off); // "Sim to…" sheet and the while-you-were-away recap (96b-simahead.js)
   UI.anim=0;if(an)countUp()}
 function badgeRaw(d,sz){const fg=txtOn(d[3]);return `<svg class="badge" width="${sz}" height="${Math.round(sz*1.15)}" viewBox="0 0 60 69" aria-hidden="true"><path d="M30 2 56 10v24c0 17-11 27-26 33C15 61 4 51 4 34V10Z" fill="${d[3]}" stroke="${d[4]}" stroke-width="4"/><path d="M30 8 50 14v20c0 13-8 21-20 26" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="3"/><text x="30" ${abFit(d[2])} text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" fill="${fg}">${esc(d[2])}</text></svg>`}
-function setupView(){const sel=UI.sel,cf=UI.scf||0,d=sel!=null?TD0[sel]:null;
-  let ov='';if(d){const c=Math.floor(sel/CSZ),k=sel%CSZ,pr=RPAIR.findIndex(p=>p.includes(k)),rv=pr>=0?TD0[c*CSZ+RPAIR[pr][RPAIR[pr][0]===k?1:0]]:null,place=TD0.slice(c*CSZ,c*CSZ+CSZ).filter(x=>x[5]>d[5]).length+1,
-    exp=place<=2?'Title contender':place<=6?'Bowl team':place<=9?'Rebuild':'Long climb';
+function setupView(){const rows=newLeagueRows(),sel=UI.sel,cf=CF_NEW.includes(+UI.scf)?+UI.scf:CF_NEW[0],sk=sel!=null?rows[sel]:null,d=sk!=null?TD0[sk]:null;
+  let ov='';if(d){const c=tdCf(sk),mem=rows.filter(k=>tdCf(k)===c),r=RIVN[d[0]],rv=r&&rows.some(k=>TD0[k][0]===r.o)?r:null,place=mem.filter(k=>TD0[k][5]>d[5]).length+1,n=mem.length,
+    exp=place<=n*.2?'Title contender':place<=n*.5?'Bowl team':place<=n*.8?'Rebuild':'Long climb';
     ov=`<div class="ovw"><div class="ovb">${badgeRaw(d,88)}</div><div class="grow"><div class="lab">${esc(CONF[c])}</div><div class="ovn">${esc(d[0])}</div><div class="ovm">${esc(REG[d[6]]||'')}</div><span class="stars">${stars(pstar(d[5]))}</span></div></div>
     <div class="trio"><div><b>${d[5]}</b><span>Rating</span></div><div><b>${ordn(place)}</b><span>In league</span></div><div><b class="sm2">${exp}</b><span>Outlook</span></div></div>
-    ${rv?`<div class="rvl">${ico('legacy',16)}<span>Rival: <b>${esc(rv[0])}</b> · ${esc(TROPHY[sel>>1])}</span></div>`:''}`}
+    ${rv?`<div class="rvl">${ico('legacy',16)}<span>Rival: <b>${esc(rv.o)}</b> · ${esc(rv.tr)}</span></div>`:''}`}
   return `<div class="setup" style="${d?`--tc:${d[3]};--tc2:${lum(d[4])>.12?d[4]:'#ffffff'};--tct:${txtOn(d[3])}`:''}"><div class="splash"><div class="logo">Saturday<span>Dynasty</span></div><p>Build a program. Win on Saturdays. Keep going as long as you want.</p></div>
-  <div class="pad"><div class="stp"><span>1</span>Choose your program</div><div class="chips">${CONF.map((c,i)=>`<button class="chip ${cf===i?'on':''}" data-a="scf" data-v="${i}">${c.split(' ')[0]}</button>`).join('')}</div>
-  <div class="grid2">${TD0.map((d,i)=>({d,i})).filter(x=>Math.floor(x.i/CSZ)===cf).sort((a,b)=>b.d[5]-a.d[5]).map(({d,i})=>`<button class="sch ${sel===i?'on':''}" style="--c:${d[3]};--c2:${d[4]}" data-a="pick" data-v="${i}">${badgeRaw(d,50)}<div class="t">${esc(d[0])}</div><div class="sr"><span class="stars">${stars(pstar(d[5]))}</span><b>${d[5]}</b></div></button>`).join('')}</div>
+  <div class="pad"><div class="stp"><span>1</span>Choose your program</div><div class="chips">${CF_NEW.map(i=>`<button class="chip ${cf===i?'on':''}" data-a="scf" data-v="${i}">${esc(CFS[i])}</button>`).join('')}</div>
+  <div class="grid2">${rows.map((sk,i)=>({d:TD0[sk],i,sk})).filter(x=>tdCf(x.sk)===cf).sort((a,b)=>b.d[5]-a.d[5]).map(({d,i})=>`<button class="sch ${sel===i?'on':''}" style="--c:${d[3]};--c2:${d[4]}" data-a="pick" data-v="${i}">${badgeRaw(d,50)}<div class="t">${esc(d[0])}</div><div class="sr"><span class="stars">${stars(pstar(d[5]))}</span><b>${d[5]}</b></div></button>`).join('')}</div>
   ${d?`<div class="custom" id="custom" style="--c:${d[3]}">${ov}<div class="stp" style="margin-top:18px"><span>2</span>Make it yours</div>
   <label class="field"><span>Coach name</span><input id="cname" maxlength="24" placeholder="Coach Kleinrock" autocomplete="off"></label>
   <label class="field"><span>School</span><input id="sn" maxlength="22" value="${esc(d[0])}"></label>
@@ -3797,8 +3890,8 @@ function pollView(rc){if(UI.rk==='t25'){const k=UI.pl==='x'&&!crPub()?'m':(UI.pl
     const chips=`<div class="chips">${POLLS.filter(([p])=>p!=='x'||crPub()).map(([p,n])=>`<button class="chip ${k===p?'on':''}" data-a="poll" data-v="${p}">${n}</button>`).join('')}</div>`;
     const note=k==='x'?`<p class="mu sm" style="margin:0 0 10px">The committee ranking picks the 12-team playoff: the five highest-ranked conference champions plus seven at-large.${isPost()||S.ph==='off'?' Final ranking.':''}</p>`:!crPub()&&S.ph==='reg'?`<p class="mu sm" style="margin:0 0 10px">The Playoff Committee ranking is released after week 9.</p>`:'';
     return `${chips}${note}<div class="thd"><span>#</span><span class="grow">Team</span><span>Record</span><span style="width:34px;text-align:right">Move</span></div><div class="list rv">${ids.map(id=>{const ch=(pr[id]||99)-rk[id],mv=!first&&pr[id];return `<button class="li ${id===S.u?'me':''} ${rk[id]<=4?'top4':''}" data-a="team" data-v="${id}"><span class="rk">${rk[id]}</span>${badge(id,32)}<div class="grow"><div class="t">${tn(id)}</div><div class="s">${esc(cfs(T(id).cf))} · ${ovr(id)} ovr</div></div><span class="num" style="font-size:19px">${recStr(id,rc)}</span><span class="mv ${ch>0&&mv?'W':ch<0&&mv?'L':'mu'}">${ch>0&&mv?'▲'+ch:ch<0&&mv?'▼'+(-ch):'–'}</span></button>`}).join('')}</div>${rk[S.u]>25?`<p class="mu sm" style="margin-top:10px;text-align:center">${tn(S.u)} are #${rk[S.u]} of ${S.T.length}.</p>`:''}`}
-  const cs=confs(),c=cs.includes(+UI.rk.slice(1))?+UI.rk.slice(1):T(S.u).cf;
-  return `<div class="chips">${cs.map(i=>`<button class="chip ${c===i?'on':''}" data-a="rk" data-v="c${i}">${esc(cfs(i))}</button>`).join('')}</div><div class="thd"><span>#</span><span class="grow">Team</span><span style="width:44px;text-align:center">Conf</span><span style="width:46px;text-align:right">Diff</span></div><div class="list rv">${standings(c).map((id,i)=>{const pd=rc[id].pf-rc[id].pa;return `<button class="li ${id===S.u?'me':''} ${i===1?'cut':''}" data-a="team" data-v="${id}"><span class="rk">${i+1}</span>${badge(id,32)}<div class="grow"><div class="t">${rkTag(id)}${tn(id)}</div><div class="s">${recStr(id,rc)} overall</div></div><span class="num" style="font-size:20px;width:44px;text-align:center">${rc[id].cw}-${rc[id].cl}</span><span class="pd ${pd>0?'W':pd<0?'L':'mu'}">${pd>0?'+':''}${pd}</span></button>`}).join('')}</div><p class="mu sm" style="margin-top:10px;text-align:center">${esc(cfn(c))}. Top two meet in the title game. The five highest-ranked champions plus seven at-large teams make the 12-team playoff. Tap a school for its schedule.</p>`}
+  const cs=allCfs(),c=cs.includes(+UI.rk.slice(1))?+UI.rk.slice(1):T(S.u).cf,ind=c===CF_IND;
+  return `<div class="chips">${cs.map(i=>`<button class="chip ${c===i?'on':''}" data-a="rk" data-v="c${i}">${esc(cfs(i))}</button>`).join('')}</div><div class="thd"><span>#</span><span class="grow">Team</span><span style="width:44px;text-align:center">Conf</span><span style="width:46px;text-align:right">Diff</span></div><div class="list rv">${standings(c).map((id,i)=>{const pd=rc[id].pf-rc[id].pa;return `<button class="li ${id===S.u?'me':''} ${i===1?'cut':''}" data-a="team" data-v="${id}"><span class="rk">${i+1}</span>${badge(id,32)}<div class="grow"><div class="t">${rkTag(id)}${tn(id)}</div><div class="s">${recStr(id,rc)} overall</div></div><span class="num" style="font-size:20px;width:44px;text-align:center">${rc[id].cw}-${rc[id].cl}</span><span class="pd ${pd>0?'W':pd<0?'L':'mu'}">${pd>0?'+':''}${pd}</span></button>`}).join('')}</div><p class="mu sm" style="margin-top:10px;text-align:center">${ind?'Independents play no conference schedule and no title game.':esc(cfn(c))+'. '+S.T.filter(t=>t.cf===c).length+' schools, top two meet in the title game.'} The five highest-ranked champions plus seven at-large teams make the 12-team playoff. Tap a school for its schedule.</p>`}
 /* Bowls: the playoff bracket and every bowl once the field is set; projections before that. */
 function bowlsView(rc){const sc=v=>v==null?'':v,real=isPost()||S.ph==='off';
   const gl=(g,lab)=>{const d=g.hs!=null,aw=d&&g.as>g.hs,sd=id=>{const n=seedOf(id);return n?`<small class="mu">${n}</small> `:''};return `<div class="li ${hasU(g)?'me':''}" style="gap:8px">${lab?`<span class="lab" style="width:28px">${lab}</span>`:''}${badge(g.a,26)}<span class="t" style="flex:1;${d&&!aw?'opacity:.5':''}">${sd(g.a)}${esc(T(g.a).ab)}</span><span class="num" style="font-size:19px;${d&&!aw?'opacity:.5':''}">${sc(g.as)}</span><span class="mu">${g.n?'vs':'@'}</span><span class="num" style="font-size:19px;${d&&aw?'opacity:.5':''}">${sc(g.hs)}</span><span class="t" style="flex:1;text-align:right;${d&&aw?'opacity:.5':''}">${sd(g.h)}${esc(T(g.h).ab)}</span>${badge(g.h,26)}</div>`};
@@ -3818,7 +3911,7 @@ function legacyView(rc){const c=S.coach,t=T(UI.edit??S.u),recKeys={py:'Passing y
   <div class="stats3"><div><b>${c.w}-${c.l}</b><span>Career</span></div><div><b class="Gd">${c.nt}</b><span>Natl titles</span></div><div><b>${c.cc}</b><span>Conf titles</span></div></div>
   <div class="mrow"><span>Reputation</span><div class="meter"><i style="width:${c.rep}%"></i></div><b>${c.rep}</b></div><div class="mrow"><span>Job security</span><div class="meter ${c.sec<30?'r':''}"><i style="width:${c.sec}%"></i></div><b>${c.sec}</b></div></div>
   <h2>Upgrades <span class="tag y" style="margin-left:auto">${S.pts} pts</span></h2><div class="upg">${Object.entries(UPG).map(([k,x])=>{const l=upLvl(k),mx=l>=x.max,cs=upCost(k);return `<div class="up"><div class="t">${x.n}</div><div class="pips">${Array.from({length:x.max},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div><div class="s">${x.h}</div><button class="btn sm ${!mx&&S.pts>=cs?'pri':''}" data-a="up" data-v="${k}" ${mx||S.pts<cs?'disabled':''}>${mx?'Maxed':cs+' pts'}</button></div>`}).join('')}</div>
-  <h2>Rivalry</h2><div class="card troph"><div class="ti">${ico('legacy',28)}</div><div style="flex:1"><h3>${esc(T(S.u).tr)}</h3><div class="mu sm">vs ${tm(T(S.u).riv)}, every year</div></div><div style="text-align:right"><div class="num">${c.rw}-${c.rl}</div><div class="lab">Your record</div></div></div>
+  ${T(S.u).riv!=null?`<h2>Rivalry</h2><div class="card troph"><div class="ti">${ico('legacy',28)}</div><div style="flex:1"><h3>${esc(T(S.u).tr)}</h3><div class="mu sm">vs ${tm(T(S.u).riv)}, every year</div></div><div style="text-align:right"><div class="num">${c.rw}-${c.rl}</div><div class="lab">Your record</div></div></div>`:''}
   <h2>Season by season</h2>${S.hist.length?`<div class="list">${S.hist.map(h=>`<div class="li"><div class="wk"><b style="font-size:17px">${h.y}</b></div><div class="grow"><div class="t">${esc(h.n)} · ${h.w}-${h.l}</div><div class="s">${esc(h.post)}${h.cc?' · Conf champs':''}</div></div><span class="tag ${h.post==='National champions'?'y':''}">${h.rk<=25?'#'+h.rk:'NR'}</span></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Your first season is under way.</p></div>'}
   <h2>Record book</h2>${Object.keys(R0).length?`<div class="list">${Object.entries(recKeys).filter(([k])=>R0[k]).map(([k,n])=>`<div class="li"><div class="grow"><div class="t">${n}</div><div class="s">${esc(R0[k].n)}, ${R0[k].y}</div></div><span class="num">${R0[k].v.toLocaleString()}</span></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Records are set at the end of each season.</p></div>'}
   <h2>Champions</h2>${S.champs.length?`<div class="list">${S.champs.slice(0,20).map(x=>`<div class="li ${x.id===S.u?'me':''}"><span class="rk" style="width:44px">${x.y}</span>${badge(x.id,28)}<div class="grow t">${esc(x.n)}</div></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Crowned after the first playoff.</p></div>'}
@@ -4506,7 +4599,7 @@ function goalRows(gs){return gs.length?`<div class="goals">${gs.map(g=>`<div cla
 function grabSetup(){if(typeof document==='undefined'||!UI.su)return;const g=id=>{const e=document.getElementById(id);return e&&typeof e.value==='string'?e.value.trim():null};const su=UI.su,n=g('cname');if(n!=null)su.n=n;su.cust=su.cust||{};
   for(const [id,k] of [['sn','n'],['sm','m'],['sab','ab'],['sc1','c1'],['sc2','c2']]){const v=g(id);if(v!=null)su.cust[k]=v}}
 function progSetupView(){if(!UI.draft)UI.draft=makeDraft();const su=UI.su||(UI.su={st:0,n:'',rg:0,ar:'rec',cf:0,set:{...SET0},cust:{}}),D=UI.draft,prev=S,u0=D.u;S=D;D.u=-1;try{return setupBody(su,D)}finally{D.u=u0;S=prev}}
-function setupBody(su,D){const sel=UI.sel!=null&&D.T[UI.sel]?UI.sel:null,t=sel!=null?D.T[sel]:null,st=sel==null?Math.min(su.st,1):su.st,cf=cl(su.cf||0,0,CONF.length-1);
+function setupBody(su,D){const sel=UI.sel!=null&&D.T[UI.sel]?UI.sel:null,t=sel!=null?D.T[sel]:null,st=sel==null?Math.min(su.st,1):su.st,cs=[...new Set(D.T.map(x=>x.cf))].sort((a,b)=>a-b),cf=cs.includes(+su.cf)?+su.cf:cs.includes(D.T[sel]?.cf)?D.T[sel].cf:cs[0];
   const steps=`<div class="sus">${['Coach','School','League'].map((n,i)=>`<button class="${i===st?'on':i<st?'dn':''}" data-a="su" data-v="st:${i}" ${i===2&&sel==null?'disabled':''}><b>${i+1}</b>${n}</button>`).join('')}</div>`;
   let body='',sheet='';
   if(st===0){body=`<div class="stp"><span>1</span>Your coach</div><label class="field"><span>Coach name</span><input id="cname" maxlength="24" value="${esc(su.n)}" placeholder="Coach Kleinrock" autocomplete="off"></label>
@@ -4516,7 +4609,7 @@ function setupBody(su,D){const sel=UI.sel!=null&&D.T[UI.sel]?UI.sel:null,t=sel!=
     if(typeof xferStart==='function')body+=xferStart(); // import a save on a fresh install (82-transfer.js)
     sheet=`<div class="sheet"><button class="btn pri go" data-a="su" data-v="st:1">Choose a school ${ico('chev',20)}</button></div>`}
   if(st===1){const L=D.T.filter(x=>x.cf===cf).map(x=>({x,P:teamPrestige(x.id)})).sort((a,b)=>b.P-a.P||b.x.pr-a.x.pr);
-    body=`<div class="stp"><span>2</span>Choose your program</div><div class="chips">${CONF.map((c,i)=>`<button class="chip ${cf===i?'on':''}" data-a="su" data-v="cf:${i}">${esc(cfs(i))}</button>`).join('')}</div>
+    body=`<div class="stp"><span>2</span>Choose your program</div><div class="chips">${cs.map(i=>`<button class="chip ${cf===i?'on':''}" data-a="su" data-v="cf:${i}">${esc(cfs(i))}</button>`).join('')}</div>
     <div class="pkl">${L.map(({x,P})=>{const id=x.id,tp=x.adt??1;return `<button class="pk ${sel===id?'on':''}" style="--c:${esc(x.c1)}" data-a="su" data-v="sel:${id}">${badge(id,40)}<span class="grow"><span class="t">${esc(x.n)}</span><span class="stars">${stars(Math.round(P))}</span><span class="pg">${PILLARS.map(pk=>{const v=pillarNum(id,pk);return `<span>${pk.n} <b style="color:${gcol(v)}">${gradeLetter(v)}</b></span>`}).join('')}</span></span><span class="pr"><b>${schoolBudget(id)}</b>Budget${adTag(tp)}</span></button>${sel===id?pickDetail(D,x,P):''}`}).join('')}</div>`;
     sheet=`<div class="sheet two"><button class="btn" data-a="su" data-v="st:0">Back</button><button class="btn pri go" data-a="su" data-v="st:2" ${sel==null?'disabled':''}>${sel==null?'Pick a school':'League settings '+ico('chev',20)}</button></div>`}
   if(st===2){const a=ARCH[su.ar]||ARCH.mot;body=`<div class="stp"><span>3</span>League settings</div><div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:12px">${badge(sel,48)}<div class="grow"><div class="lab">${esc(su.n||'Coach')} · ${a.n}</div><h3 style="margin:4px 0 0">${esc((su.cust&&su.cust.n)||t.n)}</h3></div></div>
@@ -4789,13 +4882,13 @@ function sbView(){const W=sbW();if(!W)return `<div class="card empty"><p class="
   return `${sbSum(W)}<p class="mu sm sbp" style="margin:10px 2px">${ok?`Tap a non-conference game or an open date. Conference and rivalry games ${ico('lock',13)} are set by the league.`:'Locked: the season is under way.'}</p>
   ${UI.sbU&&ok?`<button class="btn sm gh wide rmb" style="margin-bottom:8px" data-a="sbundo">${ico('arrowL',16)} Undo last change</button>`:''}<div class="list">${W.map((_,i)=>sbRow(W,i,ok?from:99)).join('')}</div>`}
 function sbOppRows(W,w,from,uh){const U=S.u,cf=UI.sbc==null?-1:+UI.sbc,ok=[],no=[];
-  for(const t of S.T){const x=t.id;if(x===U||t.cf===T(U).cf||(cf>=0&&t.cf!==cf))continue;const g=sbOf(W,w,U),cur=g&&oth(g,U)===x;if(cur)continue;
+  for(const t of S.T){const x=t.id;if(x===U||sameCf(x,U)||(cf>=0&&t.cf!==cf))continue;const g=sbOf(W,w,U),cur=g&&oth(g,U)===x;if(cur)continue;
     let C=UI._sbc;if(!C||C.W!==W||C.w!==w||C.uh!==uh||C.f!==from)C=UI._sbc={W,w,uh,f:from,m:new Map()};let r=C.m.get(x);if(!r){r=schPlace(W,{wS:w,wT:w,x,uh},from);C.m.set(x,r)}(r.err?no:ok).push({x,r})}
   ok.sort((a,b)=>sbRate(b.x)-sbRate(a.x));
   const row=({x,r})=>{const sk=sbStake(x),busy=sbOf(W,w,x),n=r.notes||[];const how=r.err?esc(r.err):busy?`Swaps out of their ${esc(T(oth(busy,x)).ab)} game`:n.length?'Free that week · trades a date':'Free that week';
     return `<button class="li sbop ${r.err?'dim':''}" ${r.err?'disabled':`data-a="sbpick" data-v="${x}"`}>${badge(x,34)}<div class="grow"><div class="t">${rkTag(x)}${tn(x)}</div><div class="s">${esc(cfs(T(x).cf))} · ${recStr(x)} · ${how}</div></div><div class="sbst"><span class="tag ${sk.c?'sbk'+sk.c:''}">${esc(sk.k)}</span><span class="sbm"><i style="width:${cl((sbRate(x)-50)/45*100,6,100)}%"></i></span></div></button>`};
   return `<div class="list">${ok.map(row).join('')||'<div class="li mu">Nobody fits this week</div>'}</div>${no.length?`<details class="how sbno"><summary>Not available (${no.length})</summary><div class="list">${no.map(row).join('')}</div></details>`:''}`}
-function sbWeek(W,w,from){const U=S.u,g=sbOf(W,w,U),wl=(W.length>12)?w:w+1,uh=UI.sbh??(g?(g.h===U?1:0):1),cs=confs().filter(c=>c!==T(U).cf);
+function sbWeek(W,w,from){const U=S.u,g=sbOf(W,w,U),wl=(W.length>12)?w:w+1,uh=UI.sbh??(g?(g.h===U?1:0):1),cs=allCfs().filter(c=>c!==T(U).cf||c===CF_IND);
   const back=S.ph==='off'?`<button class="btn sm gh rmb" data-a="sbclose">${ico('arrowL',16)} All weeks</button>`:'';
   if(!g){const mine=[];W.forEach((wk,i)=>{const x=wk.find(hasU);if(x&&sbEditable(x)&&sbWeekOk(W,i,from)){const r=schPlace(W,{wS:i,wT:w,x:oth(x,U),uh:x.h===U},from);mine.push({i,x,r})}});
     return `${back}<div class="card sbwh"><div class="lab">Week ${wl}</div><div class="sbwn">Open date</div><p class="mu sm" style="margin:0">Move one of your non-conference games here. Then you can change the opponent.</p></div>
@@ -7210,7 +7303,7 @@ if(typeof document!=='undefined'){
     render();cloudInit()};
   try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
   if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
-}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive,mmTrig,mmSim,mmAuto,saTargets,saRun,saBtn,rbSchool,rbTop,rbView,rbTabs,rbShowStrip,rbScan,rbBreaks,RBLOG,RBK,T:id=>T(id),flRattle,flSnapN,flMoves,flMvRows,flMvAct,flMvCard,boothStrip,bthWho,bthX:()=>[...BTH_X],ccHubCard,ccBoardView,ccDay,ccOffers,coachName,endSeason,homeView,stSync,stCards,stHub,STT,STK,lkPat,lkOnside,lkTwo,lkP2,lkOnP,lkResolve,lkRow,lkDecide,htOpts,htPick,htStrip,htRows,htSeen,htStart,HTA,staffBonus,coachBonus0,stfFx,stfPoach,stfPoachP,stfLeave,stfHire,stfCands,stfWin,stfFill,stfCap,stfPayroll,stfDefault,staffSeg,stfStepView,STF_AR,STF_PK,gLabel,celCalc,celField,celCards,celShowStrip,celRecap,gdGameView,leagueView,menuView,lyTeaser,lyHubStory,mnBody,mnHome,mnPage,mnStrip,mnBar,hubReport,hubHome,MNS,RT,roster}}
+}else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive,mmTrig,mmSim,mmAuto,saTargets,saRun,saBtn,rbSchool,rbTop,rbView,rbTabs,rbShowStrip,rbScan,rbBreaks,RBLOG,RBK,T:id=>T(id),flRattle,flSnapN,flMoves,flMvRows,flMvAct,flMvCard,boothStrip,bthWho,bthX:()=>[...BTH_X],ccHubCard,ccBoardView,ccDay,ccOffers,coachName,endSeason,homeView,stSync,stCards,stHub,STT,STK,lkPat,lkOnside,lkTwo,lkP2,lkOnP,lkResolve,lkRow,lkDecide,htOpts,htPick,htStrip,htRows,htSeen,htStart,HTA,staffBonus,coachBonus0,stfFx,stfPoach,stfPoachP,stfLeave,stfHire,stfCands,stfWin,stfFill,stfCap,stfPayroll,stfDefault,staffSeg,stfStepView,STF_AR,STF_PK,gLabel,celCalc,celField,celCards,celShowStrip,celRecap,gdGameView,leagueView,menuView,lyTeaser,lyHubStory,mnBody,mnHome,mnPage,mnStrip,mnBar,hubReport,hubHome,MNS,RT,roster,sameCf,cfGames,CF_IND,CONF,CFS,TD0,allCfs,realignLeague,cfn,cfs,standings,pickField,BOWLS_N:BOWLS.length,schErrors,gsTries:()=>GS_TRIES}}
 
 if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{schErrors,schCheck,schValid,schPlace,schFlip,schCounts,sbApply,sbW,sbFrom,sbOpen,sbOffOk,sbEnsure,sbView,sbEntry,cutBlock,cutInfo,cutPlayers,suspend,susOn,depthMove,posMoveWhy,rmView,rmCard,rmConfirm,rmSuggest,playerSheet,posMin,ROS_MIN,openSpots,spotsLeft,mnPage,teamHome,render0:()=>render0()});
 }

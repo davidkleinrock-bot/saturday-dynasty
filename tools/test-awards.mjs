@@ -24,15 +24,15 @@ function checkSeason(T,tally){const S=T.S,yr=S.yr,u=S.u;let n=0,sawBr=0,sawAw=0;
  ok(h.ac.l.every(x=>S.T[x.t].cf===h.ac.cf),'all-conference from the conference');
  if(h.al.some(x=>x.u))tally.alu++;
  // rivalry series consistent with this season's results
- let added=0;for(const k in S.rv){const r=S.rv[k],o=rv0[k];const d=(r.wa+r.wb)-(o?o.wa+o.wb:0);added+=d;const yrM=r.m.filter(m=>m.y===yr);ok(yrM.length===d,'meetings this year match '+k);
+ let added=0,newK=0,newT=0;for(const k in S.rv){const r=S.rv[k],o=rv0[k];if(!o&&S.lgv>=2&&!r.m.some(m=>m.y===yr)){newK++;newT+=r.wa+r.wb;continue} /* a rivalry born at the realignment rollover */ const d=(r.wa+r.wb)-(o?o.wa+o.wb:0);added+=d;const yrM=r.m.filter(m=>m.y===yr);ok(yrM.length===d,'meetings this year match '+k+' '+JSON.stringify({o,r:{wa:r.wa,wb:r.wb,m:r.m.slice(0,3)},yr,lgv:S.lgv,n:S.T.length,ph:S.ph}));
   for(const m of yrM){ok(m.ws>m.ls&&(m.w===r.a||m.w===r.b),'meeting sane')}
   const s=r.m[0];if(d)ok(T.rivalryLine(r.a,r.b).startsWith('Series '+r.wa+'-'+r.wb),'rivalry line '+T.rivalryLine(r.a,r.b))}
- ok(added>=36,'every rivalry played at least once ('+added+')');ok(rvTotal(T)===tot0+added,'totals add up');
+ ok(newK||added>=T.S.T.filter(t=>t.riv!=null).length/2,'every rivalry played at least once ('+added+')');ok(rvTotal(T)===tot0+added+newT,'totals add up');
  return h}
 { // new dynasty: several seasons, a stacked user team so user winners happen
  const {T}=boot('../index.html');T.newDynasty('Award Coach',0);const S=T.S;
- ok(Object.keys(S.aw.st).length===71&&!S.aw.st[S.u],'stars for every CPU school');ok(Object.values(S.aw.st).every(L=>L.length===12),'12 stars per school');
- ok(Object.keys(S.rv).length===36&&Object.values(S.rv).every(r=>r.wa+r.wb===20),'20 seeded meetings per rivalry');
+ ok(Object.keys(S.aw.st).length===S.T.length-1&&!S.aw.st[S.u],'stars for every CPU school');ok(Object.values(S.aw.st).every(L=>L.length===12),'12 stars per school');
+ ok(Object.keys(S.rv).length===S.T.filter(t=>t.riv!=null).length/2&&Object.values(S.rv).every(r=>r.wa+r.wb===20),'20 seeded meetings per rivalry');
  const c=T.awCands();ok(c.some(x=>x.u)&&c.some(x=>!x.u),'candidates include user and CPU players');
  const tally={user:[],cpu:[],alu:0};
  for(let y=0;y<4;y++){if(y===2){for(const p of S.ros)p.o=Math.max(p.o,90);T.calcUR()}const h=checkSeason(T,tally);

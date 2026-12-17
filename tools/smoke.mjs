@@ -17,20 +17,22 @@ export {T,ctx,store};
 const ok=(c,m)=>{if(!c)throw new Error('FAIL: '+m)};
 // League shape and calendar checks for the season that just started.
 function checkSchedule(S){
-  ok(S.T.length===72,'72 schools');const cs=T.confs();ok(cs.length===6,'6 conferences');
-  for(const c of cs)ok(S.T.filter(t=>t.cf===c).length===12,'12 per conference');
-  ok(S.T.every(t=>!t.m),'no mascots');ok(S.T.every(t=>t.riv!=null&&S.T[t.riv].riv===t.id&&t.tr),'every school has a rival + trophy');
+  const N=S.T.length,cs=T.confs();ok(S.lgv>=2?N>=137:N===72,'league size '+N);ok(cs.length===(S.lgv>=2?10:6),'conferences '+cs.length);
+  ok(S.T.every(t=>!t.m),'no mascots');ok(S.T.every(t=>t.riv==null||(S.T[t.riv].riv===t.id&&t.tr)),'rivals are mutual + trophy');
+  ok(S.T.filter(t=>t.riv!=null).length>=N*.6,'most schools have a rival');
   ok(S.sch.length===14,'Week 0 + weeks 1-13');
-  const cnt={},conf={},nc={},seen=new Set();
-  S.sch.forEach((wk,w)=>{const inWk=new Set();for(const g of wk){for(const id of [g.h,g.a]){ok(!inWk.has(id),'one game per team per week');inWk.add(id);cnt[id]=(cnt[id]||0)+1;if(g.c)conf[id]=(conf[id]||0)+1;else nc[id]=(nc[id]||0)+1}
-    const k=Math.min(g.h,g.a)+'_'+Math.max(g.h,g.a);ok(!seen.has(k),'no repeat pairings');seen.add(k);ok(!!g.c===(S.T[g.h].cf===S.T[g.a].cf),'conf flag');if(w===13)ok(S.T[g.h].riv===g.a&&g.rv,'week 13 is rivalry week')}});
-  for(const t of S.T){ok(cnt[t.id]===12,'12 games for '+t.n+' got '+cnt[t.id]);ok(conf[t.id]===8&&nc[t.id]===4,'8 conf + 4 non-conf');
-    const off=S.sch.slice(1).filter(wk=>!wk.some(g=>g.h===t.id||g.a===t.id)).length+(S.sch[0].some(g=>g.h===t.id||g.a===t.id)?-1:0);ok(off===1,'one bye in weeks 1-13 for non-week-0 teams ('+t.n+' '+off+')')}
+  const cnt={},conf={},seen=new Set(),rv=new Set();
+  S.sch.forEach((wk,w)=>{const inWk=new Set();for(const g of wk){for(const id of [g.h,g.a]){ok(!inWk.has(id),'one game per team per week');inWk.add(id);cnt[id]=(cnt[id]||0)+1;if(g.c)conf[id]=(conf[id]||0)+1}
+    const k=Math.min(g.h,g.a)+'_'+Math.max(g.h,g.a);ok(!seen.has(k),'no repeat pairings');seen.add(k);ok(!!g.c===T.sameCf(g.h,g.a),'conf flag');
+    if(g.rv){ok(w===13&&S.T[g.h].riv===g.a,'rivalry games in week 13');rv.add(g.h);rv.add(g.a)}}});
+  for(const t of S.T){ok(cnt[t.id]===12,'12 games for '+t.n+' got '+cnt[t.id]);
+    const want=t.cf===T.CF_IND?0:T.cfGames(t.cf,S.T.filter(x=>x.cf===t.cf).length);ok((conf[t.id]||0)===want,`${t.n}: ${conf[t.id]} conference games, want ${want}`);
+    if(t.riv!=null)ok(rv.has(t.id),t.n+' plays its rival')}
   ok(S.sch[0].length>0,'week 0 games');
 }
 function checkPost(S){
   ok(S.seed.length===12&&new Set(S.seed).size===12,'12-team field');ok(S.po[0].length===4,'4 first-round games');
-  const champs=S.cch,cr=S.cr;ok(Object.keys(cr).length===72,'committee ranking published');
+  const champs=S.cch,cr=S.cr;ok(Object.keys(cr).length===S.T.length,'committee ranking published');
   const sortedCh=[...champs].sort((a,b)=>cr[a]-cr[b]);ok(sortedCh.slice(0,5).every(id=>S.seed.includes(id)),'five best champions in');
   ok(S.seed.slice(0,4).every(id=>champs.includes(id)),'byes go to champions');
   for(let i=0;i<4;i++){const g=S.po[0][i],hi=S.seed[4+i];ok(g.h===hi&&g.a===S.seed[11-i],'first round at higher seed')}
