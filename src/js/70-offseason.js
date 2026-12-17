@@ -10,13 +10,13 @@ function endSeason(){
   const prB=T(u).pr,exp=cl(6+(T(u).pr-62)/6,2.5,11.5),dw=r.w-exp;
   c.w+=r.w;c.l+=r.l;c.yrs++;c.ten++;if(cc)c.cc++;if(inPO)c.po++;if(champ===u)c.nt++;if(ub&&winner(ub)===u)c.bw++;
   const repB=c.rep;c.rep=cl(Math.round(c.rep+dw*2.2+(cc?4:0)+(inPO?5:0)+(champ===u?12:0)),0,100);
-  for(const t of S.T){const q=rc[t.id],wp=q.w/Math.max(1,q.w+q.l);t.pr=cl(Math.round(t.pr+(wp-.5)*11+(S.cch.includes(t.id)?3:0)+((S.seed||[]).includes(t.id)?3:0)+(t.id===champ?6:0)+((S.bowls||[]).some(g=>winner(g)===t.id)?1:0)+(66-t.pr)*.12),35,97)}
+  for(const t of S.T){const q=rc[t.id],wp=q.w/Math.max(1,q.w+q.l);t.pr=cl(Math.round(t.pr+(wp-.5)*11+(S.cch.includes(t.id)?3:0)+((S.seed||[]).includes(t.id)?3:0)+(t.id===champ?6:0)+((S.bowls||[]).some(g=>winner(g)===t.id)?1:0)+prPull(t.pr)),35,97)}
   // records
   const R0=S.rec[u]||(S.rec[u]={});const chk=(k,v,n)=>{if(v>0&&(!R0[k]||v>R0[k].v)){const had=!!R0[k];R0[k]={v,n,y:S.yr};return had}return false}; /* the first season only seeds the record book */;const nr=[];
   for(const p of S.ros){const n=p.f+' '+p.l;if(chk('py',p.s.py||0,n))nr.push('passing yards');if(chk('pt',p.s.pt||0,n))nr.push('passing TDs');if(chk('ry',p.s.ry||0,n))nr.push('rushing yards');if(chk('cy',p.s.cy||0,n))nr.push('receiving yards');if(chk('sk',p.s.sk||0,n))nr.push('sacks')}
   if(chk('w',r.w,T(u).n))nr.push('wins');
   // departures
-  const deps=[];S.ros=S.ros.filter(p=>{if(p.y>=4){deps.push({n:p.f+' '+p.l,p:p.p,o:p.o,why:'Graduated'});return false}if(p.y===3&&p.o>=82&&R()<.5){deps.push({n:p.f+' '+p.l,p:p.p,o:p.o,why:'Left early for the pros'});return false}return true});
+  const deps=[];S.ros=S.ros.filter(p=>{if(p.y>=4){deps.push({n:p.f+' '+p.l,p:p.p,o:p.o,why:'Graduated'});return false}if(earlyGo(p)){deps.push({n:p.f+' '+p.l,p:p.p,o:p.o,why:'Left early for the pros'});return false}return true});
   // signing day
   signingDay();const cls=commits().map(p=>({n:p.f+' '+p.l,p:p.p,st:p.st,o:p.o}));const ovrB=ovr(u);
   // progression
@@ -28,7 +28,7 @@ function endSeason(){
     for(const p of S.ros)if(!keep.includes(p)&&!p.wo)deps.push({n:p.f+' '+p.l,p:p.p,o:p.o,why:'Released (64-man roster limit)'});S.ros=keep}
   // class ranks and CPU teams
   const cs={};for(const p of S.pool)if(p.cm!=null)cs[p.cm]=(cs[p.cm]||0)+p.st**1.4;const clsRank=classRank();
-  for(const t of S.T){if(t.id===u)continue;const tgt=56+(t.pr-40)*.6+((cs[t.id]||0)-13)*.25;t.off=cl(Math.round(t.off*.62+tgt*.38+rf(-4,4)),45,96);t.def=cl(Math.round(t.def*.62+tgt*.38+rf(-4,4)),45,96)}
+  for(const t of S.T){if(t.id===u)continue;const tgt=cpuTgt(t,cs[t.id]);t.off=cl(Math.round(t.off*.62+tgt*.38+rf(-4,4)),PAR.lo,PAR.hi);t.def=cl(Math.round(t.def*.62+tgt*.38+rf(-4,4)),PAR.lo,PAR.hi)}
   calcUR();const ovrA=ovr(u);
   // jobs
   const adr=adReview(dw,cc,champ===u,clsRank),fired=adr.fired;let offers=[];const others=S.T.filter(t=>t.id!==u);
