@@ -9,7 +9,7 @@ function stage(T,won){const S=T.S,gm=T.uGame(),g=T.newGame(gm.h,gm.a,true),op=gm
   g.s[S.u]=won?31:17;g.s[op]=won?27:24;g.over=true;S.live=g;T.UI.prevX=null;T.UI.show=null;return{gm,g,op}}
 const homeWeek=T=>{let n=0;while(n++<40){const gm=T.uGame();if(gm&&gm.h===T.S.u&&!gm.rv&&T.S.ph==='reg')return gm;step(T)}throw new Error('no home game found')};
 { // the storm's exact condition
-  const {T}=boot(html,4);T.newDynasty('Party',45);const S=T.S,u=S.u,gm=homeWeek(T),op=gm.a,lab=T.gLabel(gm);
+  const {T}=boot(html,4);T.newDynasty('Party',44);const S=T.S,u=S.u,gm=homeWeek(T),op=gm.a,lab=T.gLabel(gm);
   const c=(ru,ro,won=true,g=gm)=>{S.rk[u]=ru;S.rk[op]=ro;return T.celCalc(g,won,lab)};
   ok(c(40,3)&&c(40,3).storm&&c(40,3).storm.rk===3,'unranked at home over #3: field storm');
   ok(c(12,10)&&!!c(12,10).storm,'#12 at home over #10: field storm');

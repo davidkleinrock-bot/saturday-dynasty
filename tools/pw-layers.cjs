@@ -20,7 +20,7 @@ const ok=(c,m)=>{if(!c)throw new Error('FAIL: '+m);console.log('ok   '+m)};
   // New dynasty from the menu: the setup flow, with a way back
   await tap('[data-a=dmnew]',700);ok(await p.$('.setup')&&await p.$('.dm-back'),'New dynasty opens setup with a back control');
   await shot('02-new-dynasty-setup');
-  await p.fill('#cname','Second Coach');await tap('[data-a=su][data-v="st:1"]');await tap('[data-a=su][data-v="cf:3"]');
+  await p.fill('#cname','Second Coach');await tap('[data-a=su][data-v="st:1"]');await tap('[data-a=su][data-v="cf:9"]');
   const pick=await p.$$eval('[data-a=su][data-v^="sel:"]',L=>L.map(x=>x.dataset.v));await tap(`[data-a=su][data-v="${pick[3]}"]`);
   await tap('[data-a=su][data-v="st:2"]');await tap('[data-a=start]',900);
   ok(await p.$('header.top .mnb'),'second dynasty: hub with the Menu button in the top bar');

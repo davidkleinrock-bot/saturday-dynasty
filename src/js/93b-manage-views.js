@@ -61,13 +61,13 @@ function sbView(){const W=sbW();if(!W)return `<div class="card empty"><p class="
   return `${sbSum(W)}<p class="mu sm sbp" style="margin:10px 2px">${ok?`Tap a non-conference game or an open date. Conference and rivalry games ${ico('lock',13)} are set by the league.`:'Locked: the season is under way.'}</p>
   ${UI.sbU&&ok?`<button class="btn sm gh wide rmb" style="margin-bottom:8px" data-a="sbundo">${ico('arrowL',16)} Undo last change</button>`:''}<div class="list">${W.map((_,i)=>sbRow(W,i,ok?from:99)).join('')}</div>`}
 function sbOppRows(W,w,from,uh){const U=S.u,cf=UI.sbc==null?-1:+UI.sbc,ok=[],no=[];
-  for(const t of S.T){const x=t.id;if(x===U||t.cf===T(U).cf||(cf>=0&&t.cf!==cf))continue;const g=sbOf(W,w,U),cur=g&&oth(g,U)===x;if(cur)continue;
+  for(const t of S.T){const x=t.id;if(x===U||sameCf(x,U)||(cf>=0&&t.cf!==cf))continue;const g=sbOf(W,w,U),cur=g&&oth(g,U)===x;if(cur)continue;
     let C=UI._sbc;if(!C||C.W!==W||C.w!==w||C.uh!==uh||C.f!==from)C=UI._sbc={W,w,uh,f:from,m:new Map()};let r=C.m.get(x);if(!r){r=schPlace(W,{wS:w,wT:w,x,uh},from);C.m.set(x,r)}(r.err?no:ok).push({x,r})}
   ok.sort((a,b)=>sbRate(b.x)-sbRate(a.x));
   const row=({x,r})=>{const sk=sbStake(x),busy=sbOf(W,w,x),n=r.notes||[];const how=r.err?esc(r.err):busy?`Swaps out of their ${esc(T(oth(busy,x)).ab)} game`:n.length?'Free that week · trades a date':'Free that week';
     return `<button class="li sbop ${r.err?'dim':''}" ${r.err?'disabled':`data-a="sbpick" data-v="${x}"`}>${badge(x,34)}<div class="grow"><div class="t">${rkTag(x)}${tn(x)}</div><div class="s">${esc(cfs(T(x).cf))} · ${recStr(x)} · ${how}</div></div><div class="sbst"><span class="tag ${sk.c?'sbk'+sk.c:''}">${esc(sk.k)}</span><span class="sbm"><i style="width:${cl((sbRate(x)-50)/45*100,6,100)}%"></i></span></div></button>`};
   return `<div class="list">${ok.map(row).join('')||'<div class="li mu">Nobody fits this week</div>'}</div>${no.length?`<details class="how sbno"><summary>Not available (${no.length})</summary><div class="list">${no.map(row).join('')}</div></details>`:''}`}
-function sbWeek(W,w,from){const U=S.u,g=sbOf(W,w,U),wl=(W.length>12)?w:w+1,uh=UI.sbh??(g?(g.h===U?1:0):1),cs=confs().filter(c=>c!==T(U).cf);
+function sbWeek(W,w,from){const U=S.u,g=sbOf(W,w,U),wl=(W.length>12)?w:w+1,uh=UI.sbh??(g?(g.h===U?1:0):1),cs=allCfs().filter(c=>c!==T(U).cf||c===CF_IND);
   const back=S.ph==='off'?`<button class="btn sm gh rmb" data-a="sbclose">${ico('arrowL',16)} All weeks</button>`:'';
   if(!g){const mine=[];W.forEach((wk,i)=>{const x=wk.find(hasU);if(x&&sbEditable(x)&&sbWeekOk(W,i,from)){const r=schPlace(W,{wS:i,wT:w,x:oth(x,U),uh:x.h===U},from);mine.push({i,x,r})}});
     return `${back}<div class="card sbwh"><div class="lab">Week ${wl}</div><div class="sbwn">Open date</div><p class="mu sm" style="margin:0">Move one of your non-conference games here. Then you can change the opponent.</p></div>

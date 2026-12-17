@@ -47,11 +47,10 @@ console.log(`  assistants class ranks ${A.ranks.join(',')} (sizes ${A.sizes.join
 ok(A.ranks.length===NS&&M.ranks.length===NS,'both coaches reached signing day every season');
 ok(M.toastsOk===M.taps,'every move showed a toast ('+M.toastsOk+'/'+M.taps+')');
 ok(M.offCard,'the card also shows on the offseason recruiting step');ok(M.taps<=M.weeks*3,'never more than three moves a week');
-const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
-// The ~10 rank gap was measured before the prestige ceiling (17-parity.js): with fewer CPU schools padded by 97
-// prestige, the assistants' near-full classes rank higher (9,7,7 -> 9,6,2 on the default seed) while three-moves
-// classes hardly move (17,13,15 -> 18,16,16). Up to 14 ranks is a warning unless --strict; past that it fails.
-{const gap=avg(M.ranks)-avg(A.ranks),msg=`three-moves class within ~10 ranks of the assistants on average: ${avg(M.ranks).toFixed(1)} vs ${avg(A.ranks).toFixed(1)}`;
-  if(gap<=10)ok(true,msg);else if(gap<=14&&!process.argv.includes('--strict'))console.log('WARN '+msg+' (within the 14-rank allowance)');else ok(false,msg)}
-ok(M.ranks.every((r,i)=>r<=A.ranks[i]+20),'no season more than 20 ranks behind the assistants');
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length,LS=M.T.S.T.length/72; // rank gaps grow with the size of the league (72 schools when these limits were set)
+// The ~10 rank gap was measured before the prestige ceiling (17-parity.js): the assistants' near-full classes now rank
+// higher while three-moves classes hardly move. Up to 14 ranks (scaled) is a warning unless --strict; past that it fails.
+{const gap=avg(M.ranks)-avg(A.ranks),msg=`three-moves class within ~${Math.round(10*LS)} ranks of the assistants on average: ${avg(M.ranks).toFixed(1)} vs ${avg(A.ranks).toFixed(1)}`;
+  if(gap<=10*LS)ok(true,msg);else if(gap<=14*LS&&!process.argv.includes('--strict'))console.log('WARN '+msg+' (within the allowance)');else ok(false,msg)}
+ok(M.ranks.every((r,i)=>r<=A.ranks[i]+20*LS),`no season more than ${Math.round(20*LS)} ranks behind the assistants`);
 console.log(fails?'FAILED '+fails:'three moves OK');process.exit(fails?1:0);

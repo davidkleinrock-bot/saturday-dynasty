@@ -1,6 +1,6 @@
 /* ---------- dynasty setup & schedule ---------- */
 function newDynasty(coach,uid,cust){
-  S={v:1,at:0,yr:2027,pid:0,u:uid,T:TD0.map((d,i)=>schoolTeam(i,i)),
+  S={v:1,at:0,yr:2027,pid:0,u:uid,lgv:2,T:newLeagueRows().map((sk,i)=>schoolTeam(sk,i)),
     coach:{n:coach||'Coach',rep:35,w:0,l:0,nt:0,cc:0,bw:0,po:0,yrs:0,sec:60,ten:0,rw:0,rl:0,jobs:[uid]},pts:20,up:{str:0,rec:0},idn:null,ev:null,mod:{off:0,def:0},wkey:0,hist:[],champs:[],rec:{},news:[],ph:'reg',wk:0,hrs:50,pool:[],ros:[],sch:[],ccg:[],po:[[],[],[],[]],bowls:[],bowl:null,live:null,rk:{},prk:{}};
   setRivals();
   if(cust){const t=T(uid);if(cust.n)t.n=cust.n;if(cust.ab)t.ab=cust.ab.toUpperCase().slice(0,4);if(cust.c1)t.c1=cust.c1;if(cust.c2)t.c2=cust.c2}
@@ -8,31 +8,61 @@ function newDynasty(coach,uid,cust){
 }
 function rr(ids){const n=ids.length,a=ids.slice(),out=[];for(let r=0;r<n-1;r++){const rd=[];for(let i=0;i<n/2;i++)rd.push([a[i],a[n-1-i]]);out.push(rd);a.splice(1,0,a.pop())}return out}
 const mk=(x,y,c)=>R()<.5?{h:x,a:y,hs:null,as:null,c}:{h:y,a:x,hs:null,as:null,c};
-/* Calendar (v2): S.sch[0..13] = Week 0 .. Week 13.
-   Weeks 1-4 non-conference (each conference meets a different conference each week, so no repeats),
-   weeks 5-12 seven conference games plus one bye per conference, week 13 rivalry week (every school plays its rival).
-   Week 0 borrows a few week-1 games. 12 games per team: 8 conference (rival included) + 4 non-conference. */
-function genSched(){
-  const cs=confs(),W=Array.from({length:14},()=>[]),ids=c=>S.T.filter(t=>t.cf===c).map(t=>t.id);
-  shuf(rr(shuf(cs))).slice(0,4).forEach((rd,r)=>{for(const [x,y] of rd){const B=shuf(ids(y));shuf(ids(x)).forEach((id,i)=>W[r+1].push(mk(id,B[i],false)))}});
-  const byes=shuf([5,6,7,8,9,10,11,12]);
-  cs.forEach((c,ci)=>{const L=ids(c),seen=new Set(),a=new Array(L.length);let k=0;
-    for(const id of L){if(seen.has(id))continue;const rv=T(id).riv;seen.add(id);const i=k++;a[i]=id;if(rv!=null&&L.includes(rv)&&!seen.has(rv)){seen.add(rv);a[L.length-1-i]=rv}}
-    const rest=L.filter(id=>!a.includes(id));for(let i=0;i<a.length;i++)if(a[i]==null)a[i]=rest.shift();   // schools without an in-conference rival
-    const rds=rr(a),last=rds[0],mid=shuf(rds.slice(1)).slice(0,7),bw=byes[ci%byes.length];let r=0;
-    for(let w=5;w<=12;w++){if(w===bw)continue;const rd=mid[r++];if(rd)for(const [x,y] of rd)W[w].push(mk(x,y,true))}
-    for(const [x,y] of last){const g=mk(x,y,true);if(T(x).riv===y)g.rv=1;W[13].push(g)}});
+/* Calendar: S.sch[0..13] = Week 0 .. Week 13, 12 games per school.
+   Conference games: each conference plays CFG[c] games a school (capped at size-1), no divisions; the schedule inside a
+   conference is a circulant graph on a shuffled ring (rival pairs sit side by side, so they always meet).
+   Rivalry week (13): every rival pair meets, in or out of conference. Non-conference games fill each school up to 12
+   (independents play all 12 that way). Games are then placed into weeks: conference games prefer weeks 5-12, the
+   others weeks 1-4; any clash is repaired by swapping an alternating chain of two weeks (Kempe chain). 12 games in
+   weeks 1-13 fits about three times in four; a miss is simply drawn again. Week 0 borrows a few week-1 showcase games. */
+const cfGames=(c,n)=>{let k=Math.min(CFG[c]??8,n-1);if(k<0)k=0;if((n*k)%2)k--;return k};
+let GS_TRIES=0;
+function genSched(){for(let i=0;i<200;i++){GS_TRIES++;const W=genSchedTry();if(W)return W}
+  throw new Error('schedule generation failed')}
+function genSchedTry(){
+  const N=S.T.length,E=[],met=new Set(),deg=new Array(N).fill(0),key=(a,b)=>a<b?a+'_'+b:b+'_'+a;
+  const add=(a,b,c,rv)=>{const k=key(a,b);if(met.has(k)){if(rv){const e=E.find(e=>key(e.a,e.b)===k);if(e)e.rv=1}return}met.add(k);E.push({a,b,c,rv:rv?1:0,w:-1});deg[a]++;deg[b]++};
+  const rivOk=t=>t.riv!=null&&S.T[t.riv]&&T(t.riv).riv===t.id;
+  for(const c of confs()){const L=S.T.filter(t=>t.cf===c),n=L.length,k=cfGames(c,n);if(k<1)continue;
+    const units=[],done=new Set();for(const t of shuf(L)){if(done.has(t.id))continue;done.add(t.id);
+      if(rivOk(t)&&T(t.riv).cf===c&&!done.has(t.riv)){done.add(t.riv);units.push([t.id,t.riv])}else units.push([t.id])}
+    const ring=shuf(units).flat(),ds=[];for(let d=1;d<=Math.floor(k/2);d++)ds.push(d);if(k%2)ds.push(n/2);
+    for(const d of ds)for(let i=0;i<n;i++){const j=(i+d)%n;if(d===n/2&&i>=n/2)continue;add(ring[i],ring[j],true,0)}}
+  for(const t of S.T)if(rivOk(t)&&t.id<t.riv)add(t.id,t.riv,sameCf(t.id,t.riv),1);
+  // non-conference fill: most games still needed first, partner from another conference, never a repeat
+  const need=deg.map(d=>12-d);if(need.some(x=>x<0))return null;
+  for(;;){let a=-1;for(let i=0;i<N;i++)if(need[i]>0&&(a<0||need[i]>need[a]||(need[i]===need[a]&&R()<.3)))a=i;if(a<0)break;
+    const C=[];for(let b=0;b<N;b++)if(b!==a&&need[b]>0&&!sameCf(a,b)&&!met.has(key(a,b)))C.push(b);if(!C.length)return null;
+    C.sort((x,y)=>need[y]-need[x]+(R()-.5)*1.5);const b=C[Math.floor(R()*Math.min(C.length,4))];
+    add(a,b,false,0);need[a]--;need[b]--}
+  // weeks
+  const NW=14,at=Array.from({length:N},()=>new Array(NW).fill(null));
+  const put=(e,w)=>{e.w=w;at[e.a][w]=e;at[e.b][w]=e},free=(t,w)=>!at[t][w];
+  const R13=[13],C5=()=>[...shuf([5,6,7,8,9,10,11,12]),13,...shuf([1,2,3,4])],N1=()=>[...shuf([1,2,3,4]),...shuf([5,6,7,8,9,10,11,12]),13];
+  const ind=e=>isInd(e.a)||isInd(e.b);
+  const order=[...E.filter(e=>e.rv),...shuf(E.filter(e=>!e.rv&&ind(e))),...shuf(E.filter(e=>!e.rv&&!ind(e)&&e.c)),...shuf(E.filter(e=>!e.rv&&!ind(e)&&!e.c))];
+  for(const e of order){const pref=e.rv?R13:e.c?C5():N1();let w=pref.find(w=>free(e.a,w)&&free(e.b,w));
+    if(w==null&&!e.rv)w=kempe(e);if(w==null)return null;put(e,w)}
+  // swap the two weeks a and b along the chain that starts at school v (a used at v, b free at v); rivalry games stay put
+  function kempe(e){const u=e.a,v=e.b,Fu=[],Fv=[];for(let w=1;w<NW;w++){if(free(u,w))Fu.push(w);if(free(v,w))Fv.push(w)}
+    for(const [x,y,p,q] of [[u,v,Fu,Fv],[v,u,Fv,Fu]])for(const a of shuf(p))for(const b of shuf(q)){if(free(y,a)||free(x,b))continue;
+      const path=[];let s=y,c=a,ok=true;while(at[s][c]){const g=at[s][c];if(g.rv){ok=false;break}path.push(g);s=g.a===s?g.b:g.a;c=c===a?b:a;if(s===x){ok=false;break}}
+      if(!ok)continue;for(const g of path){at[g.a][g.w]=null;at[g.b][g.w]=null}for(const g of path)put(g,g.w===a?b:a);
+      if(free(x,a)&&free(y,a))return a}
+    return null}
+  const W=Array.from({length:NW},()=>[]);
+  for(const e of E){const g=mk(e.a,e.b,!!e.c);if(e.rv)g.rv=1;W[e.w].push(g)}
   W[13].sort((a,b)=>(b.rv||0)-(a.rv||0));
   // Week 0: a few early kickoffs pulled forward from week 1 (those schools get week 1 off)
-  const w1=shuf(W[1]).sort((a,b)=>(T(b.h).pr+T(b.a).pr)-(T(a.h).pr+T(a.a).pr)),w0=new Set([w1[0],w1[3],w1[7],w1[12]].filter(Boolean));
-  W[0]=[...w0];W[1]=W[1].filter(g=>!w0.has(g));
+  const z=new Set(W[0].flatMap(g=>[g.h,g.a])),w1=W[1].filter(g=>!g.c&&!z.has(g.h)&&!z.has(g.a)).sort((a,b)=>(T(b.h).pr+T(b.a).pr)-(T(a.h).pr+T(a.a).pr)),mv=new Set([w1[0],w1[3],w1[7],w1[12]].filter(Boolean));
+  W[0]=W[0].concat([...mv]);W[1]=W[1].filter(g=>!mv.has(g));
   return W;
 }
 const isPost=()=>!!S&&typeof S.ph==='string'&&S.ph[0]==='p';   // any postseason round (v2 p1-p4, or a v1 save's po1-po3)
 const wkNo=i=>S.sch.length>12?i:i+1;                          // v2 calendars start at Week 0; v1 ones at Week 1
 const wkLab=i=>'Week '+wkNo(i);
 function newSeason(){
-  if(S.T.length<TD0.length)expandLeague();
+  if(!(S.lgv>=2))realignLeague();   // older saves: the real league arrives with the next season
   for(const p of S.ros){for(const k in p.s)p.c[k]=(p.c[k]||0)+p.s[k];p.s={};p.c.gp=(p.c.gp||0)+(p.gp||0);p.gp=0}
   S.sch=(typeof sbTakeNext==="function"&&sbTakeNext())||genSched();S.ccg=[];S.po=[[],[],[],[]];S.bowls=[];S.bowl=null;S.seed=null;S.cch=[];S.ph='reg';S.wk=0;S.hrs=hrsWk();S.live=null;S.off=null;S.rk={};S.cp={};S.cr={};S.pcr={};S.idn=null;S.mod={off:0,def:0};
   genPool();rankAll();S.prk={...S.rk};S.pcp={...S.cp};

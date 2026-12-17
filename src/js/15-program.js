@@ -86,6 +86,7 @@ function newAD(mid){const u=S.u,t=T(u),tp=adtOf(u),pr=t.pr,ex=Math.round(expW(u)
   if(pr>=84){F.push({k:'rk',n:10});X.push({k:'po'},{k:'conf'})}else if(pr>=72){F.push({k:'rk',n:25},{k:'bowl'});X.push({k:'rk',n:10},{k:'conf'})}else{F.push({k:'bowl'});X.push({k:'rk',n:25})}
   const cn=Math.max(3,Math.round(N*(pr>=84?.12:pr>=72?.28:pr>=60?.45:.6)));F.push({k:'cls',n:cn});X.push({k:'cls',n:Math.max(3,Math.round(cn*.4))});
   X.push({k:'ppg',n:pr>=75?35:28},{k:'pa',n:pr>=75?17:22});if((t.fac||1)<5)X.push({k:'fac'});
+  if(t.cf===CF_IND)for(const L of [F,X])for(let i=L.length-1;i>=0;i--)if(L[i].k==='conf')L.splice(i,1);
   const g=[{...F[0],f:1}],used=new Set(['win']);const take=(L,f,n)=>{for(const x of shuf(L)){if(n<=0)break;if(used.has(x.k))continue;used.add(x.k);g.push({...x,f});n--}};
   take(F.slice(1),1,tp===0?0:1);take(X,0,3-g.length);
   const ad={y:S.yr,sid:u,g,rv:0,cm:[],mid:0,warn:0};

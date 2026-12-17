@@ -191,7 +191,7 @@ function stPick(k,ph,c){const L=STT[k][ph],used=S.st.used,prev=new Set(S.st.prev
   const pool=ok.length?ok:old;return pool.length?pool[Math.floor(R()*pool.length)]:null}
 
 /* ----- the weekly passes ----- */
-function stCtx(id,W){return{T:tn(id),R:stNR(id,W.rk),u:id===S.u,cf:esc(cfs(T(id).cf)),wl:W.lab,post:W.ph!=='reg'&&W.ph!=='ccg'}}
+function stCtx(id,W){return{T:tn(id),R:stNR(id,W.rk),u:id===S.u,cf:T(id).cf===CF_IND?'country':esc(cfs(T(id).cf)),wl:W.lab,post:W.ph!=='reg'&&W.ph!=='ccg'}}
 const stNew=(k,t,W,x)=>({i:++S.st.n,k,t,o:null,s:0,n:0,w0:W.key,lw:W.key,ln:'',x:x||{}});
 // cands: {a, ph:'o'|'u'|'p', pri, c, mk?} where mk() creates the arc for an opening
 function stChoose(W,cands,max){const out=W.cards;cands.sort((x,y)=>y.pri-x.pri);let opens=0;

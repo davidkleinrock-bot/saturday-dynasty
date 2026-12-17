@@ -27,7 +27,7 @@ let n=0;for(const j of snaps){const nu=boot('../index.html');nu.store['saturday-
  if(S.live){s.act('fin');s.act('done')}
  const yr=S.yr;let g=0;while(s.S.yr===yr&&g++<200){if(s.S.ph==='off'){if(s.S.off.step<s.offSteps().length-1)s.act('next');else s.act('stay');continue}if(s.uGame())s.act('sim');else s.completeRound()}
  ok(s.S.yr===yr+1,'finished the old season');
- ok(s.S.T.length===72&&s.confs().length===6,'league is 72 teams / 6 conferences after the next season starts');
+ ok(s.S.T.length===137&&s.confs().length===10&&s.S.lgv>=2,'league is the real 137-school league after the next season starts');
  ok(s.S.sch.length===14&&s.S.ph==='reg','new calendar');ok(s.S.T[7].n==='Lakeside Tech','custom name survives expansion');
  // play the whole expanded season through the 12-team playoff
  const y2=s.S.yr;let saw=0;g=0;while(s.S.yr===y2&&g++<300){if(s.S.ph==='p1'&&!saw){saw=1;ok(s.S.seed.length===12,'12-team field after expansion')}if(s.S.ph==='off'){if(s.S.off.step<s.offSteps().length-1)s.act('next');else s.act('stay');continue}if(s.uGame())s.act('sim');else s.completeRound()}

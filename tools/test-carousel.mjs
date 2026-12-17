@@ -11,7 +11,7 @@ const toCarousel=()=>{while(T.S.off.step<T.offSteps().length-1)T.act('next')};
 const toOff=(each)=>{let g=0;while(T.S.ph!=='off'&&g++<400){if(each)each();if(T.uGame())T.act('sim');else T.completeRound()}};
 
 // 1. Five simmed seasons, default loop only (the board is never touched): 6+ CPU changes a year reach the news.
-T.newDynasty('Carousel Coach',20);ok(T.S.cc2&&Object.keys(T.S.cc2.hc).length===72,'every school has a head coach');
+T.newDynasty('Carousel Coach',20);ok(T.S.cc2&&Object.keys(T.S.cc2.hc).length===T.S.T.length,'every school has a head coach');
 ok(T.S.T.every(t=>t.id===T.S.u||/^\S+ \S+$/.test(T.coachName(t.id))),'CPU coaches have names');ok(Object.values(T.S.cc2.hc).every(h=>h.rep>=5&&h.rep<=99),'and a reputation');
 for(let y=0;y<5;y++){const yr=T.S.yr,seen=new Set(),grab=()=>{for(const n of T.S.news)if(HIRE.test(n))seen.add(n)};let taps=0,weeks=0;
   toOff(()=>{if(T.S.ph==='reg'&&T.uGame()){weeks++;taps++}});ok(taps===weeks,'one tap sims a week (interest never blocks the loop)');

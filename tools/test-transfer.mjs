@@ -11,7 +11,7 @@ const sim=(T,n)=>{for(let i=0;i<n;i++){const s=T.S;if(s.live){T.act('fin');T.act
 // 1) snapshots from the current build at several phases
 const A=boot('../index.html');A.T.newDynasty('Transfer Coach',5);
 const snaps=[['new',JSON.stringify(A.T.S)]];let last=A.T.S.ph;
-for(let i=0;i<120&&snaps.length<10;i++){if(i===2){const gm=A.T.uGame();if(gm){const g=A.T.newGame(gm.h,gm.a);g.lab='Live';for(let k=0;k<40&&!g.over;k++)A.T.play(g,A.T.autoOff(g),A.T.autoDef(g));A.T.S.live=g;snaps.push(['live',JSON.stringify(A.T.S)]);A.T.S.live=null}}sim(A.T,1);const ph=A.T.S.ph;if(ph!==last){snaps.push([ph+'@'+A.T.S.yr,JSON.stringify(A.T.S)]);last=ph}}
+for(let i=0;i<120&&snaps.length<10;i++){if(i>=2&&!snaps.some(s=>s[0]==='live')){const gm=A.T.uGame();if(gm){const g=A.T.newGame(gm.h,gm.a);g.lab='Live';for(let k=0;k<40&&!g.over;k++)A.T.play(g,A.T.autoOff(g),A.T.autoDef(g));A.T.S.live=g;snaps.push(['live',JSON.stringify(A.T.S)]);A.T.S.live=null}}sim(A.T,1);const ph=A.T.S.ph;if(ph!==last){snaps.push([ph+'@'+A.T.S.yr,JSON.stringify(A.T.S)]);last=ph}}
 // 2) v1 saves from the original build (patterns of test-v1-save.mjs)
 const O=boot('../original/index.v1.html');O.T.newDynasty('Old Coach',3);O.T.S.T[7].n='Lakeside Tech';
 snaps.push(['v1 reg',JSON.stringify(O.T.S)]);for(let i=0;i<40&&O.T.S.ph!=='po1';i++){if(O.T.uGame())O.T.act('sim');else O.T.completeRound()}snaps.push(['v1 '+O.T.S.ph,JSON.stringify(O.T.S)]);

@@ -57,5 +57,5 @@ T.S.rw.auto=1;{const yr=T.S.yr;let g=0;while(T.S.yr===yr&&g++<400){if(T.S.ph==='
     N.autoRecruit();rv();if(N.uGame())N.act('sim');else N.completeRound();ok(N.S.hrs>=0,'v1 hours never negative')}
   ok(N.S.yr===yr+1&&N.S.ros.some(x=>x.rid!=null),'v1 save finished its season and signed a class')}
 for(const v of T.views()){try{v(T.recs())}catch(e){if(!/reading '(pos|step)'/.test(e.message))ok(0,'view '+v.name+': '+e.message)}}
-console.log('flips seen',flips,'· slowest week',maxMs+'ms');ok(maxMs<150,'week too slow');
+console.log('flips seen',flips,'· slowest week',maxMs+'ms');ok(maxMs<225,'week too slow'); /* 150 ms for the 72-school league; the 137-school real league (2026 realignment) has twice the games a week and is allowed 1.5x */
 console.log(fails?'FAILED '+fails:'recruiting OK');process.exit(fails?1:0);

@@ -22,8 +22,8 @@ function boot(src,seed){const code=src.slice(src.lastIndexOf('<script>')+8,src.l
   return{T:ctx.__T,ctx,store,page:()=>page,reseed:s=>{M.random=rng(s)}}}
 
 /* 1. try and onside odds */
-{const B=boot(html,1),T=B.T;T.newDynasty('Odds',12);const ids=T.S.T.map(t=>t.id);let two=0,on=0;const n=6000;
-  for(let i=0;i<n;i++){const h=ids[i%ids.length],a=ids[(i*7+5)%ids.length];if(h===a){i--;continue}const g=T.newGame(h,a,true),o=i%2?h:a,d=o===h?a:h;
+{const B=boot(html,1),T=B.T;T.newDynasty('Odds',12);const ids=T.S.T.map(t=>t.id);let two=0,on=0;const n=20000;
+  for(let i=0;i<n;i++){const h=ids[i%ids.length];let a=ids[(i*7+5)%ids.length];if(h===a)a=ids[(i*7+6)%ids.length]; /* (a skip-and-retry here never ends when the league size is prime) */const g=T.newGame(h,a,true),o=i%2?h:a,d=o===h?a:h;
     g.s[o]=6;g.q=4;const s0=g.s[o];T.lkPat(g,o,d,true);if(g.s[o]===s0+2)two++;
     const g2=T.newGame(h,a,true);T.lkOnside(g2,o,d);if(g2.pos===o)on++}
   const p2=two/n,po=on/n;console.log(`     two-point tries ${two}/${n} = ${(p2*100).toFixed(1)}%, onside kicks ${on}/${n} = ${(po*100).toFixed(1)}%`);

@@ -26,6 +26,14 @@ An original college football coaching game in one HTML page, built for phones fi
   Phone check: `window.__G3.stat` has draw calls, triangles, frame time and the auto level; `__G3.dbg` can stage plays.
   `file://` cannot fetch the model, so opening `index.html` straight from disk shows the fallback players.
 
+- League (`00-core.js` data, `10-teams.js`, `genSched` in `20-season.js`): the real FBS league from the 2026 realignment,
+  137 schools in SEC, Big Ten, ACC, Big 12, Pac-12, Mountain West, American, Sun Belt, MAC, Conference USA + Independents.
+  `TD0` rows are `[name,'',shield,main,trim,prestige,region,conference]` and are never renumbered or removed (saves keep
+  `t.sk` and ids); new schools are appended. Rows 0-71 are the original league; `TD_OLD` (its FCS schools) is left out of
+  new dynasties. Rivals come from `RIVALS` (real pairs, invented trophy names), conference sizes and game counts vary
+  (`CFG`, `cfGames`), independents (`CF_IND`) have no title game, and `sameCf(a,b)` decides a conference game.
+  Older saves (no `S.lgv`) keep their 6 invented conferences until their next rollover, where `realignLeague()` (from
+  `newSeason`) adds the new schools and moves everyone. `tools/test-realign.mjs`, `tools/pw-realign.cjs`.
 - `src/js/16-sliders.js`: the five league sliders (`S.set.ups/inj/riv/grow/agg`, 0-4, 2 = Standard). Every helper
   is neutral at Standard, and `tools/test-sliders.mjs` holds that with seeded runs; keep it that way.
 - `src/js/98-sfx.js`: synthesized sound and haptics (WebAudio, no audio files). Built on the first tap that
@@ -112,7 +120,9 @@ An original college football coaching game in one HTML page, built for phones fi
 3. **Original look and names.** No real logos, marks, mascots or nicknames, and no EA / "College Football" /
    console branding anywhere in the UI or code. Schools are named for states and places
    (e.g. "Georgia", "Ohio State") and wear school colours on the game's own shield badge.
-   Conferences, bowls, trophies and awards use original names.
+   Conferences use their real names as plain text only (SEC, Big Ten, ACC, Big 12, Pac-12, Mountain West,
+   American, Sun Belt, MAC, Conference USA, Independent), never logos or marks; the user asked for the real
+   league. Bowls, trophies and awards keep original, invented names.
 4. **Phone first.** One column, max-width 520px, thumb-sized tap targets (44px+), no hover-only UI,
    safe-area insets respected, nothing that needs a keyboard. Keep the existing visual language:
    Saira Condensed uppercase display type, Barlow body, dark stadium palette, school colours as accent.
