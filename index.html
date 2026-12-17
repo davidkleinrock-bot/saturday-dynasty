@@ -326,7 +326,7 @@ details.pbp[open] summary::after{content:"–"}
 .pog{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}
 .pog:first-child{border-top:0}
 
-#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(16px);display:flex;align-items:center;gap:8px;background:#f4f7f5;color:#08100c;padding:12px 16px;border-radius:14px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:.28s var(--ease);max-width:min(92vw,480px);text-align:left;z-index:9;box-shadow:0 12px 30px rgba(0,0,0,.5);border-left:5px solid var(--tc)}
+#toast{position:fixed;z-index:70;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(16px);display:flex;align-items:center;gap:8px;background:#f4f7f5;color:#08100c;padding:12px 16px;border-radius:14px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:.28s var(--ease);max-width:min(92vw,480px);text-align:left;box-shadow:0 12px 30px rgba(0,0,0,.5);border-left:5px solid var(--tc)}
 #toast.on{opacity:1;transform:translateX(-50%)}
 .load{margin:auto;font:900 italic 40px var(--d);text-transform:uppercase}
 .scroll{overflow-x:auto}
@@ -404,9 +404,9 @@ button.li:active{background:var(--pn3)}
 .pp{color:var(--ink);font-weight:700}
 .pg{flex:none;width:32px;text-align:center;font:800 18px/1 var(--d);color:var(--mu)}
 /* player card sheet */
-.shade{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.6);animation:fade .2s both}
+.shade{position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.72);animation:fade .2s both;cursor:pointer}
 @keyframes fade{from{opacity:0}}
-.psheet{position:absolute;left:0;right:0;bottom:0;z-index:21;max-height:86%;overflow-y:auto;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:linear-gradient(180deg,var(--pn2),var(--bg) 70%);border-top:1px solid var(--ln2);box-shadow:0 -20px 50px rgba(0,0,0,.6);animation:sheetUp .28s var(--ease) both}
+.psheet{position:absolute;left:0;right:0;bottom:0;z-index:51;max-height:min(82%,calc(100% - 120px));overflow-y:auto;overscroll-behavior:contain;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:linear-gradient(180deg,var(--pn2),var(--bg) 70%);border-top:1px solid var(--ln2);box-shadow:0 -20px 50px rgba(0,0,0,.6);animation:sheetUp .28s var(--ease) both}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--ln2);margin:0 auto 14px}
 .pch{display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(130deg,color-mix(in srgb,var(--tc) 55%,var(--pn3)),var(--pn) 75%);border:1px solid var(--ln2);position:relative;overflow:hidden}
@@ -511,6 +511,12 @@ button.li:active{background:var(--pn3)}
 .rhr.on{border:1px solid var(--tc2);color:var(--ink);background:color-mix(in srgb,var(--tc) 35%,var(--pn))}
 .radd{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--tc);color:var(--tct);border:1px solid color-mix(in srgb,var(--tc) 60%,#fff)}
 .shade.still,.psheet.still{animation:none}
+/* sheet top bar: grab handle and a close button that stay put while the sheet scrolls (90d-sheets.js) */
+.sh-bar{position:sticky;top:-8px;z-index:5;display:flex;justify-content:center;align-items:flex-start;height:52px;margin:-8px -16px 2px;padding-top:10px;background:linear-gradient(180deg,var(--pn2) 78%,transparent);border-radius:24px 24px 0 0;touch-action:none}
+.sh-bar .grab{width:48px;height:5px;margin:0}
+.sh-x{position:absolute;top:4px;right:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid var(--ln2);color:var(--ink)}
+.sh-x:active{background:rgba(255,255,255,.18)}
+#xf-sheet .sh-bar{background:linear-gradient(180deg,#18231f 78%,transparent);--pn2:#18231f;--ln2:#33463e;--ink:#f2f6f3}
 .rsheet .pch{align-items:flex-start}
 .rsheet .pob{width:72px;height:84px}
 .rsheet .pob b{font-size:40px}.rsheet .pob.rng b{font-size:21px}
@@ -3652,7 +3658,10 @@ function save(){if(!S)return;S.at=Date.now();if(typeof slClaim==='function')slCl
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(typeof slQuota==='function')slQuota()}cloudPush()}
 function okSave(s){return !!(s&&(s.v===1||s.v===SAVE_V)&&s.T)}
 // Brings any accepted save (v1 or v2) up to the current shape. Safe to run more than once.
-function upgradeSave(s){if(!okSave(s))return null;const prev=S;S=s;try{for(const f of UPGRADES)f(s);s.v=SAVE_V}finally{S=prev}return s}
+// The raw save is kept first (bkPre, 84-backups.js): a save from another build is backed up before it changes,
+// and if an upgrade throws the raw save is what opens (bkUpFail), and nothing is written to the account.
+function upgradeSave(s){if(!okSave(s))return null;const prev=S,raw=typeof bkPre==='function'?bkPre(s):null;S=s;
+  try{for(const f of UPGRADES)f(s);s.v=SAVE_V}catch(e){if(raw==null)throw e;S=prev;return bkUpFail(s,raw,e)}finally{S=prev}return s}
 function loadLocal(){try{const j=localStorage.getItem(KEY);if(j){const s=JSON.parse(j);if(okSave(s))return upgradeSave(s)}}catch(e){}return null}
 function cloudPush(){if(!cloudOK)return;clearTimeout(ctimer);ctimer=setTimeout(doPush,1200)}
 /* Cloud saves. A dynasty is ~300 KB of JSON, too big for one cloud document, and the old single-document write
@@ -3660,7 +3669,16 @@ function cloudPush(){if(!cloudOK)return;clearTimeout(ctimer);ctimer=setTimeout(d
    CL_CH characters and written as '<name>-p<gen>-<i>'; then the small manifest doc '<name>' {z:1,g,n,len,at}
    points at them. Pieces go to the generation the manifest does not use, so a write that dies half way leaves
    the last good save readable. Old single-doc saves ({j}) still load. CLS keeps the last outcome for the menu. */
-const CL_CH=120000,CLG={},CLS={ok:0,err:'',fail:0,warn:0};
+const CL_CH=120000,CLG={},CLS={ok:0,err:'',fail:0,warn:0,rt:0};
+/* CLA: the 'at' of the account copy as this page last read or wrote it (-1: never read). Before a write replaces an
+   account copy this page has not seen (another device played on, or the boot read failed), that copy is kept as a
+   backup first: an emptier or older state never silently replaces a fuller one. */
+let CLA=-1;
+async function clGuard(at){const m=await withTO(clRef('dynasty').get(),10000);const d=m&&m.exists&&m.data();if(!d||!(d.z||d.j))return;
+  const ca=d.at||0;if(ca===CLA||ca===at)return;
+  const r=await cloudGetBig('dynasty');const c=r&&(r.code||r.j);if(!c)return;let s=null;try{s=await decodeSave(c)}catch(e){return}if(!okSave(s))return;
+  const ok=await bkWrite({m:slMeta(s,s.sid||''),src:(s.sid||'')+'|'+(s.at||0),bv:s.bv||'',code:Promise.resolve(r.code||JSON.stringify(s))},'Replaced by this device','r');
+  if(!ok)throw new Error('could not keep the account copy');CLA=ca}
 const clRef=n=>DB.collection('data/users/'+UID).doc(n);
 async function cloudPutBig(name,text,at){
   if(CLG[name]==null){try{const m=await withTO(clRef(name).get(),10000);const d=m&&m.exists&&m.data();CLG[name]=d&&d.z?d.g:-1}catch(e){CLG[name]=-1}}
@@ -3673,8 +3691,9 @@ async function cloudGetBig(name){const sn=await withTO(clRef(name).get(),10000);
   const ps=await Promise.all(Array.from({length:d.n},(_,i)=>withTO(clRef(name+'-p'+d.g+'-'+i).get(),20000)));
   const t=ps.map(p=>p&&p.exists&&p.data()?p.data().c||'':'').join('');return t.length===d.len?{code:t,at:d.at||0}:null}
 async function cloudReadSave(name){const r=await cloudGetBig(name);if(!r)return null;if(r.j)return JSON.parse(r.j);return await decodeSave(r.code)}
-async function doPush(){if(!DB||!S)return;if(inflight){pend=true;return}inflight=true;const at=S.at;
-  try{const code=await encodeSave(S);await cloudPutBig('dynasty',code,at);CLS.ok=Date.now();CLS.err='';CLS.fail=0;if(UI.menu)render()}
+async function doPush(){if(!DB||!S)return;if(BK.broken){CLS.err='update';return} // a save an update could not convert never replaces the account copy (84-backups.js)
+  if(inflight){pend=true;return}inflight=true;const at=S.at;
+  try{const code=encodeSave(S);await clGuard(at);await cloudPutBig('dynasty',await code,at);CLA=at;CLS.ok=Date.now();CLS.err='';CLS.fail=0;if(UI.menu)render()}
   catch(e){CLS.fail++;CLS.err=(e&&e.message)||'error';if(Date.now()-CLS.warn>60000){CLS.warn=Date.now();try{toast("Couldn't save to your account. Retrying")}catch(x){}}
     clearTimeout(ctimer);ctimer=setTimeout(doPush,Math.min(60000,5000*CLS.fail))}
   inflight=false;if(pend){pend=false;doPush()}}
@@ -3682,13 +3701,18 @@ async function doPush(){if(!DB||!S)return;if(inflight){pend=true;return}inflight
 function cloudFlush(){if(!cloudOK||!S)return;clearTimeout(ctimer);doPush()}
 if(typeof document!=='undefined'){document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudFlush()});if(typeof addEventListener==='function')addEventListener('pagehide',cloudFlush)}
 function cloudLine(){if(typeof DB==='undefined'||!DB)return ' · not signed in to your account, saved on this device only';
+  if(typeof BK!=='undefined'&&BK.broken)return ' · <b style="color:var(--bad,#ff8a7a)">this update could not convert your save, so your account copy is left as it was</b>';
   if(CLS.fail)return ' · <b style="color:var(--bad,#ff8a7a)">not saved to your account yet, retrying</b>';
   if(CLS.ok){const m=Math.round((Date.now()-CLS.ok)/60000);return ' · saved to your account '+(m<1?'just now':m+' min ago')}
   return cloudOK?' · syncing with your account':' · connecting to your account'}
 function withTO(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))])}
 async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const db=await C.use('db'),user=await C.use('user');if(!db||!user)return;UID=await user.id();if(!UID)return;DB=db;
-  let rs=null,read=false;try{rs=await cloudReadSave('dynasty');read=true}catch(e){}
+  // a read that fails is retried; until the account copy has been read, nothing is written over it
+  let rs=null,raw=null,read=false;try{raw=await cloudGetBig('dynasty');read=true}catch(e){}
+  if(!read){CLS.err='read';CLS.rt++;if(CLS.rt<8)setTimeout(cloudInit,Math.min(60000,4000*CLS.rt));return}
+  CLA=raw?raw.at||0:0;try{if(raw)rs=raw.j?JSON.parse(raw.j):await decodeSave(raw.code)}catch(e){rs=null}
   if(rs&&okSave(rs)&&await slFromCloud(rs)){UI.prevX=null;render();toast('Dynasty loaded from your account')}
+  if(typeof bkInit==='function')bkInit();
   cloudOK=true;if(S&&read&&(!rs||(S.at||0)>(rs.at||0)))cloudPush();else if(S)CLS.ok=Date.now();await slCloudPull();slCloudIdx();if(UI.menu)render()}catch(e){CLS.err=(e&&e.message)||'error'}}
 
 /* ---------- offline: service worker, "update ready" toast, iPhone home-screen hint ----------
@@ -3697,7 +3721,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='1da825865355',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='f67e968d8fdd',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -3775,7 +3799,7 @@ const XF_CSS=`.xf p{margin:0 0 12px}.xf-b{display:grid;grid-template-columns:1fr
 .xf textarea,#xf-sheet textarea{width:100%;min-height:96px;resize:vertical;font:13px/1.35 ui-monospace,Menlo,monospace;color:#f2f6f3;background:#0c1210;border:1px solid #33463e;border-radius:12px;padding:10px;word-break:break-all}
 .xf-start{margin:16px 0 4px;padding:12px 14px;border:1px dashed #33463e;border-radius:16px;display:flex;align-items:center;gap:12px}.xf-start p{margin:0;flex:1}.xf-start .btn{flex:none}
 #xf-sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,5,4,.72)}
-#xf-sheet .xf-in{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#18231f,#111917);border:1px solid #33463e;border-bottom:0;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));color:#f2f6f3;font:15px/1.4 Barlow,system-ui,sans-serif}
+#xf-sheet .xf-in{width:100%;max-width:520px;max-height:min(82vh,calc(100vh - 120px));overflow:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#18231f,#111917);border:1px solid #33463e;border-bottom:0;border-radius:20px 20px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));color:#f2f6f3;font:15px/1.4 Barlow,system-ui,sans-serif}
 #xf-sheet h3{margin:0 0 6px;font:800 24px/1 'Saira Condensed','Arial Narrow',sans-serif;text-transform:uppercase}#xf-sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 #xf-sheet .btn{width:100%}#xf-sheet .msg{min-height:20px;margin:8px 0 0;color:#ff7a6b;font-weight:600}#xf-sheet .who{margin:10px 0;padding:10px 12px;border-radius:12px;background:#0c1210;border:1px solid #26352f}
 #xf-sheet .who span{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#97aba1}#xf-sheet .danger{background:#a4161a;border-color:#a4161a;color:#fff}
@@ -3800,7 +3824,7 @@ async function xfExport(k){if(!S)return;const c=await xfCode().catch(()=>null);i
   if(k==='dl'){const C=typeof window!=='undefined'&&window.claude;if(C&&C.use){C.use('downloads').then(d=>{if(!d){xfCopy(c);return}return d.save({filename:xfName(),data:c}).then(()=>toast('Save file downloaded'))}).catch(()=>toast('Download cancelled'));return}
     try{const u=URL.createObjectURL(new Blob([c],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=xfName();a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Save file downloaded')}catch(e){xfCopy(c)}}}
 function xfSheet(html){xfStyle();let d=document.getElementById('xf-sheet');if(!d){d=document.createElement('div');d.id='xf-sheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
-    d.addEventListener('click',e=>{if(e.target===d)xfClose()});document.body.appendChild(d)}d.innerHTML=`<div class="xf-in">${html}</div>`;return d}
+    d.addEventListener('click',e=>{if(e.target===d)xfClose()});document.body.appendChild(d)}d.innerHTML=`<div class="xf-in" aria-label="Import">${html}</div>`;shAfter();return d}
 function xfClose(){const d=document.getElementById('xf-sheet');if(d)d.remove();XF.pend=null}
 function xfOpen(msg){xfSheet(`<h3>Import a save</h3><p class="mu sm" style="margin:0 0 10px">Paste a save code, or choose a .sdsave file you exported.</p>
   <textarea id="xf-code" spellcheck="false" autocomplete="off" placeholder="Paste a save code" aria-label="Save code"></textarea><p class="msg" id="xf-msg">${esc(msg||'')}</p>
@@ -3815,7 +3839,7 @@ async function xfApply(s){xfClose();if(!(await slAdopt(s)))return; // the open d
   UI.menu=0;UI.tab='home';UI.open=null;UI.sid=null;UI.edit=null;UI.reset=0;UI.prevX=null;UI.anim=1;if(S.live)UI.intro=0;XF.at=-1;save();render();toast('Dynasty imported: '+T(S.u).n)}
 function xfAct(k){if(k==='open')return xfOpen();if(k==='close')return xfClose();
   if(k==='imp'){const t=document.getElementById('xf-code');return xfImport(t?t.value:'')}
-  if(k==='yes'){if(XF.pend)xfApply(XF.pend);return}
+  if(k==='yes'){if(XF.pend){if(typeof bkRisky==='function')bkRisky('Before an import');xfApply(XF.pend)}return}
   return xfExport(k)}
 if(typeof document!=='undefined'){
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xf]');if(!b)return;e.preventDefault();xfAct(b.dataset.xf)});
@@ -3930,6 +3954,115 @@ async function slCloudPull(){if(typeof DB==='undefined'||!DB)return 0;let n=0;
       let s=null;try{s=xfCheck(await decodeSave(j))}catch(e){}if(!s)continue;s.sid=m.id;if(!lsSet(slotKey(m.id),j))break;slPut(slMeta(s,m.id));n++}
     slWrite();if(n){slMsg(n===1?'1 more dynasty restored from your account':n+' more dynasties restored from your account');render()}}catch(e){}return n}
 if(typeof document==='undefined')globalThis.__SL={SL,slIx,slRead,slBoot,slList,slMeta,slOpen,slNew,slDelete,slAdopt,slStash,slClaim,slFromCloud,slCloudPull,slQuota,slSame,slotKey,SLX,KEY,reset:()=>{SL.ix=null}};
+/* ---------- backups: saves stay safe across updates ----------
+   Cloud only (the artifact store, 80-saving.js); the viewer does not keep localStorage, the account does.
+   Docs:  'backup-0'..'backup-4'  the rolling ring: the last 5 copies (weekly, before risky actions, before an update)
+          'backup-5'..'backup-7'  one per season start, the last 3 seasons
+          each written with cloudPutBig (compressed pieces + manifest, ~95 KB a copy, so one piece)
+          'backups'               small index {j:JSON {v,ri,si,L:[entry],last:{at,key}}, at}
+   entry: {k (doc), kind 'r'|'s', why, t (written), src 'sid|at' (the state kept), bv, plus slMeta: id,n,ab,c1,c2,co,yr,w,l,ph,at}
+   When:  weekly (roundDone) at most once per in-game week AND once per real hour; every newSeason (season slot);
+          before a release, a schedule edit, deleting a dynasty, an import, a new dynasty, a restore (2 min throttle each);
+          before an update: upgradeSave (80-saving.js) keeps the raw save of any save stamped with another build
+          (S.bv, onUpgrade below) and it is written once the account is reachable.
+   An upgrade that throws: upgradeSave falls back to the raw save (bkUpFail), a toast says so, and BK.broken stops
+   every cloud write of the open dynasty for the session, so the account copy is never replaced by a broken state.
+   The same state is never kept twice in the ring (src). Writes are queued one at a time (BK.q).
+   Node: inert (no DB); globalThis.__BK exports the pure index logic for tools/test-backup.mjs. */
+const BK_RING=5,BK_SEAS=3,BK_HOUR=3600e3,BK_THR=120e3;
+const BK={ix:null,q:Promise.resolve(),pre:[],broken:'',fails:0,rk:{},busy:0,load:0,err:''};
+onUpgrade(s=>{s.bv=typeof SD_BUILD!=='undefined'?SD_BUILD:''}); // build stamp: set on every load, so a new build is noticed once
+const bkOn=()=>typeof DB!=='undefined'&&!!DB&&!!UID&&typeof document!=='undefined';
+const bkIx0=()=>({v:1,ri:0,si:0,L:[],last:{at:0,key:''}});
+/* ----- index logic (pure; tested headless) ----- */
+// Which doc a new copy goes to, and the index after it is in. Returns {ix,k} or {ix,k:null} when the same state is
+// already kept in the ring. kind 's': one per season (same dynasty and year replaces itself), last BK_SEAS seasons.
+function bkPlace(ix,e){ix=ix||bkIx0();const L=ix.L.slice();let k;
+  if(e.kind==='s'){const same=L.find(x=>x.kind==='s'&&x.id===e.id&&x.yr===e.yr);k=same?same.k:'backup-'+(BK_RING+(ix.si%BK_SEAS));if(!same)ix={...ix,si:(ix.si+1)%BK_SEAS}}
+  else{if(L.some(x=>x.kind==='r'&&x.src===e.src))return{ix,k:null};k='backup-'+(ix.ri%BK_RING);ix={...ix,ri:(ix.ri+1)%BK_RING}}
+  return{ix:{...ix,L:L.filter(x=>x.k!==k).concat([{...e,k}])},k}}
+// Weekly copies: a new in-game week AND an hour since the last one.
+const bkDue=(ix,key,now)=>{const l=(ix&&ix.last)||{at:0,key:''};return l.key!==key&&now-(l.at||0)>=BK_HOUR};
+const bkKey=s=>s.yr+'-'+s.ph+'-'+s.wk;
+/* ----- cloud ----- */
+function bkIdx(){if(BK.ix)return Promise.resolve(BK.ix);if(BK.ixP)return BK.ixP;
+  BK.ixP=withTO(clRef('backups').get(),10000).then(sn=>{const d=sn&&sn.exists&&sn.data();let o=null;try{o=d&&d.j?JSON.parse(d.j):null}catch(e){}
+    BK.ix=o&&Array.isArray(o.L)?{...bkIx0(),...o}:bkIx0();return BK.ix}).finally(()=>{BK.ixP=null});return BK.ixP}
+const bkIdxPut=()=>withTO(clRef('backups').set({j:JSON.stringify(BK.ix),at:Date.now()}),20000);
+// A snapshot taken NOW (encodeSave reads the save before its first await), written later.
+function bkSnap(s){const m=slMeta(s,s.sid||'');return{m,src:(s.sid||'')+'|'+(s.at||0),bv:s.bv||'',code:encodeSave(s)}}
+function bkWrite(sn,why,kind){const run=async()=>{if(!bkOn())return false;
+    try{const ix=await bkIdx(),e={...sn.m,kind:kind||'r',why,t:Date.now(),src:sn.src,bv:sn.bv},p=bkPlace(ix,e);if(!p.k)return true;
+      const code=await sn.code;await cloudPutBig(p.k,code,sn.m.at);BK.ix=p.ix;await bkIdxPut();BK.err='';if(UI.menu&&UI.bk)render();return true}
+    catch(x){BK.err=(x&&x.message)||'error';return false}};
+  const r=BK.q.then(run,run);BK.q=r.catch(()=>{});return r}
+// before a risky action: a snapshot of the open dynasty, at most once per BK_THR per reason
+function bkRisky(why){if(!bkOn()||!S||BK.broken)return null;const n=Date.now();if(BK.rk[why]&&n-BK.rk[why]<BK_THR)return null;BK.rk[why]=n;return bkWrite(bkSnap(S),why,'r')}
+function bkWeek(){if(!bkOn()||!S||BK.broken)return;const key=bkKey(S);
+  bkIdx().then(ix=>{if(!bkDue(ix,key,Date.now()))return;ix.last={at:Date.now(),key};return bkWrite(bkSnap(S),'Weekly','r')}).catch(()=>{})}
+if(typeof on==='function'){
+  on('roundDone',()=>{if(bkOn())setTimeout(bkWeek,0)}); // after the round's own save, so the copy is a whole week
+  on('newSeason',()=>{if(bkOn())setTimeout(()=>{if(S&&!BK.broken)bkWrite(bkSnap(S),'New season','s')},0)})}
+/* ----- updates ----- */
+// upgradeSave calls this first: the raw save as JSON (its fallback), and a pre-update copy is queued when the save
+// was stamped by another build.
+function bkPre(s){let raw=null;try{raw=JSON.stringify(s)}catch(e){}
+  if(raw&&typeof document!=='undefined'&&(s.at||0)>0&&s.bv!==(typeof SD_BUILD!=='undefined'?SD_BUILD:'')&&!BK.pre.some(x=>x.src===(s.sid||'')+'|'+s.at)){BK.pre.push({src:(s.sid||'')+'|'+s.at,raw});if(BK.pre.length>4)BK.pre.shift();if(bkOn())setTimeout(bkFlushPre,0)}
+  return raw}
+function bkFlushPre(){while(BK.pre.length){const x=BK.pre.shift();let s=null;try{s=JSON.parse(x.raw)}catch(e){continue}
+  const sn={m:slMeta(s,s.sid||''),src:x.src,bv:s.bv||'',code:encodeSave(s)};bkWrite(sn,'Before update','r')}}
+function bkUpFail(s,raw,err){BK.fails++;BK.broken=(err&&err.message)||'upgrade failed';
+  try{console.warn('Saturday Dynasty: an update could not convert this save:',err)}catch(e){}
+  let r=null;try{r=raw?JSON.parse(raw):null}catch(e){}
+  if(typeof document!=='undefined')setTimeout(()=>{try{toast("This update couldn't convert your save. It opens as it was, and your account copy is kept safe.")}catch(e){}},400);
+  return r&&okSave(r)?r:null}
+// cloudInit: the account is reachable
+function bkInit(){if(!bkOn())return;bkIdx().then(()=>{bkFlushPre();if(UI.menu)render()}).catch(()=>{})}
+/* ----- restore ----- */
+async function bkRestore(k){if(BK.busy||!bkOn())return false;BK.busy=1;
+  try{const ix=await bkIdx(),e=ix.L.find(x=>x.k===k);if(!e){toast('That backup is gone');return false}
+    const r=await cloudGetBig(k);const code=r&&(r.code||r.j);if(!code){toast("That backup couldn't be read");return false}
+    const f0=BK.fails;let s=null;try{s=xfCheck(await decodeSave(code))}catch(x){}if(!s){toast("That backup couldn't be opened");return false}
+    if(S&&!BK.broken)await bkWrite(bkSnap(S),'Before restore','r'); // the state you leave is kept too
+    const sid=e.id||s.sid||'';
+    if(S&&(sid?S.sid===sid:slSame(S,s))){s.sid=S.sid;S=s}
+    else if(sid&&slEnt(sid)){s.sid=sid;let c2=code;if(c2[0]==='{')c2=await encodeSave(s);if(!lsSet(slotKey(sid),c2)){toast('Phone storage is full. Delete an old dynasty first.');return false}
+      slPut(slMeta(s,sid));slWrite();if(!(await slOpen(sid)))return false}
+    else{s.sid=sid&&!slIx().del.includes(sid)?sid:'';if(!(await slAdopt(s)))return false}
+    if(BK.fails===f0)BK.broken='';S.at=Date.now();slUIReset();UI.bk=0;UI.bkC=null;if(typeof XF!=='undefined')XF.at=-1;save();render();
+    toast('Restored '+T(S.u).n+', '+e.yr+' '+e.ph);return true}
+  catch(x){toast("Couldn't restore that backup");return false}finally{BK.busy=0}}
+/* ----- Dynasty menu: Backups ----- */
+const bkAgo=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+function bkRow(){const n=BK.ix?BK.ix.L.length:null;
+  return `<button class="dm-opt bk-open" data-a="bk"><span class="grow"><b>Backups</b><small>${!bkOn()?'Kept in your account when you play from Claude':n==null?'Copies in your account · restore an earlier point':n?n+' saved '+(n===1?'copy':'copies')+' in your account · restore an earlier point':'None yet · made as you play'}</small></span>${ico('chev',18)}</button>`}
+function bkView(){if(typeof offCss==='function')offCss('bk-css',BK_CSS);
+  if(bkOn()&&!BK.ix&&!BK.load){BK.load=1;bkIdx().then(()=>{BK.load=0;if(UI.menu&&UI.bk)render()},x=>{BK.load=0;BK.err=(x&&x.message)||'error';if(UI.menu&&UI.bk)render()})}
+  const L=BK.ix?BK.ix.L.slice().sort((a,b)=>(b.t||0)-(a.t||0)):[];
+  const conf=e=>`<div class="dm-cf" role="alertdialog" aria-label="Restore backup"><p><b>Go back to ${esc(e.n)}, ${esc(String(e.yr))} ${esc(e.ph)}?</b><span>Your dynasty as it is now is backed up first, so you can come back to it.</span></p><div class="dm-cfb"><button class="btn" data-a="bkno">Cancel</button><button class="btn pri" data-a="bkyes" data-v="${esc(e.k)}">Restore</button></div></div>`;
+  const row=e=>UI.bkC===e.k?conf(e):`<div class="bk-row" style="--c1:${esc(e.c1)}">${slBadge(e,40)}<span class="grow"><b>${esc(e.n)} · ${esc(String(e.yr))}</b><span>${esc(e.ph)} · ${e.w|0}-${e.l|0} · Coach ${esc(e.co)}</span><small>${esc(e.why||'')}${e.kind==='s'?' · season start':''} · saved ${bkAgo(e.at||e.t)}</small></span><button class="btn bk-go" data-a="bkr" data-v="${esc(e.k)}">Restore</button></div>`;
+  const body=!bkOn()?'<p class="mu">Backups are kept in your account. Open the game from Claude, signed in, and they are made as you play.</p>'
+    :!BK.ix?`<p class="mu">${BK.err?"Couldn't reach your account. Try again in a moment.":'Loading backups…'}</p>`
+    :L.length?L.map(row).join(''):'<p class="mu">No backups yet. One is made each week you play (at most once an hour), at the start of every season, and before a release, a schedule edit, a delete, an import or an update.</p>';
+  return `<div class="dm bk"><button class="dm-back" data-a="bkx">${ico('chev',18)}Dynasties</button><div class="dm-pad bk-pad"><h2>Backups</h2>
+    <p class="mu sm">The last ${BK_RING} copies (weekly, and before risky changes or an update) and the start of each of the last ${BK_SEAS} seasons. Restoring keeps your current dynasty as a backup too.</p>${body}</div></div>`}
+const BK_CSS=`.dm .bk-pad{padding-top:calc(72px + env(safe-area-inset-top,0px))}.bk-pad h2{margin-top:4px}
+.bk-row{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;margin:0 0 8px;border-radius:16px;background:var(--pn);border:1px solid var(--ln2);border-left:4px solid var(--c1)}
+.bk-row .grow{min-width:0;display:flex;flex-direction:column;gap:2px}.bk-row b{font:800 17px/1.05 var(--d);text-transform:uppercase}.bk-row span>span{font-size:14px;color:var(--ink)}.bk-row small{font-size:12px;color:var(--mu)}
+.bk-go{flex:none;min-height:44px;min-width:84px;padding:0 12px}.bk-open .ic{flex:none;opacity:.7}`;
+// actions: backups before risky ones (never stops them), and the Backups screen (95-actions.js calls this first)
+function bkAct(a,v){
+  if(a==='rmyes')bkRisky('Before a release');
+  else if(a==='sbgo'||a==='sbpick'||a==='sbmove'||a==='sbflip'||a==='sbgen')bkRisky('Before a schedule edit');
+  else if(a==='dmnew')bkRisky('Before a new dynasty');
+  else if(a==='dmyes'){if(S&&S.sid===v)bkRisky('Before delete');else if(bkOn()){const e=slEnt(v),c=lsGet(slotKey(v));if(e&&c)bkWrite({m:{...e},src:v+'|'+(e.at||0),bv:'',code:Promise.resolve(c)},'Before delete','r')}}
+  if(a==='bk'){UI.menu=1;UI.bk=1;UI.bkC=null;UI.anim=1;render();return true}
+  if(a==='bkx'){UI.bk=0;UI.bkC=null;UI.anim=1;render();return true}
+  if(a==='bkr'){UI.bkC=v;render();return true}
+  if(a==='bkno'){UI.bkC=null;render();return true}
+  if(a==='bkyes'){UI.bkC=null;render();bkRestore(v);return true}
+  return false}
+if(typeof document==='undefined')globalThis.__BK={UPGRADES,BK,bkPlace,bkDue,bkKey,bkIx0,bkPre,bkUpFail,BK_RING,BK_SEAS,BK_HOUR};
 /* ---------- views ---------- */
 let toastT=null;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 function setVars(){const t=T(S.u),r=document.documentElement.style;r.setProperty('--tc',t.c1);r.setProperty('--tc2',lum(t.c2)>.12?t.c2:'#ffffff');r.setProperty('--tct',txtOn(t.c1))}
@@ -3950,7 +4083,7 @@ function pdiag(k){const X=(x,y)=>`M${x-3.5} ${y-3.5}L${x+3.5} ${y+3.5}M${x+3.5} 
 function normTab(){if(UI.tab==='sched'){UI.tab='team';UI.rseg='sch'}if(UI.tab==='polls'){UI.tab='league';UI.lseg='t25'}if(UI.tab==='season'){UI.tab='league';UI.lseg=({t25:'t25',conf:'conf',bowls:'post'})[UI.seg]||UI.lseg}if(UI.tab==='roster')UI.tab='team';if(!['home','league','recruit','team','legacy','records'].includes(UI.tab))UI.tab='home';return UI.tab}
 const phShort=()=>S.ph==='off'?'Offseason':S.ph==='reg'?wkLab(S.wk):S.ph==='ccg'?'Title week':S.ph[1]==='o'?['Quarterfinals','Semifinals','Title game'][+S.ph[2]-1]:['Bowls & first round','Quarterfinals','Semifinals','Title game'][+S.ph[1]-1];
 function keepScroll(sel,fn){const o=document.querySelector?document.querySelector(sel):null,y=o?o.scrollTop:0,anim=UI.anim;fn();const n=document.querySelector?document.querySelector(sel):null;if(n&&!anim&&y)n.scrollTop=y}
-function render(){keepScroll('#main,.gbody,.setup',render0);g3AfterRender()} // g3AfterRender: the 3D field's canvas moves into this render (98-g3-1-core.js)
+function render(){shKeep();keepScroll('#main,.gbody,.setup',render0);g3AfterRender();shAfter()} // g3AfterRender: the 3D field's canvas moves into this render (98-g3-1-core.js)
 function render0(){const app=document.getElementById('app'),cls=(k,on)=>{if(app.classList)app.classList.toggle(k,on)};cls('lgl',false); // layers: 90b-layers.js
   if(UI.menu){app.innerHTML=menuView();UI.anim=0;return}
   if(!S){app.innerHTML=(slIx().L.length?`<button class="dm-back" data-a="dmback">${ico('chev',18)}Dynasties</button>`:'')+progSetupView();UI.anim=0;return}setVars();
@@ -4119,7 +4252,7 @@ const slAgo=t=>{if(!t)return 'Not played yet';const m=Math.round((Date.now()-t)/
 const slBadge=(e,sz)=>badgeRaw(['','',e.ab,esc(e.c1),esc(e.c2)],sz);
 function slBytes(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('saturday-dynasty'))n+=(localStorage.getItem(k)||'').length}}catch(e){}return n}
 /* ----- the Dynasty menu ----- */
-function menuView(){const L=slList(),ix=slIx();if(!L.length)return progSetupView();
+function menuView(){if(UI.bk&&typeof bkView==='function')return bkView();const L=slList(),ix=slIx();if(!L.length)return progSetupView();
   const cur=S&&S.sid?L.find(e=>e.id===S.sid):null,top=cur||L[0],rest=L.filter(e=>e!==top),del=UI.dmDel;
   const line=e=>`${esc(e.co)} · ${esc(String(e.yr))} · ${e.w}-${e.l} · ${esc(e.ph)}`;
   const conf=e=>`<div class="dm-cf" role="alertdialog" aria-label="Delete dynasty"><p><b>Delete ${esc(e.n)} (${esc(String(e.yr))})?</b><span>Coach ${esc(e.co)}, every season and record. This can't be undone.</span></p><div class="dm-cfb"><button class="btn" data-a="dmno">Keep it</button><button class="btn dm-danger" data-a="dmyes" data-v="${esc(e.id)}">${ico('trash',18)}Delete</button></div></div>`;
@@ -4134,7 +4267,7 @@ function menuView(){const L=slList(),ix=slIx();if(!L.length)return progSetupView
   return `<div class="dm"><div class="splash dm-sp"><div class="lab dm-tag">Dynasty menu</div><div class="logo">Saturday<span>Dynasty</span></div></div><div class="dm-pad">${hero}
   ${rest.length?`<h2>Your other dynasties</h2>${rows}`:''}
   <button class="btn wide dm-new" data-a="dmnew">${ico('plus',22)}New dynasty<small>Coach, school, league</small></button>
-  <button class="dm-opt ${ix.open?'on':''}" data-a="dmopen" role="switch" aria-checked="${ix.open?'true':'false'}"><span class="grow"><b>Open straight to my dynasty</b><small>Skip this menu when the game starts. The Menu button stays at the top left.</small></span><i class="dm-sw"></i></button>
+  ${typeof bkRow==='function'?bkRow():''}<button class="dm-opt ${ix.open?'on':''}" data-a="dmopen" role="switch" aria-checked="${ix.open?'true':'false'}"><span class="grow"><b>Open straight to my dynasty</b><small>Skip this menu when the game starts. The Menu button stays at the top left.</small></span><i class="dm-sw"></i></button>
   <div class="xf-start"><p class="mu sm">Moving from another phone? Bring a dynasty with you. It is added to this menu.</p><button class="btn" data-xf="open">Import a save</button></div>
   <p class="mu sm dm-foot">${L.length} ${L.length===1?'dynasty':'dynasties'} on this phone · ${Math.max(1,Math.round(slBytes()/1024))} KB of storage${typeof cloudLine==='function'?cloudLine():''}</p></div></div>`}
 /* ----- The League layer ----- */
@@ -4536,6 +4669,54 @@ main.mn-main{padding-bottom:18px}
 @media (prefers-reduced-motion:reduce){.mn-ft,.mn-dots i{transition:none}.sb-tabs{scroll-behavior:auto}}
 @media (max-height:700px){.mn-fs{min-height:122px}.mn-row{min-height:52px}}`;
 if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=MNCSS;document.head.appendChild(st)}
+/* ---------- sheets: every overlay closes the same easy way ----------
+   Bottom sheets (.psheet after a .shade: player card, release confirmation, award watch, sim ahead, the
+   while-you-were-away recap) and the import sheet (#xf-sheet, 82-transfer.js) all get, after each render:
+     - a sticky bar on top with the grab handle and a 44px close button (it carries the shade's own
+       data-a/data-v, so closing runs exactly the action a backdrop tap runs);
+     - a visible backdrop gap above the sheet (CSS: the sheet tops out at 82% and leaves 120px+), dimmed above
+       the header so a tap there closes the sheet instead of hitting the menu;
+     - swipe down to close: on the bar always, anywhere on the sheet once it is scrolled to the top
+       (a downward pull at scrollTop 0 is never an inner scroll), 80px or a quick flick;
+     - Escape closes the top sheet, or skips the full-screen shows (weekly show, bracket, awards night).
+   The same sheet re-rendered by an action inside it keeps its scroll and does not slide in again.
+   No saved state. */
+const SH={y:0,lab:null};
+function shBar(s){const sh=s.previousElementSibling,isSh=sh&&sh.classList&&sh.classList.contains('shade');
+  const at=s.closest&&s.closest('#xf-sheet')?'data-xf="close"':isSh&&sh.dataset.a?`data-a="${esc(sh.dataset.a)}"${sh.dataset.v!=null?` data-v="${esc(sh.dataset.v)}"`:''}`:'data-shx="1"';
+  const b=document.createElement('div');b.className='sh-bar';b.innerHTML=`<div class="grab"></div><button class="sh-x" ${at} aria-label="Close">${ico('x',22)}</button>`;return b}
+function shAfter(){if(typeof document==='undefined'||!document.querySelectorAll)return;
+  const L=document.querySelectorAll('.psheet,#xf-sheet .xf-in');
+  for(const s of L){if(s.firstElementChild&&s.firstElementChild.classList.contains('sh-bar'))continue;
+    const g=s.firstElementChild&&s.firstElementChild.classList.contains('grab')?s.firstElementChild:null,b=shBar(s);if(g)g.replaceWith(b);else s.insertBefore(b,s.firstChild);
+    // the same sheet again (an action inside it re-rendered the page): no slide-in, same scroll
+    const lab=s.getAttribute('aria-label')||s.className;if(SH.lab&&lab===SH.lab){s.classList.add('still');const d=s.previousElementSibling;if(d&&d.classList.contains('shade'))d.classList.add('still');if(SH.y)s.scrollTop=SH.y}}
+  SH.lab=null;SH.y=0}
+// called by render() before it replaces the page
+function shKeep(){if(typeof document==='undefined'||!document.querySelector)return;const L=document.querySelectorAll('.psheet'),s=L[L.length-1];
+  SH.lab=s?s.getAttribute('aria-label')||s.className:null;SH.y=s?s.scrollTop:0}
+function shTop(){if(typeof document==='undefined')return null;const x=document.querySelector('#xf-sheet .xf-in');if(x)return x;const L=document.querySelectorAll('.psheet');return L[L.length-1]||null}
+function shClose(s){s=s||shTop();if(!s)return false;const x=s.querySelector('.sh-x');if(!x)return false;
+  if(x.dataset.xf){xfClose();return true}if(x.dataset.a){act(x.dataset.a,x.dataset.v);return true}
+  const d=s.previousElementSibling;if(d&&d.classList.contains('shade'))d.remove();s.remove();return true}
+if(typeof document!=='undefined'&&document.addEventListener){
+  let D=null;
+  const reset=(s,close)=>{s.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';if(close){s.style.transform='translateY(110%)';setTimeout(()=>{s.style.transform='';s.style.transition='';shClose(s)},180)}else{s.style.transform='';setTimeout(()=>{s.style.transition=''},240)}};
+  document.addEventListener('touchstart',e=>{D=null;if(e.touches.length!==1)return;const t=e.target,s=t&&t.closest?t.closest('.psheet,#xf-sheet .xf-in'):null;if(!s)return;
+    if(t.closest('textarea,input,select,.tgl,[type=range]'))return;
+    const bar=!!t.closest('.sh-bar');if(!bar&&s.scrollTop>2)return;
+    D={s,bar,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),on:0}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!D)return;const dx=e.touches[0].clientX-D.x,dy=e.touches[0].clientY-D.y;
+    if(!D.on){if(Math.abs(dy)<8&&Math.abs(dx)<8)return;if(dy<=0||Math.abs(dx)>Math.abs(dy)||(!D.bar&&D.s.scrollTop>2)){D=null;return}D.on=1;D.s.style.transition='none'}
+    if(e.cancelable)e.preventDefault();D.dy=Math.max(0,dy);D.s.style.transform=`translateY(${D.dy}px)`},{passive:false});
+  const end=()=>{if(!D)return;const d=D;D=null;if(!d.on)return;const v=(d.dy||0)/Math.max(1,Date.now()-d.t);reset(d.s,(d.dy||0)>80||(d.dy>36&&v>.6));
+    // the touch that ended a drag is not a tap on whatever sits under the finger
+    const kill=e=>{e.stopPropagation();e.preventDefault()};document.addEventListener('click',kill,true);setTimeout(()=>document.removeEventListener('click',kill,true),350)};
+  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',()=>{if(D&&D.on)reset(D.s,false);D=null},{passive:true});
+  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-shx]');if(b)shClose(b.closest('.psheet'))});
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;
+    if(shClose()){e.preventDefault();return}
+    const sk=document.querySelector('.show [data-a=shskip],.aw-ov .aw-x,.aw-ov [data-a=awbrx],.aw-ov [data-a=awanx]');if(sk){e.preventDefault();sk.click()}})}
 /* ---------- recruiting views & actions ---------- */
 const ftin=h=>Math.floor(h/12)+"'"+h%12+'"';
 const GBN={'-1':'Bust','0':'As advertised','1':'Gem'};
@@ -5462,6 +5643,7 @@ function gdPost(g,G,tx,sec,oc){if(typeof clkMul==='function')sec=Math.round(sec*
 onUpgrade(S=>{S.opt??={};S.opt.skipIntro??=0;S.opt.skipShow??=0;if(S.live&&S.live.bx&&S.live.s)gdFill(S.live)});
 /* ---------- actions ---------- */
 function act(a,v){
+  if(bkAct(a,v))return; // backups before risky actions, and the Backups screen (84-backups.js)
   if(slAct(a,v))return; // Dynasty menu and League layer (90b-layers.js)
   if(mnAct(a,v))return; // sections, section homes and sub pages (90c-menus.js)
   if(progAct(a,v))return;
@@ -5647,7 +5829,7 @@ const AWCSS=`.aw-ov{position:absolute;inset:0;z-index:45;display:flex;flex-direc
 .aw-mv{flex:none;font:800 13px/1 var(--d);font-style:normal;color:var(--mu);min-width:30px;text-align:right}.aw-mv.u{color:var(--win)}.aw-mv.d{color:var(--loss)}.aw-mv.new{color:var(--gold)}
 .aw-card{display:block;width:100%;text-align:left}.aw-ch{display:flex;align-items:center;margin-bottom:8px}.aw-ch .lab{color:var(--gold)}.aw-more{margin-left:auto;color:var(--mu)}
 .aw-mini{display:flex;align-items:center;gap:8px;min-height:36px;padding:2px 6px;border-radius:10px}.aw-mini b{font:800 16px/1 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aw-mini>span:not(.aw-rn){flex:1;font:700 12px/1 var(--d);text-transform:uppercase;color:var(--mu);white-space:nowrap}
-.aw-shade{z-index:44}.aw-sheet{z-index:45}
+.aw-shade{z-index:50}.aw-sheet{z-index:51}
 .aw-hon{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .aw-rv{margin-top:0}.aw-rvh{display:flex;align-items:center;gap:12px}.aw-rvh h3{margin:0}.aw-st{margin-top:8px;font:700 14px/1 var(--d);text-transform:uppercase;letter-spacing:.05em;color:var(--gold)}
 .aw-mts{display:flex;flex-direction:column;gap:4px;margin-top:10px}.aw-mtg{display:flex;align-items:center;gap:8px;min-height:32px;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.04);box-shadow:inset 3px 0 0 var(--loss)}.aw-mtg.w{box-shadow:inset 3px 0 0 var(--win)}

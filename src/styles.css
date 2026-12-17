@@ -309,7 +309,7 @@ details.pbp[open] summary::after{content:"–"}
 .pog{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}
 .pog:first-child{border-top:0}
 
-#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(16px);display:flex;align-items:center;gap:8px;background:#f4f7f5;color:#08100c;padding:12px 16px;border-radius:14px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:.28s var(--ease);max-width:min(92vw,480px);text-align:left;z-index:9;box-shadow:0 12px 30px rgba(0,0,0,.5);border-left:5px solid var(--tc)}
+#toast{position:fixed;z-index:70;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(16px);display:flex;align-items:center;gap:8px;background:#f4f7f5;color:#08100c;padding:12px 16px;border-radius:14px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:.28s var(--ease);max-width:min(92vw,480px);text-align:left;box-shadow:0 12px 30px rgba(0,0,0,.5);border-left:5px solid var(--tc)}
 #toast.on{opacity:1;transform:translateX(-50%)}
 .load{margin:auto;font:900 italic 40px var(--d);text-transform:uppercase}
 .scroll{overflow-x:auto}
@@ -387,9 +387,9 @@ button.li:active{background:var(--pn3)}
 .pp{color:var(--ink);font-weight:700}
 .pg{flex:none;width:32px;text-align:center;font:800 18px/1 var(--d);color:var(--mu)}
 /* player card sheet */
-.shade{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.6);animation:fade .2s both}
+.shade{position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.72);animation:fade .2s both;cursor:pointer}
 @keyframes fade{from{opacity:0}}
-.psheet{position:absolute;left:0;right:0;bottom:0;z-index:21;max-height:86%;overflow-y:auto;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:linear-gradient(180deg,var(--pn2),var(--bg) 70%);border-top:1px solid var(--ln2);box-shadow:0 -20px 50px rgba(0,0,0,.6);animation:sheetUp .28s var(--ease) both}
+.psheet{position:absolute;left:0;right:0;bottom:0;z-index:51;max-height:min(82%,calc(100% - 120px));overflow-y:auto;overscroll-behavior:contain;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:linear-gradient(180deg,var(--pn2),var(--bg) 70%);border-top:1px solid var(--ln2);box-shadow:0 -20px 50px rgba(0,0,0,.6);animation:sheetUp .28s var(--ease) both}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--ln2);margin:0 auto 14px}
 .pch{display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;background:linear-gradient(130deg,color-mix(in srgb,var(--tc) 55%,var(--pn3)),var(--pn) 75%);border:1px solid var(--ln2);position:relative;overflow:hidden}
@@ -494,6 +494,12 @@ button.li:active{background:var(--pn3)}
 .rhr.on{border:1px solid var(--tc2);color:var(--ink);background:color-mix(in srgb,var(--tc) 35%,var(--pn))}
 .radd{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--tc);color:var(--tct);border:1px solid color-mix(in srgb,var(--tc) 60%,#fff)}
 .shade.still,.psheet.still{animation:none}
+/* sheet top bar: grab handle and a close button that stay put while the sheet scrolls (90d-sheets.js) */
+.sh-bar{position:sticky;top:-8px;z-index:5;display:flex;justify-content:center;align-items:flex-start;height:52px;margin:-8px -16px 2px;padding-top:10px;background:linear-gradient(180deg,var(--pn2) 78%,transparent);border-radius:24px 24px 0 0;touch-action:none}
+.sh-bar .grab{width:48px;height:5px;margin:0}
+.sh-x{position:absolute;top:4px;right:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid var(--ln2);color:var(--ink)}
+.sh-x:active{background:rgba(255,255,255,.18)}
+#xf-sheet .sh-bar{background:linear-gradient(180deg,#18231f 78%,transparent);--pn2:#18231f;--ln2:#33463e;--ink:#f2f6f3}
 .rsheet .pch{align-items:flex-start}
 .rsheet .pob{width:72px;height:84px}
 .rsheet .pob b{font-size:40px}.rsheet .pob.rng b{font-size:21px}

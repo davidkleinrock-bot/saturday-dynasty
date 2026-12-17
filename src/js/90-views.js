@@ -18,7 +18,7 @@ function pdiag(k){const X=(x,y)=>`M${x-3.5} ${y-3.5}L${x+3.5} ${y+3.5}M${x+3.5} 
 function normTab(){if(UI.tab==='sched'){UI.tab='team';UI.rseg='sch'}if(UI.tab==='polls'){UI.tab='league';UI.lseg='t25'}if(UI.tab==='season'){UI.tab='league';UI.lseg=({t25:'t25',conf:'conf',bowls:'post'})[UI.seg]||UI.lseg}if(UI.tab==='roster')UI.tab='team';if(!['home','league','recruit','team','legacy','records'].includes(UI.tab))UI.tab='home';return UI.tab}
 const phShort=()=>S.ph==='off'?'Offseason':S.ph==='reg'?wkLab(S.wk):S.ph==='ccg'?'Title week':S.ph[1]==='o'?['Quarterfinals','Semifinals','Title game'][+S.ph[2]-1]:['Bowls & first round','Quarterfinals','Semifinals','Title game'][+S.ph[1]-1];
 function keepScroll(sel,fn){const o=document.querySelector?document.querySelector(sel):null,y=o?o.scrollTop:0,anim=UI.anim;fn();const n=document.querySelector?document.querySelector(sel):null;if(n&&!anim&&y)n.scrollTop=y}
-function render(){keepScroll('#main,.gbody,.setup',render0);g3AfterRender()} // g3AfterRender: the 3D field's canvas moves into this render (98-g3-1-core.js)
+function render(){shKeep();keepScroll('#main,.gbody,.setup',render0);g3AfterRender();shAfter()} // g3AfterRender: the 3D field's canvas moves into this render (98-g3-1-core.js)
 function render0(){const app=document.getElementById('app'),cls=(k,on)=>{if(app.classList)app.classList.toggle(k,on)};cls('lgl',false); // layers: 90b-layers.js
   if(UI.menu){app.innerHTML=menuView();UI.anim=0;return}
   if(!S){app.innerHTML=(slIx().L.length?`<button class="dm-back" data-a="dmback">${ico('chev',18)}Dynasties</button>`:'')+progSetupView();UI.anim=0;return}setVars();

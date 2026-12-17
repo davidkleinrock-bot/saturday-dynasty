@@ -124,7 +124,7 @@ const AWCSS=`.aw-ov{position:absolute;inset:0;z-index:45;display:flex;flex-direc
 .aw-mv{flex:none;font:800 13px/1 var(--d);font-style:normal;color:var(--mu);min-width:30px;text-align:right}.aw-mv.u{color:var(--win)}.aw-mv.d{color:var(--loss)}.aw-mv.new{color:var(--gold)}
 .aw-card{display:block;width:100%;text-align:left}.aw-ch{display:flex;align-items:center;margin-bottom:8px}.aw-ch .lab{color:var(--gold)}.aw-more{margin-left:auto;color:var(--mu)}
 .aw-mini{display:flex;align-items:center;gap:8px;min-height:36px;padding:2px 6px;border-radius:10px}.aw-mini b{font:800 16px/1 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aw-mini>span:not(.aw-rn){flex:1;font:700 12px/1 var(--d);text-transform:uppercase;color:var(--mu);white-space:nowrap}
-.aw-shade{z-index:44}.aw-sheet{z-index:45}
+.aw-shade{z-index:50}.aw-sheet{z-index:51}
 .aw-hon{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .aw-rv{margin-top:0}.aw-rvh{display:flex;align-items:center;gap:12px}.aw-rvh h3{margin:0}.aw-st{margin-top:8px;font:700 14px/1 var(--d);text-transform:uppercase;letter-spacing:.05em;color:var(--gold)}
 .aw-mts{display:flex;flex-direction:column;gap:4px;margin-top:10px}.aw-mtg{display:flex;align-items:center;gap:8px;min-height:32px;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.04);box-shadow:inset 3px 0 0 var(--loss)}.aw-mtg.w{box-shadow:inset 3px 0 0 var(--win)}
