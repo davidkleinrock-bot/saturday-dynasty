@@ -35,7 +35,7 @@ const XF_CSS=`.xf p{margin:0 0 12px}.xf-b{display:grid;grid-template-columns:1fr
 .xf textarea,#xf-sheet textarea{width:100%;min-height:96px;resize:vertical;font:13px/1.35 ui-monospace,Menlo,monospace;color:#f2f6f3;background:#0c1210;border:1px solid #33463e;border-radius:12px;padding:10px;word-break:break-all}
 .xf-start{margin:16px 0 4px;padding:12px 14px;border:1px dashed #33463e;border-radius:16px;display:flex;align-items:center;gap:12px}.xf-start p{margin:0;flex:1}.xf-start .btn{flex:none}
 #xf-sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,5,4,.72)}
-#xf-sheet .xf-in{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#18231f,#111917);border:1px solid #33463e;border-bottom:0;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));color:#f2f6f3;font:15px/1.4 Barlow,system-ui,sans-serif}
+#xf-sheet .xf-in{width:100%;max-width:520px;max-height:min(82vh,calc(100vh - 120px));overflow:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#18231f,#111917);border:1px solid #33463e;border-bottom:0;border-radius:20px 20px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));color:#f2f6f3;font:15px/1.4 Barlow,system-ui,sans-serif}
 #xf-sheet h3{margin:0 0 6px;font:800 24px/1 'Saira Condensed','Arial Narrow',sans-serif;text-transform:uppercase}#xf-sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 #xf-sheet .btn{width:100%}#xf-sheet .msg{min-height:20px;margin:8px 0 0;color:#ff7a6b;font-weight:600}#xf-sheet .who{margin:10px 0;padding:10px 12px;border-radius:12px;background:#0c1210;border:1px solid #26352f}
 #xf-sheet .who span{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#97aba1}#xf-sheet .danger{background:#a4161a;border-color:#a4161a;color:#fff}
@@ -60,7 +60,7 @@ async function xfExport(k){if(!S)return;const c=await xfCode().catch(()=>null);i
   if(k==='dl'){const C=typeof window!=='undefined'&&window.claude;if(C&&C.use){C.use('downloads').then(d=>{if(!d){xfCopy(c);return}return d.save({filename:xfName(),data:c}).then(()=>toast('Save file downloaded'))}).catch(()=>toast('Download cancelled'));return}
     try{const u=URL.createObjectURL(new Blob([c],{type:'application/octet-stream'})),a=document.createElement('a');a.href=u;a.download=xfName();a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Save file downloaded')}catch(e){xfCopy(c)}}}
 function xfSheet(html){xfStyle();let d=document.getElementById('xf-sheet');if(!d){d=document.createElement('div');d.id='xf-sheet';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
-    d.addEventListener('click',e=>{if(e.target===d)xfClose()});document.body.appendChild(d)}d.innerHTML=`<div class="xf-in">${html}</div>`;return d}
+    d.addEventListener('click',e=>{if(e.target===d)xfClose()});document.body.appendChild(d)}d.innerHTML=`<div class="xf-in" aria-label="Import">${html}</div>`;shAfter();return d}
 function xfClose(){const d=document.getElementById('xf-sheet');if(d)d.remove();XF.pend=null}
 function xfOpen(msg){xfSheet(`<h3>Import a save</h3><p class="mu sm" style="margin:0 0 10px">Paste a save code, or choose a .sdsave file you exported.</p>
   <textarea id="xf-code" spellcheck="false" autocomplete="off" placeholder="Paste a save code" aria-label="Save code"></textarea><p class="msg" id="xf-msg">${esc(msg||'')}</p>
