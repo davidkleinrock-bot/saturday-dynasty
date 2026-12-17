@@ -47,7 +47,7 @@ console.log(`  assistants class ranks ${A.ranks.join(',')} (sizes ${A.sizes.join
 ok(A.ranks.length===NS&&M.ranks.length===NS,'both coaches reached signing day every season');
 ok(M.toastsOk===M.taps,'every move showed a toast ('+M.toastsOk+'/'+M.taps+')');
 ok(M.offCard,'the card also shows on the offseason recruiting step');ok(M.taps<=M.weeks*3,'never more than three moves a week');
-const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
-ok(avg(M.ranks)<=avg(A.ranks)+10,`three-moves class within ~10 ranks of the assistants on average: ${avg(M.ranks).toFixed(1)} vs ${avg(A.ranks).toFixed(1)}`);
-ok(M.ranks.every((r,i)=>r<=A.ranks[i]+20),'no season more than 20 ranks behind the assistants');
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length,LS=M.T.S.T.length/72; // rank gaps grow with the size of the league (72 schools when these limits were set)
+ok(avg(M.ranks)<=avg(A.ranks)+10*LS,`three-moves class within ~${Math.round(10*LS)} ranks of the assistants on average: ${avg(M.ranks).toFixed(1)} vs ${avg(A.ranks).toFixed(1)}`);
+ok(M.ranks.every((r,i)=>r<=A.ranks[i]+20*LS),`no season more than ${Math.round(20*LS)} ranks behind the assistants`);
 console.log(fails?'FAILED '+fails:'three moves OK');process.exit(fails?1:0);

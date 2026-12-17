@@ -44,6 +44,7 @@ function validate(T,W,tag){const S=T.S,cnt={},conf={},seen=new Set(),rv=new Set(
   ok(W[0].length>0&&W[0].length<=8,tag+': a few week 0 games');checks++}
 function stepSeason(T,onPhase){const yr=T.S.yr;let g=0,seen=new Set();while(T.S.yr===yr&&g++<400){const S=T.S;if(!seen.has(S.ph)){seen.add(S.ph);onPhase&&onPhase(S.ph,S)}
   if(S.ph==='off'){if(S.off.step<T.offSteps().length-1)T.act('next');else T.act('stay');continue}if(T.uGame())T.act('sim');else T.completeRound()}ok(T.S.yr===yr+1,'season finished')}
+function renderAll(T){for(const v of [...T.views(),T.leagueView,T.menuView])if(typeof v==='function'&&!/^(offView|gameView|setupView)$/.test(v.name))try{v(T.recs())}catch(e){if(!/reading '(pos|step)'/.test(e.message))throw new Error(v.name+': '+e.message)}}
 function checkPost(T,S){// called at p1: title games done, field and bowls set
   const cs=T.confs();ok(S.ccg.length===cs.length,'one title game per conference');
   for(const g of S.ccg){ok(S.T[g.h].cf===g.cf&&S.T[g.a].cf===g.cf,'title game inside its conference');ok(g.hs!=null,'title game played')}
@@ -56,7 +57,7 @@ function checkPost(T,S){// called at p1: title games done, field and bowls set
 
 /* ---------- 2. five seasons in the real league ---------- */
 {const {T}=boot();T.newDynasty('Coach',137-2);const u=T.S.u;ok(T.S.T[u].n==='Notre Dame','play as Notre Dame (an independent)');
-  const t0=performance.now();for(let y=0;y<5;y++){validate(T,T.S.sch,'season '+T.S.yr);stepSeason(T,(ph,S)=>{if(ph==='p1')checkPost(T,S);if(ph==='ccg')ok(!S.ccg.some(g=>g.h===u||g.a===u),'independent plays no title game')})}
+  const t0=performance.now();for(let y=0;y<5;y++){validate(T,T.S.sch,'season '+T.S.yr);stepSeason(T,(ph,S)=>{renderAll(T);if(ph==='p1')checkPost(T,S);if(ph==='ccg')ok(!S.ccg.some(g=>g.h===u||g.a===u),'independent plays no title game')})}
   console.log(`5 seasons as Notre Dame: ${((performance.now()-t0)/5).toFixed(0)} ms a season; ${T.S.hist.length} seasons of history, champ ${T.S.champs[0].n}`);
   ok(T.S.hist.length===5&&T.S.T.length===137,'history and league intact');checks++}
 {const {T}=boot();const by=n=>T.S.T.find(t=>t.n===n);T.newDynasty('Coach',0);const cl=by('Clemson').id;T.newDynasty('Coach',cl);
@@ -70,7 +71,7 @@ if(existsSync(savePath)){const {T,store}=boot();const raw=readFileSync(savePath,
   ok(JSON.stringify(S.sch.map(w=>w.map(g=>[g.h,g.a,g.hs,g.as,!!g.c,g.rv||0])))===sch0,'schedule untouched on load');
   ok(S.T.every((t,i)=>t.cf===cf0[i]),'conferences untouched on load');
   let ccgOld=null;const yr=S.yr;
-  stepSeason(T,(ph,S)=>{ok(S.T.length===72,'still 72 schools during '+ph);if(ph==='ccg'){const pr=W=>JSON.stringify(W.map(w=>w.map(g=>[g.h,g.a,!!g.c,g.rv||0])));ok(pr(S.sch)===pr(S0.sch),'the whole season was played on its own calendar');
+  stepSeason(T,(ph,S)=>{renderAll(T);ok(S.T.length===72,'still 72 schools during '+ph);if(ph==='ccg'){const pr=W=>JSON.stringify(W.map(w=>w.map(g=>[g.h,g.a,!!g.c,g.rv||0])));ok(pr(S.sch)===pr(S0.sch),'the whole season was played on its own calendar');
       S0.sch.forEach((w,i)=>w.forEach((g,j)=>{if(g.hs!=null)ok(S.sch[i][j].hs===g.hs&&S.sch[i][j].as===g.as,'played results kept')}));ccgOld=S.ccg.map(g=>g.cf);ok(ccgOld.length===6&&ccgOld.every(c=>c<6),'old conferences crown this season\'s champions')}
     if(ph==='p1'){ok(S.seed.length===12,'old season playoff');for(const g of S.ccg)ok(S.T[g.h].cf===g.cf,'title game in the old conference')}});
   const S1=T.S;ok(S1.yr===yr+1&&S1.ph==='reg','rolled over');

@@ -22,7 +22,7 @@ const ok=(c,m)=>{if(!c){console.log('FAIL '+m);process.exit(1)}console.log('ok  
   let {ctx,p}=await open();
   const tap=async(sel,w=450)=>{await p.click(sel);await p.waitForTimeout(w)};
   if(await p.$('[data-a=dmnew]'))await tap('[data-a=dmnew]',700);
-  await p.fill('#cname','Cloud Coach');await tap('[data-a=su][data-v="st:1"]');await tap('[data-a=su][data-v="cf:3"]');
+  await p.fill('#cname','Cloud Coach');await tap('[data-a=su][data-v="st:1"]');await tap('[data-a=su][data-v="cf:9"]');
   const pk=await p.$$eval('[data-a=su][data-v^="sel:"]',L=>L.map(x=>x.dataset.v));await tap(`[data-a=su][data-v="${pk[2]}"]`);
   await tap('[data-a=su][data-v="st:2"]');await tap('[data-a=start]',900);
   ok(!!(await p.$('[data-a=adv],[data-a=sim]')),'a new dynasty started');
