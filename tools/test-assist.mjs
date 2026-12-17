@@ -46,7 +46,7 @@ console.log(`     preset   signees/run  avg pot  avg ovr  4-5★ share  ready 72
 for(const k in R){const r=R[k];console.log(`     ${k.padEnd(7)}  ${f(r.n).padStart(6)}       ${f(r.pt).padStart(6)}   ${f(r.o).padStart(6)}   ${f(r.hi).padStart(6)}      ${f(r.rdy).padStart(5)}      ${f(r.tp).padStart(5)}      ${f(r.thin).padStart(5)}`)}
 const others=k=>Object.keys(R).filter(x=>x!==k).map(x=>R[x]);
 ok(others('up').every(r=>R.up.pt>r.pt),`Long-term upside signs the highest average potential (${f(R.up.pt)})`);
-ok(others('up').every(r=>R.up.yr<=r.yr),`Long-term upside signs the youngest class (average class year ${f(R.up.yr)}, transfers ${f(R.up.tp)})`);
+ok(['bal','win','need'].every(k=>R.up.yr<R[k].yr),`Long-term upside signs a younger class than Balanced, Win now and Needs first (Elite only, with almost no transfers, can be younger still) (average class year ${f(R.up.yr)}, transfers ${f(R.up.tp)}; others ${Object.keys(R).map(k=>k+' '+f(R[k].yr)+'/'+f(R[k].tp)).join(', ')})`);
 ok(others('elite').every(r=>R.elite.hi>r.hi),`Elite only has the highest 4-5★ share (${f(R.elite.hi)})`);
 ok(others('elite').every(r=>R.elite.n<r.n),`Elite only signs the fewest (${f(R.elite.n)} per run)`);
 ok(others('win').every(r=>R.win.rdy>r.rdy),`Win now signs the most ready-to-play players (${f(R.win.rdy)} per run at 72+ when they sign)`);

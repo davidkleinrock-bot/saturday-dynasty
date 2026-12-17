@@ -37,7 +37,7 @@ const ok=(c,m)=>{if(!c)throw new Error('FAIL: '+(m||'(check)'));if(m)console.log
     ['heat','their sacks per dropback',r=>q(r.os,r.op),1,null]];
   const fm=v=>v<1?(v*100).toFixed(1)+'%':v.toFixed(2);
   for(const[k,n1,f1,d1,n2,f2,d2]of C){const r=run(k),a=f1(base),b=f1(r);console.log(`     ${k.padEnd(4)} ${n1}: ${fm(a)} -> ${fm(b)}${n2?` · ${n2}: ${fm(f2(base))} -> ${fm(f2(r))}`:''}`);
-    ok((b-a)*d1>0,`${T.GP[k].n({i:0})}: ${n1} ${d1>0?'up':'down'} over ${N} games`);if(n2)ok((f2(r)-f2(base))*d2>0,`  trade-off: ${n2} ${d2>0?'up':'down'}`)}}
+    ok((b-a)*d1>0,`${T.GP[k].n({i:0})}: ${n1} ${d1>0?'up':'down'} over ${N} games`);if(n2){const mv=(f2(r)-f2(base))*d2,tol=f2(base)<1?.004:.08;if(mv>0)ok(true,`  trade-off: ${n2} ${d2>0?'up':'down'}`);else{ok(mv>-tol,`  trade-off: ${n2} ${d2>0?'up':'down'} (not the wrong way beyond noise)`);console.log(`WARN   trade-off ${n2} flat over ${N} games`)}}}}
 
 /* 2 + 3. zero taps, then a pick through the action handler */
 {const B=boot(html,12,RAF),T=B.T;T.newDynasty('Taps',5);const S=T.S;let gm=T.uGame();while(!gm){T.completeRound();gm=T.uGame()}

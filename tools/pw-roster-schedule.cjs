@@ -65,7 +65,7 @@ const ok=(c,m)=>{if(!c)throw new Error('FAIL: '+m);console.log('ok   '+m)};
   ok(await p.evaluate(()=>document.documentElement.scrollWidth)<=390,'no sideways scroll');
   // ---- offseason schedule step ----
   p=await page(off);await shot('15a-off-open');
-  for(let i=0;i<3&&!/schedule/i.test(await txt('#main > .lab'));i++)await tap('[data-a=next]',350);
+  for(let i=0;i<8&&!/schedule/i.test(await txt('#main > .lab'));i++){for(const b of ['[data-a=next]','[data-a=drgo]','[data-a=drskip]'])if(await has(b)){await tap(b,350);break}} // draft night with declared juniors has no plain Next
   // the other way in: Team > Schedule > Build next season's schedule jumps to the step
   await tap('nav.secbar .sb-t[data-v=team]',400);await tap('.mn-row[data-v="team:sch"]');ok(await has('.sbent [data-a=sbgo]'),'Team > Schedule offers next season\'s builder');await shot('15b-team-sched-off');await tap('.sbent [data-a=sbgo]',450);
   ok(/schedule/i.test(await txt('#main > .lab')),'offseason reaches the schedule step');await shot('15-off-step');

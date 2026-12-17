@@ -21,7 +21,7 @@ const pc=(a,b)=>b?(100*a/b).toFixed(1)+'%':'-';
 
 /* 1. rivalry */
 {const {T,G}=B0(11);T.newDynasty('Rival',14);playSeasons(T,4);const S=T.S,ks=Object.keys(S.rvh);
-  ok(ks.length===36,'36 rivalries tracked ('+ks.length+')');
+  {const nr=S.T.filter(t=>t.riv!=null&&t.id<t.riv).length;ok(ks.length===nr,nr+' rivalries tracked ('+ks.length+')')}
   ok(ks.every(k=>S.rvh[k].filter(m=>m.y>=2027).length>=4),'every rivalry has a meeting each of 4 seasons');
   let ch=0;for(const k of ks){const L=S.rvh[k];for(let i=1;i<L.length;i++)if(L[i].w!==L[i-1].w)ch++}ok(ch>=10,'trophies changed hands '+ch+' times in 4 seasons');
   const u=S.u,rv=S.T[u].riv,i=G.rwInfo(u,rv);ok(i&&i.n>=i.log.length&&i.log.length>=4&&i.tr===S.T[u].tr,'series: all-time '+i.me+'-'+i.them+', '+i.log.length+' real meetings, trophy '+i.tr);
@@ -46,6 +46,7 @@ const pc=(a,b)=>b?(100*a/b).toFixed(1)+'%':'-';
   ok(k>=1&&g.cl.n===k,'played '+k+' called snaps through the engine');ok(!thr||hit/thr>=.6,`passes went to the chosen receiver (${hit}/${thr}, sacks/scrambles aside)`);
   T.act('fin');ok(g.over,'game finishes normally');T.act('done');ok(!S.live,'game closed');
   // skip path
+  {let w=0;while(!T.uGame()&&w++<20)T.completeRound()} // the realigned league has open weeks: go to the next game
   T.act('play');T.act('skip');const h=S.live;n=0;while(h.q<4&&n++<900){if(h.lk){T.act('auto');continue}T.play(h,T.autoOff(h),T.autoDef(h))}const op2=h.h===u?h.a:h.h;h.q=4;h.t=300;h.s[u]=20;h.s[op2]=20;h.pos=u;h.ytg=60;h.down=1;h.dist=10;h.lk=null;h.cl=null;
 ok(G.clState(h).st==='offer','offered again on a new game');T.act('clx');ok(h.cl.st==='off'&&!/data-a="clp"/.test(G.gdGameView())&&!/Take the call/.test(G.gdGameView()),'Let it play: normal cards, no banner');
   const pl=h.bx[u].pl;T.act('oc','ri');ok(h.bx[u].pl===pl+1||h.pos!==u,'normal play call still works');T.act('fin');T.act('done')}
