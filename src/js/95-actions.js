@@ -12,6 +12,8 @@ function act(a,v){
   if(g3Act(a,v))return;
   if(flAct(a,v))return; // recap swipe/back (97-feel.js)
   if(saAct(a,v))return; // hub "Sim to…" (96b-simahead.js)
+  if(typeof gpAct==='function'&&gpAct(a,v))return; // weekly gameplan pick (97e-gameplan.js)
+  if(typeof drAct==='function'&&drAct(a,v))return; // pro draft night (97g-draft.js)
   if(lkAct(a,v))return; // late-game kit, halftime adjustment (97d-latekit.js)
   if(mmAct(a,v))return; // Big Moments, sim to quarter / half (97b-moments.js)
   if(gdAct(a,v))return;
