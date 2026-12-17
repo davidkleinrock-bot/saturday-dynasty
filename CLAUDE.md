@@ -76,6 +76,18 @@ An original college football coaching game in one HTML page, built for phones fi
   read is retried and nothing is pushed until it succeeds. Dynasty menu > Backups restores (it backs up first).
   `tools/test-backup.mjs`, `tools/pw-cloud.cjs`.
 
+- `src/js/97e-gameplan.js`: weekly scouting report and gameplan on Coach Central > Game week. CPU opponents call plays
+  with a per-team, per-season style in the user's games only (`gpCall`/`gpDef` from `goCall`/`autoDef`; league sims are
+  untouched); `gpTend` reports the same rates. `gpKeys` reads three matchup gaps; one plan per game, auto-picked at kickoff
+  (`newGame` is wrapped: it also seeds the opponent's names so report and game agree), applied per snap by `gpFx` (from
+  `flPre`) and judged on `userGameDone`. `G.tg` leans `rtPick` toward/away from a target. `tools/test-gameplan.mjs`.
+- `src/js/97g-draft.js`: pro draft night (offseason step `draft`, at 18). `drLeaves` replaces the early-entry coin flip in
+  `endSeason`: declarers stay until draft night (one pitch each), then leave. 7 rounds x 32 invented clubs (`DR_CLUBS`,
+  never real pro names). `S.dr.h` (last four drafts) is the Pro pipeline: `gradeMods.pro` for every school and a capped
+  `recruitPitch` bonus through a second `coachBonus` wrap. `tools/test-draft.mjs`.
+- `src/js/97f-senior.js`: Senior Day overlay in the last home game's intro (wraps `gdIntro`; `gdIntroMs` adds `sdMs`),
+  milestone watch and the gameplan line in every user intro. Phone walkthrough of all three: `tools/pw-ideas.cjs`.
+
 ## Rules that every change follows
 1. **Old saves must keep loading.** Saves live in localStorage key `saturday-dynasty-v1` (never change the key)
    and in the artifact's cloud store. Any new state goes in through `onUpgrade(S=>{...})` in your own file:
