@@ -76,10 +76,10 @@ ok(G.clState(h).st==='offer','offered again on a new game');T.act('clx');ok(h.cl
   lv('rl');ok(Math.abs(G.coachBonus('visit')-vi0-.24)<1e-9,'recruiting lounge 4: +24% visits');
   lv('tr');ok(Math.abs(G.facInj()-.68)<1e-9&&Math.abs(G.facRec()-.16)<1e-9,'training 4: injuries x0.68, wear recovery +16 points');
   // practice XP and injuries over many seeded weeks, with and without
-  const weeks=(k,seed)=>{lv(k);reseed(seed);let xp=0,inj=0,wr=0;for(let w=0;w<120;w++){for(const p of S.ros){p.inj=0;p.wr=40;p.wf=10;p.pp=null}S.prac.g={};S.prac.done=-1;S.wkey=1000+w;G.prepWeek();for(const p of S.ros){xp+=p.sxp||0;p.sxp=0;inj+=p.inj>0?1:0;wr+=p.wr}}return{xp,inj,wr}};
+  const WK=480,weeks=(k,seed)=>{lv(k);reseed(seed);let xp=0,inj=0,wr=0;for(let w=0;w<WK;w++){for(const p of S.ros){p.inj=0;p.wr=40;p.wf=10;p.pp=null}S.prac.g={};S.prac.done=-1;S.wkey=1000+w;G.prepWeek();for(const p of S.ros){xp+=p.sxp||0;p.sxp=0;inj+=p.inj>0?1:0;wr+=p.wr}}return{xp,inj,wr}};
   const a=weeks(null,5),b=weeks('ip',5),c=weeks('tr',5);
   ok(b.xp/a.xp>1.25&&b.xp/a.xp<1.4,'indoor practice 4: practice XP x'+(b.xp/a.xp).toFixed(2));
-  ok(c.inj<a.inj&&c.inj/a.inj>.45,'training 4: practice injuries '+a.inj+' -> '+c.inj);ok(c.wr<a.wr,'training 4: wear recovers faster ('+Math.round(a.wr/120)+' -> '+Math.round(c.wr/120)+' team wear a week)');
+  ok(c.inj<a.inj&&c.inj/a.inj>.45,'training 4: practice injuries '+a.inj+' -> '+c.inj);ok(c.wr<a.wr,'training 4: wear recovers faster ('+Math.round(a.wr/WK)+' -> '+Math.round(c.wr/WK)+' team wear a week)');
   lv('st');const rv=S.T[S.u].riv,g=T.newGame(S.u,rv,true);g.cn=.6;g.ko=0;g.rv=0;g.tier=1;const es=G.gameEdge(g,S.u,rv,'ri');lv(null);const e0=G.gameEdge(g,S.u,rv,'ri');ok(Math.abs((es-e0)*10-1.2)<.01,'stadium 4: +1.2 home rating');
   lv(null);const f0=G.gradeNum(S.u,'fac');for(const f of G.FAC)S.bst.lv[f.k]=4;ok(G.gradeNum(S.u,'fac')>f0&&G.gradeNum(S.u,'fac')<=f0+12,'all lines maxed lifts the Facilities grade ('+f0+' -> '+G.gradeNum(S.u,'fac')+')');
   ok(/Weight room/.test(G.boostSeg())&&/Booster fund/.test(G.boostSeg()),'boosters page renders')}

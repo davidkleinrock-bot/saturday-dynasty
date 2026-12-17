@@ -19,7 +19,7 @@ const GP={
   edge:{s:'o',n:()=>'Contain their edge rusher',p:()=>'Far fewer sacks',m:()=>'Deep shots and play action suffer',fx:(G,oc,P)=>{if(P.t==='p'){G.sk*=.65;if(oc==='pd')G.e-=.35;else if(oc==='pa')G.e-=.18}}},
   ball:{s:'o',n:()=>'Protect the football',p:()=>'Fewer fumbles and picks',m:()=>'Every play a bit tamer',fx:(G,oc,P)=>{G.fum*=.65;if(P.t==='p')G.i-=.004;G.e-=.15}},
   box:{s:'d',n:()=>'Stack the box',p:()=>'Their runs go nowhere',m:()=>'Their passes come easier',fx:(G,oc,P)=>{if(P.t==='r')G.e-=.32;else G.c+=.018}},
-  brk:{s:'d',n:()=>'Take away their WR1',p:()=>'Their passing dries up',m:()=>'Their runs find room',fx:(G,oc,P)=>{if(P.t==='p'){G.c-=.02;G.tg={i:0,p:-.35};if(oc==='pd')G.e-=.2}else G.e+=.25}},
+  brk:{s:'d',n:()=>'Take away their WR1',p:()=>'Their passing dries up',m:()=>'Their runs find room',fx:(G,oc,P)=>{if(P.t==='p'){G.c-=.02;G.tg={i:0,p:-.35};if(oc==='pd')G.e-=.2}else G.e+=.38}},
   heat:{s:'d',n:()=>'Bring the pressure',p:()=>'More sacks and hurried throws',m:()=>'Quick throws beat it',fx:(G,oc,P)=>{if(P.t==='p'){G.sk*=1.35;G.i+=.002;if(oc!=='pd')G.e+=.2}}}};
 
 /* ----- CPU style: how each team calls plays, per season (only in games against the user) ----- */
