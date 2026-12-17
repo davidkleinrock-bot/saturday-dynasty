@@ -48,6 +48,7 @@ function ccOffers(o){const C=S.cc2,bd=C.bd,u=S.u;if(!bd||!o)return;const uj=ccJo
       const good=o.w-ccExp(o.prB)>=1||o.cc||(S.seed||[]).includes(u)||o.champ===u;
       of=[...new Set(lis.concat(good?shuf(open.filter(id=>T(id).pr>=o.prB+2&&T(id).pr<=S.coach.rep+40)):[]))].slice(0,3)}
     bd.fo=0}
+  if(typeof jbFilter==='function')of=jbFilter(bd,o,of,open); // Job offers setting, declined offers, the 'outgrown' call (73-jobs.js)
   bd.of=of;o.offers=of.slice()}
 // Season end: reputations move, ADs act on bad years, the board opens.
 function ccOpen(o){const C=S.cc2,rc=recs(),u=S.u,bd=C.bd={y:S.yr,d:0,j:[],of:[],hold:null,po:0,fo:null,done:0},heat=[];
@@ -67,7 +68,7 @@ function ccDay(){const bd=ccBoard();if(!bd||bd.d>=CC_DAYS)return;bd.d++;const fi
   for(const j of open.slice(0,n))ccHire(j,fin);
   if(fin)for(const j of bd.j.filter(j=>!j.st&&j.id!==bd.hold))ccHire(j,true);
   ccOffers(S.off)}
-on('roundDone',(ph,wk)=>{const C=S.cc2;if(!C||ph!=='reg'||wkNo(wk)<10)return;
+on('roundDone',(ph,wk)=>{const C=S.cc2;if(!C||ph!=='reg'||wkNo(wk)<10||setting('jobs')===0)return;
   let I=C.int;if(!I||I.y!==S.yr)I=C.int={y:S.yr,s:[]};
   if(I.s.length>=2||I.s.some(x=>x.st==='p'))return;
   const rc=recs(),u=S.u,r=rc[u],gp=r.w+r.l,pace=id=>{const q=rc[id],g=q.w+q.l;return q.w-ccExp(C.pr0[id]??T(id).pr)*g/12};
@@ -101,7 +102,7 @@ function ccHubCard(){const C=S.cc2,I=C&&C.int;if(!I||I.y!==S.yr||S.ph==='off')re
 function ccBoardView(o,nx){const bd=ccBoard(),C=S.cc2,rv=typeof progAdReview==='function'?progAdReview():'';
   const head=`${rv}<div class="card"${rv&&!o.fired?' style="padding:10px 14px"':''}>${rv&&!o.fired?'':`<div class="lab">${o.fired?'Fired':'Job security'}</div><h1 style="margin:6px 0 4px" class="${o.fired?'L':''}">${o.fired?"You've been let go":S.coach.sec+' / 100'}</h1>`}<p class="mu" style="margin:0">${o.fired?'Pick a new school to keep your career going.':S.coach.sec<30?'The boosters are restless.':o.ad&&o.ad.d<0?'The AD expects more next season.':'The administration likes the direction.'}</p></div>`;
   const offers=o.offers||[],last=!bd||bd.d>=CC_DAYS,open=bd?bd.j.filter(j=>!j.st).length:0;
-  const oc=offers.length?`<h2>${o.fired?'Schools interested':'Job offers'}</h2>${offers.map(id=>{const x=T(id);return `<div class="card cc-of" style="background:linear-gradient(120deg,color-mix(in srgb,${esc(x.c1)} 40%,var(--pn2)),var(--pn))">${badge(id,50)}<div class="grow"><h3>${tn(id)}</h3><div class="mu sm">${esc(cfs(x.cf))} · <span class="stars">${'★'.repeat(pstar(x.pr))}</span> · ${ovr(id)} ovr</div></div><button class="btn pri" data-a="job" data-v="${id}">Take job</button></div>`}).join('')}${last?'':`<p class="mu sm cc-warn">${o.fired&&offers.length===1?'This school will wait for you.':'These jobs will not wait. Any of them can be filled tomorrow.'}</p>`}`
+  const oc=offers.length?`<h2>${o.fired?'Schools interested':'Job offers'}</h2>${offers.map(id=>{const x=T(id);return `<div class="card cc-of" style="background:linear-gradient(120deg,color-mix(in srgb,${esc(x.c1)} 40%,var(--pn2)),var(--pn))">${badge(id,50)}<div class="grow"><h3>${tn(id)}</h3><div class="mu sm">${esc(cfs(x.cf))} · <span class="stars">${'★'.repeat(pstar(x.pr))}</span> · ${ovr(id)} ovr</div></div><button class="btn pri" data-a="${typeof jbSheet==='function'?'jbopen':'job'}" data-v="${id}">${typeof jbSheet==='function'?'View offer':'Take job'}</button></div>`}).join('')}${last?'':`<p class="mu sm cc-warn">${o.fired&&offers.length===1?'This school will wait for you.':'These jobs will not wait. Any of them can be filled tomorrow.'}</p>`}`
     :`<p class="mu" style="text-align:center;margin:14px 0 0">${bd&&bd.d>0&&!o.fired?'No offers left. The jobs you had are taken.':'No other schools called this year.'}</p>`;
   let board='';
   if(bd){const rows=bd.j.slice().sort((a,b)=>a.st-b.st||T(b.id).pr-T(a.id).pr).map(j=>{const x=T(j.id),isO=offers.includes(j.id),mine=j.id===S.u;

@@ -59,13 +59,13 @@ function prepWeek(){ensureAll();if(S.prac.done===S.wkey||S.ph==='off')return fal
   for(const p of S.ros){ensureP(p);const P=PLAN[planOf(p)];p.wr=Math.round(p.wf+Math.max(0,p.wr-p.wf)*(1-P.rec));p.hc=0;if(p.inj>0)continue;
     if(P.inj&&R()<P.inj*(1+p.wr/60)*slMul('inj')){injure(p,'prac',rep);continue}
     const x=R();if(x<P.hot){p.hc=1;rep.hot.push(p.i)}else if(x>1-P.cold){p.hc=-1;rep.cold.push(p.i)}
-    if(P.xp)pxp(p,P.xp*gm*TRM[p.dt],rep)}
+    if(P.xp)pxp(p,P.xp*gm*TRM[p.dt]*dvM(p,'pr'),rep)}
   calcUR();return true}
 function gameWear(g){const pl=playedIds(g),sb=subS(),st=new Set(POS.flatMap(p=>starters(p).map(x=>x.i))),rep=S.prac.rep||(S.prac.rep=newRep()),gm=growthMult();
   for(const p of S.ros){ensureP(p);if(!pl.has(p.i))continue;const s=st.has(p.i),ps=(g&&g.ps&&g.ps[p.i])||{},w0=p.wr;if(s)p.gs++;
     const add=(WG[p.p]||12)*(s?sb.sw:.45)+(ps.ra||0)*.3+(ps.rc||0)*.25;p.wr=Math.round(cl(p.wr+add,0,100));p.wf=Math.min(30,p.wf+add*.1);
     const big=(ps.py||0)>=250||(ps.ry||0)>=100||(ps.cy||0)>=90||(ps.sk||0)>=1||(ps.di||0)>=1||(ps.pt||0)+(ps.rt||0)+(ps.ct||0)>=2;
-    pxp(p,(1+(s?.5:0)+(big?1:0))*gm*TRM[p.dt],rep);
+    pxp(p,(1+(s?.5:0)+(big?1:0))*gm*TRM[p.dt]*dvM(p,s?'gm':'gb'),rep);
     const base=p.p==='RB'?.02:p.p==='QB'?.009:.012;if(R()<base*(1+w0/45)*sb.ij*(s?1:.4)*slMul('inj'))injure(p,'game',rep)}}
 on('userGameDone',(gm,g)=>{prepWeek();gameWear(g);calcUR()});
 on('roundDone',()=>{prepWeek();for(const p of S.ros){if(p.inj>0&&p.injk!==S.wkey){p.inj--;if(!p.inj)p.ijn=null}}calcUR()});
@@ -82,6 +82,7 @@ function riskOf(p,tg){if(p.y>=4)return {v:0,why:['Senior. Playing out his final 
   if(e>a){v+=(e-a)*16;why.push(`Expects ${['a depth role','rotation snaps','to start'][e]}, ${['barely playing','in the rotation','starting'][a]}`)}else why.push(a===2?'Happy with his playing time':'Fine with his role');
   if(a===0&&p.y>=2&&tg>=2){v+=6;why.push('An upperclassman who wants snaps before his time runs out')}
   if(p.db){const g=GRADES.find(x=>x.k===p.db),have=gradeNum(S.u,p.db,p),need=dbNeed(p);if(have<need){v+=Math.min(16,5+(need-have)*.35);why.push(`Dealbreaker: ${g?g.n:p.db} is ${gradeLetter(have)}, he wants ${gradeLetter(need)}`)}else why.push(`${g?g.n:p.db} (${gradeLetter(have)}) meets his bar`)}
+  if(p.cb===S.yr&&S.ph!=='off'){v+=10;why.push('Lost the fall camp battle at '+p.p)}
   if(p.brk){v+=25;why.push('You broke a promise to him')}
   if(p.nil===S.yr){v-=18;why.push('Signed an NIL deal')}
   if(p.promN===S.yr+1){v-=14;why.push('Promised a starting job next year')}
@@ -94,15 +95,15 @@ const promLeft=()=>3-S.ros.filter(p=>p.promN===S.yr+1).length;
 /* ----- season end: redshirts, outgoing portal, progression ----- */
 on('preEndSeason',()=>{ensureAll();const tg=teamGP();S._rs=0;S._tro=[];
   for(const p of S.ros){if(p.promN===S.yr&&(p.gs||0)<tg*.5)p.brk=1}
-  for(const p of S.ros){if(p.y>=4||p.y<1)continue;if(R()*100<riskOf(p,tg).v*.7){p.tro=1;S._tro.push({n:p.f+' '+p.l,p:p.p,o:p.o,why:'Entered the transfer portal'})}}
-  S.ros=S.ros.filter(p=>!p.tro);
+  for(const p of S.ros){if(p.y>=4||p.y<1)continue;const rk=riskOf(p,tg);if(R()*100<rk.v*.7){p.tro=1;p.trv=rk.v;p.trw=rk.why.find(w=>/^(Expects|An upper|Dealbreaker|You broke|Lost the)/.test(w))||'Wants a fresh start';S._tro.push({n:p.f+' '+p.l,p:p.p,o:p.o,why:'Entered the transfer portal'})}}
+  S._trp=S.ros.filter(p=>p.tro);S.ros=S.ros.filter(p=>!p.tro);
   for(const p of S.ros){if(!p.rsd&&(p.gp||0)<=4){p.rsd=1;p.rsy=S.yr;p.y--;S._rs++}}
   if(S._tro.length)news(`${S._tro.length} ${tn(S.u)} player${S._tro.length>1?'s':''} entered the transfer portal.`)});
 function progressRoster(){const prog=[],tr={ups:[],gains:[],rs:S._rs||0},gm=growthMult()*(typeof coachBonus==='function'?1:1+.1*((S.up||{}).str||0));// coachBonus('growth') already counts strength staff/equipment
 
-  for(const p of S.ros){ensureP(p);const b=p.o,d0=p.dt,s0=b-(p.sg||0);const gain=Math.round((Math.max(0,p.pt-p.o)*.27*rf(.4,1.3)+rf(-1,2.5))*OFFM[p.dt]*gm*(p.y<=2&&typeof coachBonus==='function'?1+(+coachBonus('growthYoung')||0):1));p.o=cl(p.o+gain,38,p.pt);
+  for(const p of S.ros){ensureP(p);const b=p.o,d0=p.dt,s0=b-(p.sg||0);const gain=Math.round((Math.max(0,p.pt-p.o)*.27*rf(.4,1.3)+rf(-1,2.5))*OFFM[p.dt]*gm*(p.y<=2&&typeof coachBonus==='function'?1+(+coachBonus('growthYoung')||0):1)*dvM(p,'off'));p.o=cl(p.o+gain,38,p.pt);
     const strong=((p.gs||0)>=6&&((p.sxp||0)>=40||(p.sg||0)>=2))||(p.sg||0)>=3;
-    if(p.dt<3&&strong&&R()<[.3,.2,.12][p.dt]){p.dt++;if(p.dt>=2)p.dv=2;else if(p.dv===0)p.dv=1}
+    if(p.dt<3&&strong&&R()<[.3,.2,.12][p.dt]*dvM(p,'tr')){p.dt++;if(p.dt>=2)p.dv=2;else if(p.dv===0)p.dv=1}
     p.hist.push({yr:S.yr,y:Math.max(1,p.y),o:s0,a:p.o,gp:p.gp||0,gs:p.gs||0,ln:typeof sline==='function'?sline(p):''});if(p.hist.length>6)p.hist.shift();
     p.y++;const n=p.f+' '+p.l;if(p.o-b>0)prog.push({n,p:p.p,b,a:p.o});
     if(p.o>s0||p.dt>d0)tr.gains.push({i:p.i,n,p:p.p,b:s0,a:p.o,sg:p.sg||0,og:p.o-b,dt:p.dt,up:p.dt>d0?1:0});if(p.dt>d0)tr.ups.push({n,p:p.p,f:d0,t:p.dt,o:p.o})}
