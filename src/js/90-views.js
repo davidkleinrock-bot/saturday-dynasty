@@ -57,7 +57,7 @@ function hubTop(rc){const gm=uGame(),u=S.u,t=T(u);let top='';
     const idn=S.idn&&S.idn.until>S.wk&&S.ph==='reg'?`<div class="idn lab">Identity: ${({run:'Ground and pound',pass:'Air it out',def:'Defense wins'})[S.idn.k]}</div>`:'';
     top=`<div class="gd"><div class="bgA" style="background:${esc(A.c1)}"></div><div class="bgH" style="background:${esc(H.c1)}"></div><div class="lights"></div>
     <div class="kick"><span class="lab">${S.ph==='reg'?wkLab(S.wk)+' · '+(gm.h===u?'Home':'Road'):S.ph==='ccg'?'Title week':isPost()&&seedOf(u)?'Playoff · #'+seedOf(u)+' seed':'Postseason'}</span>${tags}</div>
-    <div class="mu-v">${side(gm.a)}<div class="vs">${isNeu(gm)?'vs':'@'}</div>${side(gm.h)}</div><div class="cmps">${cmp('off','Offense')}${cmp('def','Defense')}</div>${gdHubStrip(gm)}${idn}</div>`}
+    <div class="mu-v">${side(gm.a)}<div class="vs">${isNeu(gm)?'vs':'@'}</div>${side(gm.h)}</div><div class="cmps">${cmp('off','Offense')}${cmp('def','Defense')}</div>${gdHubStrip(gm)}${typeof glHub==='function'?glHub(gm)+rwHub(gm):''}${idn}</div>`}
   else{const g=roundGames();top=`<div class="gd"><div class="bgA" style="background:var(--tc)"></div><div class="lights"></div><div class="kick"><span class="lab">${esc(roundName())}</span></div><div class="empty" style="padding-bottom:6px"><h1 style="margin:6px 0 4px">${esc(uIdle().t)}</h1><p class="mu" style="margin:0">${uIdle().s}</p></div>
     </div>${g.length?lyTeaser():''}`}
   return top}

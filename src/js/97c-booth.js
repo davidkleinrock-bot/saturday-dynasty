@@ -144,6 +144,7 @@ function bthPlay(g,x){if(!S||!hasU(g)||g.quiet)return;const b=bthFill(g),u=S.u,o
   if(!ev)return null;
   const colour=ev==='td'||ev==='pick6'?'ytd':ev==='int'||ev==='fum'||ev==='downs'?'yto':ev==='big'||ev==='fd4'?'ybig':ev==='sack'||ev==='stop'||ev==='saf'?'ydef':ev==='grab'?'ygrab':ev==='drop'?'ydrop':ev==='fgg'||ev==='fgm'?'ykick':'yfill';
   const xs=[];if(c.awa)xs.push('xaw2');if(c.vis&&(ev==='td'||ev==='big')&&x.o===u)xs.push('xvis');if(c.tr&&(ev==='td'||ev==='int'||ev==='fum'))xs.push('xrv');xs.push('xsc');
+  if(typeof wxBooth==='function'&&wxBooth(c,xs,ev,g,x)&&!big[ev])return bthSay(g,[ev],xs,c,n); // weather plays (97c2-nightwx.js)
   if(big[ev])return bthSay(g,[ev],roll<.6?[...xs,colour]:[colour,...xs],c,n);
   if(mid[ev]){if(roll<.55)return bthSay(g,[ev],roll<.3?[...xs,colour]:[colour],c,n);return null}
   if(roll<.09)return bthSay(g,[ev],roll<.05?xs:null,c,n);

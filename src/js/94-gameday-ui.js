@@ -46,7 +46,7 @@ function gdIntro(g,rc){gdFill(g);const A=T(g.a),H=T(g.h),u=S.u,tier=g.tier??1,ko
     ${tier===2?`<div class="smoke"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pyro"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="bnr"><div class="bl"><span>${esc(g.cn>0?H.ab:A.ab)}</span></div><div class="br"><span>${esc(H.ab)}</span></div></div><div class="run">${badge(g.h,150)}</div><div class="islate"><span>${ko===2?'Under the lights':ko===1?'Afternoon showdown':'High noon'}</span><b>${tn(g.a)}</b><i>at</i><b>${tn(g.h)}</b><em>${esc((g.lab||'').split(' · ').pop())}</em></div>`:''}</div>`:'';
   return `<div class="intro t${tier} k${ko} ${g3?'g3-in':''}" data-a="skip" style="--h1:${hc};--h2:${h2};--ht:${ht};--a1:${esc(A.c1)}">${scene}
   <div class="icard"><div class="ilab lab">${tier===2?'<span class="tag epic">Big stage</span> ':''}${esc(g.lab||'')}</div><div class="icols">${col(g.a,'a')}<div class="ivs">VS</div>${col(g.h,'h')}</div>
-  ${g.rv??T(g.h).riv===g.a?`<div class="aw-rvl">${esc(rivalryLine(u,oth(g,u)))}</div>`:''}<div class="ichips">${chips.map(c=>`<span>${c}</span>`).join('')}</div><div class="ibars"><div class="lab itt">Tale of the tape</div>${tape}</div></div>
+  ${g.rv??T(g.h).riv===g.a?(typeof rwIntro==='function'?rwIntro(g):`<div class="aw-rvl">${esc(rivalryLine(u,oth(g,u)))}</div>`):''}<div class="ichips">${chips.map(c=>`<span>${c}</span>`).join('')}</div><div class="ibars"><div class="lab itt">Tale of the tape</div>${tape}</div></div>
   <div class="ifoot"><div class="iskip lab">Tap anywhere to kick off</div><button class="iopt" data-a="gdopt" data-v="skipIntro">Always skip intros</button></div></div>`}
 
 /* ----- big moments, drive cards, XP ----- */
@@ -147,9 +147,9 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
     const RT=flRattle(g),c4=g.down===4&&uo,fgd=g.ytg+17,sg2=RT.hide?null:uo?sugOff(g):sugDef(g),OK={ri:'#5be38f',ro:'#5be38f',ps:'#6cc6ff',pd:'#6cc6ff',pa:'#c58bff'},DK={rs:'#ff9f5a',bl:'#c3d0c9',bz:'#ff6b6b',cv:'#6cc6ff'},TY={ri:'Run',ro:'Run',ps:'Pass',pd:'Pass',pa:'Play action',punt:'Kick',fg:'Kick',rs:'Vs run',bl:'Balanced',bz:'Pressure',cv:'Coverage'};
     const card=(a,k,nm,h,col,st)=>`<button class="call ${st?'st':''} ${k===sg2?'sg':''}" style="--k:${col}" data-a="${a}" data-v="${k}"><span class="ty">${TY[k]}</span>${k===sg2?'<span class="cl">Coach likes</span>':''}${pdiag(k)}<b>${nm}</b><span class="h">${h}</span>${a==='oc'?rtCard(g,k):''}</button>`; // matchup line (31-ratings.js)
     const sp=c4?card('oc','punt','Punt','Flip the field','#ffc940',1)+(fgd<=60?card('oc','fg','Field goal',fgd+' yards · '+Math.round(gdFgPct(g,u,fgd)*100)+'%','#ffc940',1):''):'';
-    const calls=uo?sp+Object.entries(PL).map(([k,p])=>card('oc',k,p.n,p.h,OK[k])).join(''):Object.entries(DC).map(([k,p])=>card('dc',k,p.n,p.h,DK[k])).join('');
+    const calls=(typeof clCalls==='function'&&clCalls(g))||(uo?sp+Object.entries(PL).map(([k,p])=>card('oc',k,p.n,p.h,OK[k])).join(''):Object.entries(DC).map(([k,p])=>card('dc',k,p.n,p.h,DK[k])).join(''));
     const dec=lkDecide(g),gate=dec?'':mmGate(g); // a try / kickoff decision replaces the cards (97d-latekit.js); Big Moments: no moment right now, one button instead of the cards (97b-moments.js)
-    body=`${mmBanner(g)}${tick}${RT.cue}${UI.drv?gdDriveRow(UI.drv):''}${flRtVis(RT,gdVision(g))}${gdInfoCard(g)}
+    body=`${mmBanner(g)}${typeof clBanner==='function'?clBanner(g):''}${tick}${RT.cue}${UI.drv?gdDriveRow(UI.drv):''}${flRtVis(RT,gdVision(g))}${gdInfoCard(g)}
     ${dec||`<div class="pbh"><span class="lab">${gate?'Big Moments':uo?'Offense · call a play':'Defense · call a front'}</span><span class="lab" style="color:var(--mu)">${g.ot?'OT':'Q'+g.q} · ${dn} &amp; ${ds}</span></div>${gate||`${lkRow(g)}${uo?gdTempoBar(g):''}<div class="calls ${uo?'o3':''} ${RT.jit?'fl-jit':''}">${calls}</div>`}`}
     ${mmTools(g)}
     ${gdDrives(g)}${htSeen(g)>0&&htRows(g).length?gdDet('atl','Around the league',htStrip(g,0)):''}${gdDet('pbp','Play by play',`<div class="log">${g.log.slice(0,24).map(l=>`<div><em>${l.q} ${l.t}</em><span>${l.tx}</span></div>`).join('')}</div>`)}${gdOpts()}`}
