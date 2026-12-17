@@ -53,6 +53,19 @@ An original college football coaching game in one HTML page, built for phones fi
   demand, taken by `newSeason`) and in the preseason (Week 0 before any result). `tools/test-schedule.mjs`,
   `tools/pw-roster-schedule.cjs`.
 
+- `src/js/90d-sheets.js`: every bottom sheet (`.shade` + `.psheet`, and `#xf-sheet`) gets, after each `render()`, a sticky
+  bar with the grab handle and a 44px close button that runs the shade's own `data-a/data-v`; swipe down on the bar
+  (or on the sheet at scroll 0) and Escape close it. Sheets top out at 82% so a dimmed gap stays above them, over
+  the header. A new sheet only needs `<div class="shade" data-a=X></div><div class="psheet" aria-label=...>`.
+  `tools/pw-close.cjs` checks every overlay (close button, 90px+ gap, backdrop tap, swipe, Escape, back pills).
+- `src/js/84-backups.js`: cloud backups. Ring `backup-0..4` (weekly: a new week AND an hour; before release, schedule
+  edit, delete, import, new dynasty, restore; before an update), season starts `backup-5..7`, index doc `backups`.
+  `upgradeSave` keeps the raw save: a save stamped with another build (`S.bv` = `SD_BUILD`) is backed up first, and
+  an upgrade that throws opens the raw save and sets `BK.broken`, which stops every cloud write for the session.
+  `doPush` never replaces an account copy this page has not read (`CLA`) without backing it up first; a failed boot
+  read is retried and nothing is pushed until it succeeds. Dynasty menu > Backups restores (it backs up first).
+  `tools/test-backup.mjs`, `tools/pw-cloud.cjs`.
+
 ## Rules that every change follows
 1. **Old saves must keep loading.** Saves live in localStorage key `saturday-dynasty-v1` (never change the key)
    and in the artifact's cloud store. Any new state goes in through `onUpgrade(S=>{...})` in your own file:

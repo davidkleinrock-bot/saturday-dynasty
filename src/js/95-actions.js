@@ -1,5 +1,6 @@
 /* ---------- actions ---------- */
 function act(a,v){
+  if(bkAct(a,v))return; // backups before risky actions, and the Backups screen (84-backups.js)
   if(slAct(a,v))return; // Dynasty menu and League layer (90b-layers.js)
   if(mnAct(a,v))return; // sections, section homes and sub pages (90c-menus.js)
   if(progAct(a,v))return;

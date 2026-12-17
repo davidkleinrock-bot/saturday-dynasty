@@ -75,7 +75,7 @@ async function xfApply(s){xfClose();if(!(await slAdopt(s)))return; // the open d
   UI.menu=0;UI.tab='home';UI.open=null;UI.sid=null;UI.edit=null;UI.reset=0;UI.prevX=null;UI.anim=1;if(S.live)UI.intro=0;XF.at=-1;save();render();toast('Dynasty imported: '+T(S.u).n)}
 function xfAct(k){if(k==='open')return xfOpen();if(k==='close')return xfClose();
   if(k==='imp'){const t=document.getElementById('xf-code');return xfImport(t?t.value:'')}
-  if(k==='yes'){if(XF.pend)xfApply(XF.pend);return}
+  if(k==='yes'){if(XF.pend){if(typeof bkRisky==='function')bkRisky('Before an import');xfApply(XF.pend)}return}
   return xfExport(k)}
 if(typeof document!=='undefined'){
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xf]');if(!b)return;e.preventDefault();xfAct(b.dataset.xf)});

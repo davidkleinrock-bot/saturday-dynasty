@@ -14,7 +14,7 @@ const slAgo=t=>{if(!t)return 'Not played yet';const m=Math.round((Date.now()-t)/
 const slBadge=(e,sz)=>badgeRaw(['','',e.ab,esc(e.c1),esc(e.c2)],sz);
 function slBytes(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('saturday-dynasty'))n+=(localStorage.getItem(k)||'').length}}catch(e){}return n}
 /* ----- the Dynasty menu ----- */
-function menuView(){const L=slList(),ix=slIx();if(!L.length)return progSetupView();
+function menuView(){if(UI.bk&&typeof bkView==='function')return bkView();const L=slList(),ix=slIx();if(!L.length)return progSetupView();
   const cur=S&&S.sid?L.find(e=>e.id===S.sid):null,top=cur||L[0],rest=L.filter(e=>e!==top),del=UI.dmDel;
   const line=e=>`${esc(e.co)} · ${esc(String(e.yr))} · ${e.w}-${e.l} · ${esc(e.ph)}`;
   const conf=e=>`<div class="dm-cf" role="alertdialog" aria-label="Delete dynasty"><p><b>Delete ${esc(e.n)} (${esc(String(e.yr))})?</b><span>Coach ${esc(e.co)}, every season and record. This can't be undone.</span></p><div class="dm-cfb"><button class="btn" data-a="dmno">Keep it</button><button class="btn dm-danger" data-a="dmyes" data-v="${esc(e.id)}">${ico('trash',18)}Delete</button></div></div>`;
@@ -29,7 +29,7 @@ function menuView(){const L=slList(),ix=slIx();if(!L.length)return progSetupView
   return `<div class="dm"><div class="splash dm-sp"><div class="lab dm-tag">Dynasty menu</div><div class="logo">Saturday<span>Dynasty</span></div></div><div class="dm-pad">${hero}
   ${rest.length?`<h2>Your other dynasties</h2>${rows}`:''}
   <button class="btn wide dm-new" data-a="dmnew">${ico('plus',22)}New dynasty<small>Coach, school, league</small></button>
-  <button class="dm-opt ${ix.open?'on':''}" data-a="dmopen" role="switch" aria-checked="${ix.open?'true':'false'}"><span class="grow"><b>Open straight to my dynasty</b><small>Skip this menu when the game starts. The Menu button stays at the top left.</small></span><i class="dm-sw"></i></button>
+  ${typeof bkRow==='function'?bkRow():''}<button class="dm-opt ${ix.open?'on':''}" data-a="dmopen" role="switch" aria-checked="${ix.open?'true':'false'}"><span class="grow"><b>Open straight to my dynasty</b><small>Skip this menu when the game starts. The Menu button stays at the top left.</small></span><i class="dm-sw"></i></button>
   <div class="xf-start"><p class="mu sm">Moving from another phone? Bring a dynasty with you. It is added to this menu.</p><button class="btn" data-xf="open">Import a save</button></div>
   <p class="mu sm dm-foot">${L.length} ${L.length===1?'dynasty':'dynasties'} on this phone · ${Math.max(1,Math.round(slBytes()/1024))} KB of storage${typeof cloudLine==='function'?cloudLine():''}</p></div></div>`}
 /* ----- The League layer ----- */
