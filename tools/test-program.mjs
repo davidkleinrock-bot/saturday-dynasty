@@ -23,8 +23,9 @@ const views=T=>{for(const s of ['coach','staff','school','hist','set']){T.UI.pse
  ok(c.xp>x0,'XP accrued');ok(S.off.ad&&S.off.ad.res.length===3&&S.off.ad.res.every(r=>r.st===1||r.st===-1),'AD goals evaluated: '+JSON.stringify(S.off.ad));
  ok(S.gh.some(h=>h.y===S.yr),'grade snapshot stored');ok(S.off.fired===false,'first-year coach not fired');views(T);
  // firing respects the setting and tenure
+ const pol0=S.pol;S.pol=null; // politics can move security (75-power.js); hold it neutral for the base rule
  c.sec=0;c.ten=3;S.set.fire=0;ok(!T.adReview(-6,false,false,60).fired,'firing off');c.sec=0;S.set.fire=1;ok(T.adReview(-6,false,false,60).fired,'firing on');
- c.sec=0;c.ten=1;ok(!T.adReview(-6,false,false,60).fired,'first season protected');
+ c.sec=0;c.ten=1;ok(!T.adReview(-6,false,false,60).fired,'first season protected');S.pol=pol0;
  // next season: new goals and budget
  c.sec=60;c.ten=1;T.act('stay');ok(S.ad.y===S.yr&&S.ad.g.every(g=>g.r==null),'new goals next season');ok(S.bud.y===S.yr,'new budget');
  for(let i=0;i<400&&S.yr<2031;i++)step(T);views(T);console.log('program: 4 seasons, coach level',c.lvl,'xp',c.xp,'sec',c.sec);
