@@ -53,7 +53,7 @@ function mnPage(tab,rc){
     if(k==='camp'&&typeof cbView==='function')return cbView();
     return hubTop(rc)+hubEv()+(typeof gpView==='function'?gpView():'')}
   if(tab==='team')return rosterView(true);
-  if(tab==='legacy'){const sg=UI.pseg||'coach';return({staff:staffSeg,school:schoolSeg,set:setSeg,trophy:trophySeg,boost:boostSeg}[sg]||coachSeg)(rc)}
+  if(tab==='legacy'){const sg=UI.pseg||'coach';return({staff:staffSeg,school:schoolSeg,set:setSeg,trophy:trophySeg,boost:boostSeg,power:typeof powerSeg==='function'?powerSeg:coachSeg}[sg]||coachSeg)(rc)}
   if(tab==='league')return lgBody(UI.lseg||'news',rc);
   if(tab==='records'){const h=UI.hseg||'hist';if(S.rb&&(h==='rb'||h==='rbl'))return rbView();UI.hseg='hist';return S.rb?histSeg().replace(rbTabs(),''):histSeg()}
   return ''}
@@ -106,10 +106,11 @@ function progHome(rc){const c=S.coach,l=c.lvl||1,a=xpAt(l),b=xpAt(l+1),B=budget(
   F.push(...mnSafe(()=>rwProgFeat(),[]));
   if(st.oc&&st.dc)F.push({k:'Coordinators',t:`${esc(st.oc.n)} · ${esc(st.dc.n)}`,s:`Offense level ${st.oc.lv||st.oc.l||1} · Defense level ${st.dc.lv||st.dc.l||1}`,vis:`<span class="mn-ico">${ico('head',40)}</span>`,a:'mnrow',v:'legacy:staff'});
   const rows=[{v:'legacy:coach',ic:'head',n:'Coach',s:`Level ${l} · abilities and archetype`,tag:c.cp>0?c.cp+' pt'+(c.cp>1?'s':''):'',tt:'y',hot:c.cp>0},
-    {v:'legacy:staff',ic:'whistle',n:'Staff',s:st.oc&&st.dc?`OC ${esc(st.oc.n)} · DC ${esc(st.dc.n)}`:'Your coordinators'},
+    {v:'legacy:staff',ic:'whistle',n:'Staff',s:mnSafe(()=>tbOn()?`Payroll ${payAll()} of ${tbCap()} · ${2+STC.filter(x=>tbP(x.k)).length} on staff`:'',``)||(st.oc&&st.dc?`OC ${esc(st.oc.n)} · DC ${esc(st.dc.n)}`:'Your coordinators')},
+    mnSafe(()=>S.pol?{v:'legacy:power',ic:IC.dome?'dome':'rank',n:'Power & politics',s:S.pol.dem?esc(POL_P[S.pol.dem.w].n)+' wants an answer':`Power ${polPow()} · ${S.pol.pc} capital · requests and power moves`,tag:S.pol.dem?'1':'',tt:'y',hot:!!S.pol.dem}:null,null),
     {v:'legacy:school',ic:'rank',n:'School & AD',s:`Job security ${c.sec} · ${gl.length} goal${gl.length===1?'':'s'} · school grades`,hot:hot},
-    {v:'legacy:trophy',ic:'legacy',n:'Trophy room',s:mnSafe(()=>{const n=troCount(),h=rwHeld(S.u);return `${n} piece${n===1?'':'s'} on the shelves${h.length?' · '+esc(h[0].tr)+' held':''}`},'Titles, trophies and awards')},
     {v:'legacy:boost',ic:'coin',n:'Budget & facilities',s:mnSafe(()=>`${B.left} in the program fund · ${facSum()} of ${FAC.length*FAC_MAX} facility levels`,''),tag:aff&&!(S.bud&&S.bud.seen)?'Build':'',tt:'y'},
+    {v:'legacy:trophy',ic:'legacy',n:'Trophy room',s:mnSafe(()=>{const n=troCount(),h=rwHeld(S.u);return `${n} piece${n===1?'':'s'} on the shelves${h.length?' · '+esc(h[0].tr)+' held':''}`},'Titles, trophies and awards')},
     {v:'legacy:set',ic:'gear',n:'Settings',s:'League sliders, sound, save file, edit a school'},
     {a:'tab',v:'records',ic:'legacy',n:'Records',s:'Trophy room and record books'}];
   return mnFeat('legacy',F)+mnRows(rows)}

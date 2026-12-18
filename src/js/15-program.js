@@ -46,7 +46,8 @@ const SGR=['win','trad','pro','brand','atm','fac','aca','camp','conf','cpres','s
 const setting=k=>((S&&S.set)||SET0)[k]??SET0[k];
 const adtFor=t=>t.pr>=82?(t.id%3?2:1):t.pr>=68?[1,1,2,0][t.id%4]:[0,0,1][t.id%3];
 const adtOf=id=>T(id).adt??1;
-const adName=id=>FN[(id*7+3)%FN.length]+' '+LN[(id*13+5)%LN.length];
+const adName0=id=>FN[(id*7+3)%FN.length]+' '+LN[(id*13+5)%LN.length];
+const adName=id=>typeof adNow==='function'?adNow(id):adName0(id); // 75-power.js: a new AD, or you
 /* ----- XP, levels, abilities ----- */
 const xpAt=l=>120*(l-1)+20*(l-1)*l;
 const lvlFor=xp=>{let l=1;while(xp>=xpAt(l+1))l++;return l};

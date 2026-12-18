@@ -21,7 +21,7 @@ const RACT={sm:{n:'Social media',s:'Social',h:1,g:2},dm:{n:'Direct message',s:'D
 const RSELL={soft:{n:'Soft sell',h:3},hard:{n:'Hard sell',h:6}};
 const RCOST={scout:2,offer:1,visit:6,sway:5};
 const NILX=[0,2,4,6,10,16];
-const portalCap=()=>{const v=typeof setting==='function'?setting('portal'):null;return v==null?99:+v};
+const portalCap=()=>{const v=typeof setting==='function'?setting('portal'):null;return v==null?99:+v+(v>0&&v<99&&typeof polPortal==='function'?polPortal():0)}; // + portal room won by a request (75-power.js)
 const portalIn=()=>S.pool.filter(p=>p.tp&&p.cm===S.u).length;
 const PARCH={QB:['Pocket passer','Dual threat','Field general'],RB:['Power back','Speed back','Receiving back'],WR:['Deep threat','Route runner','Possession'],TE:['Blocker','Vertical threat','Possession'],OL:['Pass protector','Road grader','Agile'],DL:['Speed rusher','Power rusher','Run stopper'],LB:['Field general','Coverage','Run stopper'],CB:['Man to man','Zone','Slot'],S:['Center field','Run support','Hybrid'],K:['Power leg','Accurate'],P:['Power leg','Accurate']};
 const HTWT={QB:[75,215],RB:[70,205],WR:[73,190],TE:[77,240],OL:[77,300],DL:[76,275],LB:[74,230],CB:[71,185],S:[72,200],K:[71,185],P:[73,195]};

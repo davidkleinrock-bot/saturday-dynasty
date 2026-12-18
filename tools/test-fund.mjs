@@ -63,7 +63,7 @@ const books=S=>Math.round(S.pts)===Math.round(sum(S.bud.inc)-S.bud.sp); // walle
 /* 5. rollover */
 {const {T}=boot(html,11);T.newDynasty('Roll',50);const S=T.S;const al=S.bud.al;T.fundAdd(40,'Boosters: wins','boost');T.fundAdd(30,'Game results','games');S.pts=al*2+70;
   const c=T.fundCarry();ok(c===Math.round(al*.5)+70,'carry over: half the allocation ('+Math.round(al*.5)+') plus everything earned (70) = '+c);
-  T.budgetYear();ok(S.bud.carry===c&&S.pts===c+S.bud.al,'the new season opens with that carry plus the new allocation')}
+  T.budgetYear();ok(S.bud.carry===c&&S.pts===c+S.bud.al+(S.bud.inc.staff||0),'the new season opens with that carry plus the new allocation (and the staff allowance, '+(S.bud.inc.staff||0)+')')}
 
 /* 6. the user's save */
 {const P=process.argv[2]||'/tmp/claude-0/s/314250394769/scratchpad/usersave/dynasty-1218.json';

@@ -54,6 +54,20 @@ An original college football coaching game in one HTML page, built for phones fi
   earned money. The five facility lines (`S.bst.lv`) are the facilities: the user's `t.fac` = min(5, base `S.fund.f0` +
   one step per five levels), the base never drops, so old saves keep their rating. `S.bst.v` stays 0 (moved on load).
   Program > Budget & facilities (`boostSeg` in 92c-gl-views.js) is the one page. `tools/test-fund.mjs`.
+- `src/js/74-stafftree.js`: the staff below the coordinators (`S.staff.tr`): position coaches qb, sk (RB/WR/TE), ol, dl, lb,
+  db, st and the front office rc (recruiting), sc (strength), gm (personnel), nil, each `{n,g,sp,sal,yrs,loy,amb,age,rg,src}`.
+  Grade 70 (`ST_G0`) is neutral: every effect is `tbUof(p)` = (g-70)/25, so the default tree (all 70, no region) changes
+  nothing; an empty chair counts as 55. Effects: `dvM` growth by position group, a `GLE` game edge, `coachBonus`
+  recruitHours/recruitPitch/growth, `facInj`, home ties (`gradeMods.home`), portal `rMult`/`ptlGain`, `riskOf`, `bstMul`, NIL rebate.
+  Pay comes from the program fund at `newSeason` (`FUND_OUT.pay`); the school adds `tbAllow()` a year (`fundYear`). Payroll
+  (coordinators + tree) is capped by `tbCap()`. Moves: `tbHire` (pool `S.staff.pool`), `tbFire`/`tbCoFire` (buyouts),
+  `tbExt`/`tbCoExt`, `tbProm` (position coach -> open coordinator chair). Careers at `endSeason` (`tbCareer`), empty chairs
+  filled at kickoff (`tbFill`). Uses its own seeded RNG (`tR`), never `Math.random`. `tools/test-power.mjs`, `tools/pw-power.cjs`.
+- `src/js/75-power.js`: power & politics (`S.pol`): capital `pc`, favor of the AD, president, board, boosters, faculty (`f`),
+  two named big boosters, requests (`POL_REQ`, one each a season, `polAsk`), demands with a default that lapses (`POL_DEM`,
+  `polDem`/`polPick`), the president and board nudging the season review (`adReview` wrap), pushing the AD out (`polOust`) or
+  taking the AD's duties (`polTakeAD`, `adNow` names the AD). Views for both files: `93d-power-views.js` (Program > Staff,
+  Program > Power & politics, a card on School & AD).
 - `src/js/97d-celebrate.js`: field storm, rivalry trophy hoist and title confetti, all CSS. `celCalc` is the only
   place that decides what a win earns; it uses no random numbers. `tools/test-celebrate.mjs`, `tools/pw-celebrate.cjs`.
 

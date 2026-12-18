@@ -46,7 +46,7 @@ function staffBonus(k){const st=S&&S.staff;if(!st)return 0;let v=0;
 const coachBonus0=coachBonus;
 coachBonus=function(k){return coachBonus0(k)+staffBonus(k)};
 const stfPayroll=()=>['oc','dc'].reduce((s,sd)=>s+((S.staff[sd]||{}).sal||0),0);
-const stfCap=()=>Math.max(20,Math.round(schoolBudget(S.u)*.3)); // what the AD lets you spend on two coordinators
+const stfCap=()=>Math.max(20,Math.round(schoolBudget(S.u)*.3))+(typeof stCapAdj==='function'?stCapAdj():0); // what the AD lets you spend on two coordinators (74-stafftree: what the one staff cap leaves them)
 // Recruiting hours follow the staff the way they follow abilities: change the staff, move this week's hours.
 function stfHrs(fn){const h0=staffBonus('recruitHours'),r=fn(),d=Math.round(staffBonus('recruitHours')-h0);if(d&&S.hrs!=null)S.hrs=Math.max(0,S.hrs+d);return r}
 function stfName(){const st=S.staff||{},C=S.cc2||{},used=new Set([S.coach&&S.coach.n]);

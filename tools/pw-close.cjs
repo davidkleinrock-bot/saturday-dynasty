@@ -82,7 +82,7 @@ const ok=(c,m)=>{if(!c)throw new Error('FAIL: '+m);console.log('ok   '+m)};
   // staff cards (Program > Staff, a full page)
   await tap('nav.secbar .sb-t[data-v=legacy]',450);
   {const rows=await p.$$eval('.mn-row',L=>L.map(x=>x.dataset.v));const st=rows.find(v=>/staff/.test(v));
-    if(st)await back('staff',async()=>tap(`.mn-row[data-v="${st}"]`,450),()=>has('.stf'));else console.log('note: no staff row',rows)}
+    if(st)await back('staff',async()=>tap(`.mn-row[data-v="${st}"]`,450),()=>has('.stf, .tb-row'));else console.log('note: no staff row',rows)}
   // import sheet (Program > Settings)
   {const rows=await p.$$eval('.mn-row',L=>L.map(x=>x.dataset.v));const se=rows.find(v=>/set/.test(v));if(se)await tap(`.mn-row[data-v="${se}"]`,450)}
   if(await has('[data-xf=open]'))await check('import',async()=>{await p.$eval('[data-xf=open]',e=>e.scrollIntoView({block:'center'}));await tap('[data-xf=open]',350)},'#xf-sheet .xf-in');

@@ -75,6 +75,7 @@ ok(G.clState(h).st==='offer','offered again on a new game');T.act('clx');ok(h.cl
   const lv=k=>{for(const f of G.FAC)S.bst.lv[f.k]=0;if(k)S.bst.lv[k]=4};
   lv(null);const g0=G.coachBonus('growth'),vi0=G.coachBonus('visit');lv('wr');const g4=G.coachBonus('growth');ok(Math.abs(g4-g0-.16)<1e-9,'weight room 4: +16% growth');
   lv('rl');ok(Math.abs(G.coachBonus('visit')-vi0-.24)<1e-9,'recruiting lounge 4: +24% visits');
+  if(S.staff&&S.staff.tr&&S.staff.tr.sc)S.staff.tr.sc.g=70; // an average strength coach (74-stafftree.js) leaves the training line alone
   lv('tr');ok(Math.abs(G.facInj()-.68)<1e-9&&Math.abs(G.facRec()-.16)<1e-9,'training 4: injuries x0.68, wear recovery +16 points');
   // practice XP and injuries over many seeded weeks, with and without
   const WK=480,weeks=(k,seed)=>{lv(k);reseed(seed);let xp=0,inj=0,wr=0;for(let w=0;w<WK;w++){for(const p of S.ros){p.inj=0;p.wr=40;p.wf=10;p.pp=null}S.prac.g={};S.prac.done=-1;S.wkey=1000+w;G.prepWeek();for(const p of S.ros){xp+=p.sxp||0;p.sxp=0;inj+=p.inj>0?1:0;wr+=p.wr}}return{xp,inj,wr}};

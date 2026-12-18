@@ -1495,7 +1495,8 @@ const SGR=['win','trad','pro','brand','atm','fac','aca','camp','conf','cpres','s
 const setting=k=>((S&&S.set)||SET0)[k]??SET0[k];
 const adtFor=t=>t.pr>=82?(t.id%3?2:1):t.pr>=68?[1,1,2,0][t.id%4]:[0,0,1][t.id%3];
 const adtOf=id=>T(id).adt??1;
-const adName=id=>FN[(id*7+3)%FN.length]+' '+LN[(id*13+5)%LN.length];
+const adName0=id=>FN[(id*7+3)%FN.length]+' '+LN[(id*13+5)%LN.length];
+const adName=id=>typeof adNow==='function'?adNow(id):adName0(id); // 75-power.js: a new AD, or you
 /* ----- XP, levels, abilities ----- */
 const xpAt=l=>120*(l-1)+20*(l-1)*l;
 const lvlFor=xp=>{let l=1;while(xp>=xpAt(l+1))l++;return l};
@@ -1717,7 +1718,7 @@ function staffBonus(k){const st=S&&S.staff;if(!st)return 0;let v=0;
 const coachBonus0=coachBonus;
 coachBonus=function(k){return coachBonus0(k)+staffBonus(k)};
 const stfPayroll=()=>['oc','dc'].reduce((s,sd)=>s+((S.staff[sd]||{}).sal||0),0);
-const stfCap=()=>Math.max(20,Math.round(schoolBudget(S.u)*.3)); // what the AD lets you spend on two coordinators
+const stfCap=()=>Math.max(20,Math.round(schoolBudget(S.u)*.3))+(typeof stCapAdj==='function'?stCapAdj():0); // what the AD lets you spend on two coordinators (74-stafftree: what the one staff cap leaves them)
 // Recruiting hours follow the staff the way they follow abilities: change the staff, move this week's hours.
 function stfHrs(fn){const h0=staffBonus('recruitHours'),r=fn(),d=Math.round(staffBonus('recruitHours')-h0);if(d&&S.hrs!=null)S.hrs=Math.max(0,S.hrs+d);return r}
 function stfName(){const st=S.staff||{},C=S.cc2||{},used=new Set([S.coach&&S.coach.n]);
@@ -2698,7 +2699,7 @@ const RACT={sm:{n:'Social media',s:'Social',h:1,g:2},dm:{n:'Direct message',s:'D
 const RSELL={soft:{n:'Soft sell',h:3},hard:{n:'Hard sell',h:6}};
 const RCOST={scout:2,offer:1,visit:6,sway:5};
 const NILX=[0,2,4,6,10,16];
-const portalCap=()=>{const v=typeof setting==='function'?setting('portal'):null;return v==null?99:+v};
+const portalCap=()=>{const v=typeof setting==='function'?setting('portal'):null;return v==null?99:+v+(v>0&&v<99&&typeof polPortal==='function'?polPortal():0)}; // + portal room won by a request (75-power.js)
 const portalIn=()=>S.pool.filter(p=>p.tp&&p.cm===S.u).length;
 const PARCH={QB:['Pocket passer','Dual threat','Field general'],RB:['Power back','Speed back','Receiving back'],WR:['Deep threat','Route runner','Possession'],TE:['Blocker','Vertical threat','Possession'],OL:['Pass protector','Road grader','Agile'],DL:['Speed rusher','Power rusher','Run stopper'],LB:['Field general','Coverage','Run stopper'],CB:['Man to man','Zone','Slot'],S:['Center field','Run support','Hybrid'],K:['Power leg','Accurate'],P:['Power leg','Accurate']};
 const HTWT={QB:[75,215],RB:[70,205],WR:[73,190],TE:[77,240],OL:[77,300],DL:[76,275],LB:[74,230],CB:[71,185],S:[72,200],K:[71,185],P:[73,195]};
@@ -4168,6 +4169,346 @@ on('jobChange',(old,id)=>{S.dc={};S.camp=null;S.cutL=[];if(S.prac){S.prac.g={};S
   S.up={...jbUp(id)};if(S.jb){S.jb.dec=[];S.jb.xo=null}if(typeof UI!=='undefined'){UI.open=null;UI.jb=null;UI.rpid=null;UI.dpos=null}
   for(const p of S.ros)if(typeof ensureP==='function')ensureP(p);calcUR()});
 onUpgrade(S=>{const J=S.jb??={};J.levY??=null;J.levU??=S.u;J.dec??=[];J.decY??=null;J.xo??=null;J.xoY??=null;if(S.set)S.set.jobs??=1});
+/* ---------- the full staff tree: position coaches and front office (Part B) ----------
+   The head coach is you; the two coordinators stay in 16-staff.js (S.staff.oc/dc). Below them, eleven chairs:
+     position coaches  qb, sk (RB/WR/TE), ol, dl, lb, db, st (special teams): each lifts development for his group
+                       (dvM) and his group's game-day rating a little (a gameEdge GLE line), and has a recruiting tie
+     front office      rc recruiting coordinator (hours, pitch, a region), sc strength & conditioning (growth,
+                       injuries), gm player personnel (portal pitches, keeping players), nil NIL & collective director
+                       (booster gifts, NIL savings)
+   Every effect is measured from a 70 grade: u = (g-70)/25, so a 70 coach changes nothing, a 95 adds one unit and a
+   45 takes one away. Old saves get a deterministic tree that averages exactly 70 with salary 4 each, and the school adds
+   a Staff allowance of 4 a chair, so a hands-off player sees no swing. The two old program upgrades stay with the
+   school: Recruiting staff (S.up.rec) is the recruiting coordinator's department and Strength & equipment (S.up.str)
+   the strength coach's; their levels and effects are untouched, and you buy more on those cards.
+   State: S.staff.tr {chairKey: person|null}, S.staff.pool {y,L:[person+{ch}]}, S.staff.tpaid (season paid),
+          S.staff.tl [{y,tx}] staff moves, newest first (20 kept).
+   person {n,g 40-99,sp specialty,sal,yrs contract seasons left,loy 0-100,amb 0-100,age,y0,rg region,src,fr school id,
+           bk booster name,h 1 = hired by you}. Coordinators also get age, yrs, loy, amb (neutral defaults).
+   Public API: STC, stc(k), tbU(k), tbPay(), tbCap(), payAll(), tbHire(i), tbFire(k), tbExt(k), tbProm(k,sd),
+               tbCoFire(sd), tbCoExt(sd), tbPool(), tbFx() (measured effect lines), tbDef(u,k). */
+const STC=[
+  {k:'qb',n:'Quarterbacks coach',sh:'QB',grp:['QB'],sd:'o',gm:{pass:.25},h:'Quarterback growth and passing plays'},
+  {k:'sk',n:'Skill positions coach',sh:'RB/WR/TE',grp:['RB','WR','TE'],sd:'o',gm:{run:.15,pass:.1},h:'Backs, receivers and tight ends'},
+  {k:'ol',n:'Offensive line coach',sh:'OL',grp:['OL'],sd:'o',gm:{off:.2},h:'Line growth and every offensive snap'},
+  {k:'dl',n:'Defensive line coach',sh:'DL',grp:['DL'],sd:'d',gm:{drun:.2,dpass:.05},h:'Line growth, stopping the run'},
+  {k:'lb',n:'Linebackers coach',sh:'LB',grp:['LB'],sd:'d',gm:{drun:.12,dpass:.1},h:'Linebacker growth, run and pass defense'},
+  {k:'db',n:'Defensive backs coach',sh:'DB',grp:['CB','S'],sd:'d',gm:{dpass:.25},h:'Corners and safeties, pass defense'},
+  {k:'st',n:'Special teams coach',sh:'ST',grp:['K','P'],sd:'s',gm:{all:.1},h:'Kickers, punters and hidden yards'},
+  {k:'rc',n:'Recruiting coordinator',sh:'RC',fo:1,h:'Recruiting hours, pitches and a region'},
+  {k:'sc',n:'Strength & conditioning',sh:'S&C',fo:1,h:'Player growth and fewer injuries'},
+  {k:'gm',n:'Player personnel director',sh:'GM',fo:1,h:'Transfer portal pitches and keeping players'},
+  {k:'nil',n:'NIL & collective director',sh:'NIL',fo:1,h:'Booster gifts and NIL savings'}];
+const stc=k=>STC.find(c=>c.k===k);
+const ST_SP={ // specialties: m multiplies parts of the chair's effect
+  dev:{n:'Developer',m:{dev:1.5,game:.6,tie:1}},call:{n:'Game-day',m:{dev:.6,game:1.5,tie:1}},rec:{n:'Recruiter',m:{dev:.8,game:.8,tie:2}},
+  road:{n:'Road warrior',m:{hrs:1.5,pitch:.7,tie:1}},closer:{n:'Closer',m:{hrs:.7,pitch:1.5,tie:1}},
+  grow:{n:'Builder',m:{grow:1.5,inj:.6}},care:{n:'Sports science',m:{grow:.6,inj:1.5}},
+  portal:{n:'Portal scout',m:{ptl:1.5,keep:.6}},keep:{n:'Retention',m:{ptl:.6,keep:1.5}},
+  donor:{n:'Donor whisperer',m:{don:1.5,deal:.6}},deal:{n:'Deal maker',m:{don:.6,deal:1.5}}};
+const ST_SPS={pos:['dev','call','rec'],rc:['road','closer'],sc:['grow','care'],gm:['portal','keep'],nil:['donor','deal']};
+const spsFor=k=>ST_SPS[k]||ST_SPS.pos;
+const ST_SRC={def:'Holdover',asst:'Assistant elsewhere',up:'Up-and-comer',alum:'Former player',boost:'Booster pick',prom:'Promoted from within',int:'Interim'};
+const ST_ALLOW=4,ST_G0=70,ST_EMPTY=55; // allowance per chair, the neutral grade, what an empty chair counts as
+const tbSal=g=>Math.max(1,Math.round(4+(g-70)*.2+Math.max(0,g-80)*.15));
+const tbUof=p=>cl(((p?p.g:ST_EMPTY)-ST_G0)/25,-1.2,1.2);
+const tbM=(p,x)=>{const s=p&&ST_SP[p.sp];return (s&&s.m[x])||1};
+const tbP=k=>(S&&S.staff&&S.staff.tr&&S.staff.tr[k])||null;
+const tbU=k=>tbUof(tbP(k));
+const tbOn=()=>!!(S&&S.staff&&S.staff.tr&&S.coach);
+/* ----- a private random stream, so staff and politics never shift the game's own random sequence ----- */
+let tbRs=1;
+const tbSeed=salt=>{tbRs=(Math.imul((S.yr|0)*977+(S.u|0)*131+((S.wkey|0)&0xffff)*7+(salt|0),2654435761)^0x5bd1e995)>>>0||1};
+const tR=()=>{tbRs=(tbRs+0x6D2B79F5)>>>0;let t=tbRs;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296};
+const tRi=(a,b)=>Math.floor(a+tR()*(b-a+1)),tRf=(a,b)=>a+tR()*(b-a),tPick=a=>a[Math.floor(tR()*a.length)],
+  tShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(tR()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ----- people ----- */
+function tbUsed(){const st=S.staff||{},u=new Set([S.coach&&S.coach.n]);for(const sd of['oc','dc'])if(st[sd])u.add(st[sd].n);
+  for(const k in st.tr||{})if(st.tr[k])u.add(st.tr[k].n);for(const c of (st.pool&&st.pool.L)||[])u.add(c.n);return u}
+function tbName(){const u=tbUsed(),C=S.cc2||{};for(const h of Object.values(C.hc||{}))u.add(h.n);for(let i=0;i<40;i++){const n=tPick(FN)+' '+tPick(LN);if(!u.has(n))return n}return tPick(FN)+' '+tPick(LN)}
+const tbReg=()=>{const t=T(S.u);return ((t.rg??t.cf??0)%REG.length+REG.length)%REG.length};
+// The tree an old save (or a new dynasty) starts with: no random numbers, grades centred exactly on 70.
+function tbDef(u,k){const i=STC.findIndex(c=>c.k===k),h=x=>rtH(u*131+i*17+7,x),pos=!stc(k).fo,D=pos?[-3,-2,-1,0,1,2,3]:[-1,0,1,0];
+  const j=pos?i:i-7,rot=Math.floor(rtH(u,99)*D.length),sps=spsFor(k),t=T(u);
+  return{n:FN[(u*7+i*13+3)%FN.length]+' '+LN[(u*11+i*29+5)%LN.length],g:ST_G0,sp:sps[Math.floor(h(2)*sps.length)],sal:ST_ALLOW,
+    yrs:1+Math.floor(h(3)*4),loy:45+Math.floor(h(4)*30),amb:25+Math.floor(h(5)*45),age:30+Math.floor(h(6)*28),y0:S.yr,rg:null,src:'def'}} // exactly average and no recruiting tie: a default staff changes nothing
+// A candidate for chair k from one of the sources.
+function tbMake(k,src){const sps=spsFor(k),me=T(S.u),p={n:tbName(),sp:tPick(sps),src,y0:S.yr+(S.ph==='off'?1:0),rg:tRi(0,REG.length-1),ch:k};
+  if(src==='asst'){const L=S.T.filter(t=>t.id!==S.u&&Math.abs(t.pr-me.pr)<=14);const t=tPick(L.length?L:S.T.filter(t=>t.id!==S.u));p.fr=t.id;p.rg=((t.rg??t.cf??0)%REG.length+REG.length)%REG.length;
+    p.g=cl(Math.round(62+tRf(0,1)*(t.pr-40)*.4+tRi(0,8)),58,92);p.age=tRi(32,56);p.loy=tRi(35,65);p.amb=tRi(40,80)}
+  else if(src==='up'){p.g=tRi(55,67);p.age=tRi(25,31);p.loy=tRi(40,70);p.amb=tRi(70,95)}
+  else if(src==='alum'){const A=((S.lgc&&S.lgc.al)||[]).filter(a=>a.t===S.u&&a.n&&!tbUsed().has(a.n)&&(S.yr-(a.y||S.yr))>=4);const a=A.length?tPick(A):null;if(a){p.n=a.n;p.al=a.p||''}
+    p.g=tRi(58,76);p.age=a?cl(22+(S.yr-(a.y||S.yr)),26,60):tRi(28,45);p.loy=tRi(85,99);p.amb=tRi(20,55);p.rg=tbReg()}
+  else{p.g=tRi(55,72);p.age=tRi(35,60);p.loy=tRi(55,80);p.amb=tRi(20,50);p.bk=typeof polBig==='function'?polBig().n:'a booster'}
+  p.sal=tbSal(p.g)+(src==='up'?-1:src==='asst'?1:0);p.sal=Math.max(1,p.sal);p.yrs=src==='up'?2:3;return p}
+function tbPool(){const st=S.staff,L=[];tbSeed(41);
+  for(const c of STC){const n=c.fo?2:2;const srcs=tShuf(['asst','asst','up',c.fo?'asst':'alum']).slice(0,n);for(const s of srcs)L.push(tbMake(c.k,s))}
+  for(const c of tShuf(STC.filter(c=>!c.fo)).slice(0,2))L.push(tbMake(c.k,'boost'));
+  st.pool={y:S.yr,ph:S.ph==='off'?'off':'in',L};return st.pool}
+/* ----- payroll and the one cap ----- */
+const tbPay=()=>{const tr=(S.staff&&S.staff.tr)||{};let n=0;for(const k in tr)if(tr[k])n+=tr[k].sal||0;return n};
+const tbAllow=()=>STC.length*ST_ALLOW;
+const tbCapX=()=>(S.pol&&S.pol.capX)||0;
+// The school's payroll cap for the whole staff: the coordinator cap from 16-staff, plus the staff allowance, plus raises won.
+const tbCap=()=>Math.max(20,Math.round(schoolBudget(S.u)*.3))+tbAllow()+tbCapX();
+const payAll=()=>stfPayroll()+tbPay();
+// 16-staff's stfCap() asks this: what is left of the one cap for the two coordinators.
+function stCapAdj(){return tbOn()?tbAllow()+tbCapX()-tbPay():0}
+const tbLog=tx=>{const st=S.staff;(st.tl||(st.tl=[])).unshift({y:S.yr,tx});if(st.tl.length>20)st.tl.length=20};
+const tbBuy=p=>Math.round((p.sal||0)*Math.max(0,(p.yrs||1)-1)*.5); // buyout: half his pay for the seasons after this one
+const tbLive=()=>!!S.live;
+/* ----- effects ----- */
+// recruiting hours move with the staff, like abilities and coordinators
+function tbHrs(fn){const h0=tbBonus('recruitHours'),r=fn(),d=Math.round(tbBonus('recruitHours')-h0);if(d&&S.hrs!=null)S.hrs=Math.max(0,S.hrs+d);return r}
+function tbBonus(k){if(!tbOn())return 0;
+  if(k==='recruitHours'){const p=tbP('rc');return Math.round(4*tbUof(p)*tbM(p,'hrs'))}
+  if(k==='recruitPitch'){const p=tbP('rc');return .03*tbUof(p)*tbM(p,'pitch')}
+  if(k==='growth'){const p=tbP('sc');return .04*tbUof(p)*tbM(p,'grow')}
+  return 0}
+const coachBonusT=coachBonus;
+coachBonus=function(k){return coachBonusT(k)+tbBonus(k)};
+const tbGrp=pos=>STC.find(c=>c.grp&&c.grp.includes(pos));
+// development for a position group: practice, game and offseason XP (not trait odds)
+function tbDev(pos){const c=tbGrp(pos);if(!c||!tbOn())return 1;const p=tbP(c.k);return 1+.06*tbUof(p)*tbM(p,'dev')}
+const dvMT=dvM;
+dvM=function(p,k){let m=dvMT(p,k);if(k!=='tr'&&p&&p.p&&tbOn())m*=tbDev(p.p);if(k==='pr'&&typeof polStudy==='function')m*=polStudy();return m};
+// game day: the position groups' line, user's games only (GLE from 37-facilities.js)
+function tbEdge(g,o,d,oc){if(!tbOn())return 0;const us=o===S.u,run=oc==='ri'||oc==='ro',pass=oc==='ps'||oc==='pd'||oc==='pa';let x=0;
+  for(const c of STC){if(!c.gm)continue;const p=tbP(c.k),u=tbUof(p)*tbM(p,'game');if(!u)continue;const G=c.gm;
+    if(G.all)x+=G.all*u*(us?1:-1);
+    else if(us&&c.sd==='o')x+=u*((G.off||0)+(run?G.run||0:0)+(pass?G.pass||0:0));
+    else if(!us&&c.sd==='d')x-=u*((run?G.drun||0:0)+(pass?G.dpass||0:0))}
+  return x}
+GLE.push((g,o,d,oc)=>tbEdge(g,o,d,oc));
+// injuries: the strength coach on top of the training line
+const facInjT=facInj;
+facInj=function(){const p=tbOn()?tbP('sc'):null;return facInjT()*(p?1-.06*tbUof(p)*tbM(p,'inj'):1)};
+// recruiting ties: a coach from a prospect's region makes your school feel closer to home
+function tbTie(rg){if(!tbOn()||rg==null)return 0;let v=0;for(const c of STC){const p=tbP(c.k);if(!p||p.rg!==rg)continue;if(c.fo&&c.k!=='rc')continue;
+    v+=(c.k==='rc'?5:3)*cl(p.g/ST_G0,.6,1.35)*tbM(p,'tie')}return Math.min(8,Math.round(v))}
+(gradeMods.home||(gradeMods.home=[])).push((id,ctx)=>S&&id===S.u&&ctx&&ctx.rg!=null?tbTie(ctx.rg):0);
+// player personnel: transfer pitches and keeping players
+const rMultT=rMult;
+rMult=function(p){const m=rMultT(p);if(!p||!p.tp||!tbOn())return m;const q=tbP('gm');return m*(1+.08*tbUof(q)*tbM(q,'ptl'))};
+const ptlGainT=ptlGain;
+ptlGain=function(p,k){const q=tbOn()?tbP('gm'):null;return ptlGainT(p,k)*(q?1+.08*tbUof(q)*tbM(q,'ptl'):1)};
+const riskOfT=riskOf;
+riskOf=function(p,tg){const r=riskOfT(p,tg);if(!tbOn()||!r||!r.v)return r;const q=tbP('gm'),u=tbUof(q)*tbM(q,'keep');if(Math.abs(u)<.05)return r;
+  const v=Math.round(cl(r.v*(1-.12*u),1,80));if(v!==r.v)r.why.push(u>0?'Your personnel director keeps him in the loop':'Nobody in the front office checks on him');r.v=v;return r};
+// NIL director: booster gifts (37b-fund's bstMul hook), and savings on every NIL deal
+bstMul=()=>{let m=1;if(tbOn()){const q=tbP('nil');m*=1+.1*tbUof(q)*tbM(q,'don')}if(typeof polBstMul==='function')m*=polBstMul();return m};
+const spendBudgetT=spendBudget;
+spendBudget=function(kind,amt){const ok=spendBudgetT(kind,amt);if(ok&&(kind==='nil'||kind==='recruitNil')&&tbOn()){const q=tbP('nil'),u=tbUof(q)*tbM(q,'deal');
+    const back=u>0?Math.round(amt*.1*u):0;if(back>0)fundAdd(back,FUND_IN.nilr,'nilr')}return ok};
+// What the whole tree adds right now, as plain lines (also what the tests measure).
+function tbFx(){const L=[],pc=v=>(v>=0?'+':'')+Math.round(v*1000)/10+'%',pt=v=>(v>=0?'+':'')+Math.round(v*100)/100;
+  for(const c of STC){const p=tbP(c.k),u=tbUof(p);
+    if(!c.fo){const dv=.06*u*tbM(p,'dev'),gm=c.gm,gu=u*tbM(p,'game'),gv=gm.all||gm.pass||gm.drun||gm.dpass||gm.off||gm.run||0;
+      L.push({k:c.k,dev:dv,game:gu*gv,tx:`${c.sh}: ${pc(dv)} growth, ${pt(gu*gv)} game rating${gm.all?' on every snap':''}`})}
+    else if(c.k==='rc')L.push({k:'rc',tx:`Recruiting: ${pt(tbBonus('recruitHours'))} hours a week, ${pc(tbBonus('recruitPitch'))} pitches`});
+    else if(c.k==='sc')L.push({k:'sc',tx:`Strength: ${pc(tbBonus('growth'))} growth, ${pc(-.06*u*tbM(p,'inj'))} injuries`});
+    else if(c.k==='gm')L.push({k:'gm',tx:`Personnel: ${pc(.08*u*tbM(p,'ptl'))} portal pitches, ${pc(-.12*u*tbM(p,'keep'))} transfer risk`});
+    else L.push({k:'nil',tx:`NIL: ${pc(.1*u*tbM(p,'don'))} booster gifts, ${pc(Math.max(0,.1*u*tbM(p,'deal')))} back on NIL deals`})}
+  return L}
+/* ----- moves ----- */
+const tbOpen=()=>!!S&&!S.live;
+function tbHire(i){const st=S.staff,P=st.pool,c=P&&P.L[i];if(!c||!tbOpen())return 'Not now.';const cur=st.tr[c.ch],bo=cur?tbBuy(cur):0;
+  if(payAll()-((cur||{}).sal||0)+c.sal>tbCap())return 'That hire does not fit under the payroll cap.';
+  if(bo&&!spendBudget('buy',bo))return `Not enough in the fund for ${esc(cur.n)}'s buyout (${bo}).`;
+  tbHrs(()=>{P.L.splice(i,1);const p={...c,h:1,y0:S.yr};delete p.ch;st.tr[c.ch]=p});
+  const ch=stc(c.ch);tbLog(`Hired ${c.n} as ${ch.n.toLowerCase()}${cur?', replacing '+cur.n:''}`);news(`${tn(S.u)} hire ${esc(c.n)} as ${ch.n.toLowerCase()}.`);
+  if(c.src==='boost'&&typeof polFavor==='function')polFavor('bst',8,`You hired ${c.n}, a booster's pick`);
+  if(cur&&cur.src==='boost'&&typeof polFavor==='function')polFavor('bst',-6,`You let go of ${cur.n}, a booster's pick`);
+  emit('staffMove','hire',c.ch);return ''}
+function tbFire(k){const st=S.staff,p=st.tr[k];if(!p||!tbOpen())return 'Not now.';const bo=tbBuy(p);if(bo&&!spendBudget('buy',bo))return `Not enough in the fund for the buyout (${bo}).`;
+  tbHrs(()=>{st.tr[k]=null});tbLog(`Let go of ${p.n} (${stc(k).n.toLowerCase()})${bo?', buyout '+bo:''}`);news(`${tn(S.u)} part ways with ${esc(p.n)}, ${stc(k).n.toLowerCase()}.`);
+  if(p.src==='boost'&&typeof polFavor==='function')polFavor('bst',-8,`You fired ${p.n}, a booster's pick`);emit('staffMove','fire',k);return ''}
+const tbExtCost=p=>Math.max(1,Math.round((p.sal||1)*.15));
+function tbExt(k){const p=tbP(k);if(!p||!tbOpen())return 'Not now.';if((p.yrs||0)>2)return 'His deal still has years on it.';const r=tbExtCost(p);
+  if(payAll()+r>tbCap())return 'A raise for him does not fit under the payroll cap.';p.sal+=r;p.yrs=(p.yrs||0)+3;p.loy=cl((p.loy||50)+12,0,100);
+  tbLog(`Extended ${p.n} three seasons (+${r} a year)`);return ''}
+// Promote a position coach into an open coordinator chair (same side; special teams can go either way).
+const tbCoLvl=g=>cl(Math.round((g-52)/9),1,5);
+function tbProm(k,sd){const st=S.staff,p=tbP(k),c=stc(k);if(!p||!tbOpen()||!c||c.fo)return 'Not now.';if(st[sd])return 'That chair is not open.';
+  if(c.sd!=='s'&&c.sd!==sd[0])return 'He coaches the other side of the ball.';
+  tbSeed(53);const lvl=tbCoLvl(p.g),sal=Math.max(p.sal+3,3+4*lvl);if(payAll()-p.sal+sal>tbCap())return 'His raise does not fit under the payroll cap.';
+  const ar=p.sp==='dev'?'dev':p.sp==='rec'?'rec':'call';
+  tbHrs(()=>stfHrs(()=>{st[sd]={n:p.n,ar,pk:tShuf(stfPerks(sd)).slice(0,2),lvl,xp:0,sal,y0:S.yr,age:p.age,yrs:3,loy:cl((p.loy||50)+10,0,100),amb:p.amb,h:1};st.tr[k]=null}));
+  tbLog(`Promoted ${p.n} to ${STF_SD[sd].toLowerCase()}`);news(`${tn(S.u)} promote ${esc(p.n)} to ${STF_SD[sd].toLowerCase()}.`);emit('staffMove','prom',sd);return ''}
+function tbCoFire(sd){const st=S.staff,c=st[sd];if(!c||!tbOpen())return 'Not now.';const bo=tbBuy({sal:c.sal,yrs:c.yrs??2});if(bo&&!spendBudget('buy',bo))return `Not enough in the fund for the buyout (${bo}).`;
+  stfHrs(()=>{st[sd]=null});tbLog(`Let go of ${c.n} (${STF_SD[sd].toLowerCase()})${bo?', buyout '+bo:''}`);news(`${tn(S.u)} part ways with ${STF_SD[sd].toLowerCase()} ${esc(c.n)}.`);emit('staffMove','cofire',sd);return ''}
+function tbCoExt(sd){tbCoFix();const c=S.staff[sd];if(!c||!tbOpen())return 'Not now.';if((c.yrs??2)>2)return 'His deal still has years on it.';const r=Math.max(1,Math.round(c.sal*.12));
+  if(payAll()+r>tbCap())return 'A raise for him does not fit under the payroll cap.';c.sal+=r;c.yrs=(c.yrs??0)+3;c.loy=cl((c.loy??55)+12,0,100);tbLog(`Extended ${c.n} three seasons (+${r} a year)`);return ''}
+/* ----- seasons: pay, careers, contracts, poaching, retirements ----- */
+function tbIntern(k){const sps=spsFor(k),t=T(S.u);return{n:tbName(),g:tRi(66,72),sp:tPick(sps),sal:2,yrs:2,loy:tRi(55,75),amb:tRi(30,60),age:tRi(28,40),y0:S.yr,rg:null,src:'prom'}}
+// Coordinators hired by 16-staff.js have no age, contract or loyalty yet: filled here, by game hooks only (never in the
+// save upgrade, which must stay idempotent while a fresh hire waits for its first hook).
+function tbCoFix(){const st=S&&S.staff;if(!st||!S.coach)return;for(const sd of['oc','dc']){const c=st[sd];if(!c)continue;
+  let x=0;for(const ch of String(c.n||''))x=(x*31+ch.charCodeAt(0))|0;const h=i=>rtH(Math.abs(x)+(sd==='oc'?1:2),i);
+  c.age??=36+Math.floor(h(1)*20);c.yrs??=1+Math.floor(h(2)*3);c.loy??=50+Math.floor(h(3)*25);c.amb??=40+Math.floor(h(4)*40)}}
+for(const ev of['roundDone','newSeason','staffMove'])on(ev,()=>tbCoFix());
+function tbCareer(o){tbCoFix();const st=S.staff;if(!tbOn())return;tbSeed(43);const won=o?o.w:0,gone=[];
+  for(const c of STC){const p=st.tr[c.k];if(!p)continue;p.age=(p.age||40)+1;
+    const dg=p.age<=31?tRi(1,3):p.age<=40?tRi(0,2):p.age<=52?tRi(-1,1):p.age<=60?tRi(-2,0):tRi(-3,0);p.g=cl(p.g+dg,40,99);p.yrs=(p.yrs||1)-1;
+    // retirement
+    if(p.age>=70||(p.age>=65&&tR()<.35)){gone.push([c.k,p,'retires']);continue}
+    // a promotion elsewhere: ambitious, good, after a winning year; loyalty holds him
+    const pp=cl(.03+(p.amb/100)*.18*cl((p.g-60)/20,0,1.5)+(won>=9?.04:0)-(p.loy/100)*.06,0,.35);
+    if(p.g>=70&&tR()<pp){gone.push([c.k,p,'promo']);continue}}
+  for(const [k,p,why] of gone){st.tr[k]=null;const c=stc(k);
+    if(why==='retires'){tbLog(`${p.n} retired (${c.n.toLowerCase()})`);news(`${esc(p.n)}, ${tn(S.u)}'s ${c.n.toLowerCase()}, retires after a long career.`)}
+    else{const L=S.T.filter(t=>t.id!==S.u&&t.pr>=T(S.u).pr-25);const t=tPick(L.length?L:S.T.filter(t=>t.id!==S.u));
+      tbLog(`${p.n} left to be a coordinator at ${T(t.id).n}`);news(`${tn(t.id)} hire ${esc(p.n)}, ${tn(S.u)}'s ${c.n.toLowerCase()}, as a coordinator.`)}
+    (st.gone2||(st.gone2=[])).push({k,n:p.n,why,y:S.yr})}
+  for(const sd of['oc','dc']){const c=st[sd];if(c){c.age=(c.age||44)+1;if(c.yrs!=null)c.yrs=Math.max(0,c.yrs-1)}}}
+// Contracts that ran out: a hands-off staff re-signs at the same pay. Empty chairs are filled from within.
+function tbFill(){const st=S.staff;if(!tbOn())return;tbSeed(47);
+  for(const c of STC){const p=st.tr[c.k];if(p&&(p.yrs||0)<=0){p.yrs=2;tbLog(`${p.n} re-signed for two seasons`)}
+    if(!p)tbHrs(()=>{const q=tbIntern(c.k);st.tr[c.k]=q;tbLog(`${q.n} promoted from within (${c.n.toLowerCase()})`)})}
+  for(const sd of['oc','dc']){const c=st[sd];if(c&&c.yrs!=null&&c.yrs<=0)c.yrs=2}}
+on('fundYear',()=>{if(tbOn())fundAdd(tbAllow(),FUND_IN.staff,'staff')}); // the school funds a neutral staff
+on('newSeason',()=>{const st=S.staff;if(!tbOn())return;tbFill();st.gone2=[];
+  if(st.tpaid!==S.yr){st.tpaid=S.yr;const n=Math.min(tbPay(),Math.max(0,Math.round(S.pts||0)));if(n>0)spendBudget('pay',n)}
+  if(!st.pool||st.pool.y!==S.yr)tbPool()});
+let tbHooked=0;
+function tbEnd(o){if(!tbOn())return;tbCareer(o);tbPool()}
+onUpgrade(s=>{const st=s.staff;if(!st||!s.coach)return;const fresh=!s.sch||!s.sch.length;
+  if(!st.tr){st.tr={};for(const c of STC)st.tr[c.k]=tbDef(s.u,c.k)}else for(const c of STC)if(st.tr[c.k]===undefined)st.tr[c.k]=tbDef(s.u,c.k);
+  st.tl??=[];st.gone2??=[];st.tpaid??=s.yr; // an old save already paid this season's staff in its old budget: start paying next season
+  if(!fresh&&!st.pool)tbPool();
+  if(!tbHooked){tbHooked=1;on('endSeason',tbEnd)}});
+on('jobChange',(old,id)=>{const st=S.staff;if(!st||!st.tr)return;for(const c of STC){const p=st.tr[c.k];if(!p||!p.h)st.tr[c.k]=tbDef(id,c.k)}tbPool()}); // your own hires follow you; holdovers stay
+/* ---------- power and politics at the school (Part B) ----------
+   The people who run the school, each with a favor meter (0-100, 50 = neutral) and an agenda:
+     ad   the athletic director (15-program.js: his goals, his type t.adt, job security)
+     pres the university president      brd the board of trustees      bst the booster council (and two big boosters)
+     fac  the faculty senate
+   Political capital (pc, 0-100) grows with winning, titles, goals met and tenure. You spend it on requests (once each a
+   season). The people also make demands of you, at most one at a time and rarely; each has a default, applied when it
+   lapses (two rounds in season, or at kickoff of the next season), so nothing ever blocks a week.
+   Standing: at the season-end review (adReview, wrapped), the president's and the board's favor move job security, and
+   so do the coordinators you hired yourself (a good year +1 each, a bad one -1). Power (polPow, 0-100) grows with
+   tenure, titles and reputation; an established winner can push the AD out or take on the AD's duties himself.
+   Booster council favor scales booster gifts (polBstMul: 50 = no change, +-20% at the ends).
+   State: S.pol {pc,f:{ad,pres,brd,bst,fac},big:[{n,w,f}],dem,dl,req:{y,u:[]},capX,sch:{y,n},ptl:{y,n},mqw,mq,
+          adn:{u,n,y},adc,ox,st:{y,w},ls,log:[{y,tx}]}. Created only by the onUpgrade below.
+   Public API: POL_P, POL_REQ, POL_DEM, polPow(), polAsk(k), polOdds(k), polDem(k), polPick(i), polFavor(k,d,why),
+               polOust(), polTakeAD(), polGiveAD(), polBig(), polStudy(), polPortal(), polBstMul(). */
+const POL_P={
+  ad:{n:'Athletic director',ag:'Wins, his goals met, and a marquee game now and then.'},
+  pres:{n:'University president',ag:'Academic standards and a program with no scandals.'},
+  brd:{n:'Board of trustees',ag:'Results and a clean program. Losing streaks get its attention.'},
+  bst:{n:'Booster council',ag:'Wins over the rival, titles, and a say in who you hire.'},
+  fac:{n:'Faculty senate',ag:'Players in class and on track to graduate.'}};
+const POL_W={riv:'beat the rival',conf:'win the conference',hire:'have a say in your hires',stad:'see a bigger stadium',po:'make the playoff'};
+const polOn=()=>!!(S&&S.pol&&S.coach&&S.T);
+const polF=k=>(S.pol&&S.pol.f&&S.pol.f[k])??50;
+const polName=k=>{const u=S.u;if(k==='ad')return adName(u);if(k==='pres')return FN[(u*17+9)%FN.length]+' '+LN[(u*23+14)%LN.length];
+  if(k==='brd')return LN[(u*29+3)%LN.length]+', board chair';if(k==='bst')return LN[(u*31+8)%LN.length]+', council chair';return LN[(u*37+21)%LN.length]+', senate chair'};
+function polLog(tx){const P=S.pol;P.log.unshift({y:S.yr,tx:String(tx)});if(P.log.length>24)P.log.length=24}
+function polFavor(k,d,why){if(!polOn()||!d)return;const P=S.pol;if(k==='pc'){P.pc=cl(Math.round(P.pc+d),0,100)}else if(P.f[k]!=null)P.f[k]=cl(Math.round(P.f[k]+d),0,100);if(why)polLog(why)}
+const polBig=()=>{const B=(S.pol&&S.pol.big)||[];return B.find(b=>b.w==='hire')||B[0]||{n:'a booster',w:'hire',f:50}};
+// Power: tenure, titles, reputation and the capital you hold.
+function polPow(){const c=S.coach||{},P=S.pol||{};return cl(Math.round((c.ten||0)*5+(c.nt||0)*10+(c.cc||0)*4+Math.max(0,(c.rep||0)-50)*.4+(P.pc||0)*.2+((c.sec??50)-50)*.1),0,100)}
+const polBstMul=()=>polOn()?cl(1+(polF('bst')-50)/250,.8,1.2):1;
+const polStudy=()=>polOn()&&S.pol.st&&S.pol.st.y===S.yr&&S.ph==='reg'&&S.wk<S.pol.st.w?.94:1;
+const polPortal=()=>polOn()&&S.pol.ptl&&S.pol.ptl.y===S.yr?S.pol.ptl.n:0;
+const polSpots=()=>polOn()&&S.pol.sch&&S.pol.sch.y===S.yr?S.pol.sch.n:0;
+/* ----- requests ----- */
+const POL_REQ=[
+  {k:'bud',n:'Bigger budget',w:'ad',c:20,h:()=>`A one-time grant of ${Math.round(((S.bud&&S.bud.al)||schoolBudget(S.u))*.15)} for the program fund.`,
+    go:()=>{const n=Math.round(((S.bud&&S.bud.al)||schoolBudget(S.u))*.15);fundAdd(n,'Request: budget grant','pol');return `The AD finds ${n} for the program fund.`}},
+  {k:'cap',n:'Payroll cap raise',w:'ad',c:20,h:()=>'+10 on the staff payroll cap, for good.',go:()=>{S.pol.capX=(S.pol.capX||0)+10;return 'The staff payroll cap goes up 10.'}},
+  {k:'fac',n:'Facilities project',w:'brd',c:30,ok:()=>facRoom(),h:()=>'The school pays for one facility level.',go:()=>{const f=facGift('a board project');return f?`The board funds ${f.n.toLowerCase()} level ${facLv(f.k)}.`:''}},
+  {k:'stad',n:'Stadium expansion vote',w:'brd',c:35,ok:()=>facLv('st')<FAC_MAX&&polF('brd')>=40,why:()=>facLv('st')>=FAC_MAX?'The stadium is already at its top level.':'The board will not take a vote below 40 favor.',
+    h:()=>'The board votes on one stadium level: more seats, a louder crowd, a bigger home edge.',go:()=>{S.bst.lv.st=facLv('st')+1;facSync();news(`The board votes to expand the stadium at ${tn(S.u)}.`);return `Stadium expansion approved: level ${facLv('st')}.`}},
+  {k:'ext',n:'Contract extension and raise',w:'pres',c:25,h:()=>'+12 job security and +4 reputation.',go:()=>{const c=S.coach;c.sec=cl(c.sec+12,0,100);c.rep=cl((c.rep||0)+4,0,100);return 'The president signs off on a new deal: +12 job security.'}},
+  {k:'schl',n:'More scholarships',w:'pres',c:20,h:()=>'Two more roster spots for this recruiting class.',go:()=>{S.pol.sch={y:S.yr,n:2};return 'Two more scholarships for this class.'}},
+  {k:'ptl',n:'Portal room',w:'ad',c:15,ok:()=>portalCapBase()>0&&portalCapBase()<99,why:()=>portalCapBase()>=99?'The league has no portal cap.':'The portal is off in this league.',
+    h:()=>'Two more incoming transfers allowed this cycle.',go:()=>{S.pol.ptl={y:S.yr,n:2};return 'Two more transfers allowed this cycle.'}},
+  {k:'sch',n:'Schedule control',w:'ad',c:15,h:()=>'You set the non-conference slate: no marquee-game demands for two seasons.',go:()=>{S.pol.mqw=S.yr+2;return 'The AD leaves the non-conference schedule to you.'}}];
+const portalCapBase=()=>{const v=setting('portal');return v==null?99:+v};
+const polReq=k=>POL_REQ.find(r=>r.k===k);
+const polUsed=k=>{const R0=S.pol.req;return R0&&R0.y===S.yr&&R0.u.includes(k)};
+function polOdds(k){const r=polReq(k);if(!r)return 0;if(r.w==='ad'&&S.pol.adc)return 1;return cl(.4+(polF(r.w)-50)/80+polPow()/250,.1,.95)}
+function polAsk(k){if(!polOn()||S.live)return {err:'Not now.'};const r=polReq(k),P=S.pol;if(!r)return {err:'No such request.'};
+  if(polUsed(k))return {err:'You already asked this season.'};if(r.ok&&!r.ok())return {err:r.why?r.why():'That is not possible right now.'};if(P.pc<r.c)return {err:`You need ${r.c} political capital.`};
+  tbSeed(61+P.log.length);const yes=tR()<polOdds(k);if(!P.req||P.req.y!==S.yr)P.req={y:S.yr,u:[]};P.req.u.push(k);
+  if(yes){P.pc-=r.c;const tx=r.go()||'Done.';polFavor(r.w,-2);polLog(`${r.n}: yes. ${tx}`);return {ok:1,tx}}
+  P.pc-=Math.ceil(r.c/2);polFavor(r.w,-3);const tx=`${POL_P[r.w].n} says no to "${r.n}". Half the capital is gone.`;polLog(tx);return {ok:0,tx}}
+/* ----- demands ----- */
+const POL_DEM={
+  bhire:{w:'bst',mk:()=>{const b=polBig(),ch=tPick(STC.filter(c=>!c.fo&&tbP(c.k)));if(!ch)return null;const p=tbMake(ch.k,'boost');p.bk=b.n;
+      return{tx:`${b.n}, one of your biggest boosters, wants his guy ${p.n} (grade ${p.g}) hired as your ${ch.n.toLowerCase()}. He will cover the buyout.`,o:['Hire him','Thank him and say no'],df:1,p,ch:ch.k}},
+    go:(d,i)=>{const b=polBig();if(i===0){const st=S.staff,cur=st.tr[d.ch];tbHrs(()=>{st.tr[d.ch]={...d.p,h:1,y0:S.yr}});delete st.tr[d.ch].ch;
+        tbLog(`Hired ${d.p.n} as ${stc(d.ch).n.toLowerCase()} for ${b.n}${cur?', replacing '+cur.n:''}`);polFavor('bst',12);polFavor('pc',4);b.f=cl(b.f+15,0,100);return `${d.p.n} joins the staff. The boosters are delighted.`}
+      polFavor('bst',-6);b.f=cl(b.f-12,0,100);return `${b.n} is not happy, but the staff stays yours.`}},
+  aca:{w:'pres',mk:()=>({tx:'The president wants your players in study hall. Practice time drops for three weeks.',o:['Agree','Push back'],df:0}),
+    go:(d,i)=>{if(i===0){S.pol.st={y:S.yr,w:(S.ph==='reg'?S.wk:0)+3};polFavor('pres',8);polFavor('fac',10);return 'Study hall it is: practice XP down 6% for three weeks. The president and faculty are pleased.'}
+      polFavor('pres',-8);polFavor('fac',-12);polFavor('pc',-3);return 'You pushed back. The president and the faculty will remember.'}},
+  brd:{w:'brd',mk:()=>({tx:'The board wants answers after the losing. A trustee asks what you will change.',o:['Promise changes (10 capital)','Stand firm'],df:S.pol.pc>=10?0:1}),
+    go:(d,i)=>{if(i===0&&S.pol.pc>=10){polFavor('pc',-10);polFavor('brd',8);return 'The board takes you at your word. For now.'}polFavor('brd',-8);S.coach.sec=cl(S.coach.sec-3,0,100);return 'You stood firm. The board is unhappy: -3 job security.'}},
+  mq:{w:'ad',mk:()=>({tx:'The AD wants a marquee non-conference game next season. A big TV payout comes with it.',o:['Agree (+25 to the fund)','Decline'],df:0}),
+    go:(d,i)=>{if(i===0){fundAdd(25,'Marquee game TV payout','pol');polFavor('ad',8);const x=polMarquee();return x?`Done: you play ${tn(x)} next season. +25 to the program fund.`:'The AD takes the TV money and will look for a date. +25 to the program fund.'}
+      polFavor('ad',-8);return 'You declined. The AD wanted that game.'}},
+  scan:{w:'brd',mk:()=>{const L=S.ros.filter(p=>!p.inj&&p.y>=2);const p=tPick(L.length?L:S.ros);return{tx:`${p.p} ${esc(p.f+' '+p.l)} was cited after an off-campus incident.`,o:['Suspend him for a game','Handle it quietly'],df:0,pid:p.i}},
+    go:(d,i)=>{const p=S.ros.find(x=>x.i===d.pid);if(i===0){if(p&&S.ph==='reg'&&typeof suspend==='function'){try{suspend(p.i)}catch(e){}}polFavor('brd',4);polFavor('pres',4);return p?`${esc(p.f+' '+p.l)} sits a game. The board and the president approve.`:'Handled by the book.'}
+      tbSeed(71);if(tR()<.5){polFavor('brd',-12);polFavor('pres',-10);S.coach.sec=cl(S.coach.sec-4,0,100);return 'It leaked. The board and the president are angry: -4 job security.'}return 'It stayed quiet. This time.'}}};
+function polDem(k){const D=POL_DEM[k],P=S.pol;if(!D||P.dem)return null;tbSeed(67+(S.wk|0));const d=D.mk();if(!d)return null;P.dem={k,w:D.w,y:S.yr,ph:S.ph==='off'?'off':'reg',left:2,...d};P.dl={y:S.yr,wk:S.ph==='off'?99:S.wk};return P.dem}
+function polPick(i,auto){const P=S.pol,d=P&&P.dem;if(!d)return '';const D=POL_DEM[d.k];i=cl(i|0,0,d.o.length-1);P.dem=null;const tx=D.go(d,i);polLog(`${auto?'(No answer: '+d.o[i].toLowerCase()+') ':''}${tx}`);if(auto)news(`${POL_P[d.w].n}: ${tx}`);return tx}
+// a marquee game on next season's calendar: replace the weakest non-conference opponent with a strong one, if the schedule allows
+function polMarquee(){try{if(S.ph!=='off'||typeof sbOffOk!=='function'||!sbOffOk())return null;const W=sbEnsure();if(!W)return null;const U=S.u;
+    const mine=[];W.forEach((wk,w)=>{const g=sbOf(W,w,U);if(g&&sbEditable(g))mine.push({w,o:oth(g,U)})});if(!mine.length)return null;mine.sort((a,b)=>T(a.o).pr-T(b.o).pr);
+    const top=S.T.filter(t=>t.id!==U&&!sameCf(t.id,U)&&!sbMeets(W,U,t.id)).sort((a,b)=>b.pr-a.pr).slice(0,8);
+    for(const t of top){const r=schPlace(W,{wS:mine[0].w,wT:mine[0].w,x:t.id,uh:true},0);if(r&&!r.err&&sbApply(r)){S.pol.mq=S.yr+1;return t.id}}}catch(e){}return null}
+/* ----- power moves ----- */
+const polOustOk=()=>polPow()>=70&&S.coach.sec>=60&&polF('brd')>=50&&!S.pol.adc&&S.pol.pc>=40&&!(S.pol.ox&&S.yr-S.pol.ox<3);
+function polOust(){if(!polOn()||S.live||!polOustOk())return 'You do not have the standing for that yet.';const P=S.pol,old=adName(S.u);tbSeed(73);
+  P.pc-=40;P.ox=S.yr;P.adn={u:S.u,n:tPick(FN)+' '+tPick(LN),y:S.yr};T(S.u).adt=0;P.f.ad=65;polFavor('brd',-5);
+  const tx=`You pushed athletic director ${old} out. ${P.adn.n} takes over, and he is a patient man.`;polLog(tx);news(`${tn(S.u)} part ways with athletic director ${esc(old)}. ${esc(P.adn.n)} is the new AD.`);return ''}
+const polTakeOk=()=>polPow()>=85&&S.coach.sec>=70&&!S.pol.adc&&S.pol.pc>=50;
+function polTakeAD(){if(!polOn()||S.live||!polTakeOk())return 'You do not have the standing for that yet.';const P=S.pol,old=adName(S.u);
+  P.pc-=50;P.adc={u:S.u,t:T(S.u).adt??1,y:S.yr};T(S.u).adt=0;P.f.ad=100;polLog(`You took on the athletic director's duties. ${old} steps aside. You answer to the board now.`);
+  news(`${esc(S.coach.n)} takes on the athletic director's job at ${tn(S.u)} as well.`);return ''}
+function polGiveAD(){const P=S.pol;if(!P||!P.adc)return 'You are not the AD.';T(S.u).adt=P.adc.t??1;P.adc=0;P.f.ad=60;tbSeed(79);P.adn={u:S.u,n:tPick(FN)+' '+tPick(LN),y:S.yr};polLog(`You handed the AD's job to ${P.adn.n}.`);return ''}
+/* ----- hooks ----- */
+// The AD's name, when you pushed him out or took the job yourself
+function adNow(id){const P=S&&S.pol;if(P&&P.adc&&P.adc.u===id)return S.coach.n+' (you)';if(P&&P.adn&&P.adn.u===id)return P.adn.n;return adName0(id)}
+on('userGameDone',(gm,g,won)=>{if(!polOn())return;const P=S.pol,op=oth(gm,S.u),rk=(S.rk[op]||99)<=25;
+  if(won){P.ls=0;polFavor('pc',2+(rk?1:0)+(gm.rv?2:0));polFavor('ad',1);polFavor('brd',1);polFavor('bst',2+(gm.rv?2:0));for(const b of P.big)if(gm.rv&&b.w==='riv')b.f=cl(b.f+10,0,100)}
+  else{P.ls=(P.ls||0)+1;polFavor('ad',-1);polFavor('brd',P.ls>=2?-2:-1);polFavor('bst',-2-(gm.rv?2:0));for(const b of P.big)if(gm.rv&&b.w==='riv')b.f=cl(b.f-12,0,100)}});
+on('roundDone',()=>{if(!polOn()||S.ph==='off')return;const P=S.pol,d=P.dem;
+  if(d&&d.ph==='reg'){d.left--;if(d.left<=0)polPick(d.df,1);return}
+  if(d||S.ph!=='reg'||S.wk<2||S.wk>12)return;const last=P.dl&&P.dl.y===S.yr?P.dl.wk:-9;if(S.wk-last<3)return;tbSeed(83+S.wk);
+  if((P.ls||0)>=2&&!(P.dl&&P.dl.y===S.yr&&P.dl.b)&&tR()<.6){polDem('brd');P.dl.b=1;return}
+  if(tR()<.09){const L=['bhire','aca','scan'];polDem(tPick(L))}});
+on('endSeason',o=>{if(!polOn())return;const P=S.pol,c=S.coach;
+  if(P.dem&&P.dem.ph==='reg')polPick(P.dem.df,1);
+  let g=3;if(o.cc)g+=10;if(o.champ===S.u)g+=20;for(const r of (o.ad&&o.ad.res)||[])if(r.met)g+=3;polFavor('pc',g);
+  for(const r of (o.ad&&o.ad.res)||[])polFavor('ad',r.met?3:r.f?-4:0);if(o.cc)polFavor('brd',5);if(o.champ===S.u){for(const k in P.f)polFavor(k,8)}
+  const aca=gradeNum(S.u,'aca');polFavor('fac',Math.round((aca-62)/8));P.f.pres=cl(Math.round(P.f.pres*.7+(P.f.brd+P.f.fac)/2*.3),0,100);
+  // the big boosters judge their wants
+  const inPO=(S.seed||[]).includes(S.u);for(const b of P.big){const met=b.w==='riv'?(c.rw>(b.rw??c.rw-1)):b.w==='conf'?!!o.cc:b.w==='po'?inPO:b.w==='stad'?facLv('st')>(b.st??0):b.w==='hire'?Object.values(S.staff.tr||{}).some(p=>p&&p.src==='boost'):false;
+    b.rw=c.rw;b.st=facLv('st');if(met){b.f=cl(b.f+10,0,100);fundAdd(15,`Boosters: ${b.n} is pleased`,'boost')}else b.f=cl(b.f-6,0,100)}
+  for(const k in P.f)P.f[k]=cl(Math.round(50+(P.f[k]-50)*.85),0,100); // memories fade
+  tbSeed(89);if(!P.dem&&tR()<.4){const can=['aca'];if(!(P.mqw>=S.yr+1)&&typeof sbOffOk==='function'&&sbOffOk())can.push('mq','mq');polDem(tPick(can))}});
+on('newSeason',()=>{if(!polOn())return;const P=S.pol;if(P.dem&&P.dem.ph==='off')polPick(P.dem.df,1);P.ls=0});
+// Season-end review: the president and the board weigh in, and so do the coordinators you picked yourself.
+const adReviewP=adReview;
+adReview=function(dw,cc,champ,clsRank){const r=adReviewP(dw,cc,champ,clsRank);if(!polOn()||!r)return r;const c=S.coach,A=ADT[adtOf(S.u)]||ADT[1],P=S.pol;
+  let x=Math.round((polF('pres')-50)/12+(polF('brd')-50)/12);const st=S.staff||{},good=dw>=0;let h=0;for(const sd of['oc','dc'])if(st[sd]&&st[sd].h)h+=good?1:-1;x+=h;
+  if(P.adc&&polF('brd')>=30)x=Math.max(x,A.thr+1-c.sec); // as your own AD, only the board can end it
+  if(x){c.sec=cl(c.sec+x,0,100);r.d+=x;r.a=c.sec;r.pol=x;r.res=r.res||[]}
+  r.fired=!!setting('fire')&&(c.ten||0)>=2&&c.sec<A.thr;return r};
+// more scholarships: two more roster spots for the class
+const openSpotsP=openSpots;
+openSpots=function(){return openSpotsP()+polSpots()};
+function polInit(s){const u=s.u,c=s.coach,h=x=>rtH(u*41+7,x);
+  const big=[0,1].map(i=>({n:FN[(u*19+i*7+2)%FN.length]+' '+LN[(u*23+i*11+6)%LN.length],w:['riv','conf','hire','stad','po'][Math.floor(h(i+1)*5)],f:55}));if(big[0].w===big[1].w)big[1].w=big[0].w==='hire'?'riv':'hire';
+  return{pc:cl(20+Math.min(40,(c.ten||0)*5+(c.nt||0)*5),0,100),f:{ad:cl(Math.round(50+((c.sec??60)-60)/2),20,80),pres:55,brd:cl(50+Math.min(20,(c.nt||0)*5+(c.cc||0)*2),0,100),bst:50,fac:50},
+    big,dem:null,dl:null,req:null,capX:0,sch:null,ptl:null,mqw:0,mq:0,adn:null,adc:0,ox:0,st:null,ls:0,log:[]}}
+onUpgrade(s=>{if(!s.coach)return;if(!s.pol)s.pol=polInit(s);const P=s.pol;P.f??={ad:50,pres:50,brd:50,bst:50,fac:50};for(const k in POL_P)P.f[k]??=50;P.big??=[];P.log??=[];P.pc??=20;P.capX??=0});
+on('jobChange',()=>{if(!S.pol)return;const pc=S.pol.pc;S.pol=polInit(S);S.pol.pc=Math.round(pc*.5);S.pol.f.ad=50;polLog('A new school, new people to win over.')});
 /* ---------- saving ---------- */
 let DB=null,UID=null,cloudOK=false,inflight=false,pend=false,ctimer=null;
 function save(){if(!S)return;S.at=Date.now();if(typeof slClaim==='function')slClaim(); // every dynasty has a slot (83-slots.js)
@@ -4237,7 +4578,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='a4bfc954619e',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='2d3968b58527',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -4957,7 +5298,7 @@ function mnPage(tab,rc){
     if(k==='camp'&&typeof cbView==='function')return cbView();
     return hubTop(rc)+hubEv()+(typeof gpView==='function'?gpView():'')}
   if(tab==='team')return rosterView(true);
-  if(tab==='legacy'){const sg=UI.pseg||'coach';return({staff:staffSeg,school:schoolSeg,set:setSeg,trophy:trophySeg,boost:boostSeg}[sg]||coachSeg)(rc)}
+  if(tab==='legacy'){const sg=UI.pseg||'coach';return({staff:staffSeg,school:schoolSeg,set:setSeg,trophy:trophySeg,boost:boostSeg,power:typeof powerSeg==='function'?powerSeg:coachSeg}[sg]||coachSeg)(rc)}
   if(tab==='league')return lgBody(UI.lseg||'news',rc);
   if(tab==='records'){const h=UI.hseg||'hist';if(S.rb&&(h==='rb'||h==='rbl'))return rbView();UI.hseg='hist';return S.rb?histSeg().replace(rbTabs(),''):histSeg()}
   return ''}
@@ -5010,10 +5351,11 @@ function progHome(rc){const c=S.coach,l=c.lvl||1,a=xpAt(l),b=xpAt(l+1),B=budget(
   F.push(...mnSafe(()=>rwProgFeat(),[]));
   if(st.oc&&st.dc)F.push({k:'Coordinators',t:`${esc(st.oc.n)} · ${esc(st.dc.n)}`,s:`Offense level ${st.oc.lv||st.oc.l||1} · Defense level ${st.dc.lv||st.dc.l||1}`,vis:`<span class="mn-ico">${ico('head',40)}</span>`,a:'mnrow',v:'legacy:staff'});
   const rows=[{v:'legacy:coach',ic:'head',n:'Coach',s:`Level ${l} · abilities and archetype`,tag:c.cp>0?c.cp+' pt'+(c.cp>1?'s':''):'',tt:'y',hot:c.cp>0},
-    {v:'legacy:staff',ic:'whistle',n:'Staff',s:st.oc&&st.dc?`OC ${esc(st.oc.n)} · DC ${esc(st.dc.n)}`:'Your coordinators'},
+    {v:'legacy:staff',ic:'whistle',n:'Staff',s:mnSafe(()=>tbOn()?`Payroll ${payAll()} of ${tbCap()} · ${2+STC.filter(x=>tbP(x.k)).length} on staff`:'',``)||(st.oc&&st.dc?`OC ${esc(st.oc.n)} · DC ${esc(st.dc.n)}`:'Your coordinators')},
+    mnSafe(()=>S.pol?{v:'legacy:power',ic:IC.dome?'dome':'rank',n:'Power & politics',s:S.pol.dem?esc(POL_P[S.pol.dem.w].n)+' wants an answer':`Power ${polPow()} · ${S.pol.pc} capital · requests and power moves`,tag:S.pol.dem?'1':'',tt:'y',hot:!!S.pol.dem}:null,null),
     {v:'legacy:school',ic:'rank',n:'School & AD',s:`Job security ${c.sec} · ${gl.length} goal${gl.length===1?'':'s'} · school grades`,hot:hot},
-    {v:'legacy:trophy',ic:'legacy',n:'Trophy room',s:mnSafe(()=>{const n=troCount(),h=rwHeld(S.u);return `${n} piece${n===1?'':'s'} on the shelves${h.length?' · '+esc(h[0].tr)+' held':''}`},'Titles, trophies and awards')},
     {v:'legacy:boost',ic:'coin',n:'Budget & facilities',s:mnSafe(()=>`${B.left} in the program fund · ${facSum()} of ${FAC.length*FAC_MAX} facility levels`,''),tag:aff&&!(S.bud&&S.bud.seen)?'Build':'',tt:'y'},
+    {v:'legacy:trophy',ic:'legacy',n:'Trophy room',s:mnSafe(()=>{const n=troCount(),h=rwHeld(S.u);return `${n} piece${n===1?'':'s'} on the shelves${h.length?' · '+esc(h[0].tr)+' held':''}`},'Titles, trophies and awards')},
     {v:'legacy:set',ic:'gear',n:'Settings',s:'League sliders, sound, save file, edit a school'},
     {a:'tab',v:'records',ic:'legacy',n:'Records',s:'Trophy room and record books'}];
   return mnFeat('legacy',F)+mnRows(rows)}
@@ -6024,6 +6366,152 @@ if(typeof document!=='undefined'&&document.head&&document.createElement){const s
 .jb-r{min-height:48px;padding:6px 12px}.jb-r .t{font-size:17px}
 .jb-lv{display:grid;gap:8px}.jb-lv .btn{flex-direction:column;align-items:flex-start;gap:3px;padding:9px 12px;min-height:56px;text-align:left}.jb-lv .btn small{font:500 13px/1.2 Barlow,sans-serif;text-transform:none;letter-spacing:0;color:var(--mu)}
 `;document.head.appendChild(st)}
+/* ---------- Program > Staff (the whole staff tree) and Program > Power & politics: views and taps ----------
+   staffSeg() replaces the coordinators-only Staff page: payroll under the one cap, you, the two coordinators, seven
+   position coaches and four front-office chairs, what they add, staff moves and the coaching tree.
+   One sheet at a time (drawn after render, .shade + .psheet): a person (UI.tbo = chair key, or 'oc'/'dc') with
+   extend / promote / replace / let go, or the candidate pool (UI.tbpool, filtered by UI.tbpf).
+   powerSeg(): power, capital and security; the open demand; the five people; requests; power moves; the log.
+   Taps (tbAct, run through the stfAct chain): tbo tbx tbpool tbpf tbhire tbfire tbext tbprom tbcofire tbcoext tbdep
+   polask poldem polmove. */
+const staffSeg0=staffSeg;
+const tbIni=n=>esc(String(n||'').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase());
+const tbGc=g=>g>=85?'W':g>=74?'Gd':g>=62?'':'L';
+const tbSrc=p=>p.src==='asst'&&p.fr!=null&&S.T[p.fr]?'Assistant at '+tn(p.fr):p.src==='boost'?'Booster pick'+(p.bk?' ('+esc(p.bk)+')':''):p.src==='alum'?'Former player'+(p.al?' ('+esc(p.al)+')':''):ST_SRC[p.src]||'On staff';
+const tbSp=p=>(ST_SP[p.sp]||{n:'Generalist'}).n;
+const TB_SH={qb:'QB coach',sk:'RB/WR/TE',ol:'OL coach',dl:'DL coach',lb:'LB coach',db:'DB coach',st:'Special teams',rc:'Recruiting',sc:'Strength',gm:'Personnel',nil:'NIL',oc:'OC',dc:'DC'};
+IC.dome='<path d="M3 21h18M5 21V11M19 21V11M9 21v-7M15 21v-7M3 11h18M5 11a7 7 0 0 1 14 0M12 4V2"/>';
+function tbRow(k,p,lab){const c=stc(k)||{n:STF_SD[k],sh:k.toUpperCase()};
+  if(!p)return `<button class="tb-row vac" data-a="tbo" data-v="${k}"><span class="tb-av">${ico('plus',18)}</span><span class="grow"><b>Chair open</b><small>${esc(lab||c.n)} · tap to fill</small></span>${ico('chev',16)}</button>`;
+  const exp=(p.yrs??2)<=1;return `<button class="tb-row" data-a="tbo" data-v="${k}"><span class="tb-av">${tbIni(p.n)}</span><span class="grow"><b>${esc(p.n)}</b><small>${esc(TB_SH[k]||lab||c.n)} · ${p.lvl?'Level '+p.lvl:tbSp(p)} · age ${p.age??'–'}${exp?' · <em class="Gd">contract up</em>':''}</small></span><span class="tb-g ${p.lvl?'Gd':tbGc(p.g)}">${p.lvl?'L'+p.lvl:p.g}</span><span class="tb-sal">${p.sal}<i>/yr</i></span></button>`}
+function staffSeg(){if(!tbOn())return staffSeg0();tbCoFix();const st=S.staff,pay=payAll(),cap=tbCap(),c=S.coach,L=STC.map(x=>tbP(x.k)).filter(Boolean),avg=L.length?Math.round(L.reduce((a,p)=>a+p.g,0)/L.length):0,pool=(st.pool&&st.pool.L)||[];
+  const tot=stfTotals(),fx=tbFx(),tl=st.tl||[],tr=st.tree||[],tb=stfTree(),gone=(st.gone2||[]);
+  return `<div class="card"><div class="stats3" style="margin:0 0 8px"><div><b class="${pay>cap?'L':''}">${pay}</b><span>Payroll</span></div><div><b>${cap}</b><span>Cap</span></div><div><b class="${tbGc(avg)}">${avg}</b><span>Staff grade</span></div></div>
+  <div class="meter ${pay>cap*.9?'y':''}"><i style="width:${cl(pay/cap*100,0,100)}%"></i></div>
+  <p class="mu sm" style="margin:8px 0 0">Salaries come out of the program fund when the season starts. The school adds ${tbAllow()} a year for the support staff, enough for an average one. A grade of 70 is average: better coaches lift their players a little, weaker ones cost a little.</p></div>
+  ${gone.length?gone.map(x=>`<div class="ev"><div class="lab">${ico('phone',16)} Staff news</div><h3 style="margin:4px 0 0">${esc(x.n)} ${x.why==='retires'?'retired':'left for a promotion'}</h3><p class="mu sm" style="margin:4px 0 0">${esc(stc(x.k).n)}. Hire a replacement, or someone is promoted from within at kickoff.</p></div>`).join(''):''}
+  <h2>Head coach</h2><button class="tb-row" data-a="mnrow" data-v="legacy:coach"><span class="tb-av me">${tbIni(c.n)}</span><span class="grow"><b>${esc(c.n)} (you)</b><small>${esc((ARCH[c.ar]||{}).n||'Coach')} · level ${c.lvl||1} · abilities and archetype</small></span>${ico('chev',16)}</button>
+  <h2>Coordinators</h2><div class="tb-l">${tbRow('oc',st.oc,STF_SD.oc)}${tbRow('dc',st.dc,STF_SD.dc)}</div>
+  <h2>Position coaches</h2><div class="tb-l">${STC.filter(x=>!x.fo).map(x=>tbRow(x.k,tbP(x.k))).join('')}</div>
+  <h2>Front office</h2><div class="tb-l">${STC.filter(x=>x.fo).map(x=>tbRow(x.k,tbP(x.k))).join('')}</div>
+  <button class="btn pri wide tb-pool" data-a="tbpool" data-v="all">${ico('plus',18)} Candidates · ${pool.length} available</button>
+  <h2>What your staff adds</h2><div class="card"><ul class="stf-pk tot">${Object.keys(tot).map(k=>`<li><span>${STF_TX[k]?STF_TX[k](tot[k]):''}</span></li>`).join('')}${fx.map(f=>`<li><span>${esc(f.tx)}</span></li>`).join('')}</ul>
+  <p class="mu sm" style="margin:8px 0 0">Coordinators add their perks. Position coaches and the front office are measured from a 70 grade, and stack with your archetype, abilities, facilities and development plans.</p></div>
+  ${tl.length?`<h2>Staff moves</h2><div class="list">${tl.slice(0,8).map(x=>`<div class="li"><div class="grow"><div class="t" style="font-size:15px">${esc(x.tx)}</div><div class="s">${x.y}</div></div></div>`).join('')}</div>`:''}
+  <h2>Coaching tree${tb?` <span class="tag g" style="margin-left:auto">+${stfPct(tb)}% pitches</span>`:''}</h2>${tr.length?`<div class="list">${tr.map(x=>`<div class="li">${x.t!=null&&S.T[x.t]?badge(x.t,30):''}<div class="grow"><div class="t">${esc(x.n)}</div><div class="s">${x.t!=null&&S.T[x.t]?'Head coach at '+tn(x.t):'Head coach elsewhere'}</div></div><span class="tag">${x.sd==='oc'?'OC':'DC'} to ${x.y}</span></div>`).join('')}</div>`
+    :'<div class="card empty"><p class="mu" style="margin:0">No assistant of yours has become a head coach yet.</p></div>'}
+  <p class="mu sm">After a season with ${STF_POACH_W} or more wins, another school may hire a coordinator as its head coach. Ambitious position coaches leave for coordinator jobs; loyalty keeps them. Contracts that run out are renewed for two seasons if you do nothing.</p>`}
+// one person's sheet
+function tbMeter(n,v,c){return `<div class="mrow"><span>${n}</span><div class="meter ${c||''}"><i style="width:${cl(v,0,100)}%"></i></div><b>${v}</b></div>`}
+function tbSheet(){const k=UI.tbo;if(!k||!tbOn())return '';const st=S.staff,co=k==='oc'||k==='dc',c=co?null:stc(k),p=co?st[k]:tbP(k);if(!co&&!c){UI.tbo=null;return ''}
+  const title=co?STF_SD[k]:c.n,live=!!S.live;let body='';
+  if(!p){const can=co?STC.filter(x=>!x.fo&&(x.sd==='s'||x.sd===k[0])&&tbP(x.k)):[];
+    body=`<p class="mu" style="margin:4px 0 12px">${co?'Promote a position coach from your staff, or hire from the candidate pool in the offseason. Left open, someone is promoted at kickoff.':'Hire from the candidate pool. Left open, someone is promoted from within at kickoff.'}</p>
+    ${co?can.map(x=>{const q=tbP(x.k),lv=tbCoLvl(q.g);return `<button class="btn wide tb-act" data-a="tbprom" data-v="${x.k}:${k}"><b>Promote ${esc(q.n)}</b><small>${esc(x.n)} · grade ${q.g} · starts at level ${lv}</small></button>`}).join(''):''}
+    ${!co?`<button class="btn pri wide tb-act" data-a="tbpool" data-v="${k}"><b>See candidates</b><small>${((st.pool&&st.pool.L)||[]).filter(x=>x.ch===k).length} for this chair</small></button>`:S.ph==='off'?`<button class="btn wide tb-act" data-a="mnrow" data-v="legacy:staff"><b>Offseason coordinator candidates</b><small>In the Coordinators step of the offseason</small></button>`:''}`}
+  else if(co){const bo=tbBuy({sal:p.sal,yrs:p.yrs??2}),can=(p.yrs??2)<=2;
+    body=`${stfCard(p,k,{bar:1,lab:'On staff'})}<div class="list" style="margin-top:8px">${[['Contract',`${p.yrs??2} season${(p.yrs??2)===1?'':'s'} left`],['Age',p.age??'–'],['On staff since',p.h?(p.y0||S.yr)+' (your hire)':p.y0||'–']].map(([a,b])=>`<div class="li"><div class="grow t" style="font-size:15px">${a}</div><b>${b}</b></div>`).join('')}</div>
+    ${tbMeter('Loyalty',p.loy??55)}${tbMeter('Ambition',p.amb??50,'y')}
+    <button class="btn wide tb-act" data-a="tbcoext" data-v="${k}" ${can&&!live?'':'disabled'}><b>Extend three seasons</b><small>${can?'+'+Math.max(1,Math.round(p.sal*.12))+' a year · more loyal':'His deal still has years on it'}</small></button>
+    <button class="btn wide tb-act tb-fire ${UI.tbx===k?'on':''}" data-a="tbcofire" data-v="${k}" ${live?'disabled':''}><b>${UI.tbx===k?'Tap again to let him go':'Let him go'}</b><small>Buyout ${bo} from the fund · the chair stays open until you fill it</small></button>`}
+  else{const fx=tbFx().find(x=>x.k===k),bo=tbBuy(p),can=(p.yrs||0)<=2,sides=['oc','dc'].filter(sd=>!st[sd]&&!c.fo&&(c.sd==='s'||c.sd===sd[0]));
+    const dept=k==='rc'?['staff','Recruiting support','+6 recruiting hours a week each level',S.up.rec||0]:k==='sc'?['equip','Strength program','+10% player growth each level',S.up.str||0]:null;
+    body=`<div class="tb-sh"><span class="tb-av big">${tbIni(p.n)}</span><div class="grow"><div class="lab">${esc(title)}</div><h2 style="margin:4px 0 6px">${esc(p.n)}</h2><span class="tag ${tbGc(p.g)==='W'?'g':tbGc(p.g)==='Gd'?'y':''}">Grade ${p.g}</span> <span class="tag t">${tbSp(p)}</span> <span class="tag">Age ${p.age}</span></div></div>
+    <div class="list">${[['Salary',p.sal+' a year'],['Contract',`${p.yrs} season${p.yrs===1?'':'s'} left`],['Recruiting tie',esc(REG[p.rg]||'None')],['Came from',tbSrc(p)]].map(([a,b])=>`<div class="li"><div class="grow t" style="font-size:15px">${a}</div><b style="text-align:right">${b}</b></div>`).join('')}</div>
+    ${tbMeter('Loyalty',p.loy)}${tbMeter('Ambition',p.amb,'y')}
+    ${fx?`<div class="card" style="margin-top:10px"><div class="lab">What he adds</div><p style="margin:4px 0 0">${esc(fx.tx)}</p><p class="mu sm" style="margin:4px 0 0">${esc(c.h)}. ${tbSp(p)}: ${Object.entries((ST_SP[p.sp]||{m:{}}).m).filter(([,v])=>v!==1).map(([x,v])=>(v>1?'more ':'less ')+({dev:'development',game:'game day',tie:'recruiting tie',hrs:'hours',pitch:'pitch',grow:'growth',inj:'injury care',ptl:'portal',keep:'retention',don:'donations',deal:'NIL savings'}[x]||x)).join(', ')}.</p></div>`:''}
+    ${dept?`<div class="card" style="margin-top:10px"><div class="lab">${dept[1]} · level ${dept[3]} of 4</div><div class="pips" style="margin:6px 0">${[0,1,2,3].map(i=>`<i class="${i<dept[3]?'on':''}"></i>`).join('')}</div><p class="mu sm" style="margin:0 0 8px">${dept[2]}. It belongs to the program and stays when coaches change.</p>${dept[3]<4?`<button class="btn wide" data-a="bup" data-v="${dept[0]}" ${(S.pts||0)>=BUD[dept[0]].cost(dept[3])?'':'disabled'}>Buy level ${dept[3]+1} · ${BUD[dept[0]].cost(dept[3])}</button>`:''}</div>`:''}
+    <button class="btn wide tb-act" data-a="tbext" data-v="${k}" ${can&&!live?'':'disabled'}><b>Extend three seasons</b><small>${can?'+'+tbExtCost(p)+' a year · more loyal':'His deal still has years on it'}</small></button>
+    ${sides.map(sd=>`<button class="btn wide tb-act" data-a="tbprom" data-v="${k}:${sd}" ${live?'disabled':''}><b>Promote to ${STF_SD[sd].toLowerCase()}</b><small>Starts at level ${tbCoLvl(p.g)} · ${Math.max(p.sal+3,3+4*tbCoLvl(p.g))} a year · his chair opens</small></button>`).join('')}
+    <button class="btn wide tb-act" data-a="tbpool" data-v="${k}"><b>Look for a replacement</b><small>${((st.pool&&st.pool.L)||[]).filter(x=>x.ch===k).length} candidates for this chair</small></button>
+    <button class="btn wide tb-act tb-fire ${UI.tbx===k?'on':''}" data-a="tbfire" data-v="${k}" ${live?'disabled':''}><b>${UI.tbx===k?'Tap again to let him go':'Let him go'}</b><small>Buyout ${bo} from the fund · ${p.src==='boost'?'his booster will not like it':'the chair stays open until you fill it'}</small></button>`}
+  return `<div class="shade" data-a="tbx"></div><div class="psheet tb-sheet" role="dialog" aria-label="${esc(title)}"><div class="grab"></div>${p&&co?`<div class="lab" style="margin:4px 0 8px">${esc(title)}</div>`:!p?`<h2 style="margin:6px 0 4px">${esc(title)}: chair open</h2>`:''}${body}<button class="btn wide" style="margin-top:12px;min-height:48px" data-a="tbx">Close</button></div>`}
+// the candidate pool
+function tbPoolSheet(){if(!UI.tbpool||!tbOn())return '';const st=S.staff,f=UI.tbpf||'all',L=((st.pool&&st.pool.L)||[]).map((p,i)=>({p,i})).filter(x=>f==='all'||x.p.ch===f),pay=payAll(),cap=tbCap();
+  const fs=[['all','All'],...STC.map(c=>[c.k,c.sh])];
+  return `<div class="shade" data-a="tbx"></div><div class="psheet tb-sheet" role="dialog" aria-label="Staff candidates"><div class="grab"></div><h2 style="margin:6px 0 4px">Candidates</h2>
+  <p class="mu sm" style="margin:0 0 8px">Assistants at other schools, up-and-comers, former players and boosters' picks. Payroll ${pay} of ${cap}. A new pool comes every offseason.</p>
+  <div class="tb-chips">${fs.map(([k,n])=>`<button class="${f===k?'on':''}" data-a="tbpf" data-v="${k}">${esc(n)}</button>`).join('')}</div>
+  ${L.length?L.map(({p,i})=>{const c=stc(p.ch),cur=tbP(p.ch),bo=cur?tbBuy(cur):0,fits=pay-((cur||{}).sal||0)+p.sal<=cap,ok=fits&&(S.pts||0)>=bo&&!S.live;
+    return `<div class="card tb-cand"><div class="tb-sh"><span class="tb-av">${tbIni(p.n)}</span><div class="grow"><div class="lab">${esc(c.n)}</div><b class="tb-cn">${esc(p.n)}</b><div class="mu sm">${tbSrc(p)}</div></div><span class="tb-g ${tbGc(p.g)}">${p.g}</span></div>
+    <div class="tb-facts"><span>${tbSp(p)}</span><span>Age ${p.age}</span><span>${p.sal} a year</span><span>${p.yrs} seasons</span><span>Loyal ${p.loy}</span><span>Ambition ${p.amb}</span><span>Tie: ${esc(REG[p.rg]||'none')}</span></div>
+    <button class="btn ${ok?'pri':''} wide" data-a="tbhire" data-v="${i}" ${ok?'':'disabled'}>${!fits?'Over the payroll cap':cur?`Hire, replacing ${esc(cur.n.split(' ').pop())}${bo?' (buyout '+bo+')':''}`:'Hire'}</button></div>`}).join(''):'<div class="card empty"><p class="mu" style="margin:0">No one for this chair right now.</p></div>'}
+  <button class="btn wide" style="margin-top:12px;min-height:48px" data-a="tbx">Close</button></div>`}
+/* ----- Power & politics ----- */
+const polTone=v=>v>=65?'W':v>=40?'':'L';
+function powerSeg(){if(!polOn())return '<div class="card empty"><p class="mu" style="margin:0">Nothing to see yet.</p></div>';const P=S.pol,c=S.coach,pw=polPow(),d=P.dem,hot=hotSeat();
+  const reqs=POL_REQ.map(r=>{const used=polUsed(r.k),okk=!r.ok||r.ok(),od=Math.round(polOdds(r.k)*100),can=!used&&okk&&P.pc>=r.c&&!S.live;
+    return `<div class="card pol-req"><div class="fac-h"><div class="grow"><b>${r.n}</b><span class="mu sm">Ask the ${POL_P[r.w].n.toLowerCase()}</span></div><span class="tag y">${r.c} capital</span></div><p class="sm" style="margin:6px 0">${esc(r.h())}</p>
+      <button class="btn ${can?'pri':''} wide" data-a="polask" data-v="${r.k}" ${can?'':'disabled'}>${used?'Asked this season':!okk?esc(r.why?r.why():'Not possible now'):P.pc<r.c?`Needs ${r.c} capital`:`Ask · ${od}% chance`}</button></div>`}).join('');
+  const ppl=Object.keys(POL_P).map(k=>{const v=polF(k);return `<div class="card pol-p"><div class="fac-h"><div class="grow"><b>${POL_P[k].n}</b><span class="mu sm">${esc(polName(k))}</span></div><span class="tb-g ${polTone(v)}">${v}</span></div>
+    <div class="meter ${v<35?'r':v<50?'y':''}"><i style="width:${v}%"></i></div><p class="mu sm" style="margin:6px 0 0">Wants: ${POL_P[k].ag}${k==='bst'?` Gifts ${polBstMul()>=1?'+':''}${Math.round((polBstMul()-1)*100)}% at this favor.`:''}</p>
+    ${k==='bst'?P.big.map(b=>`<div class="li pol-big"><div class="grow"><div class="t" style="font-size:15px">${esc(b.n)}</div><div class="s">Big booster · wants to ${POL_W[b.w]||b.w}</div></div><span class="tb-g ${polTone(b.f)}">${b.f}</span></div>`).join(''):''}</div>`}).join('');
+  const moves=`<div class="card"><p class="mu sm" style="margin:0 0 8px">Power ${pw}. Pushing the AD out takes 70 power, 60 job security, the board at 50 and 40 capital. Taking the AD's job yourself takes 85 power, 70 job security and 50 capital.</p>
+    ${P.adc?`<button class="btn wide" data-a="polmove" data-v="give" ${S.live?'disabled':''}>Hand the AD's job to someone else</button>`:`<button class="btn ${polOustOk()?'pri':''} wide" data-a="polmove" data-v="oust" ${polOustOk()&&!S.live?'':'disabled'}>Push the AD out · 40 capital</button>
+    <button class="btn ${polTakeOk()?'pri':''} wide" style="margin-top:8px" data-a="polmove" data-v="take" ${polTakeOk()&&!S.live?'':'disabled'}>Take on the AD's duties · 50 capital</button>`}</div>`;
+  return `<div class="card"><div class="stats3" style="margin:0 0 6px"><div><b class="Gd">${pw}</b><span>Power</span></div><div><b>${P.pc}</b><span>Capital</span></div><div><b class="${c.sec<30?'L':''}">${c.sec}</b><span>Job security</span></div></div>
+  ${hot?'<div class="hot">Hot seat. Friends on the board and in the president\'s office matter now.</div>':''}
+  <p class="mu sm" style="margin:0">Capital comes from wins, titles, goals met and years on the job. Spend it on requests. The president and the board move your job security at the end of the season.${P.adc?' You are also the athletic director: only the board can fire you.':''}</p></div>
+  ${d?`<div class="ev pol-dem"><div class="lab">${ico('bolt',16)} ${POL_P[d.w].n} wants something</div><h3>${d.tx}</h3><div class="opts">${d.o.map((o,i)=>`<button class="btn" data-a="poldem" data-v="${i}" ${S.live?'disabled':''}>${esc(o)}${i===d.df?' <small class="mu">(default)</small>':''}</button>`).join('')}</div><p class="mu sm" style="margin:8px 0 0">${d.ph==='reg'?`Answer within ${d.left} round${d.left===1?'':'s'}, or the default happens.`:'Answer before kickoff, or the default happens.'}</p></div>`:''}
+  <h2>The people who run the school</h2>${ppl}
+  <h2>Requests <span class="tag y" style="margin-left:auto">${P.pc} capital</span></h2><p class="mu sm" style="margin:0 0 8px">One of each a season. A yes spends the capital; a no still costs half.</p>${reqs}
+  <h2>Power moves</h2>${moves}
+  <h2>Politics log</h2>${P.log.length?`<div class="list">${P.log.slice(0,10).map(x=>`<div class="li"><div class="grow"><div class="t" style="font-size:15px">${esc(x.tx)}</div><div class="s">${x.y}</div></div></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Quiet so far.</p></div>'}`}
+/* ----- taps ----- */
+function tbAct(a,v){if(!S)return false;const done=(e,ok)=>{if(e){toast(e)}else{UI.tbx=null;save();render();if(ok)toast(ok)}return true};
+  switch(a){
+    case'tbo':UI.tbo=String(v);UI.tbpool=0;UI.tbx=null;render();return true;
+    case'tbx':UI.tbo=null;UI.tbpool=0;UI.tbx=null;render();return true;
+    case'tbpool':UI.tbpool=1;UI.tbpf=v||'all';UI.tbo=null;render();return true;
+    case'tbpf':UI.tbpf=v;render();return true;
+    case'tbhire':{const c=((S.staff.pool||{}).L||[])[+v],e=tbHire(+v);if(!e){UI.tbpool=0;UI.tbo=null}return done(e,c&&`${c.n} joins your staff`)}
+    case'tbfire':if(UI.tbx!==v){UI.tbx=v;render();return true}{const e=tbFire(v);if(!e)UI.tbo=v;return done(e,'He is gone. The chair is open.')}
+    case'tbcofire':if(UI.tbx!==v){UI.tbx=v;render();return true}{const e=tbCoFire(v);return done(e,'He is gone. The chair is open.')}
+    case'tbext':return done(tbExt(v),'Extended three seasons');
+    case'tbcoext':return done(tbCoExt(v),'Extended three seasons');
+    case'tbprom':{const [k,sd]=String(v).split(':'),e=tbProm(k,sd);if(!e)UI.tbo=sd;return done(e,'Promoted')}
+    case'polask':{const r=polAsk(v);if(r.err){toast(r.err);return true}save();render();toast(r.tx);return true}
+    case'poldem':{const tx=polPick(+v);save();render();if(tx)toast(tx.replace(/<[^>]*>/g,''));return true}
+    case'polmove':{const e=v==='oust'?polOust():v==='take'?polTakeAD():polGiveAD();return done(e,v==='oust'?'A new athletic director':v==='take'?'You are the AD now':'A new AD takes over')}}
+  return false}
+const stfActP=stfAct;
+stfAct=function(a,v){return tbAct(a,v)||stfActP(a,v)};
+// sheets go on top of the whole screen
+const awAfterRenderP=awAfterRender;
+awAfterRender=function(app,tab,off){awAfterRenderP(app,tab,off);try{if(!S||S.live||!app||!app.insertAdjacentHTML)return;
+  if(tab==='legacy'&&UI.pg==='legacy'&&UI.pseg==='staff'){const h=UI.tbpool?tbPoolSheet():UI.tbo?tbSheet():'';if(h)app.insertAdjacentHTML('beforeend',h)}else{UI.tbo=null;UI.tbpool=0;UI.tbx=null}}catch(e){if(typeof console!=='undefined')console.error(e)}};
+// Program menu wiring, a dot and a Coach Central card while someone is waiting on an answer
+PROGP.power='Power & politics';
+const navDotP=navDot;
+navDot=function(k,tab){const d=navDotP(k,tab);if(d||k===tab||k!=='legacy')return d;return S&&S.pol&&S.pol.dem?'<i class="dot"></i>':''};
+const hubFeatP=hubFeat;
+hubFeat=function(rc){const F=hubFeatP(rc);try{const d=S.pol&&S.pol.dem;if(d)F.splice(1,0,{k:`${ico('bolt',14)} ${POL_P[d.w].n}`,t:d.tx,s:'Tap to answer. Ignore it and the default happens.',vis:`<span class="mn-ico">${ico('head',40)}</span>`,a:'mnrow',v:'legacy:power',bg:'#6a4a8a'})}catch(e){}return F.slice(0,6)};
+if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=`
+.tb-l{display:flex;flex-direction:column;gap:6px}
+.tb-row{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:8px 12px;border-radius:14px;background:var(--pn);border:1px solid var(--ln);text-align:left;color:inherit}
+.tb-row:active{transform:scale(.99)}.tb-row .grow{flex:1;min-width:0}.tb-row b{display:block;font:800 17px/1.1 var(--d);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-row small{display:block;font-size:12.5px;color:var(--mu);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb-row small em{font-style:normal}
+.tb-row.vac{border-style:dashed;opacity:.85}
+.tb-av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 15px/1 var(--d);background:var(--pn3);color:var(--ink);border:2px solid var(--ln)}
+.tb-av.me{background:var(--tc);color:var(--tct);border-color:var(--tc2)}.tb-av.big{width:56px;height:56px;font-size:21px}
+.tb-g{flex:none;min-width:38px;padding:4px 6px;border-radius:9px;text-align:center;font:800 18px/1 var(--d);background:var(--pn3);font-variant-numeric:tabular-nums}
+.tb-sal{flex:none;width:42px;text-align:right;font:800 15px/1 var(--d);color:var(--mu)}.tb-sal i{font-style:normal;font-size:10px;margin-left:1px}
+.tb-pool{margin-top:12px;min-height:50px}
+.tb-sh{display:flex;align-items:center;gap:12px;margin:4px 0 10px}.tb-sh .grow{flex:1;min-width:0}
+.tb-act{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:8px;min-height:56px;text-align:left;text-transform:none}
+.tb-act b{font:800 16px/1.1 var(--d);text-transform:uppercase}.tb-act small{font:500 12.5px/1.2 var(--b,inherit);color:var(--mu);letter-spacing:0}
+.tb-fire.on{background:#a4161a;border-color:#a4161a;color:#fff}.tb-fire.on small{color:#ffd1cb}
+.tb-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.tb-chips button{min-height:44px;min-width:48px;padding:0 10px;border-radius:12px;background:var(--pn);border:1px solid var(--ln);font:800 14px/1 var(--d);text-transform:uppercase;color:var(--mu)}
+.tb-chips button.on{color:var(--tct);background:var(--tc);border-color:var(--tc2)}
+.tb-cand{margin-bottom:8px}.tb-cn{display:block;font:800 18px/1.1 var(--d);text-transform:uppercase}
+.tb-facts{display:flex;flex-wrap:wrap;gap:4px 10px;margin:0 0 10px;font-size:13px;color:var(--mu)}
+.tb-cand .btn{min-height:46px}
+.pol-req,.pol-p{margin-bottom:8px}.pol-req .btn{min-height:46px}.pol-big{min-height:48px;margin-top:6px;padding:6px 0 0;border-top:1px solid var(--ln)}
+.pol-dem .opts small{font-size:12px;margin-left:6px}`;document.head.appendChild(st)}
+// School & AD: one card that points at the politics page (the AD's favor and the demand waiting, if any).
+const schoolSegP=schoolSeg;schoolSeg=function(){const h=schoolSegP();if(!S.pol||typeof polPow!=='function')return h;
+  const P=S.pol,d=P.dem,card=`<h2>Power &amp; politics</h2><button class="card fund-go" data-a="mnrow" data-v="legacy:power" style="display:flex;align-items:center;gap:12px"><span class="grow"><b style="font:800 22px/1 var(--d)">${polPow()}</b> <span class="mu sm">power · ${P.pc} capital · AD favor ${Math.round(P.f.ad)}</span><span class="mu sm" style="display:block;margin-top:6px">${d?esc(POL_P[d.w].n)+' wants an answer.':'Requests to the AD, president and board, and power moves.'}</span></span>${ico('chev',18)}</button>`;
+  const i=h.indexOf('<h2>Program fund</h2>');return i<0?h+card:h.slice(0,i)+card+h.slice(i)};
 /* ---------- game day presentation (workstream E) ----------
    Hub strip (kickoff, weather, stakes), pre-game entrance, play-call screen, stat sheets and the
    weekly results show. Shared files call in through: gdHubStrip, gdIntro, gdGameView, gdFlash,
@@ -8732,7 +9220,7 @@ if(typeof document!=='undefined'){
 
 if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{schErrors,schCheck,schValid,schPlace,schFlip,schCounts,sbApply,sbW,sbFrom,sbOpen,sbOffOk,sbEnsure,sbView,sbEntry,cutBlock,cutInfo,cutPlayers,suspend,susOn,depthMove,posMoveWhy,rmView,rmCard,rmConfirm,rmSuggest,playerSheet,posMin,ROS_MIN,openSpots,spotsLeft,mnPage,teamHome,render0:()=>render0(),asView,asAct,needMap,asCfg,asState,asNeeds,asOk,asAdj,ASTR,recHome0,recruitView,PAR,cpuTgt,prPull});
 if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{GP,gpStyle,gpTend,gpKeys,gpScout,gpNames,gpThem,gpJudge,gpView,gpAct:(a,v)=>gpAct(a,v),gpKey,DR_CLUBS,drLeaves,drStayP,drPitch,drFinal,drRun,drPipe,drAvg,drBonus,drFeat,drStepView,drAct:(a,v)=>drAct(a,v),sdIs,sdMs,sdHtml,gdIntroMs,sdMiles,sdSeniors,gradeNum,get newGame(){return newGame},get gdIntro(){return gdIntro},get hubReport(){return hubReport}});
-if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{fundAdd,fundIn,fundOut,fundCarry,fundLog,facRate,facSync,facSum,facRoom,facGift,FUND_IN,FUND_OUT,get budgetYear(){return budgetYear},BUD,DVF,dvM,dvSet,dvFo,dvOpts,dvProj,dvSucc,dvAuto,dvView,dvCard,cbMake,cbSync,cbOpen,cbPick,cbCamp,cbProm,cbView,cbPre,ptl,ptlTalk,ptlTalkOdds,ptlAdd,ptlDrop,ptlPitch,ptlRound,ptlPool,ptlTg,ptlStepView,ptlBal,PT_RDS,PT_TG,PT_PIT,jbPerks,jbLev,jbLevOk,jbDecline,jbSheet,jbOn,jbUp,portalCap,portalIn,walkOns,ROSTER_MAX,progressRoster,gameWear,teamGP,offView,hubHome,setSeg,ccJob});
+if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{STC,ST_SP,tbP,tbU,tbUof,tbPay,tbCap,tbAllow,payAll,tbHire,tbFire,tbExt,tbProm,tbCoFire,tbCoExt,tbPool,tbFx,tbDef,tbBonus,tbEdge,tbDev,tbTie,tbCareer,tbFill,tbBuy,tbSheet,tbPoolSheet,tbAct:(a,v)=>tbAct(a,v),get staffSeg(){return staffSeg},powerSeg,POL_P,POL_REQ,POL_DEM,polPow,polAsk,polOdds,polDem,polPick,polFavor,polOust,polTakeAD,polGiveAD,polBstMul,polSpots,polPortal,polStudy,polOustOk,polTakeOk,adName,get facInj(){return facInj},get adReview(){return adReview},stfCap,stfPayroll,portalCap,hotSeat,fundAdd,fundIn,fundOut,fundCarry,fundLog,facRate,facSync,facSum,facRoom,facGift,FUND_IN,FUND_OUT,get budgetYear(){return budgetYear},BUD,DVF,dvM,dvSet,dvFo,dvOpts,dvProj,dvSucc,dvAuto,dvView,dvCard,cbMake,cbSync,cbOpen,cbPick,cbCamp,cbProm,cbView,cbPre,ptl,ptlTalk,ptlTalkOdds,ptlAdd,ptlDrop,ptlPitch,ptlRound,ptlPool,ptlTg,ptlStepView,ptlBal,PT_RDS,PT_TG,PT_PIT,jbPerks,jbLev,jbLevOk,jbDecline,jbSheet,jbOn,jbUp,portalCap,portalIn,walkOns,ROSTER_MAX,progressRoster,gameWear,teamGP,offView,hubHome,setSeg,ccJob});
 }
 </script>
 </body>

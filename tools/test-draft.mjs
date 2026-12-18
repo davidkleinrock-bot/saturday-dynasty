@@ -53,7 +53,7 @@ const REAL=/\b(Cardinals|Falcons|Ravens|Bills|Panthers|Bears|Bengals|Browns|Cowb
   ok(r1.reduce((a,b)=>a+b,0)>=1,'and some go in round one');
   const lo=S.T.map(t=>t.id).sort((a,b)=>T.drPipe(a)-T.drPipe(b))[0];
   ok(T.gradeNum(u,'pro')-T.gradeNum(lo,'pro')>0,`the pipeline lifts Path to the pros (${T.gradeNum(u,'pro')} here, ${T.gradeNum(lo,'pro')} at ${T.T(lo).n})`);
-  const b=T.drBonus();ok(b>0&&b<=.05,`a small pitch bonus: +${Math.round(b*100)}%`);ok(Math.abs(T.coachBonus('recruitPitch')-T.coachBonus0('recruitPitch')-T.staffBonus('recruitPitch')-b)<1e-9,'it reaches recruiting through coachBonus');
+  const b=T.drBonus();ok(b>0&&b<=.05,`a small pitch bonus: +${Math.round(b*100)}%`);ok(Math.abs(T.coachBonus('recruitPitch')-T.coachBonus0('recruitPitch')-T.staffBonus('recruitPitch')-(T.tbBonus?T.tbBonus('recruitPitch'):0)-b)<1e-9,'it reaches recruiting through coachBonus');
   const f=T.drFeat();ok(f&&/Pro pipeline/.test(f.k)&&/drafted/.test(f.t),'the Recruiting hub shows the pipeline: '+f.t);
   ok(S.dr.h.length===4,'four drafts are kept')}
 

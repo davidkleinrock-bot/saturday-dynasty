@@ -10,7 +10,7 @@ const toOff=T=>{let g=0;while(T.S.ph!=='off'&&g++<400)step(T)};
   const {T}=boot(html,11);T.newDynasty('Coords',20);const S=T.S,st=S.staff;
   ok(st&&st.oc&&st.dc&&st.oc.n!==st.dc.n&&st.oc.lvl===1&&st.oc.pk.length===2&&st.dc.pk.length===2,'a new dynasty has a named OC and DC with an archetype and two perks');
   for(const k in T.STF_PK)ok(Object.keys(T.STF_PK[k].fx).every(x=>KEYS.includes(x)),'perk '+k+' feeds a coachBonus key the game reads');
-  for(const k of KEYS)ok(near(T.coachBonus(k),T.coachBonus0(k)+T.staffBonus(k)),'coachBonus('+k+') = head coach + staff');
+  for(const k of KEYS)ok(near(T.coachBonus(k),T.coachBonus0(k)+T.staffBonus(k)+(T.tbBonus?T.tbBonus(k):0)),'coachBonus('+k+') = head coach + coordinators + support staff');
   ok(near(T.staffBonus('gameOff'),.4)&&T.coachBonus('gameOff')>=T.coachBonus0('gameOff')+.4-1e-9,"coachBonus('gameOff') includes the OC's play-caller perk");
   ok(T.staffBonus('nope')===0&&T.coachBonus('nope')===0,'unknown keys stay 0');
   const h0=S.hrs,r0=T.staffBonus('recruitHours');for(let i=0;i<8;i++)T.stfWin();
