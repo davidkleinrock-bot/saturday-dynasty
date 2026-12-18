@@ -1534,7 +1534,7 @@ function newAD(mid){const u=S.u,t=T(u),tp=adtOf(u),pr=t.pr,ex=Math.round(expW(u)
   if(rv)(pr>=76?F:X).push({k:'riv'});
   if(pr>=84){F.push({k:'rk',n:10});X.push({k:'po'},{k:'conf'})}else if(pr>=72){F.push({k:'rk',n:25},{k:'bowl'});X.push({k:'rk',n:10},{k:'conf'})}else{F.push({k:'bowl'});X.push({k:'rk',n:25})}
   const cn=Math.max(3,Math.round(N*(pr>=84?.12:pr>=72?.28:pr>=60?.45:.6)));F.push({k:'cls',n:cn});X.push({k:'cls',n:Math.max(3,Math.round(cn*.4))});
-  X.push({k:'ppg',n:pr>=75?35:28},{k:'pa',n:pr>=75?17:22});if((t.fac||1)<5)X.push({k:'fac'});
+  X.push({k:'ppg',n:pr>=75?35:28},{k:'pa',n:pr>=75?17:22});if(typeof facRoom==='function'?facRoom():(t.fac||1)<5)X.push({k:'fac'});
   if(t.cf===CF_IND)for(const L of [F,X])for(let i=L.length-1;i>=0;i--)if(L[i].k==='conf')L.splice(i,1);
   const g=[{...F[0],f:1}],used=new Set(['win']);const take=(L,f,n)=>{for(const x of shuf(L)){if(n<=0)break;if(used.has(x.k))continue;used.add(x.k);g.push({...x,f});n--}};
   take(F.slice(1),1,tp===0?0:1);take(X,0,3-g.length);
@@ -1619,6 +1619,7 @@ function makeDraft(){const prev=S;try{newDynasty('Coach',0);return S}finally{S=p
 function startDynasty(su,sel,draft){const cu=su.cust||{},hx=x=>/^#[0-9a-f]{6}$/i.test(x||'')?x:'';
   newDynasty(su.n||'Coach',sel,{n:cu.n,m:cu.m,ab:cu.ab,c1:hx(cu.c1),c2:hx(cu.c2)});
   if(draft)for(const t of S.T){const o=draft.T[t.id];if(!o)continue;for(const k in o){const v=o[k];if(k==='id'||(v!=null&&typeof v==='object'))continue;if(t.id===sel&&['n','m','ab','c1','c2'].includes(k))continue;t[k]=v}}
+  if(S.fund)S.fund.f0=null; // the campus base is read again from the school as drafted
   const c=S.coach;c.ar=ARCH[su.ar]?su.ar:'mot';c.rg=+su.rg||0;S.set={...SET0,...(su.set||{})};
   S.ros=genRoster(T(sel));if(S.rw)S.rw.pid0=S.pid;calcUR();upgradeSave(S);rankAll();S.prk={...S.rk};
   S.pts=20;budgetYear();S.ad=newAD();S.gh=[{y:S.yr-1,sid:S.u,v:gradeSnap(S.u)}];S.hrs=hrsWk();newEvent();
@@ -1791,7 +1792,7 @@ function staffSeg(){const st=S.staff;if(!st)return '';const tot=stfTotals(),tr=s
   const chair=sd=>st[sd]?stfCard(st[sd],sd,{bar:1}):`<div class="card stf vac"><div class="lab">${STF_SD[sd]}</div><h3>Chair open</h3><p class="mu sm" style="margin:4px 0 0">Hire a replacement in the offseason's Coordinators step, or someone is promoted from within.</p></div>`;
   return `${chair('oc')}${chair('dc')}
   <h2>What your staff adds <span class="tag y" style="margin-left:auto">${stfPayroll()} of ${stfCap()} payroll</span></h2><div class="card"><ul class="stf-pk tot">${Object.keys(tot).map(k=>`<li><span>${STF_TX[k]?STF_TX[k](tot[k]):''}</span></li>`).join('')||'<li><span>No coordinators on staff.</span></li>'}</ul>
-  <p class="mu sm" style="margin:8px 0 0">These stack with your own archetype and abilities. Salaries come out of the yearly budget when the season starts.</p></div>
+  <p class="mu sm" style="margin:8px 0 0">These stack with your own archetype and abilities. Salaries come out of the program fund when the season starts.</p></div>
   <h2>Coaching tree${tb?` <span class="tag g" style="margin-left:auto">+${stfPct(tb)}% pitches</span>`:''}</h2>${tr.length?`<div class="list">${tr.map(x=>`<div class="li">${x.t!=null&&S.T[x.t]?badge(x.t,30):''}<div class="grow"><div class="t">${esc(x.n)}</div><div class="s">${x.t!=null&&S.T[x.t]?'Head coach at '+tn(x.t):'Head coach elsewhere'}</div></div><span class="tag">${x.sd==='oc'?'OC':'DC'} to ${x.y}</span></div>`).join('')}</div>`
     :'<div class="card empty"><p class="mu" style="margin:0">No assistant of yours has become a head coach yet.</p></div>'}
   <p class="mu sm">After a season with ${STF_POACH_W} or more wins, another school may hire one of your coordinators as its head coach. Each one who goes adds 2% to your recruiting pitches (up to 6%) and 2 reputation.${S.ph!=='off'?` You have ${w} win${w===1?'':'s'} this season.`:''}</p>`}
@@ -2428,6 +2429,8 @@ function dvSucc(){const out=[];for(const pos of POS){const st=starters(pos),ids=
       out.push({pos,out:g,why:g.y>=4?'Senior':'May turn pro',nx:c?c.x:null,po,st:!c?'gap':d>=-2?'ready':d>=-6?'close':'gap'})}}
   return out}
 /* ---------- boosters & facilities (gameday-legacy) ----------
+   NOTE: 37b-fund.js merges the booster fund into the one program fund (S.pts): bstEarn and facBuy are replaced there,
+   and S.bst.v stays 0 (any balance is moved into S.pts on load). The text below describes the original layer.
    A booster fund, separate from the program budget (S.pts), filled by results: wins, ranked wins, rivalry wins,
    the final ranking, bowls, titles and the playoff. It buys five facility lines, four levels each:
      wr Weight room          player growth (coachBonus('growth'): practice, game and offseason gains)
@@ -2493,6 +2496,74 @@ function bstSeed(s){let n=0;for(const h of s.hist||[]){if(h.id!=null&&h.id!==s.u
   return Math.min(250,Math.round(n*.4/5)*5)}
 onUpgrade(s=>{if(s.bst){s.bst.lv??={};for(const f of FAC)s.bst.lv[f.k]??=0;s.bst.log??=[];s.bst.v??=0;return}
   const v=bstSeed(s);s.bst={v,lv:{wr:0,tr:0,ip:0,rl:0,st:0},ys:{y:s.yr,n:0},log:v?[{y:s.yr,tx:'Booster pledges for past success',n:v}]:[]}});
+/* ---------- one program fund: one wallet, one facilities model ----------
+   There used to be two currencies: the program budget (S.pts, 15-program.js) and a booster fund (S.bst.v,
+   37-facilities.js), and two notions of facilities (the single level t.fac bought from the budget, and the five
+   booster-built lines S.bst.lv). Now:
+   - One wallet, S.pts (every old caller still works). Money comes in from the yearly allocation, game results,
+     booster gifts (bstEarn now pays into S.pts) and a few events; every spender goes through spendBudget.
+     fundAdd(n,tx,k) is the only way income enters; spendBudget is wrapped so every payment is also on the ledger.
+   - Rollover: up to half the allocation carries into next season (as before), plus everything earned that season
+     (game money, booster gifts, events) in full: booster money never expired before, so earned money does not now.
+   - One facilities model: the five lines are the facilities. For the user's school t.fac (the 1-5 rating CPU
+     schools also use for recruiting and grades) follows from them: t.fac = min(5, f0 + floor(levels/5)), where f0 is
+     the campus base the school had when this fund opened (the old Facilities upgrade included). f0 never goes down,
+     so a school with t.fac 5 keeps 5 and every effect it had; the old single purchase is gone.
+   State: S.fund {f0, log:[{y,tx,n}] newest first (40 kept), sch:{schoolId:{lv,f0}} lines kept per school,
+          mv: 1 once a booster balance was moved}. S.bud.inc {kind:n} this season's income by kind.
+   Public API: fundAdd(n,tx,k), fundIn(), fundOut(), facRate(), facSync(), facRoom(), facGift(), fundCarry(). */
+const FUND_IN={al:'Yearly allocation',carry:'Carried over',games:'Game results',boost:'Boosters',staff:'Staff allowance',ev:'Weekly decisions',lev:'Job leverage',pol:'Requests',nilr:'NIL director savings',other:'Other'};
+const FUND_OUT={coord:'Coordinator salaries',pay:'Staff payroll',buy:'Staff buyouts',nil:'Retention NIL',recruitNil:'Recruit NIL',fac:'Facilities',staff:'Recruiting staff',equip:'Strength & equipment',ev:'Weekly decisions',pol:'Political favors'};
+const FUND_LOG=40;
+function fundLog(tx,n,set){if(!S||!S.fund||!n)return;const L=S.fund.log,y=S.yr;
+  const e=L.find(x=>x.y===y&&x.tx===tx&&(set||(x.n>0)===(n>0)));if(e){e.n=set?n:e.n+n}else{L.unshift({y,tx:String(tx),n});if(L.length>FUND_LOG)L.length=FUND_LOG}}
+// Income: the only way money enters the wallet. k is a FUND_IN key; tx the ledger line.
+function fundAdd(n,tx,k){n=Math.round(n);if(!S||!(n>0))return 0;S.pts=(S.pts||0)+n;k=FUND_IN[k]?k:'other';
+  if(S.bud){const I=S.bud.inc||(S.bud.inc={});I[k]=(I[k]||0)+n}fundLog(tx||FUND_IN[k],n);return n}
+const spendBudget0=spendBudget;
+spendBudget=function(kind,amt){const ok=spendBudget0(kind,amt);if(ok)fundLog(FUND_OUT[kind]||String(kind),-Math.round(amt));return ok};
+const fundIn=()=>{const I=(S.bud&&S.bud.inc)||{};return Object.keys(FUND_IN).filter(k=>I[k]>0).map(k=>({k,n:FUND_IN[k],v:I[k]}))};
+const fundOut=()=>{const B=(S.bud&&S.bud.by)||{};return Object.keys(B).filter(k=>B[k]>0).map(k=>({k,n:FUND_OUT[k]||k,v:B[k]}))};
+// What carries into next season if nothing more is spent: half the allocation (the old rule), plus everything the
+// program earned this season (game money, booster gifts, events) in full.
+const fundEarned=()=>{const I=(S.bud&&S.bud.inc)||{};let n=0;for(const k in I)if(k!=='al'&&k!=='carry'&&k!=='staff')n+=I[k]||0;return n};
+function fundCarry(pts){const b=S.bud||{},al=b.al||0,left=Math.max(0,pts??(S.pts||0)),base=Math.min(left,Math.round(al*.5));return base+Math.min(left-base,fundEarned())}
+const budgetYear0=budgetYear;
+budgetYear=function(){const keep=S.bud?fundCarry():null;budgetYear0();const b=S.bud;
+  if(keep!=null&&keep>b.carry){S.pts+=keep-b.carry;b.carry=keep}
+  b.inc={al:b.al};if(b.carry)b.inc.carry=b.carry;fundLog(FUND_IN.al,b.al,1);if(b.carry)fundLog(`Carried over from ${S.yr-1}`,b.carry,1);
+  emit('fundYear',b)};
+/* ----- facilities: the five lines set the campus rating ----- */
+const facSum=()=>S&&S.bst&&S.bst.lv?FAC.reduce((a,f)=>a+(S.bst.lv[f.k]|0),0):0;
+function facRate(){const F=S.fund;return Math.min(5,Math.max(1,(F&&F.f0)||T(S.u).fac||1)+Math.floor(facSum()/5))}
+// Keep the user's t.fac on the lines. Anything that raised t.fac directly (an old save, an old screen) is absorbed into
+// the base, so the rating never drops.
+function facSync(){const F=S&&S.fund;if(!F||!S.T||!T(S.u))return;if(F.f0==null){if(!S.sch||!S.sch.length)return;F.f0=T(S.u).fac||1}const t=T(S.u),r=facRate();
+  if((t.fac||1)>r)F.f0=Math.min(5,F.f0+((t.fac||1)-r));t.fac=facRate()}
+const facRoom=()=>FAC.some(f=>facLv(f.k)<FAC_MAX);
+// One free level, paid by the school (job leverage, a facilities request): the cheapest line still open.
+function facGift(why){const L=FAC.filter(f=>facLv(f.k)<FAC_MAX).sort((a,b)=>facLv(a.k)-facLv(b.k));const f=L[0];if(!f)return null;
+  S.bst.lv[f.k]=facLv(f.k)+1;facSync();news(`${tn(S.u)} get a ${f.n.toLowerCase()} upgrade (level ${facLv(f.k)})${why?', '+esc(why):''}.`);return f}
+facBuy=function(k){const f=FAC.find(x=>x.k===k);if(!f||!S.bst)return false;const l=facLv(k),c=facCost(k);if(l>=FAC_MAX||!spendBudget('fac',c))return false;
+  S.bst.lv[k]=l+1;facSync();news(`${tn(S.u)} build a ${f.n.toLowerCase()} upgrade (level ${l+1}).`);return true};
+// Booster gifts go into the one wallet. bstMul (NIL director, booster council) is 1 unless the staff/power layer says so.
+let bstMul=()=>1;
+bstEarn=function(n,tx){if(!S||!S.bst||!(n>0))return 0;n=Math.round(n*bstMul());if(!(n>0))return 0;const B=S.bst;if(!B.ys||B.ys.y!==S.yr)B.ys={y:S.yr,n:0};B.ys.n+=n;
+  return fundAdd(n,'Boosters: '+String(tx).toLowerCase(),'boost')};
+delete BUD.fac; // the five lines are the only place to build
+on('userGameDone',()=>{const L=S.lastRes;if(L&&L.pts>0&&!L.fl){L.fl=1;if(S.bud){const I=S.bud.inc||(S.bud.inc={});I.games=(I.games||0)+L.pts}fundLog(FUND_IN.games,L.pts)}}); // 40-weeks pays S.pts directly
+on('newSeason',()=>facSync());
+on('jobChange',(old,id)=>{const F=S.fund;if(!F)return;F.sch[old]={lv:{...S.bst.lv},f0:F.f0};const o=F.sch[id];
+  S.bst.lv=o?{...o.lv}:Object.fromEntries(FAC.map(f=>[f.k,0]));F.f0=o?o.f0:(T(id).fac||1);facSync()});
+onUpgrade(s=>{const F=s.fund??={};F.log??=[];F.sch??={};F.f0??=null;
+  if(s.sch&&s.sch.length&&F.f0==null&&s.T[s.u])F.f0=s.T[s.u].fac||1;
+  if(s.bud&&!s.bud.inc){const b=s.bud;b.by??={};b.inc={al:b.al||0};if(b.carry)b.inc.carry=b.carry; // a season already under way: rebuild its ledger
+    const g=Math.round((s.pts||0)-(b.carry||0)-(b.al||0)+(b.sp||0));if(g>0)b.inc.games=g;
+    const L=[];if(b.al)L.push({y:b.y??s.yr,tx:FUND_IN.al,n:b.al});if(b.carry)L.push({y:b.y??s.yr,tx:`Carried over from ${(b.y??s.yr)-1}`,n:b.carry});if(g>0)L.push({y:b.y??s.yr,tx:FUND_IN.games,n:g});
+    for(const k in b.by)if(b.by[k]>0)L.push({y:b.y??s.yr,tx:FUND_OUT[k]||k,n:-b.by[k]});F.log.push(...L.reverse())}
+  if(s.bst&&s.bst.v>0){const v=Math.round(s.bst.v);s.bst.v=0;s.pts=(s.pts||0)+v;if(s.bud)s.bud.inc.boost=(s.bud.inc.boost||0)+v;
+    F.log.unshift({y:s.yr,tx:'Booster fund moved into the program fund',n:v});if(F.log.length>FUND_LOG)F.log.length=FUND_LOG;F.mv=1}
+  if(F.f0!=null)facSync()});
 /* ---------- fall camp position battles ----------
    Before the first game of a season, any position where the last starter and the next man are within CB_GAP
    effective overall is a battle. The coach names the starter, or lets camp decide (a short reveal with two camp notes).
@@ -3358,7 +3429,7 @@ function newEvent(){S.ev=null;const gm=uGame();if(!gm)return;const op=oth(gm,S.u
   if(R()>.5)return;const k=pick(['injury','identity','media','booster','frosh','fatigue']);
   const st=S.ros.filter(x=>!['K','P','OL'].includes(x.p)).sort((a,b)=>b.o-a.o).slice(0,12),pl=pick(st),fr=pick(S.ros.filter(x=>x.y===1).sort((a,b)=>b.pt-a.pt).slice(0,5));
   if((k==='frosh'&&!fr)||!pl)return;
-  const E={injury:{pid:pl.i,tx:`${pl.p} ${esc(pl.f+' '+pl.l)} is banged up after practice.`,o:['Rest him this week','Play through it','Full treatment (15 program points)']},
+  const E={injury:{pid:pl.i,tx:`${pl.p} ${esc(pl.f+' '+pl.l)} is banged up after practice.`,o:['Rest him this week','Play through it','Full treatment (15 from the program fund)']},
     identity:{tx:'The staff wants a team identity for the next three weeks.',o:['Ground and pound','Air it out','Defense wins games']},
     media:{tx:'The media is swarming before kickoff.',o:['Talk up the program','Keep it boring']},
     booster:{tx:'A big booster wants you to speak at his dinner this week.',o:['Go to the dinner (10 recruiting hours)','Skip it']},
@@ -3369,14 +3440,14 @@ function resolveEvent(c){const ev=S.ev;if(!ev)return'';const P=()=>S.ros.find(x=
   if(ev.k==='rival'){if(c===0){if(R()<.75){S.mod.off+=2;S.mod.def+=2;r='The locker room is fired up. Your team gets a boost this game.'}else{S.mod.off-=1;r='They came out too hyped. Expect some early mistakes.'}}else r='Business as usual.'}
   if(ev.k==='injury'){const p=P();if(c===0){if(p&&OW[p.p])S.mod.off-=2;else S.mod.def-=2;r=`He sits this one out. Your ${p&&OW[p.p]?'offense':'defense'} takes a small hit this week.`}
     else if(c===1){if(R()<.3&&p){p.o=Math.max(38,p.o-3);p.pt=Math.max(p.o,p.pt-3);calcUR();r=`He aggravated it. ${esc(p.f+' '+p.l)} drops to ${p.o} overall.`}else r='He gutted it out with no setback.'}
-    else{if(S.pts<15)return'Not enough program points.';S.pts-=15;r='Treatment worked. He is good to go.'}}
+    else{if(!spendBudget('ev',15))return'Not enough in the program fund.';r='Treatment worked. He is good to go.'}}
   if(ev.k==='identity'){S.idn={k:['run','pass','def'][c],until:S.wk+3};r=['Running plays get a boost for three weeks.','Passing plays get a boost for three weeks.','Your defense gets a boost for three weeks.'][c]}
   if(ev.k==='media'){if(c===0){let n=0;for(const p of S.pool)if(p.b&&p.cm==null){p.ui+=th(p)*.05;n++}if(R()<.3){S.mod.def-=1;r=`Recruits loved it (+5% on ${n} board targets), but the other side pinned your quotes on their wall.`}else r=`Recruits loved it. +5% interest on ${n} board targets.`}else r='Nothing to see here.'}
-  if(ev.k==='booster'){if(c===0){if(S.hrs<10)return'Not enough recruiting hours.';S.hrs-=10;S.pts+=20;r='The booster was thrilled. +20 program points.'}else r='He grumbled, but moved on.'}
+  if(ev.k==='booster'){if(c===0){if(S.hrs<10)return'Not enough recruiting hours.';S.hrs-=10;fundAdd(20,'Booster dinner','boost');r='The booster was thrilled. +20 to the program fund.'}else r='He grumbled, but moved on.'}
   if(ev.k==='frosh'){const p=P();if(c===0&&p){p.o=Math.min(p.pt,p.o+3);S.mod.off-=1;calcUR();r=`${esc(p.f+' '+p.l)} jumps to ${p.o}. A few growing pains this week.`}else r='Depth chart stays put.'}
   if(ev.k==='fatigue'){if(c===0){S.mod.def+=1;r='Fresh legs. Defense gets a small boost this week.'}else{S.mod.def-=1;for(const p of starters('DL'))p.o=Math.min(p.pt,p.o+1);calcUR();r='Tired this week, but your defensive line got a little better.'}}
   S.ev=null;return r}
-const UPG={fac:{n:'Facilities',h:'Raises your facilities grade for pitches and visits',max:5},str:{n:'Strength staff',h:'Players develop faster each offseason',max:4},rec:{n:'Recruiting staff',h:'+6 recruiting hours every week',max:4}};
+const UPG={str:{n:'Strength staff',h:'Players develop faster each offseason',max:4},rec:{n:'Recruiting staff',h:'+6 recruiting hours every week',max:4}};
 const upLvl=k=>k==='fac'?T(S.u).fac:S.up[k];
 const upCost=k=>k==='fac'?60*T(S.u).fac:50*(S.up[k]+1);
 
@@ -3834,7 +3905,7 @@ function endSeason(){
   if(fired)offers=shuf(others.filter(t=>t.pr<prB-4)).slice(0,3).map(t=>t.id);
   else if(dw>=1||cc||inPO||champ===u)offers=shuf(others.filter(t=>t.pr>=prB+2&&t.pr<=c.rep+40)).slice(0,3).map(t=>t.id);
   if(fired&&!offers.length)offers=shuf(others).slice(0,3).map(t=>t.id);
-  S.pts+=r.w>=exp?15:5;
+  fundAdd(r.w>=exp?15:5,'Season-end bonus from the school','games');
   S.off={step:0,champ,post,w:r.w,l:r.l,rk:S.rk[u],cc,repB,repA:c.rep,prB,prA:T(u).pr,deps,cls,clsRank,walk,prog:prog.slice(0,8),ovrB,ovrA,fired,ad:adr,offers,nr:[...new Set(nr)]};
   emit('endSeason',S.off);
   S.ph='off';
@@ -4075,14 +4146,14 @@ const jbUp=id=>{const pr=T(id).pr;return{str:cl(Math.round((pr-60)/14),0,2),rec:
 function jbPerks(id){const t=T(id),up=jbUp(id),A=ADT[adtOf(id)]||ADT[1];
   return{id,pr:t.pr,st:pstar(t.pr),fac:t.fac||1,bud:schoolBudget(id),ovr:ovr(id),ad:A.n,adh:A.h,exp:Math.round(cl(6+(t.pr-62)/6,2.5,11.5)),str:up.str,rec:up.rec,cf:t.cf,riv:t.riv,tr:t.tr}}
 const jbLevOk=()=>{const J=S.jb;return !!J&&!(S.off&&S.off.fired)&&(J.levU!==S.u||J.levY==null||S.yr-J.levY>=JB_LEV_YRS)};
-const JB_LEV={fac:{n:'Facilities upgrade',h:'One level of facilities, paid for by the school.',ok:()=>(T(S.u).fac||1)<5},
+const JB_LEV={fac:{n:'Facilities upgrade',h:'One facility level, paid for by the school.',ok:()=>facRoom()},
   rec:{n:'Recruiting staff',h:'One more level of recruiting staff: +6 hours every week.',ok:()=>((S.up||{}).rec||0)<4},
   bud:{n:'Bigger budget',h:'A one-time payment worth 40% of your yearly budget.',ok:()=>true}};
 function jbDecline(id){const J=S.jb,bd=S.cc2&&S.cc2.bd;if(J.decY!==S.yr){J.decY=S.yr;J.dec=[]}if(!J.dec.includes(id))J.dec.push(id);
   if(bd)bd.of=bd.of.filter(x=>x!==id);if(S.off)S.off.offers=(S.off.offers||[]).filter(x=>x!==id)}
 function jbLev(id,k){id=+id;const o=S.off,L=JB_LEV[k];if(!o||S.ph!=='off'||!(o.offers||[]).includes(id))return 'That offer is gone.';if(o.fired)return 'You have no job to bargain with.';
   if(!jbLevOk())return `Your AD gave you a raise not long ago. Ask again in ${JB_LEV_YRS-(S.yr-S.jb.levY)} year${JB_LEV_YRS-(S.yr-S.jb.levY)===1?'':'s'}.`;if(!L||!L.ok())return 'That is already as good as it gets here.';
-  if(k==='fac')T(S.u).fac=(T(S.u).fac||1)+1;else if(k==='rec')S.up.rec=(S.up.rec||0)+1;else S.pts=(S.pts||0)+Math.round(schoolBudget(S.u)*.4);
+  if(k==='fac')facGift('job leverage');else if(k==='rec')S.up.rec=(S.up.rec||0)+1;else fundAdd(Math.round(schoolBudget(S.u)*.4),'Job leverage: the AD pays to keep you','lev');
   S.jb.levY=S.yr;S.jb.levU=S.u;jbDecline(id);S.coach.sec=cl(S.coach.sec+3,0,100);
   news(`${esc(S.coach.n)} turns down ${tn(id)} and stays at ${tn(S.u)}. The AD answers with ${k==='fac'?'a facilities upgrade':k==='rec'?'more recruiting staff':'a bigger budget'}.`);return ''}
 // ccOffers hands over its list; returns the list the user really sees
@@ -4166,7 +4237,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='415ff5b038c5',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='a4bfc954619e',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -4870,7 +4941,7 @@ function mnBody(tab,rc){if(tab==='recruit')return recruitView(); // recruiting d
   return mnSubOpen(tab)?mnPage(tab,rc):mnHome(tab,rc)}
 function mnHome(tab,rc){const H={home:hubHome,team:teamHome,legacy:progHome,league:lgHome,records:recHome}[tab]||hubHome;return H(rc)}
 const HUBP={game:'Game week',ev:'Decision',report:'Weekly report',sched:'Schedule',sbld:'Edit schedule'},TEAMP={ros:'Roster',dep:'Depth chart',prac:'Practice',sch:'Schedule',man:'Manage roster'},
-  PROGP={coach:'Coach',staff:'Staff',school:'School & budget',set:'Settings',trophy:'Trophy room',boost:'Boosters & facilities'},RECP={hist:'Trophy room',rb:'School records',rbl:'League records'};
+  PROGP={coach:'Coach',staff:'Staff',school:'School & AD',set:'Settings',trophy:'Trophy room',boost:'Budget & facilities'},RECP={hist:'Trophy room',rb:'School records',rbl:'League records'};
 function mnTitle(tab){switch(tab){
   case'home':return HUBP[UI.hk]||'Game week';case'team':return TEAMP[UI.rseg]||'Roster';case'legacy':return PROGP[UI.pseg]||'Coach';
   case'league':if(UI.lseg==='sched'&&UI.sid!=null)return tn(UI.sid);return esc((LSEG.find(x=>x[0]===UI.lseg)||LSEG[0])[1]);
@@ -4932,17 +5003,17 @@ function teamHome(rc){ensureAll();const u=S.u,r=S.ur,inj=S.ros.filter(p=>p.inj>0
 
 /* ----- Program ----- */
 function progHome(rc){const c=S.coach,l=c.lvl||1,a=xpAt(l),b=xpAt(l+1),B=budget(),st=S.staff||{},hot=hotSeat(),gl=mnSafe(()=>adGoals(),[])||[];
-  const aff=Object.values(BUD).some(x=>{const v=x.lv();return v<x.max&&B.left>=x.cost(v)});
+  const aff=Object.values(BUD).some(x=>{const v=x.lv();return v<x.max&&B.left>=x.cost(v)})||mnSafe(()=>FAC.some(f=>facLv(f.k)<FAC_MAX&&B.left>=facCost(f.k)),false);
   const F=[{k:'Head coach',t:`${esc(c.n)} · level ${l}`,s:`${(c.xp-a).toLocaleString()} / ${(b-a).toLocaleString()} XP to level ${l+1}${c.cp>0?` · ${c.cp} coach point${c.cp>1?'s':''} to spend`:''}`,vis:mnBig(l),a:'mnrow',v:'legacy:coach'},
     {k:'Job security',t:`${c.sec} / 100${hot?' · hot seat':''}`,s:`${gl.length} goal${gl.length===1?'':'s'} from the athletic director this season.`,vis:mnBig(c.sec,c.sec<30?'L':''),a:'mnrow',v:'legacy:school'},
-    {k:'Budget',t:`${B.left} available`,s:aff?'You can afford an upgrade.':`Yearly budget ${B.yearly}.`,vis:`<span class="mn-ico">${ico('coin',40)}</span>`,a:'mnrow',v:'legacy:school'}];
+    {k:'Program fund',t:`${B.left} to spend`,s:aff?'You can afford a facility or an upgrade.':`Yearly allocation ${B.yearly} · boosters ${mnSafe(()=>(S.bud.inc&&S.bud.inc.boost)||0,0)} this season.`,vis:`<span class="mn-ico">${ico('coin',40)}</span>`,a:'mnrow',v:'legacy:boost'}];
   F.push(...mnSafe(()=>rwProgFeat(),[]));
   if(st.oc&&st.dc)F.push({k:'Coordinators',t:`${esc(st.oc.n)} · ${esc(st.dc.n)}`,s:`Offense level ${st.oc.lv||st.oc.l||1} · Defense level ${st.dc.lv||st.dc.l||1}`,vis:`<span class="mn-ico">${ico('head',40)}</span>`,a:'mnrow',v:'legacy:staff'});
   const rows=[{v:'legacy:coach',ic:'head',n:'Coach',s:`Level ${l} · abilities and archetype`,tag:c.cp>0?c.cp+' pt'+(c.cp>1?'s':''):'',tt:'y',hot:c.cp>0},
     {v:'legacy:staff',ic:'whistle',n:'Staff',s:st.oc&&st.dc?`OC ${esc(st.oc.n)} · DC ${esc(st.dc.n)}`:'Your coordinators'},
-    {v:'legacy:school',ic:'coin',n:'School & budget',s:`Job security ${c.sec} · ${B.left} to spend`,tag:aff&&!(S.bud&&S.bud.seen)?'New':'',tt:'y',hot:hot},
+    {v:'legacy:school',ic:'rank',n:'School & AD',s:`Job security ${c.sec} · ${gl.length} goal${gl.length===1?'':'s'} · school grades`,hot:hot},
     {v:'legacy:trophy',ic:'legacy',n:'Trophy room',s:mnSafe(()=>{const n=troCount(),h=rwHeld(S.u);return `${n} piece${n===1?'':'s'} on the shelves${h.length?' · '+esc(h[0].tr)+' held':''}`},'Titles, trophies and awards')},
-    {v:'legacy:boost',ic:'coin',n:'Boosters & facilities',s:mnSafe(()=>`${S.bst.v} in the booster fund · ${Object.values(S.bst.lv).reduce((a,b)=>a+b,0)} of ${FAC.length*FAC_MAX} levels built`,''),tag:mnSafe(()=>FAC.some(f=>facLv(f.k)<FAC_MAX&&S.bst.v>=facCost(f.k))?'Build':'',''),tt:'y'},
+    {v:'legacy:boost',ic:'coin',n:'Budget & facilities',s:mnSafe(()=>`${B.left} in the program fund · ${facSum()} of ${FAC.length*FAC_MAX} facility levels`,''),tag:aff&&!(S.bud&&S.bud.seen)?'Build':'',tt:'y'},
     {v:'legacy:set',ic:'gear',n:'Settings',s:'League sliders, sound, save file, edit a school'},
     {a:'tab',v:'records',ic:'legacy',n:'Records',s:'Trophy room and record books'}];
   return mnFeat('legacy',F)+mnRows(rows)}
@@ -5413,8 +5484,7 @@ function schoolSeg(){const u=S.u,t=T(u),c=S.coach,tp=adtOf(u),A=ADT[tp]||ADT[1],
   ${hotSeat()?'<div class="hot">Hot seat. Hit your firm goals or you may be let go.</div>':''}
   <div class="lab" style="margin-top:14px">${S.ad&&S.ad.y?S.ad.y:S.yr} goals</div>${goalRows(adGoals())}
   <p class="mu sm" style="margin:10px 0 0">Firm goals are expectations: miss one and security drops. Stretch goals add security and XP. ${!fire?'Firing is off in league settings.':c.ten<1?'First-year coaches cannot be fired.':''}</p></div>
-  <h2>Budget <span class="tag y" style="margin-left:auto">${B.left} available</span></h2><div class="card"><div class="stats3" style="margin:0 0 6px"><div><b>${B.yearly}</b><span>Yearly</span></div><div><b>${B.spent}</b><span>Spent</span></div><div><b class="Gd">${B.left}</b><span>Available</span></div></div><p class="mu sm" style="margin:0">The yearly budget grows with prestige. Wins and boosters add funds; up to half of what you don't spend carries over.</p></div>
-  <div class="upg" style="margin-top:10px">${Object.entries(BUD).map(([k,x])=>{const l=x.lv(),mx=l>=x.max,cs=x.cost(l);return `<div class="up"><div class="t">${x.n}</div><div class="pips">${Array.from({length:x.max},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div><div class="s">${x.h}</div><button class="btn sm ${!mx&&B.left>=cs?'pri':''}" data-a="bup" data-v="${k}" ${mx||B.left<cs?'disabled':''}>${mx?'Maxed':cs}</button></div>`}).join('')}</div>
+  <h2>Program fund</h2><button class="card fund-go" data-a="mnrow" data-v="legacy:boost" style="display:flex;align-items:center;gap:12px"><span class="grow"><b style="font:800 22px/1 var(--d)">${B.left}</b> <span class="mu sm">to spend · yearly allocation ${B.yearly}</span><span class="mu sm" style="display:block;margin-top:4px">Facilities, upgrades, staff pay and NIL all come from one fund. Open Budget &amp; facilities.</span></span>${ico('chev',18)}</button>
   <h2>My school</h2><div class="card" style="display:flex;align-items:center;gap:12px">${badge(u,52)}<div class="grow"><h3 style="margin:0 0 4px">${tn(u)}</h3><span class="stars">${stars(Math.round(P))}</span> <span class="mu sm">Prestige ${P}</span></div></div>
   ${PILLARS.map(pk=>{const pvN=pillarNum(u,pk);return `<div class="pilh"><span class="glt" style="color:${gcol(pvN)}">${gradeLetter(pvN)}</span><div class="grow"><div class="t">${pk.n}</div><div class="s">${esc(pk.h)}</div></div></div><div class="list">${pillarKs(pk).map(k=>{const g=GRADES.find(x=>x.k===k)||{n:k,h:''},v=gradeNum(u,k),p=pv&&pv.v[k],d=p==null?0:v-p;return `<div class="li"><span class="glt sm" style="color:${gcol(v)}">${gradeLetter(v)}</span><div class="grow"><div class="t">${esc(g.n)}</div><div class="s">${esc(g.h)}</div></div>${d>=2?`<i class="dl up">▲${d}</i>`:d<=-2?`<i class="dl dn">▼${-d}</i>`:'<i class="dl mu">–</i>'}</div>`}).join('')}</div>`}).join('')}<p class="mu sm">Arrows compare with the end of last season. Playing time and Close to home depend on each recruit, so they show on his card.</p>`}
 function histSeg(){if(S.rb&&(UI.hseg==='rb'||UI.hseg==='rbl'))return rbTabs()+rbView(); // record book (56-records.js)
@@ -5453,9 +5523,9 @@ function progAct(a,v){
     if(a==='start'){if(UI.sel==null||!UI.su)return true;grabSetup();startDynasty(UI.su,UI.sel,UI.draft);UI.draft=null;UI.su=null;UI.tab='home';UI.pseg='coach';UI.anim=1;save();render();return true}
     return false}
   if(S.live)return false;
-  if(a==='pseg'){UI.pseg=v;if(v==='school'&&S.bud)S.bud.seen=1;UI.anim=1;render();return true}
+  if(a==='pseg'){UI.pseg=v;if((v==='school'||v==='boost')&&S.bud)S.bud.seen=1;UI.anim=1;render();return true}
   if(a==='hseg'){UI.hseg=v;UI.anim=1;render();const m=typeof document!=='undefined'&&document.getElementById('main');if(m)m.scrollTop=0;return true}
-  if(a==='pgo'){UI.tab='legacy';UI.pseg=v;if(v==='school'&&S.bud)S.bud.seen=1;UI.open=null;UI.anim=1;render();const m=typeof document!=='undefined'&&document.getElementById('main');if(m)m.scrollTop=0;return true}
+  if(a==='pgo'){UI.tab='legacy';UI.pseg=v;if((v==='school'||v==='boost')&&S.bud)S.bud.seen=1;UI.open=null;UI.anim=1;render();const m=typeof document!=='undefined'&&document.getElementById('main');if(m)m.scrollTop=0;return true}
   if(a==='ab'){const x=ABIL.find(z=>z.k===v);if(x&&buyAbility(v)){save();render();toast(`${x.n} is now tier ${S.coach.ab[v]}`)}return true}
   if(a==='arch'){if(setArch(v)){save();render();toast(`You are now a ${ARCH[v].n}`)}else toast('You can switch archetype once per season');return true}
   if(a==='bup'){if(buyUpgrade(v)){save();render();toast(`${BUD[v].n} upgraded`)}else toast('Not enough funds');return true}
@@ -5499,9 +5569,9 @@ const PCSS=`.sus{display:flex;gap:6px;margin:14px 0 0}.sus button{flex:1;min-hei
 .ti2{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 20%,var(--pn3));color:var(--gold)}
 .av.adv{font-size:22px;background:var(--pn3);color:var(--ink);border-color:var(--ln2)}`;
 if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=PCSS;document.head.appendChild(st)}
-/* ---------- Program > Trophy room and Program > Boosters & facilities (gameday-legacy views) ----------
+/* ---------- Program > Trophy room and Program > Budget & facilities (gameday-legacy views) ----------
    trophySeg(): shelves from troShelves() (57-trophyroom.js); tap a trophy for its story in a sheet (UI.trs).
-   boostSeg(): the booster fund and the five facility lines (37-facilities.js).
+   boostSeg(): Program > Budget & facilities, the one program fund (37b-fund.js) and the five facility lines.
    glAct(a,v) handles: trs (open a trophy story), trx (close it), bstup (buy a facility level).
    The story sheet is drawn after render (awAfterRender wrapper) so it sits over the whole screen. */
 function troIcon(kind,tier){const c=tier>=3?'#ffd65a':tier===2?'#f0c040':tier===1?'#d9dee2':'#c58b5a',d='#0b130f';
@@ -5516,15 +5586,28 @@ function trophySeg(){const SH=troShelves(),n=SH.reduce((a,s)=>a+s.items.length,0
 function troSheet(){const x=UI.trs&&troItem(UI.trs);if(!x)return '';
   return `<div class="shade tro-shade" data-a="trx"></div><div class="psheet tro-sheet" role="dialog" aria-label="Trophy story"><div class="grab"></div><div class="tro-sh">${troIcon(x.kind,Math.max(2,x.tier))}<div class="grow"><div class="lab">${x.y||''}</div><h2 style="margin:4px 0 2px">${x.t}</h2><div class="mu sm">${x.sub||''}</div></div></div>
   <div class="list">${x.story.map(([l,t])=>`<div class="li"><div class="grow"><div class="s">${esc(l)}</div><div class="t">${t}</div></div></div>`).join('')}</div><button class="btn wide" style="margin-top:12px;min-height:48px" data-a="trx">Close</button></div>`}
-function boostSeg(){const B=S.bst||{v:0,lv:{},log:[]},ys=B.ys&&B.ys.y===S.yr?B.ys.n:0,tot=Object.values(B.lv).reduce((a,b)=>a+b,0),fg=gradeNum(S.u,'fac'),a=bstAttend(S.u,null);
-  return `<div class="card"><div class="stats3" style="margin:0 0 6px"><div><b class="Gd">${B.v}</b><span>Booster fund</span></div><div><b>${ys}</b><span>Raised in ${S.yr}</span></div><div><b>${gradeLetter(fg)}</b><span>Facilities grade</span></div></div>
-  <p class="mu sm" style="margin:0">Boosters give after wins (+4, +3 more over a ranked team, +5 more over your rival), a ranked finish (+10, top 10 +20), a bowl win (+12), the playoff (+15), a conference title (+25) and a national title (+50). Each level also lifts your Facilities grade with recruits.</p></div>
-  <div class="fac-l">${FAC.map(f=>{const l=B.lv[f.k]|0,mx=l>=FAC_MAX,cs=facCost(f.k),can=!mx&&B.v>=cs;return `<div class="card fac"><div class="fac-h"><div class="grow"><b>${f.n}</b><span class="mu sm">${f.h}</span></div><span class="tag ${mx?'y':''}">Level ${l}/${FAC_MAX}</span></div>
+// Program > Budget & facilities: the one program fund (37b-fund.js). Balance, income, spending, the five facility
+// lines, the program upgrades, staff pay and NIL, and the ledger, all from S.pts.
+function boostSeg(){const B=S.bst||{lv:{}},b=S.bud||{},fg=gradeNum(S.u,'fac'),a=bstAttend(S.u,null),pts=Math.max(0,Math.round(S.pts||0)),I=fundIn(),O=fundOut(),
+  inS=I.reduce((x,r)=>x+r.v,0),outS=O.reduce((x,r)=>x+r.v,0),bz=(b.inc&&b.inc.boost)||0,cr=fundCarry(),rate=facRate(),tot=facSum(),F=S.fund||{log:[]},
+  pay=typeof stfPayroll==='function'&&S.staff?stfPayroll():0,cap=typeof stfCap==='function'&&S.staff?stfCap():0;
+  const row=(n,v,c)=>`<div class="li fund-li"><div class="grow t">${n}</div><b class="${c||''}">${v}</b></div>`;
+  return `<div class="card fund-hd"><div class="stats3" style="margin:0 0 8px"><div><b class="Gd">${pts}</b><span>Program fund</span></div><div><b>${b.al||0}</b><span>Yearly allocation</span></div><div><b>${bz}</b><span>Boosters in ${S.yr}</span></div></div>
+  <p class="mu sm" style="margin:0">One fund pays for everything on this page. The school gives a yearly allocation, wins and the postseason bring game money, and boosters give after big results. At rollover up to half the allocation carries over, plus everything you earned this season: <b>${cr}</b> of ${pts} would carry over today. Spend the rest.</p></div>
+  <h2>This season</h2><div class="list">${I.map(r=>row(esc(r.n),'+'+r.v,'W')).join('')}${O.map(r=>row(esc(r.n),'-'+r.v,'L')).join('')}${row('Net',(inS-outS>=0?'+':'')+(inS-outS),'Gd')}</div>
+  <h2>Facilities <span class="tag y" style="margin-left:auto">Rating ${rate}/5 · ${gradeLetter(fg)}</span></h2>
+  <p class="mu sm" style="margin:0 0 4px">Five lines, four levels each, ${tot} of ${FAC.length*FAC_MAX} built. Every five levels raise your campus rating one step, up to 5. Recruits and the Facilities grade read that rating, and each level adds a little more to the grade.</p>
+  <div class="fac-l">${FAC.map(f=>{const l=B.lv[f.k]|0,mx=l>=FAC_MAX,cs=facCost(f.k),can=!mx&&pts>=cs;return `<div class="card fac"><div class="fac-h"><div class="grow"><b>${f.n}</b><span class="mu sm">${f.h}</span></div><span class="tag ${mx?'y':''}">Level ${l}/${FAC_MAX}</span></div>
     <div class="pips">${Array.from({length:FAC_MAX},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div>
     <div class="fac-fx"><span><em>Now</em>${l?f.fx(l):'No effect yet'}${f.k==='st'?` · ${a.cap.toLocaleString()} seats`:''}</span>${mx?'':`<span><em>Next</em>${f.fx(l+1)}</span>`}</div>
-    <button class="btn ${can?'pri':''} wide" data-a="bstup" data-v="${f.k}" ${can?'':'disabled'}>${mx?'Maxed out':can?'Build level '+(l+1)+' · '+cs:'Level '+(l+1)+' costs '+cs+' ('+(cs-B.v)+' short)'}</button></div>`}).join('')}</div>
-  <h2>Booster log</h2>${B.log.length?`<div class="list">${B.log.slice(0,10).map(x=>`<div class="li"><div class="grow"><div class="t">${esc(x.tx)}</div><div class="s">${x.y}</div></div><span class="res ${x.n>=0?'W':'L'}">${x.n>=0?'+':''}${x.n}</span></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Win games and the boosters start giving.</p></div>'}
-  <p class="mu sm">${tot} of ${FAC.length*FAC_MAX} levels built.</p>`}
+    <button class="btn ${can?'pri':''} wide" data-a="bstup" data-v="${f.k}" ${can?'':'disabled'}>${mx?'Maxed out':can?'Build level '+(l+1)+' · '+cs:'Level '+(l+1)+' costs '+cs+' ('+(cs-pts)+' short)'}</button></div>`}).join('')}</div>
+  <h2>Program upgrades</h2><div class="upg">${Object.entries(BUD).map(([k,x])=>{const l=x.lv(),mx=l>=x.max,cs=x.cost(l);return `<div class="up"><div class="t">${x.n}</div><div class="pips">${Array.from({length:x.max},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div><div class="s">${x.h}. Level ${l} of ${x.max}.</div><button class="btn sm ${!mx&&pts>=cs?'pri':''}" data-a="bup" data-v="${k}" ${mx||pts<cs?'disabled':''}>${mx?'Maxed':'Buy · '+cs}</button></div>`}).join('')}</div>
+  <h2>Staff pay and NIL</h2><div class="list">
+    <button class="li fund-go" data-a="mnrow" data-v="legacy:staff"><div class="grow"><div class="t">Staff payroll</div><div class="s">${pay} a year of a ${cap} cap. Paid from this fund when the season starts.</div></div>${ico('chev',16)}</button>
+    <div class="li"><div class="grow"><div class="t">Retention NIL</div><div class="s">1 to 8 a player, from Team &gt; At risk late in the season. Spent this season: ${(b.by&&b.by.nil)||0}.</div></div></div>
+    <div class="li"><div class="grow"><div class="t">Recruit NIL</div><div class="s">${NILX[2]} to ${NILX[5]*2} a prospect, from his page on the board. Spent this season: ${(b.by&&b.by.recruitNil)||0}.</div></div></div></div>
+  <h2>Ledger</h2>${F.log.length?`<div class="list">${F.log.slice(0,14).map(x=>`<div class="li"><div class="grow"><div class="t">${esc(x.tx)}</div><div class="s">${x.y}</div></div><span class="res ${x.n>=0?'W':'L'}">${x.n>=0?'+':''}${x.n}</span></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Nothing on the books yet.</p></div>'}
+  <p class="mu sm">Boosters give after wins (+4, +3 more over a ranked team, +5 more over your rival), a ranked finish (+10, top 10 +20), a bowl win (+12), the playoff (+15), a conference title (+25) and a national title (+50). It all goes into this one fund.</p>`}
 function glAct(a,v){if(!S||S.live)return false;
   if(a==='trs'){UI.trs=String(v);render();return true}
   if(a==='trx'){UI.trs=null;render();return true}
@@ -5541,7 +5624,7 @@ if(typeof document!=='undefined'&&document.head&&document.createElement){const s
 .tro-sh{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
 .fac-l{display:flex;flex-direction:column;gap:10px;margin-top:10px}.fac{display:flex;flex-direction:column;gap:8px}.fac-h{display:flex;align-items:center;gap:8px}.fac-h b{display:block;font:800 18px/1.1 var(--d);text-transform:uppercase}
 .fac-fx{display:flex;flex-direction:column;gap:3px;font-size:13px}.fac-fx em{font-style:normal;font:700 11px/1 var(--d);text-transform:uppercase;letter-spacing:.08em;color:var(--mu,#aab);margin-right:6px}
-.fac .btn{min-height:46px}`;document.head.appendChild(st)}
+.fac .btn{min-height:46px}.fund-li{min-height:44px}.fund-li b{font:800 18px/1 var(--d);font-variant-numeric:tabular-nums}.fund-go{width:100%;text-align:left;min-height:56px;color:inherit}.upg .up .btn{min-height:44px}`;document.head.appendChild(st)}
 /* ---------- team tab: roster, depth chart, practice, player card; offseason training & position steps (Workstream D) ---------- */
 const yrl=p=>(p.rsd?'RS ':'')+YR[cl(p.y|0,1,4)];
 const xc=(t,c)=>`<span class="xc ${c||''}">${t}</span>`;
@@ -6311,7 +6394,7 @@ function act(a,v){
   const P=()=>S.pool.find(p=>p.i==v);
   if(a==='rt'){UI.rt=v;render();return}if(a==='rp'){UI.rp=v;render();return}if(a==='rs'){UI.rs=+v;render();return}
   if(a==='ev'){const r=resolveEvent(+v);save();render();if(r)toast(r.replace(/&#39;/g,"'").replace(/&amp;/g,'&'));return}
-  if(a==='up'){const c=upCost(v),l=upLvl(v);if(S.pts<c||l>=UPG[v].max)return;S.pts-=c;if(v==='fac')T(S.u).fac++;else{S.up[v]++;if(v==='rec')S.hrs+=6}save();render();toast(`${UPG[v].n} upgraded`);return}
+  if(a==='up'){if(!UPG[v])return;const c=upCost(v),l=upLvl(v);if(l>=UPG[v].max||!spendBudget(v==='str'?'equip':'staff',c))return;if(v==='fac')T(S.u).fac++;else{S.up[v]++;if(v==='rec')S.hrs+=6}save();render();toast(`${UPG[v].n} upgraded`);return}
   if(a==='ro'){const p=P();if(p.of||offersOut()>=maxOffers())return;p.of=1;p.ui+=5*rMult(p);save();render();toast('Scholarship offered');return}
   if(a==='next'){S.off.step++;UI.anim=1;save();render();document.getElementById('main').scrollTop=0;return}
   if(a==='job'){takeJob(+v);nextYear();UI.tab='home';UI.anim=1;save();render();toast(`Welcome to ${T(S.u).n}`);return}
@@ -8649,7 +8732,7 @@ if(typeof document!=='undefined'){
 
 if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{schErrors,schCheck,schValid,schPlace,schFlip,schCounts,sbApply,sbW,sbFrom,sbOpen,sbOffOk,sbEnsure,sbView,sbEntry,cutBlock,cutInfo,cutPlayers,suspend,susOn,depthMove,posMoveWhy,rmView,rmCard,rmConfirm,rmSuggest,playerSheet,posMin,ROS_MIN,openSpots,spotsLeft,mnPage,teamHome,render0:()=>render0(),asView,asAct,needMap,asCfg,asState,asNeeds,asOk,asAdj,ASTR,recHome0,recruitView,PAR,cpuTgt,prPull});
 if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{GP,gpStyle,gpTend,gpKeys,gpScout,gpNames,gpThem,gpJudge,gpView,gpAct:(a,v)=>gpAct(a,v),gpKey,DR_CLUBS,drLeaves,drStayP,drPitch,drFinal,drRun,drPipe,drAvg,drBonus,drFeat,drStepView,drAct:(a,v)=>drAct(a,v),sdIs,sdMs,sdHtml,gdIntroMs,sdMiles,sdSeniors,gradeNum,get newGame(){return newGame},get gdIntro(){return gdIntro},get hubReport(){return hubReport}});
-if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{DVF,dvM,dvSet,dvFo,dvOpts,dvProj,dvSucc,dvAuto,dvView,dvCard,cbMake,cbSync,cbOpen,cbPick,cbCamp,cbProm,cbView,cbPre,ptl,ptlTalk,ptlTalkOdds,ptlAdd,ptlDrop,ptlPitch,ptlRound,ptlPool,ptlTg,ptlStepView,ptlBal,PT_RDS,PT_TG,PT_PIT,jbPerks,jbLev,jbLevOk,jbDecline,jbSheet,jbOn,jbUp,portalCap,portalIn,walkOns,ROSTER_MAX,progressRoster,gameWear,teamGP,offView,hubHome,setSeg,ccJob});
+if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{fundAdd,fundIn,fundOut,fundCarry,fundLog,facRate,facSync,facSum,facRoom,facGift,FUND_IN,FUND_OUT,get budgetYear(){return budgetYear},BUD,DVF,dvM,dvSet,dvFo,dvOpts,dvProj,dvSucc,dvAuto,dvView,dvCard,cbMake,cbSync,cbOpen,cbPick,cbCamp,cbProm,cbView,cbPre,ptl,ptlTalk,ptlTalkOdds,ptlAdd,ptlDrop,ptlPitch,ptlRound,ptlPool,ptlTg,ptlStepView,ptlBal,PT_RDS,PT_TG,PT_PIT,jbPerks,jbLev,jbLevOk,jbDecline,jbSheet,jbOn,jbUp,portalCap,portalIn,walkOns,ROSTER_MAX,progressRoster,gameWear,teamGP,offView,hubHome,setSeg,ccJob});
 }
 </script>
 </body>

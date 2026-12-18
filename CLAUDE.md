@@ -48,6 +48,12 @@ An original college football coaching game in one HTML page, built for phones fi
 - `src/js/16-staff.js`: the two coordinators (`S.staff.oc/dc`: archetype, two perks, level 1-5, salary). It wraps
   `coachBonus` once (`coachBonus0` is the head coach alone), so staff effects reach the user's team only.
   `tools/test-coords.mjs` holds the rules (poaching only after 9+ wins, default staff on old saves).
+- `src/js/37b-fund.js`: ONE program fund. `S.pts` is the only wallet: the yearly allocation, game money and booster gifts
+  (`bstEarn` now pays into it) come in through `fundAdd(n,tx,k)`, every payment goes through `spendBudget` (wrapped so it
+  is on the ledger `S.fund.log`); `S.bud.inc` is this season's income by kind. Rollover keeps half the allocation plus all
+  earned money. The five facility lines (`S.bst.lv`) are the facilities: the user's `t.fac` = min(5, base `S.fund.f0` +
+  one step per five levels), the base never drops, so old saves keep their rating. `S.bst.v` stays 0 (moved on load).
+  Program > Budget & facilities (`boostSeg` in 92c-gl-views.js) is the one page. `tools/test-fund.mjs`.
 - `src/js/97d-celebrate.js`: field storm, rivalry trophy hoist and title confetti, all CSS. `celCalc` is the only
   place that decides what a win earns; it uses no random numbers. `tools/test-celebrate.mjs`, `tools/pw-celebrate.cjs`.
 

@@ -18,14 +18,14 @@ const jbUp=id=>{const pr=T(id).pr;return{str:cl(Math.round((pr-60)/14),0,2),rec:
 function jbPerks(id){const t=T(id),up=jbUp(id),A=ADT[adtOf(id)]||ADT[1];
   return{id,pr:t.pr,st:pstar(t.pr),fac:t.fac||1,bud:schoolBudget(id),ovr:ovr(id),ad:A.n,adh:A.h,exp:Math.round(cl(6+(t.pr-62)/6,2.5,11.5)),str:up.str,rec:up.rec,cf:t.cf,riv:t.riv,tr:t.tr}}
 const jbLevOk=()=>{const J=S.jb;return !!J&&!(S.off&&S.off.fired)&&(J.levU!==S.u||J.levY==null||S.yr-J.levY>=JB_LEV_YRS)};
-const JB_LEV={fac:{n:'Facilities upgrade',h:'One level of facilities, paid for by the school.',ok:()=>(T(S.u).fac||1)<5},
+const JB_LEV={fac:{n:'Facilities upgrade',h:'One facility level, paid for by the school.',ok:()=>facRoom()},
   rec:{n:'Recruiting staff',h:'One more level of recruiting staff: +6 hours every week.',ok:()=>((S.up||{}).rec||0)<4},
   bud:{n:'Bigger budget',h:'A one-time payment worth 40% of your yearly budget.',ok:()=>true}};
 function jbDecline(id){const J=S.jb,bd=S.cc2&&S.cc2.bd;if(J.decY!==S.yr){J.decY=S.yr;J.dec=[]}if(!J.dec.includes(id))J.dec.push(id);
   if(bd)bd.of=bd.of.filter(x=>x!==id);if(S.off)S.off.offers=(S.off.offers||[]).filter(x=>x!==id)}
 function jbLev(id,k){id=+id;const o=S.off,L=JB_LEV[k];if(!o||S.ph!=='off'||!(o.offers||[]).includes(id))return 'That offer is gone.';if(o.fired)return 'You have no job to bargain with.';
   if(!jbLevOk())return `Your AD gave you a raise not long ago. Ask again in ${JB_LEV_YRS-(S.yr-S.jb.levY)} year${JB_LEV_YRS-(S.yr-S.jb.levY)===1?'':'s'}.`;if(!L||!L.ok())return 'That is already as good as it gets here.';
-  if(k==='fac')T(S.u).fac=(T(S.u).fac||1)+1;else if(k==='rec')S.up.rec=(S.up.rec||0)+1;else S.pts=(S.pts||0)+Math.round(schoolBudget(S.u)*.4);
+  if(k==='fac')facGift('job leverage');else if(k==='rec')S.up.rec=(S.up.rec||0)+1;else fundAdd(Math.round(schoolBudget(S.u)*.4),'Job leverage: the AD pays to keep you','lev');
   S.jb.levY=S.yr;S.jb.levU=S.u;jbDecline(id);S.coach.sec=cl(S.coach.sec+3,0,100);
   news(`${esc(S.coach.n)} turns down ${tn(id)} and stays at ${tn(S.u)}. The AD answers with ${k==='fac'?'a facilities upgrade':k==='rec'?'more recruiting staff':'a bigger budget'}.`);return ''}
 // ccOffers hands over its list; returns the list the user really sees

@@ -35,7 +35,7 @@ function endSeason(){
   if(fired)offers=shuf(others.filter(t=>t.pr<prB-4)).slice(0,3).map(t=>t.id);
   else if(dw>=1||cc||inPO||champ===u)offers=shuf(others.filter(t=>t.pr>=prB+2&&t.pr<=c.rep+40)).slice(0,3).map(t=>t.id);
   if(fired&&!offers.length)offers=shuf(others).slice(0,3).map(t=>t.id);
-  S.pts+=r.w>=exp?15:5;
+  fundAdd(r.w>=exp?15:5,'Season-end bonus from the school','games');
   S.off={step:0,champ,post,w:r.w,l:r.l,rk:S.rk[u],cc,repB,repA:c.rep,prB,prA:T(u).pr,deps,cls,clsRank,walk,prog:prog.slice(0,8),ovrB,ovrA,fired,ad:adr,offers,nr:[...new Set(nr)]};
   emit('endSeason',S.off);
   S.ph='off';

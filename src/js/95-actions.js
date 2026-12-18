@@ -52,7 +52,7 @@ function act(a,v){
   const P=()=>S.pool.find(p=>p.i==v);
   if(a==='rt'){UI.rt=v;render();return}if(a==='rp'){UI.rp=v;render();return}if(a==='rs'){UI.rs=+v;render();return}
   if(a==='ev'){const r=resolveEvent(+v);save();render();if(r)toast(r.replace(/&#39;/g,"'").replace(/&amp;/g,'&'));return}
-  if(a==='up'){const c=upCost(v),l=upLvl(v);if(S.pts<c||l>=UPG[v].max)return;S.pts-=c;if(v==='fac')T(S.u).fac++;else{S.up[v]++;if(v==='rec')S.hrs+=6}save();render();toast(`${UPG[v].n} upgraded`);return}
+  if(a==='up'){if(!UPG[v])return;const c=upCost(v),l=upLvl(v);if(l>=UPG[v].max||!spendBudget(v==='str'?'equip':'staff',c))return;if(v==='fac')T(S.u).fac++;else{S.up[v]++;if(v==='rec')S.hrs+=6}save();render();toast(`${UPG[v].n} upgraded`);return}
   if(a==='ro'){const p=P();if(p.of||offersOut()>=maxOffers())return;p.of=1;p.ui+=5*rMult(p);save();render();toast('Scholarship offered');return}
   if(a==='next'){S.off.step++;UI.anim=1;save();render();document.getElementById('main').scrollTop=0;return}
   if(a==='job'){takeJob(+v);nextYear();UI.tab='home';UI.anim=1;save();render();toast(`Welcome to ${T(S.u).n}`);return}

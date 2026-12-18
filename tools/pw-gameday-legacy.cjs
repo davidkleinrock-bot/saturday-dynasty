@@ -11,12 +11,12 @@ if(out)fs.mkdirSync(out,{recursive:true});
   let legId=null;
   // A: rivalry week at home, at night, a legacy on the board, boosters with money to spend
   const sA=mk(3,(T,G,S)=>{let n=0;while(S.wk<13&&n++<40){if(T.uGame())T.act('sim');else T.completeRound()}const gm=T.uGame();if(gm&&gm.h!==S.u){const h=gm.h;gm.h=gm.a;gm.a=h}if(gm){delete gm.ko;delete gm.wx}
-    S.opt.skipIntro=0;S.opt.skipShow=1;if(S.rw)S.rw.auto=0;S.bst.v=260;S.ph='reg';G.lgcAdd({n:'Andre Whitfield',p:'QB',t:S.u,y:S.yr-18,why:'award',ln:'Saturday Crown '+(S.yr-19)});let p=null;for(let i=0;i<40&&!p;i++)p=G.lgcSpawn(true)[0];if(p){p.b=1;p.sc=1;legId=p.i}});
+    S.opt.skipIntro=0;S.opt.skipShow=1;if(S.rw)S.rw.auto=0;S.pts=260;S.ph='reg';G.lgcAdd({n:'Andre Whitfield',p:'QB',t:S.u,y:S.yr-18,why:'award',ln:'Saturday Crown '+(S.yr-19)});let p=null;for(let i=0;i<40&&!p;i++)p=G.lgcSpawn(true)[0];if(p){p.b=1;p.sc=1;legId=p.i}});
   // B: clutch drive: Q4, down 4, 2:50 left, your ball, a downpour under the lights
   const sB=mk(5,(T,G,S)=>{while(!T.uGame())T.completeRound();S.opt.skipIntro=1;T.act('play');T.act('skip');const g=S.live,u=S.u,op=g.h===u?g.a:g.h;let n=0;while(g.q<4&&n++<900){if(g.lk){T.act('auto');continue}T.play(g,T.autoOff(g),T.autoDef(g))}
     g.q=4;g.t=170;g.s[u]=17;g.s[op]=21;g.pos=u;g.ytg=68;g.down=1;g.dist=10;g.lk=null;g.cl=null;g.ko=2;g.wx={t:48,p:90,w:12,now:2};g.log.unshift({q:'Q4',t:'2:50',tx:'The rain is coming down hard now.'})});
   // C: three seasons in: trophy room shelves
-  const sC=mk(7,(T,G,S)=>{playSeasons(T,3);S.bst.v=400});
+  const sC=mk(7,(T,G,S)=>{playSeasons(T,3);S.pts=400});
   const b=await chromium.launch();const errs=[];const shot=async(p,n)=>{if(out)await p.screenshot({path:out+n+'.png'})};
   const page=async save=>{const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:2});
     await ctx.addInitScript(s=>{if(!localStorage.getItem('saturday-dynasty-v1'))localStorage.setItem('saturday-dynasty-v1',s)},save);

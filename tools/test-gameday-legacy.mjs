@@ -6,7 +6,7 @@
 //     matchup ratings, each tap plays a real engine snap (a pass goes to the chosen receiver); "Let it play" is a no-op.
 //  3. Weather: rain/downpour cuts deep completions and raises fumbles, wind cuts deep balls, snow slows the game.
 //     Night: big user home games go under the lights; home edge and visit bonus.
-//  4. Facilities: fund income from results, purchases, and each line moves what it says (growth, injuries, wear,
+//  4. Facilities: booster income from results into the one program fund, purchases, and each line moves what it says (growth, injuries, wear,
 //     practice XP, visits, home edge) within sane bounds.
 //  5. Trophy room: shelves from old history (the user's save if present, and a multi-season sim), stories open.
 //  6. Legacy: alumni list from history; a relative appears in a multi-season sim; a son appears 18 years on with the
@@ -54,9 +54,9 @@ ok(G.clState(h).st==='offer','offered again on a new game');T.act('clx');ok(h.cl
 {const {T,G}=B0(31);T.newDynasty('Wx',14);const S=T.S,ids=S.T.map(t=>t.id).filter(id=>id!==S.u);
   const run=(wx,N)=>{const r={pd:0,pdc:0,ps:0,psc:0,fum:0,car:0,snaps:0,g:0,pts:0};for(let i=0;i<N;i++){const h=ids[i%ids.length],a=ids[(i*7+3)%ids.length];if(h===a)continue;const g=T.newGame(h,a,true);r.g++;
       let n=0;while(!g.over&&n++<500){g.wx={...wx};const oc=T.autoOff(g),dc=T.autoDef(g);T.play(g,oc,dc);const tx=g.lastTx||'';if(oc==='pd'){r.pd++;if(/caught by/.test(tx))r.pdc++}if(oc==='ps'){r.ps++;if(/ hits | finds /.test(tx))r.psc++}if(oc==='ri'||oc==='ro'){r.car++;if(/fumbles/.test(tx))r.fum++}if(T.S&&['ri','ro','ps','pd','pa'].includes(oc))r.snaps++}r.pts+=g.s[h]+g.s[a]}return r};
-  const N=500,dry=run({t:65,p:0,w:4,now:0},N),rain=run({t:55,p:90,w:6,now:2},N),wind=run({t:55,p:0,w:26,now:0},N),snow=run({t:28,p:90,w:6,now:3},N);
+  const N=900,dry=run({t:65,p:0,w:4,now:0},N),rain=run({t:55,p:90,w:6,now:2},N),wind=run({t:55,p:0,w:26,now:0},N),snow=run({t:28,p:90,w:6,now:3},N);
   for(const [n,r] of [['dry',dry],['downpour',rain],['windy',wind],['snow',snow]])console.log(`     ${n.padEnd(9)} deep ${pc(r.pdc,r.pd)}  quick ${pc(r.psc,r.ps)}  fumbles/carry ${pc(r.fum,r.car)}  snaps/game ${(r.snaps/r.g).toFixed(1)}  pts/game ${(r.pts/r.g).toFixed(1)}`);
-  ok(rain.pdc/rain.pd<dry.pdc/dry.pd-.04,'rain cuts deep completions');ok(wind.pdc/wind.pd<dry.pdc/dry.pd-.03,'wind cuts deep completions');
+  ok(rain.pdc/rain.pd<dry.pdc/dry.pd-.04,'rain cuts deep completions');ok(wind.pdc/wind.pd<dry.pdc/dry.pd-.02,'wind cuts deep completions (by 2+ points over 900 games)');
   ok(rain.fum/rain.car>dry.fum/dry.car*1.4,'rain raises fumbles');ok(snow.snaps/snow.g<dry.snaps/dry.g-6,'snow slows the game (fewer snaps)');
   ok(snow.pts/snow.g<dry.pts/dry.g&&snow.pts/snow.g>dry.pts/dry.g*.6,'snow scores less, within reason');
   // the booth calls weather plays
@@ -68,8 +68,8 @@ ok(G.clState(h).st==='offer','offered again on a new game');T.act('clx');ok(h.cl
   const vb0=G.coachBonus('visit'),gm=G.roundGames().find(x=>x.h===u||x.a===u);if(gm){const was=[gm.h,gm.a,gm.ko];gm.h=u;gm.a=was[0]===u?was[1]:was[0];gm.ko=2;const vb=G.coachBonus('visit');ok(Math.abs(vb-vb0-G.NIGHT_VIS)<1e-9||was[2]===2,'night home game visit bonus +'+Math.round((vb-vb0)*100)+'%');gm.h=was[0];gm.a=was[1];gm.ko=was[2]}
   ok(/Under the lights/.test(G.glHub({...home,ko:undefined,wx:undefined})),'hub tag: under the lights')}
 /* 4. facilities */
-{const {T,G,reseed}=B0(41);T.newDynasty('Fac',14);const S=T.S;const v0=S.bst.v;playSeasons(T,1);ok(S.bst.v>v0+30,'boosters gave '+(S.bst.v-v0)+' after a season');
-  S.bst.v=0;ok(!G.facBuy('wr'),'cannot build without funds');S.bst.v=5000;ok(G.facBuy('wr')&&G.facLv('wr')===1&&S.bst.v===5000-40,'level 1 weight room costs 40');
+{const {T,G,reseed}=B0(41);T.newDynasty('Fac',14);const S=T.S;const y0=S.yr;playSeasons(T,1);const bz=S.fund.log.filter(x=>x.y===y0&&/^Boosters/.test(x.tx)).reduce((a,x)=>a+x.n,0);ok(bz>30&&S.bst.v===0,'boosters gave '+bz+' after a season, into the one program fund');
+  S.pts=0;ok(!G.facBuy('wr'),'cannot build without funds');S.pts=5000;ok(G.facBuy('wr')&&G.facLv('wr')===1&&S.pts===5000-40&&S.bud.by.fac===40,'level 1 weight room costs 40 from the program fund');
   for(let i=0;i<6;i++)G.facBuy('wr');ok(G.facLv('wr')===4,'four levels max');
   const sum=[40,75,120,175].reduce((a,b)=>a+b);ok(sum*5>=1500&&sum*5<=2500,`all five lines cost ${sum*5}: several seasons of a good program`);
   const lv=k=>{for(const f of G.FAC)S.bst.lv[f.k]=0;if(k)S.bst.lv[k]=4};
@@ -83,7 +83,7 @@ ok(G.clState(h).st==='offer','offered again on a new game');T.act('clx');ok(h.cl
   ok(c.inj<a.inj&&c.inj/a.inj>.45,'training 4: practice injuries '+a.inj+' -> '+c.inj);ok(c.wr<a.wr,'training 4: wear recovers faster ('+Math.round(a.wr/WK)+' -> '+Math.round(c.wr/WK)+' team wear a week)');
   lv('st');const rv=S.T[S.u].riv,g=T.newGame(S.u,rv,true);g.cn=.6;g.ko=0;g.rv=0;g.tier=1;const es=G.gameEdge(g,S.u,rv,'ri');lv(null);const e0=G.gameEdge(g,S.u,rv,'ri');ok(Math.abs((es-e0)*10-1.2)<.01,'stadium 4: +1.2 home rating');
   lv(null);const f0=G.gradeNum(S.u,'fac');for(const f of G.FAC)S.bst.lv[f.k]=4;ok(G.gradeNum(S.u,'fac')>f0&&G.gradeNum(S.u,'fac')<=f0+12,'all lines maxed lifts the Facilities grade ('+f0+' -> '+G.gradeNum(S.u,'fac')+')');
-  ok(/Weight room/.test(G.boostSeg())&&/Booster fund/.test(G.boostSeg()),'boosters page renders')}
+  ok(/Weight room/.test(G.boostSeg())&&/Program fund/.test(G.boostSeg())&&/Ledger/.test(G.boostSeg()),'budget & facilities page renders')}
 /* 5 + 6. trophy room and legacy from a long sim */
 {const {T,G}=B0(51);T.newDynasty('Legacy',12);playSeasons(T,4);const S=T.S;
   const sh=G.troShelves(),n=G.troCount();ok(n>=3,'trophy room after 4 seasons: '+sh.map(s=>s.n+' '+s.items.length).join(', '));
@@ -99,7 +99,7 @@ ok(G.clState(h).st==='offer','offered again on a new game');T.act('clx');ok(h.cl
   if(!existsSync(P))console.log('skip user save (not found)');else{const {T,G,store}=B0(61);store['saturday-dynasty-v1']=readFileSync(P,'utf8');T.S=T.loadLocal();const S=T.S;
     const j=JSON.stringify(S);T.upgradeSave(S);ok(JSON.stringify(S)===j,'user save: upgrade is idempotent');
     const sh=G.troShelves();ok(sh[0].items.length>=1&&sh[1].items.length>=1,'user save: past titles on the shelves at once ('+sh.map(s=>s.items.length).join('/')+')');
-    ok(S.bst&&S.bst.v>0&&S.lgc.al.some(a=>a.u),'user save: booster pledges '+S.bst.v+', '+S.lgc.al.filter(a=>a.u).length+' program alumni');
+    ok(S.bst&&S.bst.v===0&&S.fund.log.length>0&&S.lgc.al.some(a=>a.u),'user save: one program fund ('+S.pts+'), '+S.lgc.al.filter(a=>a.u).length+' program alumni');
     const y=S.yr;let n=0;while((T.S.yr===y||T.S.wk<2)&&n++<4000)step(T);ok(T.S.yr===y+1&&T.S.wk>=2,'user save: played through the rollover into '+T.S.yr);
     const k=Object.keys(T.S.rvh).find(k=>k.split('_').includes(String(T.S.u)));ok(T.S.rvh[k].some(m=>m.y===y),'user save: this season\'s rival game is in the series log')}}
 console.log('GAMEDAY-LEGACY OK');

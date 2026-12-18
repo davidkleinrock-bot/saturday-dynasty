@@ -102,8 +102,8 @@ const render=T=>{for(const v of T.views())if(!/^(offView|gameView|setupView|prog
   let id=force();toStep(T,'carousel');ok(/data-a="jbopen"/.test(T.offView()),'the carousel shows the offer with a View offer button');
   T.act('jbopen',String(id));const sh=T.jbSheet(),P=T.jbPerks(id);ok(/Take the job/.test(sh)&&/leverage/.test(sh)&&/Facilities/.test(sh)&&/Budget/.test(sh)&&sh.includes(String(P.bud)),'offer sheet: school, prestige, facilities, budget, leverage');
   ok(/data-a="jbx"/.test(sh)&&/class="shade" data-a="jbx"/.test(sh),'sheet closes by its button and by the dim gap');
-  const u0=S.u,fac0=S.T[u0].fac,rec0=S.up.rec,pts0=S.pts,k=fac0<5?'fac':'rec';T.act('jblev',id+':'+k);
-  ok(S.u===u0&&(k==='fac'?S.T[u0].fac===fac0+1:S.up.rec===rec0+1)&&!S.off.offers.includes(id)&&T.UI.jb==null,'leverage: you stay, the AD pays, the offer is gone');
+  const u0=S.u,lv0=T.facSum(),fac0=S.T[u0].fac,rec0=S.up.rec,pts0=S.pts,k=T.facRoom()?'fac':'rec';T.act('jblev',id+':'+k);
+  ok(S.u===u0&&(k==='fac'?T.facSum()===lv0+1&&S.T[u0].fac>=fac0&&S.pts===pts0:S.up.rec===rec0+1)&&!S.off.offers.includes(id)&&T.UI.jb==null,'leverage: you stay, the AD pays (one facility level, free), the offer is gone');
   T.ccOffers(S.off);ok(!S.off.offers.includes(id),'a declined offer does not come back');
   finishOff(T);S=toOff(T);id=force();ok(!T.jbLevOk()&&/raise/.test(T.jbLev(id,'bud'))&&S.pts>=0,'no second raise for three years');
   // job offers off

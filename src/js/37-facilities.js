@@ -1,4 +1,6 @@
 /* ---------- boosters & facilities (gameday-legacy) ----------
+   NOTE: 37b-fund.js merges the booster fund into the one program fund (S.pts): bstEarn and facBuy are replaced there,
+   and S.bst.v stays 0 (any balance is moved into S.pts on load). The text below describes the original layer.
    A booster fund, separate from the program budget (S.pts), filled by results: wins, ranked wins, rivalry wins,
    the final ranking, bowls, titles and the playoff. It buys five facility lines, four levels each:
      wr Weight room          player growth (coachBonus('growth'): practice, game and offseason gains)

@@ -1,6 +1,6 @@
-/* ---------- Program > Trophy room and Program > Boosters & facilities (gameday-legacy views) ----------
+/* ---------- Program > Trophy room and Program > Budget & facilities (gameday-legacy views) ----------
    trophySeg(): shelves from troShelves() (57-trophyroom.js); tap a trophy for its story in a sheet (UI.trs).
-   boostSeg(): the booster fund and the five facility lines (37-facilities.js).
+   boostSeg(): Program > Budget & facilities, the one program fund (37b-fund.js) and the five facility lines.
    glAct(a,v) handles: trs (open a trophy story), trx (close it), bstup (buy a facility level).
    The story sheet is drawn after render (awAfterRender wrapper) so it sits over the whole screen. */
 function troIcon(kind,tier){const c=tier>=3?'#ffd65a':tier===2?'#f0c040':tier===1?'#d9dee2':'#c58b5a',d='#0b130f';
@@ -15,15 +15,28 @@ function trophySeg(){const SH=troShelves(),n=SH.reduce((a,s)=>a+s.items.length,0
 function troSheet(){const x=UI.trs&&troItem(UI.trs);if(!x)return '';
   return `<div class="shade tro-shade" data-a="trx"></div><div class="psheet tro-sheet" role="dialog" aria-label="Trophy story"><div class="grab"></div><div class="tro-sh">${troIcon(x.kind,Math.max(2,x.tier))}<div class="grow"><div class="lab">${x.y||''}</div><h2 style="margin:4px 0 2px">${x.t}</h2><div class="mu sm">${x.sub||''}</div></div></div>
   <div class="list">${x.story.map(([l,t])=>`<div class="li"><div class="grow"><div class="s">${esc(l)}</div><div class="t">${t}</div></div></div>`).join('')}</div><button class="btn wide" style="margin-top:12px;min-height:48px" data-a="trx">Close</button></div>`}
-function boostSeg(){const B=S.bst||{v:0,lv:{},log:[]},ys=B.ys&&B.ys.y===S.yr?B.ys.n:0,tot=Object.values(B.lv).reduce((a,b)=>a+b,0),fg=gradeNum(S.u,'fac'),a=bstAttend(S.u,null);
-  return `<div class="card"><div class="stats3" style="margin:0 0 6px"><div><b class="Gd">${B.v}</b><span>Booster fund</span></div><div><b>${ys}</b><span>Raised in ${S.yr}</span></div><div><b>${gradeLetter(fg)}</b><span>Facilities grade</span></div></div>
-  <p class="mu sm" style="margin:0">Boosters give after wins (+4, +3 more over a ranked team, +5 more over your rival), a ranked finish (+10, top 10 +20), a bowl win (+12), the playoff (+15), a conference title (+25) and a national title (+50). Each level also lifts your Facilities grade with recruits.</p></div>
-  <div class="fac-l">${FAC.map(f=>{const l=B.lv[f.k]|0,mx=l>=FAC_MAX,cs=facCost(f.k),can=!mx&&B.v>=cs;return `<div class="card fac"><div class="fac-h"><div class="grow"><b>${f.n}</b><span class="mu sm">${f.h}</span></div><span class="tag ${mx?'y':''}">Level ${l}/${FAC_MAX}</span></div>
+// Program > Budget & facilities: the one program fund (37b-fund.js). Balance, income, spending, the five facility
+// lines, the program upgrades, staff pay and NIL, and the ledger, all from S.pts.
+function boostSeg(){const B=S.bst||{lv:{}},b=S.bud||{},fg=gradeNum(S.u,'fac'),a=bstAttend(S.u,null),pts=Math.max(0,Math.round(S.pts||0)),I=fundIn(),O=fundOut(),
+  inS=I.reduce((x,r)=>x+r.v,0),outS=O.reduce((x,r)=>x+r.v,0),bz=(b.inc&&b.inc.boost)||0,cr=fundCarry(),rate=facRate(),tot=facSum(),F=S.fund||{log:[]},
+  pay=typeof stfPayroll==='function'&&S.staff?stfPayroll():0,cap=typeof stfCap==='function'&&S.staff?stfCap():0;
+  const row=(n,v,c)=>`<div class="li fund-li"><div class="grow t">${n}</div><b class="${c||''}">${v}</b></div>`;
+  return `<div class="card fund-hd"><div class="stats3" style="margin:0 0 8px"><div><b class="Gd">${pts}</b><span>Program fund</span></div><div><b>${b.al||0}</b><span>Yearly allocation</span></div><div><b>${bz}</b><span>Boosters in ${S.yr}</span></div></div>
+  <p class="mu sm" style="margin:0">One fund pays for everything on this page. The school gives a yearly allocation, wins and the postseason bring game money, and boosters give after big results. At rollover up to half the allocation carries over, plus everything you earned this season: <b>${cr}</b> of ${pts} would carry over today. Spend the rest.</p></div>
+  <h2>This season</h2><div class="list">${I.map(r=>row(esc(r.n),'+'+r.v,'W')).join('')}${O.map(r=>row(esc(r.n),'-'+r.v,'L')).join('')}${row('Net',(inS-outS>=0?'+':'')+(inS-outS),'Gd')}</div>
+  <h2>Facilities <span class="tag y" style="margin-left:auto">Rating ${rate}/5 · ${gradeLetter(fg)}</span></h2>
+  <p class="mu sm" style="margin:0 0 4px">Five lines, four levels each, ${tot} of ${FAC.length*FAC_MAX} built. Every five levels raise your campus rating one step, up to 5. Recruits and the Facilities grade read that rating, and each level adds a little more to the grade.</p>
+  <div class="fac-l">${FAC.map(f=>{const l=B.lv[f.k]|0,mx=l>=FAC_MAX,cs=facCost(f.k),can=!mx&&pts>=cs;return `<div class="card fac"><div class="fac-h"><div class="grow"><b>${f.n}</b><span class="mu sm">${f.h}</span></div><span class="tag ${mx?'y':''}">Level ${l}/${FAC_MAX}</span></div>
     <div class="pips">${Array.from({length:FAC_MAX},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div>
     <div class="fac-fx"><span><em>Now</em>${l?f.fx(l):'No effect yet'}${f.k==='st'?` · ${a.cap.toLocaleString()} seats`:''}</span>${mx?'':`<span><em>Next</em>${f.fx(l+1)}</span>`}</div>
-    <button class="btn ${can?'pri':''} wide" data-a="bstup" data-v="${f.k}" ${can?'':'disabled'}>${mx?'Maxed out':can?'Build level '+(l+1)+' · '+cs:'Level '+(l+1)+' costs '+cs+' ('+(cs-B.v)+' short)'}</button></div>`}).join('')}</div>
-  <h2>Booster log</h2>${B.log.length?`<div class="list">${B.log.slice(0,10).map(x=>`<div class="li"><div class="grow"><div class="t">${esc(x.tx)}</div><div class="s">${x.y}</div></div><span class="res ${x.n>=0?'W':'L'}">${x.n>=0?'+':''}${x.n}</span></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Win games and the boosters start giving.</p></div>'}
-  <p class="mu sm">${tot} of ${FAC.length*FAC_MAX} levels built.</p>`}
+    <button class="btn ${can?'pri':''} wide" data-a="bstup" data-v="${f.k}" ${can?'':'disabled'}>${mx?'Maxed out':can?'Build level '+(l+1)+' · '+cs:'Level '+(l+1)+' costs '+cs+' ('+(cs-pts)+' short)'}</button></div>`}).join('')}</div>
+  <h2>Program upgrades</h2><div class="upg">${Object.entries(BUD).map(([k,x])=>{const l=x.lv(),mx=l>=x.max,cs=x.cost(l);return `<div class="up"><div class="t">${x.n}</div><div class="pips">${Array.from({length:x.max},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div><div class="s">${x.h}. Level ${l} of ${x.max}.</div><button class="btn sm ${!mx&&pts>=cs?'pri':''}" data-a="bup" data-v="${k}" ${mx||pts<cs?'disabled':''}>${mx?'Maxed':'Buy · '+cs}</button></div>`}).join('')}</div>
+  <h2>Staff pay and NIL</h2><div class="list">
+    <button class="li fund-go" data-a="mnrow" data-v="legacy:staff"><div class="grow"><div class="t">Staff payroll</div><div class="s">${pay} a year of a ${cap} cap. Paid from this fund when the season starts.</div></div>${ico('chev',16)}</button>
+    <div class="li"><div class="grow"><div class="t">Retention NIL</div><div class="s">1 to 8 a player, from Team &gt; At risk late in the season. Spent this season: ${(b.by&&b.by.nil)||0}.</div></div></div>
+    <div class="li"><div class="grow"><div class="t">Recruit NIL</div><div class="s">${NILX[2]} to ${NILX[5]*2} a prospect, from his page on the board. Spent this season: ${(b.by&&b.by.recruitNil)||0}.</div></div></div></div>
+  <h2>Ledger</h2>${F.log.length?`<div class="list">${F.log.slice(0,14).map(x=>`<div class="li"><div class="grow"><div class="t">${esc(x.tx)}</div><div class="s">${x.y}</div></div><span class="res ${x.n>=0?'W':'L'}">${x.n>=0?'+':''}${x.n}</span></div>`).join('')}</div>`:'<div class="card empty"><p class="mu" style="margin:0">Nothing on the books yet.</p></div>'}
+  <p class="mu sm">Boosters give after wins (+4, +3 more over a ranked team, +5 more over your rival), a ranked finish (+10, top 10 +20), a bowl win (+12), the playoff (+15), a conference title (+25) and a national title (+50). It all goes into this one fund.</p>`}
 function glAct(a,v){if(!S||S.live)return false;
   if(a==='trs'){UI.trs=String(v);render();return true}
   if(a==='trx'){UI.trs=null;render();return true}
@@ -40,4 +53,4 @@ if(typeof document!=='undefined'&&document.head&&document.createElement){const s
 .tro-sh{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
 .fac-l{display:flex;flex-direction:column;gap:10px;margin-top:10px}.fac{display:flex;flex-direction:column;gap:8px}.fac-h{display:flex;align-items:center;gap:8px}.fac-h b{display:block;font:800 18px/1.1 var(--d);text-transform:uppercase}
 .fac-fx{display:flex;flex-direction:column;gap:3px;font-size:13px}.fac-fx em{font-style:normal;font:700 11px/1 var(--d);text-transform:uppercase;letter-spacing:.08em;color:var(--mu,#aab);margin-right:6px}
-.fac .btn{min-height:46px}`;document.head.appendChild(st)}
+.fac .btn{min-height:46px}.fund-li{min-height:44px}.fund-li b{font:800 18px/1 var(--d);font-variant-numeric:tabular-nums}.fund-go{width:100%;text-align:left;min-height:56px;color:inherit}.upg .up .btn{min-height:44px}`;document.head.appendChild(st)}
