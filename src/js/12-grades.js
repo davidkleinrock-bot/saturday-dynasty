@@ -2,7 +2,7 @@
    Every school carries letter grades that recruits and players care about. Grades are
    computed live from team state (0-100 numbers), so they move as the program wins or slides.
    Public API (used by recruiting, roster happiness, the school picker and My School):
-     GRADES                 ordered list of {k,n,h,fixed}
+     GRADES                 ordered list of {k,n,h} (76-school.js moves academics, campus, tradition and crowd each rollover)
      gradeNum(id,k,ctx)     0-100 value of grade k for team id (ctx: optional prospect/player, for
                             per-person grades such as playing time and close to home)
      gradeLetter(v)         0-100 -> 'D-'..'A+'
@@ -16,8 +16,8 @@ const GRADES=[
   {k:'brand',n:'TV spotlight',h:'TV games, rankings and buzz'},
   {k:'atm',n:'Game-day crowd',h:'Crowd, rivalry and home record'},
   {k:'fac',n:'Facilities',h:'Training, locker room and stadium upgrades'},
-  {k:'aca',n:'Academics',h:'Fixed for each school',fixed:1},
-  {k:'camp',n:'Campus life',h:'Fixed for each school',fixed:1},
+  {k:'aca',n:'Academics',h:'Classes, tutoring and graduation. Moves with the classroom score and school investments'},
+  {k:'camp',n:'Campus life',h:'Student life, the student section and the campus'},
   {k:'conf',n:'League strength',h:'Strength of the league'},
   {k:'cpres',n:'Coach reputation',h:'Your reputation'},
   {k:'stab',n:'Staff stability',h:'Job security and tenure'},
