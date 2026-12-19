@@ -28,7 +28,7 @@ const fundIn=()=>{const I=(S.bud&&S.bud.inc)||{};return Object.keys(FUND_IN).fil
 const fundOut=()=>{const B=(S.bud&&S.bud.by)||{};return Object.keys(B).filter(k=>B[k]>0).map(k=>({k,n:FUND_OUT[k]||k,v:B[k]}))};
 // What carries into next season if nothing more is spent: half the allocation (the old rule), plus everything the
 // program earned this season (game money, booster gifts, events) in full.
-const fundEarned=()=>{const I=(S.bud&&S.bud.inc)||{};let n=0;for(const k in I)if(k!=='al'&&k!=='carry'&&k!=='staff')n+=I[k]||0;return n};
+const fundEarned=()=>{const I=(S.bud&&S.bud.inc)||{};let n=0;for(const k in I)if(k!=='al'&&k!=='carry'&&k!=='staff'&&k!=='conf')n+=I[k]||0;return n};
 function fundCarry(pts){const b=S.bud||{},al=b.al||0,left=Math.max(0,pts??(S.pts||0)),base=Math.min(left,Math.round(al*.5));return base+Math.min(left-base,fundEarned())}
 const budgetYear0=budgetYear;
 budgetYear=function(){const keep=S.bud?fundCarry():null;budgetYear0();const b=S.bud;

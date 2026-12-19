@@ -77,7 +77,8 @@ function schoolBudget(id){return Math.round((70+teamPrestige(id)*28)*(S&&id===S.
 function budget(){const b=(S&&S.bud)||{sp:0,al:0},left=Math.max(0,Math.round((S&&S.pts)||0));return{total:left+(b.sp||0),spent:b.sp||0,left,yearly:b.al||0}}
 function spendBudget(kind,amt){amt=Math.round(amt);if(!S||!S.bud||!(amt>0)||(S.pts||0)<amt)return false;S.pts-=amt;S.bud.sp+=amt;S.bud.by[kind]=(S.bud.by[kind]||0)+amt;return true}
 function buyUpgrade(k){const u=BUD[k];if(!u)return false;const l=u.lv();if(l>=u.max||!spendBudget(k,u.cost(l)))return false;if(k==='fac')T(S.u).fac=l+1;else if(k==='staff'){S.up.rec=l+1;S.hrs+=6}else S.up.str=l+1;return true}
-function budgetYear(){const al=schoolBudget(S.u),carry=Math.min(Math.max(0,S.pts||0),Math.round(al*.5));S.pts=carry+al;S.bud={y:S.yr,g:S.yr,al,carry,sp:0,by:{}}}
+let budAlloc=id=>schoolBudget(id); // the yearly allocation (76-school.js trims it: revenue lines carry the rest)
+function budgetYear(){const al=budAlloc(S.u),carry=Math.min(Math.max(0,S.pts||0),Math.round(al*.5));S.pts=carry+al;S.bud={y:S.yr,g:S.yr,al,carry,sp:0,by:{}}}
 /* ----- athletic director ----- */
 const expW=id=>cl(6+(T(id).pr-62)/6,2.5,11.5);
 function clsRankNow(){if(!S.pool)return S.T.length;return classRank()}   // recruiting's ranking (CPU classes are rounded out to a full class)
