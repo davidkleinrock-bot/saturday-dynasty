@@ -39,7 +39,7 @@ Object.assign(FUND_IN,{gate:'Gate receipts',tv:'TV money',conf:'Conference share
 Object.assign(FUND_OUT,{inv:'School investments',camp:'Campaign gifts',endow:'Endowment deposits',chair:'Academic chair',claw:'Donor clawback'});
 const scOn=()=>!!(S&&S.sc&&S.T&&S.coach);
 const r1=x=>Math.round(x*10)/10;
-const scMv=(v,t,cap)=>r1(v+cl(t-v,-cap,cap));
+const scMv=(v,t,cap)=>{const d=cl(t-v,-cap,cap),n=r1(v+d);return Math.abs(n-v)>cap?v+d:n};
 const scH=(a,b)=>rtH(a,b);
 const scLog=tx=>{const C=S.sc;C.log.unshift({y:S.yr,tx:String(tx)});if(C.log.length>24)C.log.length=24};
 const scTrBase=t=>30+t.pr*.75,scAtBase=t=>34+t.pr*.62;
@@ -164,7 +164,7 @@ function scAutoOff(){const C=S.sc;if(scCmpRun()||(C.cmpH[0]&&C.cmpH[0].y>=S.yr-1
   scCmpStart(t.acaN<65?'aca':t.camp<65?'vil':facLv('st')<FAC_MAX?'stad':'perf',1)}
 function scDemPick(){const P=S.pol;if(P&&P.dem&&(P.dem.k==='dstr'||P.dem.k==='cls')&&S.sc.auto)polPick(P.dem.df,1)}
 /* ----- forecast ----- */
-function scForecast(){const C=S.sc,u=S.u,al=budAlloc(u),cf=SC_CF[T(u).cf]??10,ei=Math.round(C.end.bal*.05),inv=Object.keys(SC_INV).reduce((a,k)=>a+SC_COST[C.inv[k]|0],0),
+function scForecast(){const C=S.sc,u=S.u,al=budAlloc(u),cf=SC_CF[S.lgv>=2?T(u).cf:tdCf(T(u).sk)]??10,ei=Math.round(C.end.bal*.05),inv=Object.keys(SC_INV).reduce((a,k)=>a+SC_COST[C.inv[k]|0],0),
   pay=typeof payAll==='function'&&S.staff&&typeof tbOn==='function'&&tbOn()?payAll():(typeof stfPayroll==='function'&&S.staff?stfPayroll():0),carry=fundCarry();
   return{al,cf,ei,inv,pay,carry,net:carry+al+cf+ei-inv-pay+(typeof tbAllow==='function'&&typeof tbOn==='function'&&tbOn()?tbAllow():0)}}
 /* ----- hooks ----- */
