@@ -229,7 +229,7 @@ function autoRecruit(){const u=S.u,W=S.rw;if(!recOpen())return '';const ps=teamP
   // their scholarship offer is withdrawn so it can go to someone the staff is really chasing.
   if(!A.plain){const keep=p=>p.fav||p.cm===u;for(const p of S.pool)if(p.b&&!keep(p)&&(!asOk(p,A)||asLong(p))){boardDrop(p);p.of=0;L.long++}
     if(boardN()>A.bm){const xs=S.pool.filter(p=>p.b&&!keep(p)).map(p=>[pri(p),p]).sort((a,b)=>a[0]-b[0]);for(const [,p] of xs){if(boardN()<=A.bm)break;boardDrop(p);p.of=0;L.long++}}}
-  const pok=portalIn()<portalCap(),avail=()=>S.pool.filter(p=>!p.b&&!p.lo&&p.cm==null&&!p.sn&&(!p.tp||pok)&&(A.plain||(asOk(p,A)&&!asLong(p)))).map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0]);
+  const pok=portalIn()<portalCap(),avail=()=>S.pool.filter(p=>!p.b&&!p.lo&&p.cm==null&&!p.sn&&(!p.tp||pok)&&(!spec(p)||need[p.p]>0)&&(A.plain||(asOk(p,A)&&!asLong(p)))).map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0]);
   {const av=avail();let i=0;
     for(;i<av.length&&boardN()<A.bm;i++){av[i][1].b=1;L.add++}
     // a full board still turns over under a strategy: up to six names nobody has offered give way to clearly better fits (new portal entries, say)

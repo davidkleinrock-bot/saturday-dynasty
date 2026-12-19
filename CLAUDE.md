@@ -87,10 +87,18 @@ An original college football coaching game in one HTML page, built for phones fi
   correct 38% a season at rollover.
 - `src/js/51-assist.js`: assistant recruiting strategy `S.rw.as={k,fl,pos,home}` (presets in `ASTR`: bal, win, up,
   elite, need; star floor, up to 3 position priorities, home-region focus) read by `autoRecruit` (50-recruiting.js).
-  Plain Balanced must play exactly like the pre-strategy assistants; pinned prospects (`p.fav`) are never dropped or
+  Plain Balanced adds nothing on top of the base planner (`asAlloc`, 52-recruit-ease.js); pinned prospects (`p.fav`) are never dropped or
   re-planned; each pass writes `S.rw.alog` and a Last week line (kind `a`). Recruiting > Strategy page (`UI.rt='asst'`).
   `tools/test-assist.mjs` (presets shift classes over seeded runs, ~2 min), `tools/pw-assist.cjs`.
 
+- `src/js/52-recruit-ease.js`: easier recruiting. Specialists (K/P): `specFill` tops every class up to ~1 per 5 schools,
+  `th` x0.6, CPU push x0.5, pitch x1.5, free offers, `posCap` 2, up to two over the class size (`classRoom`), a 2h camp
+  (`doCamp`). Dealbreakers: `dbGap` (his bar minus your grade minus a promise `p.dbo`, his visit, a coach/family tie),
+  `dbMul` slows the pitch 5% a point, `dbPass` (gap <= `DB_TOL` 5) gates a commitment, decommit past 8. Late push
+  (`latePush`, `pushOdds`): once per stage (`p.lp`) a locked-out prospect can get back on his list on shown odds; hard
+  commits stay closed, CPU schools never push. Assistants: `asAlloc` plans hours by interest per hour where it still
+  matters, `asRead` (recruiting coordinator grade) reads motivations early; position coaches lift pitches at their spots.
+  `tools/test-recruit-ease.mjs` (rates over seeded runs, ~3 min), `tools/pw-recruit-ease.cjs`.
 - `src/js/90d-sheets.js`: every bottom sheet (`.shade` + `.psheet`, and `#xf-sheet`) gets, after each `render()`, a sticky
   bar with the grab handle and a 44px close button that runs the shade's own `data-a/data-v`; swipe down on the bar
   (or on the sheet at scroll 0) and Escape close it. Sheets top out at 82% so a dimmed gap stays above them, over

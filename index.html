@@ -2907,7 +2907,7 @@ function autoRecruit(){const u=S.u,W=S.rw;if(!recOpen())return '';const ps=teamP
   // their scholarship offer is withdrawn so it can go to someone the staff is really chasing.
   if(!A.plain){const keep=p=>p.fav||p.cm===u;for(const p of S.pool)if(p.b&&!keep(p)&&(!asOk(p,A)||asLong(p))){boardDrop(p);p.of=0;L.long++}
     if(boardN()>A.bm){const xs=S.pool.filter(p=>p.b&&!keep(p)).map(p=>[pri(p),p]).sort((a,b)=>a[0]-b[0]);for(const [,p] of xs){if(boardN()<=A.bm)break;boardDrop(p);p.of=0;L.long++}}}
-  const pok=portalIn()<portalCap(),avail=()=>S.pool.filter(p=>!p.b&&!p.lo&&p.cm==null&&!p.sn&&(!p.tp||pok)&&(A.plain||(asOk(p,A)&&!asLong(p)))).map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0]);
+  const pok=portalIn()<portalCap(),avail=()=>S.pool.filter(p=>!p.b&&!p.lo&&p.cm==null&&!p.sn&&(!p.tp||pok)&&(!spec(p)||need[p.p]>0)&&(A.plain||(asOk(p,A)&&!asLong(p)))).map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0]);
   {const av=avail();let i=0;
     for(;i<av.length&&boardN()<A.bm;i++){av[i][1].b=1;L.add++}
     // a full board still turns over under a strategy: up to six names nobody has offered give way to clearly better fits (new portal entries, say)
@@ -4724,7 +4724,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='d1a1c13f3337',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='ed16470e9504',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -5800,7 +5800,7 @@ function recList(){const u=S.u,W=S.rw,open=recOpen(),bd=S.pool.filter(p=>p.b),cm
   if(rt==='class')return chips+classView();
   if(!open)return chips+`<div class="card empty"><h3>Signing day is done</h3><p class="mu" style="margin:0">A new class of prospects arrives when next season starts.</p></div>`;
   const need=needMap(),nl=POS.filter(p=>need[p]>0);UI.rneed=need;const fo=UI.rfo||rfiltered();
-  const tools=`<div class="rneeds"><span class="lab">Needs</span>${nl.length?nl.map(p=>`<button class="ndc ${UI.rp===p?'on':''}" data-a="rneed" data-v="${p}"><b>${p}</b>${need[p]}</button>`).join(''):'<span class="mu sm">Deep everywhere</span>'}<button class="ndc kp ${UI.rp==='KP'?'on':''}" data-a="rspec" aria-pressed="${UI.rp==='KP'}"><b>K/P</b>${S.pool.filter(q=>spec(q)&&!q.tp&&q.cm==null&&!q.sn&&!q.lo).length}</button><button class="ndc fx ${fo?'on':''}" data-a="rfo" aria-expanded="${!!fo}">${ico('list',15)} Filter</button>${rfiltered()?`<button class="ndc x" data-a="rfx">Clear</button>`:''}</div>${fo?rfilters():''}`;
+  const tools=`<div class="rneeds"><button class="ndc kp ${UI.rp==='KP'?'on':''}" data-a="rspec" aria-pressed="${UI.rp==='KP'}"><b>K/P</b>${S.pool.filter(q=>spec(q)&&!q.tp&&q.cm==null&&!q.sn&&!q.lo).length}</button><span class="lab">Needs</span>${nl.length?nl.map(p=>`<button class="ndc ${UI.rp===p?'on':''}" data-a="rneed" data-v="${p}"><b>${p}</b>${need[p]}</button>`).join(''):'<span class="mu sm">Deep everywhere</span>'}<button class="ndc fx ${fo?'on':''}" data-a="rfo" aria-expanded="${!!fo}">${ico('list',15)} Filter</button>${rfiltered()?`<button class="ndc x" data-a="rfx">Clear</button>`:''}</div>${fo?rfilters():''}`;
   const grp=p=>p.lo?5:p.cm===u?(p.sn?4:3):p.cm!=null?2:need[p.p]>0?0:1,ord=(a,c)=>(c.fav-a.fav)||grp(a)-grp(c)||c.st-a.st||c.ui/th(c)-a.ui/th(a);
   if(rt==='find'){const sgf=UI.rsg==null?-1:+UI.rsg,f=S.pool.filter(p=>!p.b&&(!p.lo||sgf===8)&&!p.sn&&(p.cm==null||sgf===3||(sgf===8&&p.lo))&&rpass(p)).sort((a,b)=>b.st-a.st||b.est-a.est).slice(0,40);
     return chips+tools+`<div class="lab" style="margin:0 0 8px">${f.length} shown · board ${bd.length}/${BOARD_MAX}${sgf===9?' · transfer portal':''}</div>`+(f.length?`<div class="rlist">${f.map(p=>prow(p,1)).join('')}</div>`:'<p class="mu" style="text-align:center">Nobody left who fits that filter.</p>')}
