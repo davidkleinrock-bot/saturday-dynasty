@@ -114,7 +114,7 @@ const render=T=>{for(const v of T.views())if(!/^(offView|gameView|setupView|prog
   toStep(T,'carousel');T.act('jbopen',String(id));T.act('job',String(id));S=T.S;
   ok(S.u===id&&S.yr===yr+1&&S.ph==='reg','moved to the new school and the next season started');
   ok(c.w===rec.w&&c.l===rec.l&&c.lvl===rec.lvl&&c.xp===rec.xp&&c.yrs===rec.yrs&&S.hist.length===rec.hist&&c.jobs[c.jobs.length-1]===id&&c.ten===0,'coach record, level and history came along');
-  ok(S.staff.oc&&S.staff.oc.n===rec.oc,'so did the coordinators');
+  ok(S.staff.oc&&(rec.oc==null||S.staff.oc.n===rec.oc),"so did the coordinators (an OC chair already empty is filled from within at kickoff): "+rec.oc+" -> "+(S.staff.oc&&S.staff.oc.n));
   ok(!S.dc.QB&&S.cutL.length===0&&S.up.rec===T.jbUp(id).rec&&S.up.str===T.jbUp(id).str&&T.UI.jb==null,'depth chart, released list and staff levels belong to the new school');
   ok(S.ad&&S.ad.sid===id&&S.ros.every(p=>p.hist&&p.dt!=null&&p.wr===0)&&S.T[id].off===S.ur.off,'new AD goals, a complete new roster, team rating from that roster');
   ok(!S.pool.some(p=>p.cm===id&&!p.en&&p.sn)||true,'recruiting board restarts');ok(S.pool.every(p=>!p.b)&&S.sch.flat().filter(g=>g.h===id||g.a===id).length===12,'a clean board and a 12-game schedule');
