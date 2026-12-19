@@ -108,7 +108,7 @@ POL_DEM.cls={w:'pres',mk:()=>({tx:`The president has seen two seasons of poor gr
 /* ----- donors with strings ----- */
 function scCond(w,ease){const r=scRiv(),ex=Math.round(cl(6+(T(S.u).pr-62)/6,2.5,11.5));
   if(ease)return{k:'w',n:Math.max(5,ex-1),tx:`win ${Math.max(5,ex-1)} games`};
-  if(w==='riv'&&r!=null)return{k:'riv',tx:`beat ${T(r).n}`};if(w==='conf'&&T(S.u).cf!==CF_IND)return{k:'conf',tx:`win the ${cfn(T(S.u).cf)}`};
+  if(w==='riv'&&r!=null&&!S.sch.flat().some(g=>g.rv&&hasU(g)&&g.hs!=null))return{k:'riv',tx:`beat ${T(r).n}`};if(w==='conf'&&T(S.u).cf!==CF_IND)return{k:'conf',tx:`win the ${cfn(T(S.u).cf)}`};
   if(w==='po')return{k:'po',tx:'make the playoff'};if(w==='stad'&&facLv('st')<FAC_MAX)return{k:'stad',tx:'add a stadium level',st:facLv('st')};
   return{k:'w',n:Math.min(12,ex+1),tx:`win ${Math.min(12,ex+1)} games`}}
 POL_DEM.dstr={w:'bst',mk:()=>{const P=S.pol;if(!P.big||!P.big.length)return null;const i=P.big[0].f>=P.big[1]?.f?0:P.big.length>1?1:0,b=P.big[i],c=scCond(b.w),e=scCond(b.w,1),n=40+Math.floor(tR()*5)*5,m=Math.round(n*.6/5)*5;
@@ -181,10 +181,12 @@ on('userGameDone',(gm,g,won)=>{if(!scOn())return;const u=S.u,op=oth(gm,u),C=S.sc
   if(gm.h===u&&!(typeof gdNeutral==='function'&&gdNeutral(gm))){const a=bstAttend(u,gm),n=Math.round(a.n/1000*SC_GATE*(1+(gradeNum(u,'atm')-70)/200));if(n>0)fundAdd(n,'Gate receipts','gate')}
   let tv=0;if((S.rk[u]||99)<=25||(S.rk[op]||99)<=25)tv+=1.5;if(gm.ko===2)tv+=1;if(gm.rv)tv+=1;if(isPost())tv+=3;tv=Math.round(tv*(1+(gradeNum(u,'brand')-70)/150));if(tv>0)fundAdd(tv,'TV money','tv');
   if(scCmpRun())scPledge((won?4+((S.rk[op]||99)<=25?3:0)+(gm.rv?6:0):1)*(.7+polF('bst')/166),won?'Wins':'Loyal donors')});
-on('roundDone',()=>{if(!scOn()||S.ph!=='reg'||!S.pol)return;const C=S.sc,P=S.pol;
+let scHad=0; // a card was waiting when the round began: no new card this round (one decision a week at most)
+(HOOKS.roundDone||(HOOKS.roundDone=[])).unshift(()=>{scHad=!!(S&&S.pol&&S.pol.dem)});
+on('roundDone',()=>{if(!scOn()||S.ph!=='reg'||!S.pol||scHad)return;const C=S.sc,P=S.pol;
   if(C.cs.dq&&!P.dem){C.cs.dq=0;polDem('cls');scDemPick();return}
-  if(P.dem||C.don||C.dl===S.yr||S.wk<2||S.wk>6||!P.big||!P.big.length)return;const wk=2+Math.floor(scH(S.u*13+1,S.yr)*4);if(S.wk<wk)return;C.dl=S.yr;
-  if(scH(S.u*17+3,S.yr*5)<.55){polDem('dstr');scDemPick()}});
+  if(P.dem||C.don||C.dl===S.yr||S.wk<2||S.wk>8||!P.big||!P.big.length)return;const wk=2+Math.floor(scH(S.u*13+1,S.yr)*4);if(S.wk<wk)return;C.dl=S.yr;
+  if(scH(S.u*17+3,S.yr*5)<.75){polDem('dstr');scDemPick()}});
 // booster gifts: ratings above what prestige alone gives mean more giving; a running campaign takes a cut; the collective share
 const bstMulSc=bstMul;
 bstMul=()=>{let m=bstMulSc();if(!scOn())return m;const t=T(S.u);m*=cl(1+((t.trad-scTrBase(t))+(t.atm-scAtBase(t)))/60,.85,1.25);if(scCmpRun())m*=.85;return m};
