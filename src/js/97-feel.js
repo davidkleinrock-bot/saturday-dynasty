@@ -153,10 +153,10 @@ function flWin(p){const u=S.u;let rp=0;for(const id in p.ci)rp=Math.max(rp,fitMu
 function flMoves(){if(!flMvOk())return[];const u=S.u,W=S.rw,need=needMap(),vc=visitCtx(),ps=teamPrestige(u),hr=treg(T(u)),hrs=S.hrs,C=[];
   const opp=vc.gm?T(oth(vc.gm,u)).n:'',ab=id=>T(id).n,tp=p=>p.tp?portalIn()<portalCap():true,offers=offersOut()<maxOffers(),room=spotsLeft()>0;
   const fillV=cl(1.2+(T(u).pr-35)/62*1.9,1,3.2),worth=p=>p.st>fillV*1.035; // a signee only lifts the class rank above a depth signing
-  const val=p=>p.st*10*starGap(p)+(need[p.p]>0?12:0)+(fitOf(u,p)-60)*.3+(dbOK(p)?0:-25)+(p.rg===hr?5:0)-Math.max(0,p.st-ps-1)*14+(p.tp?4:0)-(posFull(p)?60:0);
+  const val=p=>p.st*10*starGap(p)+(need[p.p]>0?12:0)+(fitOf(u,p)-60)*.3+-(dbPass(p)?dbGap(p)*2:25)+(p.rg===hr?5:0)-Math.max(0,p.st-ps-1)*14+(p.tp?4:0)-(posFull(p)?60:0);
   for(const p of S.pool){if(p.sn&&!(p.b&&p.cm!==u))continue;const t=th(p),me=p.ui/t,rv=topRival(p),rvv=rv.v/t,r=p.b?myRank(p):0;
     // drop: locked out, or locked in elsewhere, still taking a board spot (and maybe hours)
-    if(p.b&&(p.lo||(p.sn&&p.cm!==u))){C.push({k:'drop',p,v:14+planCost(p)*4+(boardN()>=BOARD_MAX-3?14:0),lab:'Drop '+flStars(p),why:p.lo?`He cut his list without you.${planCost(p)?` Frees ${planCost(p)}h a week and a board spot.`:' Frees a board spot.'}`:`Locked in with ${ab(p.cm)}. Clear the spot for someone you can win.`});continue}
+    if(p.b&&(p.lo||(p.sn&&p.cm!==u))){C.push({k:'drop',p,v:14+planCost(p)*4+(boardN()>=BOARD_MAX-3?14:0),lab:'Drop '+flStars(p),why:p.lo?`He cut his list without you.${!pushWhy(p)?` A late push is ${pushOdds(p,0)}% from his page, or let him go.`:''}${planCost(p)?` Frees ${planCost(p)}h a week and a board spot.`:' Frees a board spot.'}`:`Locked in with ${ab(p.cm)}. Clear the spot for someone you can win.`});continue}
     if(p.sn||p.lo)continue;
     // a long shot eating hours: the leader is far ahead
     if(p.b&&planCost(p)>=4&&p.cm!==u&&rvv>.8&&me<rvv-.4)C.push({k:'drop',p,v:10+planCost(p)*3,lab:'Drop '+flStars(p),why:`${ab(rv.id)} are at ${Math.round(rvv*100)}% to your ${Math.round(me*100)}%. Put those ${planCost(p)}h a week somewhere winnable.`});
@@ -167,15 +167,15 @@ function flMoves(){if(!flMvOk())return[];const u=S.u,W=S.rw,need=needMap(),vc=vi
     if(p.b&&p.cm===u&&rv.id!=null&&rv.v>=.75*p.ui){const pl=flMvPlan(p,hrs,'soft',1);if(pl)C.push({k:'hold',p,pl,v:30+p.st*8+cl(rv.v/Math.max(1,p.ui),0,1.2)*20,lab:'Hold on to '+flStars(p),why:`He is your verbal, but ${ab(rv.id)} are at ${pct(rv.v,p)}% to your ${pct(p.ui,p)}%.`})}
     // a safe verbal still on a big plan: ease off to social media and put the hours elsewhere
     if(p.b&&p.cm===u&&planCost(p)>RACT.sm.h&&(rv.id==null||rv.v<.6*p.ui)){const fr=planCost(p)-RACT.sm.h;C.push({k:'ease',p,v:8+fr*2.5+(hrs<8?12:0),lab:'Ease off '+flStars(p),why:`Your verbal and nobody is close${rv.id!=null?` (${ab(rv.id)} at ${pct(rv.v,p)}%)`:''}. Social media keeps him warm and frees ${fr}h a week.`})}
-    if(p.b&&p.cm!=null&&p.cm!==u&&p.of&&me>=.7*rvv&&room&&!posFull(p)){const pl=flMvPlan(p,hrs,'hard',1);if(pl)C.push({k:'flip',p,pl,v:24+p.st*8+val(p)*.2,lab:'Flip '+flStars(p),why:`Verbal to ${ab(p.cm)}, but you are at ${pct(p.ui,p)}% to their ${pct(rv.v,p)}%. He can still change his mind.`})}
+    if(p.b&&p.cm!=null&&p.cm!==u&&p.of&&me>=.7*rvv&&classRoom(p)&&!posFull(p)){const pl=flMvPlan(p,hrs,'hard',1);if(pl)C.push({k:'flip',p,pl,v:24+p.st*8+val(p)*.2,lab:'Flip '+flStars(p),why:`Verbal to ${ab(p.cm)}, but you are at ${pct(p.ui,p)}% to their ${pct(rv.v,p)}%. He can still change his mind.`})}
     if(p.cm!=null)continue;
     // a board target with no weekly plan (offer him too if needed)
-    if(p.b&&!planCost(p)&&room&&!posFull(p)&&(p.of||offers)){const pl=flMvPlan(p,hrs-(p.of?0:RCOST.offer),'soft',hrs>=30);if(pl)C.push({k:'push',p,pl,v:16+val(p)*.55+me*20-(rvv>me+.5?15:0),lab:'Work on '+flStars(p),why:`On your board with no weekly plan.${p.of?'':' Offer him and'} Start a steady pitch while you are at ${pct(p.ui,p)}%.`})}
+    if(p.b&&!planCost(p)&&classRoom(p)&&!posFull(p)&&(p.of||offers)){const pl=flMvPlan(p,hrs-(p.of?0:RCOST.offer),'soft',hrs>=30);if(pl)C.push({k:'push',p,pl,v:16+val(p)*.55+me*20-(rvv>me+.5?15:0),lab:'Work on '+flStars(p),why:`On your board with no weekly plan.${p.of?'':' Offer him and'} Start a steady pitch while you are at ${pct(p.ui,p)}%.`})}
     // a possible gem at a need position: scout him
     if(need[p.p]>0&&p.sc<(p.b?3:1)&&!p.tp&&hrs>=RCOST.scout&&(p.b||boardN()<BOARD_MAX)){const rr=rRange(p),hint=p.sc>=1?(rr[0]+rr[1])/2-(FLMV_BASE[p.st]+3.5):0;
       if(p.st>=2&&(hint>=2||(p.sc===0&&p.st>=3&&(p.b||val(p)>30))))C.push({k:'scout',p,v:12+p.st*4+hint*3+(p.b?4:0),lab:'Scout · '+flStars(p),why:`You need ${need[p.p]} more at ${p.p}.${hint>=2?` His range (${rtxt(p)}) runs high for a ${p.st}-star.`:' Find out if he is better than his stars.'}`})}
     // a new target at a need position: add, offer and start a plan in one go
-    if(!p.b&&boardN()<BOARD_MAX&&room&&offers&&tp(p)&&!posFull(p)&&(need[p.p]>0||spotsLeft()>4)&&rvv<.9&&hrs>=RCOST.offer+RACT.dm.h){const v=val(p);
+    if(!p.b&&boardN()<BOARD_MAX&&classRoom(p)&&offers&&tp(p)&&!posFull(p)&&(need[p.p]>0||spotsLeft()>4)&&rvv<.9&&hrs>=RCOST.offer+RACT.dm.h){const v=val(p);
       const w=flWin(p);if(v>8&&w>=.7&&worth(p))C.push({k:'add',p,v:14+v*.45+cl(w-1,-.5,1)*14-rvv*20,lab:'Go after '+flStars(p),why:`${need[p.p]>0?`Fills a need at ${p.p}`:'Best fit left on the board'}${p.rg===hr?', home region':''}. ${rv.id!=null?`${ab(rv.id)} lead at ${Math.round(rvv*100)}%.`:'Nobody is on him yet.'}`})}}
   // spread offers: early on, offer (and keep warm) a few winnable fits at need positions in one go
   {const room2=spotsLeft()-S.pool.filter(p=>p.b&&p.of&&p.cm==null&&!p.lo).length;if(room2>3&&boardN()<BOARD_MAX-4&&offers&&hrs>=8){

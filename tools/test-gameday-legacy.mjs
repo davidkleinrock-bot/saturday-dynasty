@@ -26,7 +26,7 @@ const pc=(a,b)=>b?(100*a/b).toFixed(1)+'%':'-';
   let ch=0;for(const k of ks){const L=S.rvh[k];for(let i=1;i<L.length;i++)if(L[i].w!==L[i-1].w)ch++}ok(ch>=10,'trophies changed hands '+ch+' times in 4 seasons');
   const u=S.u,rv=S.T[u].riv,i=G.rwInfo(u,rv);ok(i&&i.n>=i.log.length&&i.log.length>=4&&i.tr===S.T[u].tr,'series: all-time '+i.me+'-'+i.them+', '+i.log.length+' real meetings, trophy '+i.tr);
   const g=T.newGame(u,rv,true);g.rv=1;const e1=G.gameEdge(g,u,rv,'ri'),g2=T.newGame(u,(rv+2)%72,true);g2.rv=0;const e0=G.gameEdge(g2,u,(rv+2)%72,'ri');
-  ok(Math.abs((e1-e0)-G.RW_EDGE/10)<.051,'rivalry focus edge for the user '+((e1-e0)*10).toFixed(2)+' rating');
+  const rb=T.coachBonus('rivalry')||0;ok(Math.abs((e1-e0)-(G.RW_EDGE+rb)/10)<.051,'rivalry focus edge for the user '+((e1-e0)*10).toFixed(2)+' rating'+(rb?` (${G.RW_EDGE} for the week + ${rb.toFixed(2)} from the coach and staff rivalry perks)`:''));
   const rg=G.treg(S.T[rv]),other=[0,1,2,3,4,5].find(r=>r!==rg&&r!==G.treg(S.T[u])),hold=i.hold===u;
   const d=G.gradeNum(u,'atm',{rg})-G.gradeNum(u,'atm',{rg:other});ok(hold?d>=G.RW_REC-1:d<=-G.RW_LOSS+1,`crowd grade in the rival's region ${d>0?'+':''}${d} (${hold?'holding':'lost'} the trophy)`);
   const gm={h:u,a:rv,rv:1,hs:null,as:null},hub=G.rwHub(gm);S.ph='reg';ok(/on the line/.test(hub)&&/series|Series/.test(hub)&&/Last meeting/.test(hub),'hype card: trophy, series, last meeting');

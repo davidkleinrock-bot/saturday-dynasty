@@ -21,13 +21,13 @@ const asCur=p=>{const r=rRange(p);return (r[0]+r[1])/2};
 function asNeeds(need){const off=offMode(),m={},all=[];for(const pos of POS){const L=S.ros.filter(x=>x.p===pos).sort((a,b)=>b.o-a.o),st=L.slice(0,START[pos]);m[pos]={st,grad:off?0:st.filter(x=>x.y>=4).length,avg:st.length?st.reduce((s,x)=>s+x.o,0)/st.length:40};if(pos!=='K'&&pos!=='P')all.push(...st)}
   const tav=all.length?all.reduce((s,x)=>s+x.o,0)/all.length:70,out={};
   for(const pos of POS){const k=m[pos],sp=pos==='K'||pos==='P';out[pos]=Math.max(0,need[pos])*1.4+(sp?0:k.grad/Math.max(1,START[pos])*2.2+Math.max(0,tav-k.avg)/4)}return out}
-function asCfg(){const A=asState(),k=ASTR[A.k]?A.k:'bal';return{k,fl:+A.fl||0,pos:(A.pos||[]).slice(0,AS_POSN),home:!!A.home,bm:k==='elite'?18:BOARD_MAX,
+function asCfg(){const A=asState(),k=ASTR[A.k]?A.k:'bal';return{k,fl:+A.fl||0,pos:(A.pos||[]).slice(0,AS_POSN),home:!!A.home,bm:k==='elite'?14:BOARD_MAX,
   plain:k==='bal'&&!A.fl&&!(A.pos||[]).length&&!A.home}}
 // Who may go on the board at all under this strategy (pins always may).
-function asOk(p,A){if(p.fav)return true;if(A.fl&&p.st<A.fl)return false;if(A.k==='elite'&&p.st<4)return false;if(A.k==='up'&&((p.tp&&p.y>=4)||(asPt(p)<80&&p.st<4)))return false;return true}
+function asOk(p,A){if(p.fav)return true;if(A.fl&&p.st<A.fl)return false;if(A.k==='elite'&&p.st<4)return false;if(A.k==='up'&&((p.tp&&p.y>=3)||(asPt(p)<80&&p.st<4)))return false;return true}
 // Extra value on top of the assistants' usual read (0 for plain Balanced).
 function asAdj(p,A,nd,hr){if(A.plain)return 0;let v=0;const k=A.k;
-  if(k==='win')v+=(asCur(p)-62)*3+(p.tp?24+(p.y>=3?14:0):0)-p.st*4;
+  if(k==='win')v+=(asCur(p)-62)*3+(p.tp&&asCur(p)>=76?24+(p.y>=3?14:0):0)-p.st*4; // only portal players ready to start
   if(k==='up')v+=(asPt(p)-80)*3.2-p.st*3+(p.sc>=3?p.gb*14:0)+(p.tp?(p.y<=2?-8:-30):0);
   if(k==='elite')v+=p.st*6;
   if(k==='need')v+=(nd[p.p]||0)*11-(nd[p.p]>.5?0:10);
@@ -36,10 +36,10 @@ function asAdj(p,A,nd,hr){if(A.plain)return 0;let v=0;const k=A.k;
   return v}
 // A long shot: the leader is close to a commitment and well ahead of you.
 const asLong=p=>{const t=th(p),me=p.ui/t,rv=topRival(p).v/t;return rv>.8&&me<rv-.3};
-function asNewLog(A){return{k:A.k,calls:0,hi:0,vis:0,off:0,add:0,gone:0,long:0,swap:0,pin:0,sc:0}}
+function asNewLog(A){return{k:A.k,calls:0,hi:0,vis:0,off:0,add:0,gone:0,long:0,swap:0,pin:0,sc:0,push:0,pushW:0,camp:0,prom:0,sw:0}}
 function asFinish(L,A){const W=S.rw,s=ASTR[A.k],x=[];
   if(L.calls)x.push(`${L.calls} call${L.calls>1?'s':''}${L.hi?` (${L.hi===L.calls?'all':L.hi} to 4★+ ${s.w})`:` to ${s.w}`}`);
-  if(L.vis)x.push(`${L.vis} visit${L.vis>1?'s':''}`);if(L.off)x.push(`${L.off} offer${L.off>1?'s':''}`);if(L.sc)x.push(`${L.sc} scouting trip${L.sc>1?'s':''}`);
+  if(L.vis)x.push(`${L.vis} visit${L.vis>1?'s':''}`);if(L.off)x.push(`${L.off} offer${L.off>1?'s':''}`);if(L.sc)x.push(`${L.sc} scouting trip${L.sc>1?'s':''}`);if(L.camp)x.push(`${L.camp} specialist camp${L.camp>1?'s':''}`);if(L.prom)x.push(`${L.prom} dealbreaker promise${L.prom>1?'s':''}`);if(L.sw)x.push(`${L.sw} sway${L.sw>1?'s':''}`);if(L.push)x.push(`${L.push} late push${L.push>1?'es':''} (${L.pushW} landed)`);
   if(L.add)x.push(`added ${L.add}`);if(L.long)x.push(`dropped ${L.long} long shot${L.long>1?'s':''}`);if(L.swap)x.push(`swapped ${L.swap} for better fits`);if(L.gone)x.push(`cleared ${L.gone} gone elsewhere`);
   const tx=`Assistants (${s.n}): ${x.length?x.join(', '):'nothing new to do'}.${L.pin?` Left your ${L.pin} pinned prospect${L.pin>1?'s':''} alone.`:''}`;
   W.alog={w:W.w,k:A.k,tx,n:L};rsum('a',null,esc(tx));return tx}

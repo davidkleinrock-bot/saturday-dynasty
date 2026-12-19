@@ -31,7 +31,7 @@ const MOTW={hi:{win:5,brand:5,pro:5,trad:3,conf:3,fac:3,atm:2,cpres:2,pt:1,aca:1
 const GN={};for(const g of GRADES)GN[g.k]=g.n;
 const cbon=k=>typeof coachBonus==='function'?(+coachBonus(k)||0):0;
 const treg=t=>t.rg??t.cf;
-const th=p=>Math.round((50+p.st*22)*(p.tp?.55:1));
+const th=p=>Math.round((50+p.st*22)*(p.tp?.55:1)*(spec(p)?SPEC_TH:1)); // kickers and punters need less (52-recruit-ease.js)
 const isOffRec=()=>S.ph==='off'&&!!(S.rw&&S.rw.os&&!S.rw.os.done);
 const recOpen=()=>S.ph!=='off'||isOffRec();
 const hrsBase=()=>35+Math.round(T(S.u).pr*.5)+6*((S.up||{}).rec||0)+Math.round(cbon('recruitHours'));
@@ -40,14 +40,14 @@ function hrsWk(off){return Math.round(hrsBase()*((off||S.ph==='off'||(S.ph==='re
 const gN=(id,k,p)=>gradeNum(id,k,p);
 const motOK=(k,p)=>gN(S.u,k,p)>=74;
 function fitOf(id,p){let a=0;for(const k of p.mo)a+=gN(id,k,p);return a/p.mo.length}
-const dbOK=p=>!p.db||gN(S.u,p.db.k,p)>=p.db.m;
+const dbOK=p=>dbGap(p)===0; // dealbreaker met, counting promises, a visit and coach ties (52-recruit-ease.js)
 // How hard a school's pitch lands: its grades on the three things he cares about (70 is par).
 const fitMul=g=>cl((g-40)/30,.35,2);
 // Blue-chips are slow to warm to a program well below their level.
 const starGap=p=>cl(1-.35*Math.max(0,p.st-teamPrestige(S.u)-.5),.3,1);
 // Difficulty: your pull per hour shrinks and rival schools push harder as the setting rises.
 const RDIFF=[{u:1.1,c:.92},{u:1,c:1},{u:.94,c:1.05},{u:.88,c:1.1}];const rdiff=()=>RDIFF[typeof setting==='function'?setting('diff'):1]||RDIFF[1];
-function rMult(p){return rdiff().u*(.85+S.coach.rep/200)*p.fit*starGap(p)*fitMul(fitOf(S.u,p))*(dbOK(p)?1:.35)*(1+(p.nil||0)*.08)*(1+cbon('recruitPitch'))}
+function rMult(p){return rdiff().u*(.85+S.coach.rep/200)*p.fit*starGap(p)*fitMul(fitOf(S.u,p))*dbMul(p)*(1+(p.nil||0)*.08)*(1+cbon('recruitPitch'))}
 // A recruit sees less playing time when you already hold commits at his position.
 (gradeMods.pt||(gradeMods.pt=[])).push((id,c)=>{if(id!==S.u||!c||!c.ci||!S.pool)return 0;let n=0;for(const q of S.pool)if(q.cm===S.u&&!q.en&&q.p===c.p&&q.i!==c.i&&q.o>=c.o-3)n++;return -10*n});
 // v1 helpers kept for other files: 1-5 school grade for a topic, and its letter.
@@ -59,17 +59,18 @@ function pitches(p){const out=p.mo.slice(0,knownMo(p));const best=GRADES.map(g=>
 
 /* ----- pool ----- */
 function pickMo(st){const t=(st-1)/4,w={};for(const k in MOTW.hi)w[k]=MOTW.lo[k]*(1-t)+MOTW.hi[k]*t;const out=[];while(out.length<3){let tot=0;for(const k in w)tot+=w[k];let x=R()*tot;for(const k in w){x-=w[k];if(x<=0){out.push(k);delete w[k];break}}}return out}
-function pickDb(p){const k=R()<.6?p.mo[0]:pick(['pt','home','win','aca','pro','brand','stab','fac']);return{k,m:cl(50+p.st*5+ri(-4,4),45,88)}}
+function pickDb(p){const k=R()<.6?p.mo[0]:pick(['pt','home','win','aca','pro','brand','stab','fac']);return{k,m:cl(50+p.st*5+ri(-4,4)-(p.p==='K'||p.p==='P'?8:0),45,88)}} // specialists ask less
 function pickCands(st,rg,n,skip){const want=30+st*13;return S.T.filter(t=>t.id!==S.u&&!(skip&&skip[t.id]!=null)).map(t=>({id:t.id,w:Math.exp(-Math.abs(t.pr-want)/11)*(treg(t)===rg?1.8:1)*R()})).sort((a,b)=>b.w-a.w).slice(0,n)}
 const dvOf=dt=>dt>=2?2:dt===1?1:R()<.2?0:1;
 function mkProspect(st,pos,rg,tp){const base=tp?[0,58,63,68,74,80][st]:[0,46,53,59,66,73][st],x=R(),gb=tp?0:x<.12?-1:x<.84?0:1,o=Math.round(base+rf(0,7)+gb*rf(4,7));
-  const dx=R()-(st>=4?.08:0),dt=dx<.5?0:dx<.81?1:dx<.95?2:3,ci={};for(const c of pickCands(st,rg,6))ci[c.id]=rf(0,tp?10:18);
+  const dx=R()-(st>=4?.08:0),dt=dx<.5?0:dx<.81?1:dx<.95?2:3,ci={};for(const c of pickCands(st,rg,pos==='K'||pos==='P'?3:6))ci[c.id]=rf(0,tp?10:18);
   const hw=HTWT[pos],p={i:++S.pid,f:pick(FN),l:pick(LN),p:pos,st,o,est:tp?o:base+3+ri(-2,2),pt:cl(o+(tp?ri(1,8):ri(8,24)),o,99),gb,dt,dv:dvOf(dt),mo:pickMo(st),rg,fit:+rf(.8,1.25).toFixed(2),pc:+(tp?rf(1.5,2.4):rf(.7,1.6)*(st<3?.8:1)).toFixed(2),
-    ar:ri(0,PARCH[pos].length-1),ht:hw[0]+ri(-2,2),wt:hw[1]+ri(-12,14),hn:ri(0,TOWNS.length-1),ui:0,ci,b:0,fav:0,of:0,v:0,vs:0,vw:0,sc:tp?2:0,pw:-1,cm:null,sg:0,sn:0,sd:0,en:0,lo:0,ac:0,sl:0,sw:0,hw:0,cw:0,mv:0,lg:0,nil:0};
+    ar:ri(0,PARCH[pos].length-1),ht:hw[0]+ri(-2,2),wt:hw[1]+ri(-12,14),hn:ri(0,TOWNS.length-1),ui:0,ci,b:0,fav:0,of:0,v:0,vs:0,vw:0,sc:tp?2:0,pw:-1,cm:null,sg:0,sn:0,sd:0,en:0,lo:0,ac:0,sl:0,sw:0,hw:0,cw:0,mv:0,lg:0,nil:0,dbo:0,lp:-1,cp:0};
   p.db=pickDb(p);if(tp){p.tp=1;p.y=ri(2,4)}return p}
 function genPool(){const W=S.rw;if(W&&W.os&&!W.os.done)nationalSigningDay();
   S.pool=[];const ps=[];for(const p of POS)for(let i=0;i<PW[p];i++)ps.push(p);const n=Math.round(S.T.length*4.2);
-  for(let i=0;i<n;i++){const x=R(),st=x<.04?5:x<.17?4:x<.52?3:x<.85?2:1;S.pool.push(mkProspect(st,pick(ps),ri(0,REG.length-1)))}
+  for(let i=0;i<n;i++){const x=R(),st=x<.04?5:x<.17?4:x<.52?3:x<.85?2:1,pos=pick(ps);S.pool.push(mkProspect(pos==='K'||pos==='P'?Math.min(st,3):st,pos,ri(0,REG.length-1)))}
+  specFill(); // kickers and punters top out at 3 stars, a few 4s from specFill
   S.pool.sort((a,b)=>b.st-a.st||b.est-a.est);
   if(W){W.w=(W.w||1)+1;W.sum=[];W.pend=[];W.esd=0;W.os=null;W.rv={};W.pid0=S.pid}}
 function genPortal(){const ps=[];for(const p of POS)for(let i=0;i<PW[p];i++)ps.push(p);const n=Math.round(S.T.length*.6);
@@ -77,13 +78,15 @@ function genPortal(){const ps=[];for(const p of POS)for(let i=0;i<PW[p];i++)ps.p
 
 /* ----- counts ----- */
 const leaving=()=>S.ros.filter(p=>p.y>=4).length;
+// Juniors likely to leave early for the pros (the earlyGo odds in 17-parity.js), so their spots can be recruited in season.
+const expEarly=()=>{let e=0;for(const p of S.ros)if(p.y===3&&p.o>=86)e+=cl(.12+(p.o-86)*.06,0,.55);return Math.floor(e+.25)};
 const commits=()=>S.pool.filter(p=>p.cm===S.u);
 const walkOns=()=>S.ros.filter(x=>x.wo).length;
 // Size of the class you can sign. In the offseason the seniors are gone, so it is what the roster can still hold.
 const offMode=()=>S.ph==='off'||!!(S.rw&&S.rw.os&&!S.rw.os.done);
-function openSpots(){if(offMode())return S.pool.filter(p=>p.cm===S.u&&p.en).length+Math.max(0,ROSTER_MAX-(S.ros.length-walkOns()));return cl(60-(S.ros.length-leaving()),6,25)}
+function openSpots(){if(offMode())return S.pool.filter(p=>p.cm===S.u&&p.en).length+Math.max(0,ROSTER_MAX-(S.ros.length-walkOns()));return cl(60-(S.ros.length-leaving()-expEarly()),6,25)}
 const spotsLeft=()=>openSpots()-commits().length;
-const offersOut=()=>S.pool.filter(p=>p.of&&p.cm==null).length;
+const offersOut=()=>S.pool.filter(p=>p.of&&p.cm==null&&!spec(p)).length; // specialist offers do not use up the offer count
 const maxOffers=()=>Math.max(6,spotsLeft()+10);
 const boardN=()=>S.pool.filter(p=>p.b).length;
 function rival(p){let best=null,v=-1;for(const id in p.ci)if(p.ci[id]>v){v=p.ci[id];best=+id}return{id:best,v}}
@@ -92,9 +95,9 @@ function topRival(p){if(p.cm!=null&&p.cm!==S.u)return{id:p.cm,v:p.ci[p.cm]||0};r
 const myRank=p=>ranks(p).findIndex(x=>x.id===S.u)+1;
 const pct=(v,p)=>Math.round(cl(v/th(p)*100,0,100));
 function needMap(){const m={},off=offMode();for(const p of POS)m[p]=NEED[p]-S.ros.filter(x=>x.p===p&&(off?!x.wo:x.y<4)).length;for(const q of S.pool)if(q.cm===S.u&&!q.en)m[q.p]--;return m}
-// Scholarship sense: no more than two over the target count at a position (none over at K/P).
+// Scholarship sense: no more than two over the target count at a position (one over at K/P: a starter and his successor).
 const posHave=pos=>{const off=offMode();return S.ros.filter(x=>x.p===pos&&(off?!x.wo:x.y<4)).length+S.pool.filter(q=>q.cm===S.u&&!q.en&&q.p===pos).length};
-const posCap=pos=>NEED[pos]+(pos==='K'||pos==='P'?0:2);
+const posCap=pos=>NEED[pos]+(pos==='K'||pos==='P'?1:2);
 const posFull=p=>p.cm!==S.u&&posHave(p.p)>=posCap(p.p);
 const planCost=p=>(p.ac?RACT[p.ac].h:0)+(p.sl?RSELL[p.sl.t].h:0)+(p.sw?RCOST.sway:0);
 const hrsOn=p=>planCost(p)+(p.hw||0);
@@ -113,7 +116,7 @@ function rsum(k,p,tx){S.rw.pend.push({k,i:p?p.i:0,tx})}
 const canWork=p=>!!p.b&&!p.lo&&!p.sn&&recOpen();
 // One-off actions (scout, offer, visit) only need free hours; the per-prospect cap is on his weekly plan.
 function spendErr(p,h){return S.hrs<h?'Not enough hours left this week.':''}
-function boardAdd(p){if(p.b)return '';if(p.lo)return 'He has cut his list without you.';if(p.sn)return 'He is locked in.';if(p.tp&&portalIn()>=portalCap())return portalCap()?'You have reached the transfer portal cap.':'The transfer portal is off in this league.';if(boardN()>=BOARD_MAX)return `Your board is full (${BOARD_MAX}). Remove someone first.`;p.b=1;p.mv=0;return ''}
+function boardAdd(p){if(p.b)return '';if(p.lo&&pushWhy(p))return 'He has cut his list without you.';if(p.sn)return 'He is locked in.';if(p.tp&&portalIn()>=portalCap())return portalCap()?'You have reached the transfer portal cap.':'The transfer portal is off in this league.';if(boardN()>=BOARD_MAX)return `Your board is full (${BOARD_MAX}). Remove someone first.`;p.b=1;p.mv=0;return ''}
 function boardDrop(p){cancelVisit(p);S.hrs+=planCost(p);dropPlan(p);p.b=0;p.fav=0}
 function doScout(p){if(!canWork(p))return 'Add him to your board first.';if(p.sc>=3)return 'Already fully scouted.';const e=spendErr(p,RCOST.scout);if(e)return e;S.hrs-=RCOST.scout;p.hw=(p.hw||0)+RCOST.scout;p.sc++;return ''}
 function doOffer(p){if(!canWork(p))return 'Add him to your board first.';if(p.of)return 'Already offered.';if(offersOut()>=maxOffers())return 'No scholarship offers left to hand out.';const e=spendErr(p,RCOST.offer);if(e)return e;S.hrs-=RCOST.offer;p.hw=(p.hw||0)+RCOST.offer;p.of=1;p.ui+=6*rMult(p);return ''}
@@ -145,11 +148,11 @@ function doNil(p,x){if(typeof budget!=='function'||typeof spendBudget!=='functio
 
 /* ----- the weekly step ----- */
 function stageStep(p,cnt){const u=S.u,W=S.rw,t=th(p);let a=ranks(p);if(!a.length)return;
-  const inU=()=>a.some(x=>x.id===u),room=()=>p.of&&dbOK(p)&&spotsLeft()>0&&!posFull(p)&&(!p.tp||portalIn()<portalCap());
+  const inU=()=>a.some(x=>x.id===u),room=()=>p.of&&dbPass(p)&&classRoom(p)&&!posFull(p)&&(!p.tp||portalIn()<portalCap());
   // A cut keeps the top n schools. You squeeze in if you are close to the line; at the top 5 a school that has not
   // started on him yet is not shut out, at the top 3 everyone outside is.
   const cut=n=>{const ix=a.findIndex(x=>x.id===u);if(ix>=n&&a[ix].v>=.6*a[n-1].v){const me=a.splice(ix,1)[0];a.splice(n-1,0,me)}
-    for(const x of a.slice(n))if(x.id!==u)delete p.ci[x.id];a=a.slice(0,n);if(!inU()&&!p.lo&&(n<=3||p.ui>0)){p.lo=1;if(p.b){dropPlan(p);rsum('l',p,`${pnm(p)} cut his list to a top ${n} without you. Locked out.`)}}};
+    for(const x of a.slice(n))if(x.id!==u)delete p.ci[x.id];a=a.slice(0,n);if(!inU()&&!p.lo&&(spec(p)?p.ui>0:(n<=3||p.ui>0))){p.lo=1;if(p.b){dropPlan(p);rsum('l',p,`${pnm(p)} cut his list to a top ${n} without you. A late push from his page can still get you back in.`)}}};
   if(p.cm==null){
     if(p.sg<1&&a[0].v>=.4*t){p.sg=1;cut(5);if(p.b&&inU())rsum('t',p,`${pnm(p)} named his top 5 and you made the cut.`)}
     if(p.sg<2&&a[0].v>=.7*t){p.sg=2;cut(3);if(p.b&&inU())rsum('t',p,`${pnm(p)} is down to a top 3 and you are in it.`)}
@@ -163,7 +166,7 @@ function stageStep(p,cnt){const u=S.u,W=S.rw,t=th(p);let a=ranks(p);if(!a.length
       if(ch.id===u){rsum('c',p,`Flipped! ${pnm(p)} left ${tn(from)} for you.`);news(`${p.p} ${esc(p.f+' '+p.l)} flips from ${tn(from)} to ${tn(u)}!`)}
       else if(from===u){rsum('x',p,`${pnm(p)} flipped to ${tn(ch.id)}. Win him back before he signs.`);news(`${p.p} ${esc(p.f+' '+p.l)} flips from ${tn(u)} to ${tn(ch.id)}.`)}
       else if(p.b)rsum('x',p,`${pnm(p)} flipped from ${tn(from)} to ${tn(ch.id)}.`)}
-    else if(p.cm===u&&p.db&&gN(u,p.db.k,p)<p.db.m-3){p.cm=null;p.sg=2;p.ui*=.7;cnt[u]--;rsum('x',p,`${pnm(p)} decommitted: your ${GN[p.db.k].toLowerCase()} grade fell below his dealbreaker.`);news(`${p.p} ${esc(p.f+' '+p.l)} reopens his recruitment.`)}
+    else if(p.cm===u&&p.db&&dbGap(p)>DB_TOL+3){p.cm=null;p.sg=2;p.ui*=.7;cnt[u]--;rsum('x',p,`${pnm(p)} decommitted: your ${GN[p.db.k].toLowerCase()} grade fell too far below his dealbreaker.`);news(`${p.p} ${esc(p.f+' '+p.l)} reopens his recruitment.`)}
     else if(W.w-p.cw>=3){p.sn=1;p.sg=4;const pc0=planCost(p);dropPlan(p);if(p.cm===u)rsum('h',p,`${pnm(p)} is a hard commit. He is locked in${pc0?' and his hours are freed up':''}.`);else if(p.b){rsum('x',p,`${pnm(p)} is locked in with ${tn(p.cm)}.`);p.b=0;p.fav=0}}}
 }
 function recruitWeek(){const W=S.rw,u=S.u,off=S.ph==='off';if(off&&!isOffRec())return;
@@ -176,7 +179,7 @@ function recruitWeek(){const W=S.rw,u=S.u,off=S.ph==='off';if(off&&!isOffRec())r
       if(p.sl){const hit=p.mo.includes(p.sl.k),gf=.4+(gN(u,p.sl.k,p)-40)/50;g+=(p.sl.t==='hard'?(hit?14:-4):(hit?7:2))*gf*m}
       if(p.sw&&R()*100<swayOdds(p)){const ix=weakMo(p),old=p.mo[ix];p.mo[ix]=p.sw.k;p.sw=0;rsum('s',p,`Sway worked: ${pnm(p)} now cares about ${GN[p.mo[ix]].toLowerCase()} instead of ${GN[old].toLowerCase()}.`)}
       p.ui=Math.max(0,p.ui+g);p.lg=Math.round(g/t*100)}else p.lg=0;
-    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*rdiff().c*slMul('riv')*(1+.22*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)}
+    for(const id in p.ci){const tt=S.T[+id];if(!tt||+id===u){delete p.ci[id];continue}p.ci[id]+=rf(4,10.5)*rdiff().c*slMul('riv')*(1+.22*Math.max(0,p.st-3))*p.pc*pm*fitMul(fitOf(+id,p))*(p.cm!=null&&p.cm!==+id?.5:1)*((cnt[id]||0)>=24?.4:1)*(spec(p)?SPEC_CPU:1)}
     stageStep(p,cnt);
     if(p.b){const r1=myRank(p),d=p.ui-rival(p).v-g0;p.mv=r0&&r1&&r1!==r0?(r1<r0?1:-1):d>.03*t?1:d<-.03*t?-1:0}
     p.hw=0}
@@ -193,7 +196,7 @@ function addSignee(p){const np=newPlayer(p.p,p.o,p.tp?p.y:1);np.f=p.f;np.l=p.l;n
 // National signing day: everyone left makes his choice, your late signees and transfers join the roster,
 // and prospects nobody signed walk on.
 function nationalSigningDay(){const W=S.rw,os=W.os,u=S.u;if(!os||os.done)return;resolveVisits(null);const here=os.u0===u;
-  for(const p of S.pool){if(p.cm==null){const t=th(p),w=ranks(p).find(x=>x.id===u?(here&&p.of&&dbOK(p)&&x.v>=.6*t&&spotsLeft()>0&&!posFull(p)&&(!p.tp||portalIn()<portalCap())):x.v>=.45*t&&(p.st>2||p.tp||(p.i%3)>0));if(w)p.cm=w.id}
+  for(const p of S.pool){if(p.cm==null){const t=th(p),w=ranks(p).find(x=>x.id===u?(here&&p.of&&dbPass(p)&&x.v>=.6*t&&classRoom(p)&&!posFull(p)&&(!p.tp||portalIn()<portalCap())):x.v>=.45*t&&(p.st>2||p.tp||(p.i%3)>0));if(w)p.cm=w.id}
     if(p.cm!=null){p.sn=1;p.sg=4;if(!p.sd)p.sd=2}dropPlan(p);p.vw=0}
   let late=0,walk=0;
   if(here){for(const p of S.pool)if(p.cm===u&&!p.en){addSignee(p);late++}
@@ -218,33 +221,48 @@ on('newSeason',()=>{for(const x of S.ros)if(x.wo)delete x.wo});
 /* ----- assistants: a sensible plan for whatever hours are left (also the Auto-assign button) -----
    The strategy (51-assist.js) adds to the value read and can narrow the board; plain Balanced is the original plan.
    Pinned prospects (p.fav) are never dropped or re-planned. Returns the summary line. */
-function autoRecruit(){const u=S.u,W=S.rw;if(!recOpen())return '';const ps=teamPrestige(u),need=needMap(),hr=treg(T(u)),A=asCfg(),L=asNewLog(A),nd=A.plain?null:asNeeds(need);
-  for(const p of S.pool)if(p.b&&!p.fav&&(p.lo||(p.sn&&p.cm!==u))){boardDrop(p);L.gone++}
-  const val=p=>p.st*10*starGap(p)+(need[p.p]>0?12:0)+(fitOf(u,p)-60)*.3+(dbOK(p)?0:-25)+(p.rg===hr?5:0)-Math.max(0,p.st-ps-1)*14+(p.tp?6:0)+(p.fav?30:0)-(posFull(p)?60:0)+asAdj(p,A,nd,hr);
+function autoRecruit(){const u=S.u,W=S.rw;if(!recOpen())return '';const ps=teamPrestige(u),need=needMap(),hr=treg(T(u)),A=asCfg(),L=asNewLog(A),nd=A.plain?null:asNeeds(need),rd=asRead();
+  const val=p=>p.st*10*starGap(p)+(need[p.p]>0?(spec(p)?30:12):0)+(fitOf(u,p)-60)*.3-(dbPass(p)?dbGap(p)*2:25)+(p.rg===hr?5:0)+(typeof tbTie==='function'?tbTie(p.rg)*1.5:0)-Math.max(0,p.st-ps-1)*14+(p.tp?6:0)+(p.fav?30:0)-(posFull(p)?60:0)+asAdj(p,A,nd,hr);
   const pri=p=>{const t=th(p),me=p.ui/t,rv=topRival(p).v/t;return val(p)+45*Math.min(1,me)-(p.cm!=null&&p.cm!==u?18:0)-(rv>.8&&me<rv-.3?40:0)};
+  for(const p of S.pool)if(p.b&&!p.fav&&(p.lo||(p.sn&&p.cm!==u))){boardDrop(p);L.gone++}
   // A strategy reshapes the board: prospects it would never chase and long shots make room (never pins or your commits);
   // their scholarship offer is withdrawn so it can go to someone the staff is really chasing.
   if(!A.plain){const keep=p=>p.fav||p.cm===u;for(const p of S.pool)if(p.b&&!keep(p)&&(!asOk(p,A)||asLong(p))){boardDrop(p);p.of=0;L.long++}
     if(boardN()>A.bm){const xs=S.pool.filter(p=>p.b&&!keep(p)).map(p=>[pri(p),p]).sort((a,b)=>a[0]-b[0]);for(const [,p] of xs){if(boardN()<=A.bm)break;boardDrop(p);p.of=0;L.long++}}}
-  {const pok=portalIn()<portalCap(),av=S.pool.filter(p=>!p.b&&!p.lo&&p.cm==null&&!p.sn&&(!p.tp||pok)&&(A.plain||(asOk(p,A)&&!asLong(p)))).map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0]);let i=0;
+  const pok=portalIn()<portalCap(),avail=()=>S.pool.filter(p=>!p.b&&!p.lo&&p.cm==null&&!p.sn&&(!p.tp||pok)&&(A.plain||(asOk(p,A)&&!asLong(p)))).map(p=>[val(p),p]).sort((a,b)=>b[0]-a[0]);
+  {const av=avail();let i=0;
     for(;i<av.length&&boardN()<A.bm;i++){av[i][1].b=1;L.add++}
     // a full board still turns over under a strategy: up to six names nobody has offered give way to clearly better fits (new portal entries, say)
     if(!A.plain){const wk=S.pool.filter(p=>p.b&&!p.fav&&p.cm!==u&&!p.of).map(p=>[val(p),p]).sort((a,b)=>a[0]-b[0]);for(let j=0;j<wk.length&&i<av.length&&L.swap<6;j++,i++){if(av[i][0]<wk[j][0]+15)break;boardDrop(wk[j][1]);av[i][1].b=1;L.swap++}}}
   L.pin=S.pool.filter(p=>p.b&&p.fav&&!p.sn).length;
-  const tg=S.pool.filter(p=>canWork(p)&&!p.fav).map(p=>[pri(p),p]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  const tgs=()=>S.pool.filter(p=>canWork(p)&&!p.fav).map(p=>[pri(p),p]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);let tg=tgs();
   for(const p of tg){S.hrs+=planCost(p);const sw=p.sw;dropPlan(p);if(sw&&S.hrs>=RCOST.sway){p.sw=sw;S.hrs-=RCOST.sway}}
-  let no=0;for(const p of tg)if(!p.of&&p.cm==null&&spotsLeft()>0&&!posFull(p)&&no<12&&S.hrs>hrsBase()*.5&&!doOffer(p))no++;L.off=no;
-  const mine=tg.filter(p=>p.cm===u),hunt=tg.filter(p=>p.cm!==u&&p.of);if(A.k==='win')hunt.sort((a,b)=>(b.tp|0)-(a.tp|0)); // portal battles are over in two weeks: work them first
-  for(const p of mine)setContact(p,'sm');
-  if(visitCtx().ok)for(const p of hunt)if(!p.v&&visitors().length<VISMAX&&p.vw!==W.w&&!doVisit(p))L.vis++;
+  const offerAll=L0=>{let no=0;for(const p of L0)if(!p.of&&p.cm==null&&classRoom(p)&&!posFull(p)&&(spec(p)||no<12)&&S.hrs>hrsBase()*.3&&!doOffer(p)){if(!spec(p))no++;L.off++}};
+  offerAll(tg);
+  // specialists: a camp day is the cheap way to land a kicker or punter
+  for(const p of tg)if(spec(p)&&need[p.p]>0&&!campWhy(p)&&!doCamp(p))L.camp++;
+  // a promise for a good target his dealbreaker is holding back
+  {let n=0;for(const p of tg){if(n>=2)break;if(p.cm!==u&&p.of&&dbGap(p)>0&&dbGap(p)<=DB_TOL+DB_PROM&&(p.st>=3||need[p.p]>0)&&!promWhy(p)&&budget().left>=promCash(p)*4&&!doPromise(p)){n++;L.prom++}}}
+  const mine=()=>tg.filter(p=>p.cm===u&&!p.sn),hunt=()=>tg.filter(p=>p.cm!==u&&p.of);let H=hunt();if(A.k==='win')H.sort((a,b)=>(b.tp|0)-(a.tp|0)); // portal battles are over in two weeks: work them first
+  // visits for prospects still in play, best first
+  if(visitCtx().ok)for(const p of H)if(!p.v&&visitors().length<VISMAX&&p.vw!==W.w&&asNeedPts(p)>0&&!doVisit(p))L.vis++;
   // Upside scouts first: two trips show his real potential and whether he is a gem.
-  if(A.k==='up'){let n=0;for(const p of hunt){if(n>=4||S.hrs<RACT.fam.h+RCOST.scout*2)break;if(p.sc<3)n++;while(p.sc<3&&!doScout(p))L.sc++}}
-  // go deep on the best battles first, then spread what is left
-  for(const p of hunt){if(S.hrs<RACT.fam.h)break;if(p.sc<2&&!doScout(p))L.sc++;
-    const k=p.mo.slice(0,knownMo(p)).find(k=>motOK(k,p));if(k)setSell(p,'soft',k);
-    for(const c of ['house','fam','dm'])if(!setPlan(p,{ac:c}))break}
-  for(const p of hunt){if(S.hrs<1)break;if(!p.ac)for(const c of ['dm','sm'])if(!setPlan(p,{ac:c}))break}
-  for(const p of hunt)if(p.ac){L.calls++;if(p.st>=4)L.hi++}
+  if(A.k==='up'){let n=0;for(const p of H){if(n>=4||S.hrs<RACT.fam.h+RCOST.scout*2)break;if(p.sc<3)n++;while(p.sc<3&&!doScout(p))L.sc++}}
+  // scout the battles: his dealbreaker and what he wants (a strong recruiting coordinator already reads some of it)
+  for(const p of H){if(S.hrs<hrsBase()*.3)break;if((p.sc<1||(p.sc<2&&knownMo(p)+rd<3))&&!doScout(p))L.sc++}
+  L.sw+=asSway(H,rd);
+  // the weekly hours: where interest still matters, best gain per hour first
+  asAlloc(mine().concat(H),pri,rd,false);
+  // hours left: a late push on the best locked-out prospects worth the swing (up to three a week)
+  {const lo=S.pool.filter(p=>p.lo&&!p.fav&&!pushWhy(p)&&!posFull(p)&&classRoom(p)&&dbPass(p)&&(!p.tp||pok)&&(A.plain||asOk(p,A))).map(p=>[val(p)*pushOdds(p,0)/100,p]).sort((a,b)=>b[0]-a[0]);let n=0;
+    for(const [v,p] of lo){if(n>=3||S.hrs<PUSH_H+RACT.dm.h||(boardN()>=A.bm&&!p.b))break;if(pushOdds(p,0)<15||v<4)continue;if(!latePush(p,0)){n++;L.push++;if(!p.lo){L.pushW++;if(!p.of&&!p.tp)doOffer(p)}else boardDrop(p)}}
+    if(L.pushW){tg=tgs();H=hunt()}}
+  // hours left: more names, offers, and a second plan over the bigger board
+  for(let k=0;k<2&&S.hrs>=RACT.dm.h&&boardN()<A.bm;k++){const av=avail();let n=0;for(const [,p] of av){if(boardN()>=A.bm||n>=8)break;if(posFull(p)||!classRoom(p))continue;p.b=1;L.add++;n++}
+    if(!n)break;tg=tgs();offerAll(tg.filter(p=>!p.of));H=hunt();asAlloc(mine().concat(H),pri,rd,false)}
+  // still hours left: the staff keep working the best battles (interest carries into the offseason)
+  if(S.hrs>0)asAlloc(mine().concat(H),pri,rd,true);
+  for(const p of H)if(p.ac){L.calls++;if(p.st>=4)L.hi++}
   return asFinish(L,A)}
 
 /* ----- upgrade: brings a v1 pool (mid-season or offseason) up to the v2 shape ----- */
@@ -260,5 +278,5 @@ onUpgrade(S=>{const W=S.rw||(S.rw={});W.w??=1;W.sum??=[];W.pend??=[];W.esd??=0;W
       p.vw=p.vs?W.w:0;p.vs=0}
     p.mo??=pickMo(p.st);p.db??=pickDb(p);p.dt??=0;p.dv??=dvOf(p.dt);p.gb??=0;p.pc??=+rf(.7,1.6).toFixed(2);p.fit??=1;p.ui??=0;p.ci??={};p.est??=p.o;p.rg??=0;
     p.ar??=ri(0,PARCH[p.p].length-1);p.ht??=HTWT[p.p][0]+ri(-2,2);p.wt??=HTWT[p.p][1]+ri(-12,14);p.hn??=ri(0,TOWNS.length-1);
-    p.sg??=0;p.sn??=0;p.sd??=0;p.en??=0;p.lo??=0;p.fav??=0;p.ac??=0;p.sl??=0;p.sw??=0;p.hw??=0;p.vw??=0;p.cw??=W.w;p.mv??=0;p.lg??=0;p.nil??=0;p.sc??=0;p.b??=0;p.of??=0;p.v??=0}
+    p.sg??=0;p.sn??=0;p.sd??=0;p.en??=0;p.lo??=0;p.fav??=0;p.ac??=0;p.sl??=0;p.sw??=0;p.hw??=0;p.vw??=0;p.cw??=W.w;p.mv??=0;p.lg??=0;p.nil??=0;p.sc??=0;p.b??=0;p.of??=0;p.v??=0;p.dbo??=0;p.lp??=-1;p.cp??=0}
   if(!(S.hrs>=0))S.hrs=0});

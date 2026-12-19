@@ -64,7 +64,7 @@ function ptlAdd(id){const P=ptl(),p=S.pool.find(x=>x.i===+id);if(!P||P.done||!p|
   if(!p.b){const e=boardAdd(p);if(e)return e}p.of=1;P.tg.push(p.i);return ''}
 function ptlDrop(id){const P=ptl();if(!P)return;P.tg=P.tg.filter(i=>i!==+id);delete P.pit[+id]}
 const ptlHit=(p,k)=>{const w=ptlWant(p);return w[0]===k?2:w[1]===k?1:0};
-function ptlGain(p,k){const h=ptlHit(p,k);return th(p)*[.1,.26,.32][h]*cl(.45+(gN(S.u,k,p)-40)/50,.35,1.4)*starGap(p)*(dbOK(p)?1:.4)*(1+cbon('recruitPitch'))*rdiff().u}
+function ptlGain(p,k){const h=ptlHit(p,k);return th(p)*[.1,.26,.32][h]*cl(.45+(gN(S.u,k,p)-40)/50,.35,1.4)*starGap(p)*Math.max(.4,dbMul(p))*(1+cbon('recruitPitch'))*rdiff().u}
 function ptlPitch(id,k){const P=ptl(),p=S.pool.find(x=>x.i===+id);if(!P||P.done||!p||!P.tg.includes(p.i)||!PT_PN[k])return 'The window is closed.';
   if(P.pit[p.i])return 'You already pitched him this round.';if(P.used>=PT_PIT)return `Only ${PT_PIT} pitches a round. Advance to the next round.`;
   const g=ptlGain(p,k);p.ui=Math.max(0,p.ui+g);P.pit[p.i]=k;P.used++;return ''}

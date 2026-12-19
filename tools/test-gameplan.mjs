@@ -8,7 +8,7 @@
 //  5. Old saves: the upgrade fills S.gp on a save without it, and a live game from before the change plays on.
 // Usage: node tools/test-gameplan.mjs [games]   (default 200)
 import {readFileSync} from 'node:fs';import {boot,playSeasons,step} from './lib-seeded.mjs';
-const N=+(process.argv[2]||200),html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const N=+(process.argv[2]||300),html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const RAF={requestAnimationFrame:()=>0};
 const ok=(c,m)=>{if(!c)throw new Error('FAIL: '+(m||'(check)'));if(m)console.log('ok   '+m)};
 
