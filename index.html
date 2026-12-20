@@ -1862,6 +1862,7 @@ function genSchedTry(){
     const ring=shuf(units).flat(),ds=[];for(let d=1;d<=Math.floor(k/2);d++)ds.push(d);if(k%2)ds.push(n/2);
     for(const d of ds)for(let i=0;i<n;i++){const j=(i+d)%n;if(d===n/2&&i>=n/2)continue;add(ring[i],ring[j],true,0)}}
   for(const t of S.T)if(rivOk(t)&&t.id<t.riv)add(t.id,t.riv,sameCf(t.id,t.riv),1);
+  if(typeof rxProtect==='function')rxProtect(E,met,key,deg,add); // annual rivals beyond the primary (63-rivals.js)
   // non-conference fill: most games still needed first, partner from another conference, never a repeat
   const need=deg.map(d=>12-d);if(need.some(x=>x<0))return null;
   for(;;){let a=-1;for(let i=0;i<N;i++)if(need[i]>0&&(a<0||need[i]>need[a]||(need[i]===need[a]&&R()<.3)))a=i;if(a<0)break;
@@ -3980,11 +3981,12 @@ const rwLog=(a,b)=>(S.rvh&&S.rvh[rvKey(a,b)])||[];
 // Everything the hype card needs about a rivalry, from a's side.
 function rwInfo(a,b){const r=rivalryRec(a,b);if(!r)return null;const me=a===r.a?r.wa:r.wb,them=a===r.a?r.wb:r.wa,s=rvStreak(r),last=r.m[0]||null;
   let since=null;if(s.id!=null){const L=[...rwLog(a,b)].reverse();let y=null;for(const m of L){if(m.w!==s.id)break;y=m.y}if(y==null&&r.m.length)for(const m of r.m){if(m.w!==s.id)break;y=m.y}since=y}
-  const tr=T(a).riv===b?T(a).tr:T(b).riv===a?T(b).tr:null;
+  const tr=typeof rxTr==='function'?rxTr(a,b):T(a).riv===b?T(a).tr:T(b).riv===a?T(b).tr:null;
   return{a,b,tr:tr||'Rivalry trophy',me,them,n:me+them,last,hold:s.id,sn:s.n,since,log:rwLog(a,b),mine:s.id===a}}
 // Trophies a school holds right now: [{tr,op,since,sn}]
-function rwHeld(id){const out=[];const t=T(id);if(t.riv!=null&&S.T[t.riv]){const i=rwInfo(id,t.riv);if(i&&i.hold===id)out.push({tr:i.tr,op:t.riv,since:i.since,sn:i.sn,i})}return out}
-const rwGame=gm=>!!gm&&(gm.rv||(S.T[gm.h]&&T(gm.h).riv===gm.a));
+function rwHeld(id){const out=[];for(const op of rwRivs(id)){const i=rwInfo(id,op);if(i&&i.hold===id)out.push({tr:i.tr,op,since:i.since,sn:i.sn,i})}return out}
+const rwRivs=id=>typeof rxList==='function'?rxList(id).map(x=>x.id):T(id).riv!=null&&S.T[T(id).riv]?[T(id).riv]:[];
+const rwGame=gm=>!!gm&&(gm.rv||(S.T[gm.h]&&(T(gm.h).riv===gm.a||(typeof rxIs==='function'&&rxIs(gm.h,gm.a)))));
 const rwReg=id=>{const t=T(id);return REG[treg(t)]||''};
 function rwLines(u,op){const i=rwInfo(u,op);if(!i)return null;const ab=id=>esc(T(id).ab),L=[];
   L.push(i.me===i.them?`Series tied ${i.me}-${i.them}`:`${i.me>i.them?tn(u):tn(op)} lead the series ${Math.max(i.me,i.them)}-${Math.min(i.me,i.them)}`);
@@ -4002,11 +4004,13 @@ function rwIntro(g){try{const u=S.u,op=oth(g,u),x=rwLines(u,op);if(!x)return `<d
 // Program page feature card for a held trophy (90c-menus.js progHome)
 function rwProgFeat(){try{const H=rwHeld(S.u);return H.map(h=>({k:'Trophy held',t:esc(h.tr),s:`Won from ${tn(h.op)}${h.sn>1?` · ${h.sn} straight`:''}${h.since?' · since '+h.since:''}. Recruits in the ${esc(rwReg(h.op))} notice.`,vis:`<span class="mn-ico">${ico('legacy',40)}</span>`,a:'mnrow',v:'legacy:trophy',bg:T(S.u).c1}))}catch(e){return []}}
 // Recruiting: holding the trophy lifts your crowd grade for prospects from the rival's region; losing it costs you.
-(gradeMods.atm||(gradeMods.atm=[])).push((id,ctx)=>{if(!S||id!==S.u||!ctx||ctx.rg==null||!S.rv)return 0;const t=T(id);if(t.riv==null||!S.T[t.riv])return 0;
-  if(ctx.rg!==treg(T(t.riv)))return 0;const r=rivalryRec(id,t.riv);if(!r||!r.m.length)return 0;return rvHolder(r)===id?RW_REC:-RW_LOSS});
+// every rival counts (the primary in full, the others at 60%), capped at the primary's size
+(gradeMods.atm||(gradeMods.atm=[])).push((id,ctx)=>{if(!S||id!==S.u||!ctx||ctx.rg==null||!S.rv)return 0;const t=T(id);let v=0;
+  for(const op of rwRivs(id)){if(ctx.rg!==treg(T(op)))continue;const r=rivalryRec(id,op);if(!r||!r.m.length)continue;const w=t.riv===op?1:.6;v+=rvHolder(r)===id?RW_REC*w:-RW_LOSS*w}
+  return Math.round(cl(v,-RW_LOSS,RW_REC))});
 on('roundDone',()=>{rwSync()});
 on('userGameDone',(gm,g,won)=>{try{if(!rwGame(gm))return;const op=oth(gm,S.u),r=rivalryRec(S.u,op);if(!r||!r.m.length)return;
-  const prev=r.m[0]&&r.m[0].y===S.yr?r.m[1]:r.m[0];if(prev&&prev.w!==(won?S.u:op))news(`The ${esc(T(S.u).tr||'rivalry trophy')} changes hands: ${won?tn(S.u):tn(op)} take it ${won?'back ':''}from ${won?tn(op):tn(S.u)}.`)}catch(e){}});
+  const prev=r.m[0]&&r.m[0].y===S.yr?r.m[1]:r.m[0];if(prev&&prev.w!==(won?S.u:op))news(`The ${esc(typeof rxTr==='function'?rxTr(S.u,op):T(S.u).tr||'rivalry trophy')} changes hands: ${won?tn(S.u):tn(op)} take it ${won?'back ':''}from ${won?tn(op):tn(S.u)}.`)}catch(e){}});
 onUpgrade(s=>{s.rwk??={};if(s.rwk.y0==null){let y=s.yr;for(const h of s.hist||[])if(h.y<y)y=h.y;s.rwk.y0=y}s.rvh??={};const was=S;S=s;try{rwSync()}finally{S=was}});
 if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=`
 .rw-card{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--r1,#444) 30%,var(--pn2,#16201d)),var(--pn2,#16201d));border:1px solid rgba(255,214,90,.35)}
@@ -4016,6 +4020,171 @@ if(typeof document!=='undefined'&&document.head&&document.createElement){const s
 .rw-st b,.rw-ls b{color:#fff}
 .rw-in{display:flex;flex-direction:column;gap:2px;margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(255,214,90,.12);border:1px solid rgba(255,214,90,.35);font-size:13px;text-align:center}
 .rw-in b{display:flex;justify-content:center;align-items:center;gap:6px;font:800 16px/1.2 var(--d);text-transform:uppercase;color:#ffd65a}`;document.head.appendChild(st)}
+/* ---------- many rivals: a list per school, intensity, a rival that emerges, the Rivals page ----------
+   Every school has 1-4 rivals from real pairings (RX2 plus the primary pairs in RIVALS, trophy names invented), and the
+   user's school can grow one more from its own history (close games, upsets, title games, recruiting battles).
+   t.riv / t.tr stay the PRIMARY rival (rivalry week, the schedule's g.rv flag and every older reader); t.rivs mirrors
+   the full list as ids (rxSyncT). Pairs are looked up by TD0 school name (t.sk), never by the editable t.n.
+   Intensity S.rx.i[key] 10-100 starts from the pair's tier (Heated / Bitter / Hated) and moves with every meeting
+   (close games, overtime, upsets, both ranked, the trophy changing hands, postseason; blowouts and long one-sided
+   streaks cool it) and drifts back toward the tier between seasons. rxMul(a,b) (about 0.45-1.35) scales what a rivalry
+   game is worth: focus edge (GLE), crowd and attendance (97i-crowd.js), booster money, recruiting in the rival's region.
+   Every rival pair keeps its series in S.rv (55-awards.js), rvRecord now records all of them; a pair new to a save gets
+   the usual back story (rvSeed) ending the season before. Annual pairs are protected in the schedule (rxProtect, called
+   from genSchedTry): in-conference by swapping two conference games (no school's count changes), across conferences as
+   a fixed non-conference game.
+   State (onUpgrade, idempotent): S.rx {i:{key:intensity}, tr:{key:trophy name, kept once seen so names survive
+   realignment}, dyn:{key:{a,b,y,tr,why}} emerged rivals, heat:{opId:n} the user's heat with non-rivals, hg:{opId:[{y,w,ws,ls}]}
+   those meetings, hu: the school the heat belongs to, log:[{y,tx}] rivalry notes, rf: last intensity update year}.
+   Public API: rxList(id), rxIs(a,b), rxPair(a,b), rxInt(a,b), rxMul(a,b), rxTier(v), rxTr(a,b), rxSyncT(), rxProtect(...),
+   rxView() (League > Rivals), RX_T. */
+const RX_T=['Rising','Heated','Bitter','Hated'],RX_BASE=[30,38,58,78],RX_DYN=14;
+// tier of each primary pair in RIVALS (default 2 = Bitter)
+const RX_PT={'Alabama|Auburn':3,'Ohio State|Michigan':3,'Clemson|South Carolina':3,'Florida|Florida State':3,'Georgia|Georgia Tech':3,'Texas|Texas A&M':3,
+  'Oklahoma|Oklahoma State':3,'Mississippi|Mississippi State':3,'Tennessee|Vanderbilt':1,'Kentucky|Louisville':3,'Missouri|Kansas':3,'Iowa|Nebraska':1,
+  'Penn State|Michigan State':1,'Illinois|Northwestern':1,'Maryland|Rutgers':1,'Oregon|Oregon State':3,'Washington|Washington State':3,'Virginia|Virginia Tech':3,
+  'North Carolina|North Carolina State':3,'Duke|Wake Forest':1,'Pittsburgh|West Virginia':3,'Syracuse|Boston College':1,'Stanford|California':3,'Arizona|Arizona State':3,
+  'Utah|Brigham Young':3,'Houston|Rice':1,'Central Florida|South Florida':3,'Wyoming|Utah State':1,'Nevada|UNLV':3,'San Jose State|Hawaii':1,'Army|Navy':3,
+  'Memphis|Arkansas State':1,'Appalachian State|Georgia Southern':3,'Ohio|Marshall':1,'Toledo|Bowling Green':3,'Central Michigan|Western Michigan':3,
+  'Ball State|Northern Illinois':1,'Connecticut|Massachusetts':1,'Montana|Montana State':3};
+/* More real pairings: [school, school, tier 1-3, invented trophy, annual 1/0]. Pairs only, both ways. */
+const RX2=[['Georgia','Florida',3,'St. Johns River Cup',1],['Georgia','Auburn',2,'Deep South Bell',1],['Georgia','South Carolina',1,'Savannah River Lantern',0],
+  ['Alabama','Tennessee',3,'Third Saturday Urn',1],['Alabama','Louisiana State',2,'Gulf Coast Saber',0],['Florida','Tennessee',2,'Orange Grove Kettle',0],
+  ['Florida','Miami',2,'Sunshine Anchor',0],['Mississippi','Louisiana State',2,'Magnolia Crescent',0],['Tennessee','Kentucky',1,'Bluegrass Rail',0],
+  ['Louisiana State','Texas A&M',1,'Sabine Lantern',0],['Arkansas','Texas',2,'Southwest Spur',0],['Arkansas','Texas A&M',1,'Arlington Bell',0],
+  ['Arkansas','Missouri',1,'Ozark Crown',0],['Texas','Oklahoma',3,'Fairground Saddle',1],['Texas','Texas Tech',1,'Llano Estacado Plate',0],
+  ['Oklahoma','Nebraska',2,'Plains Lantern',0],['Missouri','Illinois',1,'Gateway Drum',0],['Mississippi State','Southern Mississippi',1,'Piney Woods Cup',0],
+  ['Kentucky','Vanderbilt',1,'Nashville Pike Trophy',0],
+  ['Ohio State','Penn State',2,'Allegheny Crown',1],['Ohio State','Michigan State',1,'Erie Shore Bell',0],['Michigan','Michigan State',3,'Grand River Shield',1],
+  ['Michigan','Minnesota',2,'Lake Country Jar',0],['Michigan','Notre Dame',2,'Northern Lights Cup',0],['Penn State','Pittsburgh',2,'Keystone Rail',0],
+  ['Iowa','Iowa State',3,'Des Moines River Cup',1],['Iowa','Minnesota',2,'Bluff Country Bell',1],['Iowa','Wisconsin',2,'Driftless Axe',0],
+  ['Wisconsin','Nebraska',1,'Platte River Anvil',0],['Nebraska','Colorado',2,'High Plains Spur',0],['Indiana','Michigan State',1,'Lakes Brass Lamp',0],
+  ['Purdue','Notre Dame',2,'Wabash Bell',0],['Purdue','Illinois',1,'Grand Prairie Lamp',0],['Maryland','Virginia',1,'Potomac Crown',0],
+  ['Maryland','West Virginia',1,'Mason-Dixon Lantern',0],['Rutgers','Temple',1,'Delaware Valley Cup',0],['Oregon','Washington',3,'Northwest Timber Cup',1],
+  ['Southern California','UCLA',3,'Sunset Boulevard Bell',1],['UCLA','California',1,'Golden Coast Plate',0],['Oregon State','Washington State',1,'Palouse Plow',0],
+  ['Clemson','Florida State',2,'Coastal Plain Torch',0],['Clemson','Georgia Tech',1,'Piedmont Lantern',0],['Florida State','Miami',3,'Peninsula Crown',1],
+  ['Virginia','North Carolina',2,'Old South Bell',1],['Virginia Tech','West Virginia',2,'Appalachian Anvil',0],['Virginia Tech','Miami',1,'Atlantic Coast Anchor',0],
+  ['North Carolina','Duke',3,'Durham Highway Bell',1],['North Carolina State','East Carolina',2,'Neuse River Cup',0],['North Carolina State','Wake Forest',1,'Capital Pines Cup',0],
+  ['Pittsburgh','Syracuse',1,'Northern Rail Cup',0],['Louisville','Cincinnati',2,'Ohio Valley Anvil',0],['Louisville','Memphis',1,'Bluegrass Delta Cup',0],
+  ['Stanford','Southern California',1,'Pacific Shore Cup',0],['Southern Methodist','Houston',1,'Gulf to Prairie Cup',0],['Southern Methodist','North Texas',1,'Dallas Gateway Bell',0],
+  ['West Virginia','Marshall',1,'Coal Country Cup',0],['Kansas','Kansas State',3,'Sunflower Crown',1],['Texas Tech','Texas Christian',2,'West Texas Saddle',0],
+  ['Baylor','Texas Christian',3,'Central Texas Lantern',1],['Oklahoma State','Tulsa',1,'Green Country Cup',0],['Utah','Utah State',2,'Wasatch Spike',0],
+  ['Utah','Colorado',1,'Rocky Mountain Rail',0],['Brigham Young','Utah State',2,'Cache Valley Wagon',0],
+  ['Wyoming','Colorado State',3,'Cheyenne Pass Saddle',1],['Colorado State','Air Force',1,'Pikes Peak Cup',0],['New Mexico','New Mexico State',3,'Mesilla Valley Cup',1],
+  ['New Mexico','UTEP',1,'Desert Pass Lantern',0],['Hawaii','Fresno State',1,'Island Valley Cup',0],['San Jose State','Fresno State',2,'Central Valley Pan',0],
+  ['Fresno State','San Diego State',1,'Golden State Derrick',0],['Air Force','Army',2,'Academy Saber',1],['Air Force','Navy',2,'Academy Anchor',1],
+  ['Navy','Notre Dame',1,'Annapolis Bell',1],['Sacramento State','Nevada',1,'Sierra Crossing Cup',0],['Idaho','Boise State',1,'Snake River Spur',0],['Idaho','Montana',1,'Bitterroot Bell',0],
+  ['Tulsa','Houston',1,'Oil Patch Cup',0],['North Texas','UTSA',1,'Interstate Lantern',0],['Charlotte','East Carolina',1,'Carolina Rail Cup',0],
+  ['Charlotte','Coastal Carolina',1,'Grand Strand Cup',0],['East Carolina','Marshall',2,'Memorial Bell',0],['Memphis','UAB',1,'Magic City Cup',0],
+  ['South Florida','Florida Atlantic',1,'Gulf to Atlantic Cup',0],['Temple','Connecticut',1,'Northeast Corridor Cup',0],['Tulane','Louisiana Tech',1,'Crescent Pine Cup',0],
+  ['UAB','Southern Mississippi',1,'Black Belt Bell',0],['Appalachian State','Coastal Carolina',1,'Ridge to Shore Cup',0],['Appalachian State','Marshall',1,'Mountain State Lantern',0],
+  ['Georgia Southern','Georgia State',2,'Peach State Lantern',1],['Georgia State','Kennesaw State',1,'Metro Atlanta Cup',0],['James Madison','Liberty',1,'Shenandoah Bell',0],
+  ['James Madison','Delaware',1,'Colonial Cup',0],['Old Dominion','Liberty',1,'Commonwealth Lamp',0],['Arkansas State','Louisiana',1,'Delta Bayou Cup',0],
+  ['Arkansas State','Missouri State',1,'Ozark Plateau Bell',0],['Louisiana','Louisiana Tech',2,'Pelican State Trophy',0],['Louisiana-Monroe','Louisiana Tech',2,'Ouachita Lantern',1],
+  ['Southern Mississippi','Louisiana Tech',1,'Rails to Bayou Cup',0],['Troy','Jacksonville State',1,'Alabama Hills Bell',0],['Jacksonville State','Kennesaw State',1,'Lookout Mountain Cup',0],
+  ['Ohio','Miami (Ohio)',2,'Brick Street Bell',1],['Sam Houston','Texas State',2,'Piney Hills Trophy',0],['Buffalo','Massachusetts',1,'Northeast Snow Cup',0],
+  ['Buffalo','Kent State',1,'Lake Erie Lantern',0],['Central Michigan','Eastern Michigan',2,'Michigan Highway Cup',1],['Western Michigan','Eastern Michigan',1,'Kalamazoo Line Bell',0]];
+// name -> [{o, tier, tr, an, pri}]
+const RXN=(()=>{const m={},put=(a,b,x)=>{(m[a]||(m[a]=[])).push({o:b,...x})};
+  for(const [a,b,tr] of RIVALS){const x={tier:RX_PT[a+'|'+b]||2,tr,an:1,pri:1};put(a,b,x);put(b,a,x)}
+  for(const [a,b,tier,tr,an] of RX2){const x={tier,tr,an,pri:0};put(a,b,x);put(b,a,x)}return m})();
+const rxNm=t=>t&&t.sk!=null&&TD0[t.sk]?TD0[t.sk][0]:null;
+// cache of every pair in the league, rebuilt when the league, the conference set or the emerged rivals change
+let RXC=null;
+function rxCache(){const sig=S?`${S.T.length}|${S.lgv||0}|${S.u}|${S.rx&&S.rx.dv||0}|${S.T[0]&&S.T[0].riv}`:'';if(RXC&&RXC.S===S&&RXC.sig===sig)return RXC;
+  const byN={};for(const t of S.T){const n=rxNm(t);if(n&&byN[n]==null)byN[n]=t.id}
+  const P=new Map(),L={},add=(a,b,x)=>{if(a===b||!S.T[a]||!S.T[b])return;const k=rvKey(a,b);if(P.has(k)){const y=P.get(k);if(x.pri)y.pri=1;return}P.set(k,{k,a:Math.min(a,b),b:Math.max(a,b),...x});(L[a]||(L[a]=[])).push(b);(L[b]||(L[b]=[])).push(a)};
+  for(const t of S.T){const n=rxNm(t);for(const r of (n&&RXN[n])||[]){const o=byN[r.o];if(o!=null&&o>t.id)add(t.id,o,{tier:r.tier,tr:r.tr,an:r.an,pri:0})}}
+  for(const t of S.T)if(t.riv!=null&&S.T[t.riv]&&T(t.riv).riv===t.id&&t.id<t.riv)add(t.id,t.riv,{tier:RX_PT[(rxNm(t)||'')+'|'+(rxNm(T(t.riv))||'')]||RX_PT[(rxNm(T(t.riv))||'')+'|'+(rxNm(t)||'')]||2,tr:t.tr,an:1,pri:1});
+  for(const P0 of P.values())if(!P0.pri&&T(P0.a).riv===P0.b&&T(P0.b).riv===P0.a)P0.pri=1;
+  const D=(S.rx&&S.rx.dyn)||{};for(const k in D){const d=D[k];add(d.a,d.b,{tier:0,tr:d.tr,an:0,pri:0,dyn:1})}
+  // at most 5 per school: the primary and an emerged rival always stay, then by tier
+  for(const id in L)if(L[id].length>5){const me=+id,sc=o=>{const x=P.get(rvKey(me,o));return (x.pri?10:0)+(x.dyn?9:0)+x.tier};L[id].sort((x,y)=>sc(y)-sc(x));L[id].length=5}
+  RXC={S,sig,P,L};return RXC}
+function rxIs(a,b){if(!S||!S.T||a==null||b==null||a===b)return false;const C=rxCache(),x=C.P.get(rvKey(a,b));if(!x)return false;const L=C.L[a];return !!L&&L.includes(b)}
+function rxPair(a,b){return rxIs(a,b)?rxCache().P.get(rvKey(a,b)):null}
+function rxInt(a,b){const x=rxPair(a,b);if(!x)return 0;const v=S.rx&&S.rx.i?S.rx.i[x.k]:null;return v!=null?v:RX_BASE[x.tier]}
+const rxTier=v=>v>=70?3:v>=45?2:1;
+function rxMul(a,b){const v=rxInt(a,b);return v?cl(v/75,.45,1.35):0}
+function rxTr(a,b){const x=rxPair(a,b),k=rvKey(a,b);return (S.rx&&S.rx.tr&&S.rx.tr[k])||(x&&x.tr)||(T(a).riv===b?T(a).tr:T(b).riv===a?T(b).tr:null)||'Rivalry trophy'}
+function rxLabel(a,b){const x=rxPair(a,b);if(!x)return '';const v=rxInt(a,b);return x.dyn&&v<45?RX_T[0]:RX_T[rxTier(v)]}
+// a school's rivals, primary first, then by intensity
+function rxList(id){if(!S||!S.T[id])return [];const L=(rxCache().L[id]||[]).slice(),t=T(id);
+  return L.map(o=>{const x=rxPair(id,o);return{id:o,k:x.k,pri:T(id).riv===o&&T(o).riv===id?1:0,dyn:x.dyn?1:0,an:x.an,i:rxInt(id,o),tr:rxTr(id,o),lab:rxLabel(id,o)}})
+    .sort((p,q)=>q.pri-p.pri||q.i-p.i)}
+function rxSyncT(){if(!S||!S.T)return;RXC=null;for(const t of S.T){const L=rxList(t.id);t.rivs=L.map(x=>x.id);
+  if(t.riv!=null&&S.rx&&S.rx.tr){const k=rvKey(t.id,t.riv);if(S.rx.tr[k]&&t.tr!==S.rx.tr[k])t.tr=S.rx.tr[k]}}}
+// a series new to this save: the back story ends the season before; an emerged rival starts from the games that made it
+function rxSeries(a,b){const k=rvKey(a,b);if(S.rv[k])return S.rv[k];const x=rxPair(a,b);
+  if(x&&x.dyn&&S.rx){const op=a===S.u?b:a,L=(S.rx.hg[op]||[]).slice().sort((p,q)=>p.y-q.y),r=rvNew(a,b);for(const m of L)rvAdd(r,m.y,m.w,m.ws,m.ls);return S.rv[k]=r}
+  return S.rv[k]=rvSeed(a,b,S.yr)}
+
+/* ----- every rival game is recorded and moves the intensity ----- */
+rvRecord=function(g){if(g.hs==null||g.rvr||!S.T[g.h]||!S.T[g.a]||!rxIs(g.h,g.a))return;g.rvr=1;const r=rxSeries(g.h,g.a),prev=rvStreak(r),w=winner(g);
+  rvAdd(r,S.yr,w,Math.max(g.hs,g.as),Math.min(g.hs,g.as));if(S.rx&&S.rx.i)rxHeat(g,prev,r)};
+function rxHeat(g,prev,r){const k=rvKey(g.h,g.a),x=rxPair(g.h,g.a);if(!x)return;const I=S.rx.i,v0=I[k]??RX_BASE[x.tier],w=winner(g),l=loser(g),d=Math.abs(g.hs-g.as),rw=S.rk[w]||99,rl=S.rk[l]||99;
+  let n=0;const why=[];if(d<=7){n+=4;why.push('a one-score game')}if(g.ot){n+=3;why.push('overtime')}if(d>=28)n-=3;
+  if(rw<=25&&rl<=25){n+=3;why.push('both ranked')}if((rl<=25&&rw>rl+5)||T(w).pr<T(l).pr-12){n+=4;why.push('an upset')}
+  if(prev.id!=null&&prev.id!==w){n+=2;why.push('the trophy changed hands')}if(isPost()||S.ph==='ccg'){n+=5;why.push('a postseason meeting')}
+  const s=rvStreak(r);if(s.n>=5)n-=2;I[k]=cl(Math.round(v0+n),10,100);
+  if((g.h===S.u||g.a===S.u)&&n>=5){S.rx.log.unshift({y:S.yr,tx:`${esc(rxTr(g.h,g.a))}: hotter after ${why.slice(0,2).join(' and ')} (${I[k]}).`});if(S.rx.log.length>12)S.rx.log.length=12}}
+
+/* ----- a rival that emerges from history (the user's school) ----- */
+function rxHeatAdd(op,n,why){const X=S.rx;if(!X||op==null||op===S.u||rxIs(S.u,op)||!(n>0))return;X.heat[op]=Math.round(((X.heat[op]||0)+n)*10)/10;if(why)X.hw[op]=why}
+function rxEmerge(){const X=S.rx,u=S.u;if(!X)return;const act=Object.values(X.dyn).filter(d=>d.a===u||d.b===u);if(act.length)return;
+  let best=null;for(const k in X.heat){const op=+k;if(!S.T[op]||rxIs(u,op))continue;if(X.heat[op]>=RX_DYN&&(best==null||X.heat[op]>X.heat[best]))best=op}if(best==null)return;
+  if((rxCache().L[u]||[]).length>=5)return;
+  const k=rvKey(u,best),tr=rxDynTr(u,best);X.dyn[k]={a:Math.min(u,best),b:Math.max(u,best),y:S.yr,tr,why:X.hw[best]||'years of close calls'};X.dv=(X.dv||0)+1;X.tr[k]??=tr;X.i[k]=42;delete X.heat[best];
+  RXC=null;rxSeries(u,best);rxSyncT();const tx=`A new rivalry: ${tn(u)} and ${tn(best)} now play for the ${esc(X.tr[k])}, born of ${esc(X.dyn[k].why)}.`;news(tx);X.log.unshift({y:S.yr,tx});if(X.log.length>12)X.log.length=12}
+const RX_W1=['Crossroads','Heartbreak','Overtime','Border','Night Train','Lantern Hill','Iron Gate','Old Mill','High Water','Long Haul'],RX_W2=['Cup','Bell','Lantern','Plate','Spur','Anvil','Saber','Crown'];
+const rxDynTr=(a,b)=>{const h=rtH(Math.min(a,b)*131+Math.max(a,b),977);return RX_W1[Math.floor(h*RX_W1.length)]+' '+RX_W2[Math.floor(rtH(a+b,h*1e4|0)*RX_W2.length)]};
+on('userGameDone',(gm,g,won)=>{try{const X=S.rx;if(!X)return;const u=S.u,op=oth(gm,u);
+  if(rxIs(u,op)){const m=rxMul(u,op);if(won&&!gm.rv&&typeof bstEarn==='function')bstEarn(Math.round(3+3*m),'Rivalry win');
+    if(!gm.rv)news(`${won?tn(u)+' win':tn(op)+' take'} the ${esc(rxTr(u,op))}${won?' over '+tn(op):' from '+tn(u)}.`);
+    const rg=treg(T(op));for(const p of S.pool||[])if(p.rg===rg&&p.cm==null&&(p.ui||0)>0)p.ui+=won?4*m:-2*m;   // recruits in the rival's region noticed
+    return}
+  const d=Math.abs(gm.hs-gm.as),ru=S.rk[u]||99,ro=S.rk[op]||99,w=winner(gm),rw=w===u?ru:ro,rl=w===u?ro:ru;let n=0,why='';
+  if(d<=7){n+=3;why='close games'}if(gm.ot){n+=2;why='overtime finishes'}if(S.ph==='ccg'){n+=5;why='a conference title game'}else if(isPost()){n+=4;why='a postseason meeting'}
+  if(ru<=25&&ro<=25)n+=2;if(rl<=25&&rw>rl+7){n+=3;why=why||'an upset'}if(sameCf(u,op)&&S.ph==='reg'&&S.wk>=8){const r=recs();if(r[u].l<=2&&r[op].l<=2){n+=2;why=why||'a title race'}}
+  const L=X.hg[op]||(X.hg[op]=[]);L.push({y:S.yr,w,ws:Math.max(gm.hs,gm.as),ls:Math.min(gm.hs,gm.as)});if(L.length>8)L.shift();
+  if(n>0){rxHeatAdd(op,n,why);rxEmerge()}}catch(e){if(typeof console!=='undefined')console.error('rivals',e)}});
+// recruiting battles: a prospect you offered who commits elsewhere
+function rxBattles(){const X=S.rx;if(!X||!S.pool)return;let c=0;for(const p of S.pool)if(p.of&&p.cm!=null&&p.cm!==S.u&&!p.rxb&&S.T[p.cm]){p.rxb=1;if(c++<6)rxHeatAdd(p.cm,p.st>=4?1.5:1,'recruiting battles')}rxEmerge()}
+on('roundDone',()=>{try{rxBattles()}catch(e){}});
+on('endSeason',()=>{try{rxBattles()}catch(e){}});
+on('newSeason',()=>{try{const X=S.rx;if(!X)return;if(X.rf===S.yr)return;X.rf=S.yr;
+  for(const k in X.i){const x=RXC&&RXC.P.get(k),b=x?RX_BASE[x.tier]:RX_BASE[1];X.i[k]=Math.round(X.i[k]+(b-X.i[k])*.12)}
+  for(const k in X.heat){X.heat[k]=Math.round(X.heat[k]*.55*10)/10;if(X.heat[k]<1){delete X.heat[k];delete X.hw[k]}}
+  // an emerged rival with no heat left fades (its series stays in the record book)
+  for(const k in X.dyn){const d=X.dyn[k],last=(S.rv[k]&&S.rv[k].m[0])||null;if((X.i[k]??42)<30&&(!last||last.y<S.yr-2)){delete X.dyn[k];X.dv=(X.dv||0)+1;news(`The ${esc(X.tr[k]||'rivalry')} between ${tn(d.a)} and ${tn(d.b)} has gone quiet.`)}}
+  rxFill(S);rxSyncT()}catch(e){if(typeof console!=='undefined')console.error('rivals',e)}});
+on('jobChange',()=>{if(S.rx){S.rx.heat={};S.rx.hw={};S.rx.hg={};S.rx.hu=S.u;RXC=null;rxSyncT()}});
+// the primary pairs follow setRivals (new dynasty, realignment); the rest follow from the table
+const rxSetRivals0=setRivals;
+setRivals=function(){rxSetRivals0();RXC=null;if(S&&S.rx){rxFill(S);rxSyncT()}};
+// names, intensities and series for every pair present (idempotent)
+function rxFill(s,seed){const X=s.rx;RXC=null;const C=rxCache();
+  for(const t of s.T)if(t.riv!=null&&t.tr&&s.T[t.riv]&&T(t.riv).riv===t.id){const k=rvKey(t.id,t.riv);X.tr[k]??=t.tr}
+  for(const x of C.P.values()){X.tr[x.k]??=x.tr||'Rivalry trophy';X.i[x.k]??=RX_BASE[x.tier]}
+  if(seed&&s.rv&&s.T)for(const x of C.P.values())if(!s.rv[x.k]&&!x.dyn)s.rv[x.k]=rvSeed(x.a,x.b,s.yr)}
+onUpgrade(s=>{const was=S;S=s;try{s.rx??={};const X=s.rx;X.i??={};X.tr??={};X.dyn??={};X.heat??={};X.hw??={};X.hg??={};X.log??=[];X.dv??=0;X.hu??=s.u;X.rf??=null;
+  if(X.hu!==s.u){X.heat={};X.hw={};X.hg={};X.hu=s.u}
+  s.rv??={};rxFill(s,1);rxSyncT();
+  // games already played this season against a rival that is new to this save
+  if(s.sch&&s.sch.length)for(const g of allGames())rvRecord(g);
+  if(typeof rwSync==='function')rwSync()}finally{S=was}});
+
+/* ----- schedule: annual rivals are protected (from genSchedTry, 20-season.js) ----- */
+function rxProtect(E,met,key,deg,add){if(!S||!S.T)return;const C=rxCache(),prot=new Set();for(const e of E)if(e.rv)prot.add(key(e.a,e.b));
+  for(const x of C.P.values())if(x.pri&&met.has(x.k))prot.add(x.k);
+  const want=shuf([...C.P.values()].filter(x=>x.an&&!x.pri&&!x.dyn&&rxIs(x.a,x.b)));
+  for(const x of want){const a=x.a,b=x.b,k=key(a,b);if(met.has(k)){prot.add(k);continue}
+    if(sameCf(a,b)){const oth2=(e,v)=>e.a===v?e.b:e.a,mine=v=>E.filter(e=>e.c&&(e.a===v||e.b===v)&&!prot.has(key(e.a,e.b)));let done=false;
+      for(const e1 of shuf(mine(a))){const xo=oth2(e1,a);if(xo===b)continue;for(const e2 of mine(b)){const yo=oth2(e2,b);if(yo===a||yo===xo||met.has(key(xo,yo))||T(xo).cf!==T(yo).cf)continue;
+        for(const e of [e1,e2]){E.splice(E.indexOf(e),1);met.delete(key(e.a,e.b))}
+        E.push({a,b,c:true,rv:0,w:-1},{a:xo,b:yo,c:true,rv:0,w:-1});met.add(k);met.add(key(xo,yo));prot.add(k);done=true;break}if(done)break}}
+    else if(deg[a]<11&&deg[b]<11){add(a,b,false,0);prot.add(k)}}}
+
 /* ---------- offseason ---------- */
 function endSeason(){
   emit('preEndSeason');
@@ -4942,7 +5111,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='72b7363cd9cb',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='489619619d76',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -7018,6 +7187,49 @@ if(typeof document!=='undefined'&&document.head&&document.createElement){const s
 .sc-chips b{font:800 20px/1 var(--d)}.sc-chips span{font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .sc-rvl{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--ln);font-size:14.5px}.sc-rvl.sub{padding-left:12px;color:var(--mu);font-size:13.5px}.sc-rvl b{font-variant-numeric:tabular-nums;white-space:nowrap}.sc-rvl em{font-style:normal;margin-left:4px}
 .sc-ul{margin:4px 0 0;padding-left:18px;font-size:14px}.sc-ul li{margin:3px 0}`;document.head.appendChild(st)}
+/* ---------- League > Rivals: every rivalry of your school, rising heat, the league's hottest (state and rules: 63-rivals.js) ---------- */
+/* ----- the Rivals page (League > Rivals) ----- */
+const rxRec=(id,o)=>{const r=rivalryRec(id,o);if(!r)return{me:0,them:0,r:null};return{me:id===r.a?r.wa:r.wb,them:id===r.a?r.wb:r.wa,r}};
+function rxNext(id,o){if(S.ph!=='reg')return null;for(let w=S.wk;w<S.sch.length;w++){const g=S.sch[w].find(x=>(x.h===id&&x.a===o)||(x.h===o&&x.a===id));if(g&&g.hs==null)return{w,g}}return null}
+function rxMeter(v,lab){const c=v>=70?'#ff5a4f':v>=45?'#ff9f40':'#ffd65a';return `<div class="rx-m" aria-label="Intensity ${v} of 100, ${esc(lab)}"><i style="width:${cl(v,4,100)}%;background:${c}"></i></div>`}
+function rxCard(id,x){const op=x.id,R0=rxRec(id,op),s=rvStreak(R0.r),L5=R0.r?R0.r.m.slice(0,5):[],nx=rxNext(id,op),hold=s.id,y0=rwY0(),mine=rwLog(id,op).filter(m=>m.y>=y0),mw=mine.filter(m=>m.w===id).length;
+  const sub=x.pri?'Primary rival · rivalry week':x.dyn?`Emerged ${S.rx.dyn[x.k]?S.rx.dyn[x.k].y:''}`:x.an?'Annual game':'When the schedule allows';
+  return `<div class="card rx-c" style="--r1:${esc(T(op).c1)}"><div class="rx-h">${badge(op,44)}<div class="grow"><b class="rx-n">${tn(op)}</b><span class="rx-s">${esc(sub)}</span></div><span class="rx-tg t${x.dyn&&x.i<45?0:rxTier(x.i)}">${esc(x.lab)}</span></div>
+  <div class="rx-tr">${ico('legacy',15)}<span>${esc(x.tr)}</span>${hold!=null?`<em>${hold===id?'In your case':'Held by '+esc(T(hold).ab)}</em>`:''}</div>
+  <div class="rx-ml"><span class="lab">Intensity</span>${rxMeter(x.i,x.lab)}<b>${x.i}</b></div>
+  <div class="rx-g"><div><b>${R0.me}-${R0.them}</b><small>All-time</small></div><div><b class="${s.id===id?'W':s.id!=null?'L':''}">${s.n?(s.id===id?'W':'L')+s.n:'—'}</b><small>Streak</small></div>
+  <div><span class="rx-l5">${L5.length?L5.slice().reverse().map(m=>`<i class="${m.w===id?'W':'L'}" title="${m.y}: ${m.ws}-${m.ls}">${m.w===id?'W':'L'}</i>`).join(''):'<small>None yet</small>'}</span><small>Last 5</small></div></div>
+  <div class="rx-ft"><span>${nx?`${wkLab(nx.w)} · ${nx.g.h===id?'home':isNeu(nx.g)?'neutral site':'at '+esc(T(op).ab)}`:S.ph==='reg'?'Not on this year\u2019s schedule':'Next season\u2019s schedule decides'}</span><span>${mine.length?`Since ${y0}: ${mw}-${mine.length-mw}`:''}</span></div></div>`}
+function rxView(){if(!S||!S.rx)return '';const u=S.u,L=rxList(u),X=S.rx,held=L.filter(x=>{const r=rivalryRec(u,x.id);return r&&rvHolder(r)===u}).length;
+  const heat=Object.entries(X.heat).map(([k,v])=>[+k,v]).filter(([k,v])=>S.T[k]&&v>=2&&!rxIs(u,k)).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  const C=rxCache(),top=[...C.P.values()].filter(x=>x.a!==u&&x.b!==u&&rxIs(x.a,x.b)).map(x=>({x,v:rxInt(x.a,x.b)})).sort((a,b)=>b.v-a.v).slice(0,10);
+  const hot=heat.length?`<h2>Rising heat</h2><div class="card"><p class="mu sm" style="margin:0 0 8px">Close games, upsets, title games and recruiting battles build heat. At ${RX_DYN} a school becomes a rival${Object.values(X.dyn).some(d=>d.a===u||d.b===u)?' (once your current new rivalry cools)':''}.</p>${heat.map(([k,v])=>`<div class="rx-ht">${badge(k,26)}<span class="grow"><b>${tn(k)}</b><small>${esc(X.hw[k]||'')}</small></span><div class="rx-m sm"><i style="width:${cl(v/RX_DYN*100,4,100)}%;background:#ffd65a"></i></div><b>${v}</b></div>`).join('')}</div>`:'';
+  const lg=top.length?`<h2>Hottest rivalries in the league</h2><div class="list">${top.map(({x,v})=>{const r=rivalryRec(x.a,x.b),hd=rvHolder(r);return `<div class="li rx-li"><span class="rx-pb">${badge(x.a,24)}${badge(x.b,24)}</span><div class="grow"><div class="t">${esc(rxTr(x.a,x.b))}</div><div class="s">${esc(T(x.a).ab)} ${r?r.wa:0}-${r?r.wb:0} ${esc(T(x.b).ab)} · ${esc(rxLabel(x.a,x.b))} ${v}</div></div>${hd!=null?badge(hd,24):''}</div>`}).join('')}</div>`:'';
+  const log=X.log.length?`<details class="aw-det"><summary><span class="lab">Rivalry notes</span><span class="tag">${X.log.length}</span></summary><ul class="feed">${X.log.map(l=>`<li>${l.y}: ${l.tx}</li>`).join('')}</ul></details>`:'';
+  return `<div class="card rx-top"><div class="grow"><span class="lab">Your rivals</span><b class="rx-big">${L.length} rivalr${L.length===1?'y':'ies'} · ${held} trophy${held===1?'':' pieces'} held</b><small class="mu">Rival games bring a louder, fuller house, a focus edge that grows with intensity, booster money and recruits in their region watching.</small></div></div>
+  ${L.map(x=>rxCard(u,x)).join('')||'<div class="card empty"><p class="mu" style="margin:0">No rivals yet. Heat builds with every close game.</p></div>'}${hot}${lg}${log}`}
+// League section: a Rivals segment after Standings
+if(typeof LSEG!=='undefined'&&!LSEG.some(x=>x[0]==='rivals'))LSEG.splice(4,0,['rivals','Rivals']);
+const rxLgBody0=lgBody;
+lgBody=function(seg,rc){if(seg==='rivals')return rxView();return rxLgBody0(seg,rc)};
+const rxLgHome0=lgHome;
+lgHome=function(rc){let h=rxLgHome0(rc);try{const L=rxList(S.u),x=L[0];if(x){const r=rivalryRec(S.u,x.id),s=rvStreak(r);
+  h=h.replace(/(<button class="mn-row[^"]*" data-a="mnrow" data-v="league:rivals">[\s\S]*?<small>)[\s\S]*?(<\/small>)/,`$1${L.length} rival${L.length>1?'s':''} · ${esc(T(x.id).ab)} ${s.n?(s.id===S.u?'W':'L')+s.n:''} · ${esc(x.lab)}$2`)}}catch(e){}return h};
+const RXCSS=`.rx-top{display:flex;gap:10px;padding:14px}.rx-big{display:block;font:800 22px/1.1 var(--d);text-transform:uppercase;margin:2px 0 4px}
+.rx-c{padding:12px 14px;margin-top:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--r1,#444) 26%,var(--pn,#111)),var(--pn,#111) 60%)}
+.rx-h{display:flex;align-items:center;gap:10px}.rx-n{display:block;font:800 20px/1.1 var(--d);text-transform:uppercase}.rx-s{font-size:12px;color:var(--mu)}
+.rx-tg{font:800 12px/1 var(--d);letter-spacing:.06em;text-transform:uppercase;padding:6px 8px;border-radius:8px;background:#3a3320;color:#ffd65a}
+.rx-tg.t2{background:#4a2c12;color:#ffb347}.rx-tg.t3{background:#5a1712;color:#ff8a80}.rx-tg.t0{background:#1d3a2c;color:#7ef0b0}
+.rx-tr{display:flex;align-items:center;gap:6px;margin:8px 0 6px;font:700 15px/1.2 var(--d);text-transform:uppercase;color:#ffd65a}.rx-tr em{margin-left:auto;font:600 12px/1 var(--b,inherit);text-transform:none;color:var(--mu);font-style:normal}
+.rx-ml{display:grid;grid-template-columns:64px 1fr 30px;gap:8px;align-items:center}.rx-ml b{text-align:right;font:800 16px/1 var(--d)}
+.rx-m{height:10px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}.rx-m.sm{width:70px;height:8px}.rx-m i{display:block;height:100%;border-radius:5px}
+.rx-g{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px;margin-top:10px}.rx-g>div{display:flex;flex-direction:column;align-items:flex-start;padding:7px 8px;border-radius:10px;background:rgba(0,0,0,.25)}
+.rx-g b{font:800 20px/1 var(--d)}.rx-g b.W{color:var(--win,#5be38f)}.rx-g b.L{color:var(--loss,#ff6b6b)}.rx-g small{font-size:11px;color:var(--mu);margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
+.rx-l5{display:flex;gap:3px}.rx-l5 i{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font:800 11px/1 var(--d);font-style:normal;background:#2c3a33;color:#9ff0c0}.rx-l5 i.L{background:#3d2626;color:#ff9a9a}
+.rx-ft{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;color:var(--mu)}
+.rx-ht{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--ln)}.rx-ht small{display:block;font-size:11px;color:var(--mu)}.rx-ht>b{font:800 16px/1 var(--d);min-width:28px;text-align:right}
+.rx-pb{display:flex;gap:2px}`;
+if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=RXCSS;document.head.appendChild(st)}
 /* ---------- game day presentation (workstream E) ----------
    Hub strip (kickoff, weather, stakes), pre-game entrance, play-call screen, stat sheets and the
    weekly results show. Shared files call in through: gdHubStrip, gdIntro, gdGameView, gdFlash,
@@ -9725,7 +9937,7 @@ if(typeof document!=='undefined'){
 }else{globalThis.__T={get S(){return S},set S(v){S=v},loadLocal,upgradeSave,emit,newDynasty,uGame,newGame,simGame,finishUser,completeRound,recs,nextYear,takeJob,play,autoOff,autoDef,recruitWeek,rMult,autoRecruit,nationalSigningDay,classRanks,ranks,doScout,doOffer,doVisit,setContact,setSell,setSway,boardAdd,visitCtx,spotsLeft,hrsWk,isOffRec,prospectSheet,signingStep,th,commits,openSpots,ovr,calcUR,resolveEvent,pitches,sg,act:(x,y)=>act(x,y),isPost,confs,postProj,rankAll,crPub,uBowl,seedOf,genSched,on,effOvr,starters,depth,offSteps,riskOf,prepWeek,posMoves,movePos,playedIds,adReview,addXP,coachBonus,budget,spendBudget,buyUpgrade,buyAbility,setArch,setting,adGoals,goalStat,gameEdge,makeDraft,startDynasty,progAct:(a,v)=>progAct(a,v),views:()=>[programView,progSetupView,homeView,schedView,pollView,bowlsView,rosterView,recruitView,legacyView,offView,gameView,setupView,seasonView],UI,playFlash,giveAwards,pickAllLeague,rivalryRec,rivalryLine,awardsDue,bracketDue,awCands,awAct:(a,v)=>awAct(a,v),awViews:()=>[brView,nightView,watchView,awHubCard,awHistSeg],AWD,ALS,honorsOf,gdFill,gdMeta,gdPoll,gdShowView,gdHubStrip,gdIntro,gdPicture,sugOff,sugDef,simDrive,mmTrig,mmSim,mmAuto,saTargets,saRun,saBtn,rbSchool,rbTop,rbView,rbTabs,rbShowStrip,rbScan,rbBreaks,RBLOG,RBK,T:id=>T(id),flRattle,flSnapN,flMoves,flMvRows,flMvAct,flMvCard,boothStrip,bthWho,bthX:()=>[...BTH_X],ccHubCard,ccBoardView,ccDay,ccOffers,coachName,endSeason,homeView,stSync,stCards,stHub,STT,STK,lkPat,lkOnside,lkTwo,lkP2,lkOnP,lkResolve,lkRow,lkDecide,htOpts,htPick,htStrip,htRows,htSeen,htStart,HTA,staffBonus,coachBonus0,stfFx,stfPoach,stfPoachP,stfLeave,stfHire,stfCands,stfWin,stfFill,stfCap,stfPayroll,stfDefault,staffSeg,stfStepView,STF_AR,STF_PK,gLabel,celCalc,celField,celCards,celShowStrip,celRecap,gdGameView,leagueView,menuView,lyTeaser,lyHubStory,mnBody,mnHome,mnPage,mnStrip,mnBar,hubReport,hubHome,MNS,RT,roster,sameCf,cfGames,CF_IND,CONF,CFS,TD0,allCfs,realignLeague,cfn,cfs,standings,pickField,BOWLS_N:BOWLS.length,schErrors,gsTries:()=>GS_TRIES}}
 
 if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{schErrors,schCheck,schValid,schPlace,schFlip,schCounts,sbApply,sbW,sbFrom,sbOpen,sbOffOk,sbEnsure,sbView,sbEntry,cutBlock,cutInfo,cutPlayers,suspend,susOn,depthMove,posMoveWhy,rmView,rmCard,rmConfirm,rmSuggest,playerSheet,posMin,ROS_MIN,openSpots,spotsLeft,mnPage,teamHome,render0:()=>render0(),asView,asAct,needMap,asCfg,asState,asNeeds,asOk,asAdj,ASTR,recHome0,recruitView,PAR,cpuTgt,prPull});
-if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{GP,gpStyle,gpTend,gpKeys,gpScout,gpNames,gpThem,gpJudge,gpView,gpAct:(a,v)=>gpAct(a,v),gpKey,DR_CLUBS,drLeaves,drStayP,drPitch,drFinal,drRun,drPipe,drAvg,drBonus,drFeat,drStepView,drAct:(a,v)=>drAct(a,v),sdIs,sdMs,sdHtml,gdIntroMs,sdMiles,sdSeniors,gradeNum,get newGame(){return newGame},get gdIntro(){return gdIntro},get hubReport(){return hubReport}});
+if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{rxDbg:()=>[...rxCache().P.values()],rxList,rxIs,rxPair,rxInt,rxMul,rxTr,rxProtect,rxView,rxEmerge,rxHeatAdd,GP,gpStyle,gpTend,gpKeys,gpScout,gpNames,gpThem,gpJudge,gpView,gpAct:(a,v)=>gpAct(a,v),gpKey,DR_CLUBS,drLeaves,drStayP,drPitch,drFinal,drRun,drPipe,drAvg,drBonus,drFeat,drStepView,drAct:(a,v)=>drAct(a,v),sdIs,sdMs,sdHtml,gdIntroMs,sdMiles,sdSeniors,gradeNum,get newGame(){return newGame},get gdIntro(){return gdIntro},get hubReport(){return hubReport}});
 if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{STC,ST_SP,tbP,tbU,tbUof,tbPay,tbCap,tbAllow,payAll,tbHire,tbFire,tbExt,tbProm,tbCoFire,tbCoExt,tbPool,tbFx,tbDef,tbBonus,tbEdge,tbDev,tbTie,tbCareer,tbFill,tbBuy,tbSheet,tbPoolSheet,tbAct:(a,v)=>tbAct(a,v),get staffSeg(){return staffSeg},powerSeg,POL_P,POL_REQ,POL_DEM,polPow,polAsk,polOdds,polDem,polPick,polFavor,polOust,polTakeAD,polGiveAD,polBstMul,polSpots,polPortal,polStudy,polOustOk,polTakeOk,adName,get facInj(){return facInj},get adReview(){return adReview},stfCap,stfPayroll,portalCap,hotSeat,fundAdd,fundIn,fundOut,fundCarry,fundLog,facRate,facSync,facSum,facRoom,facGift,FUND_IN,FUND_OUT,get budgetYear(){return budgetYear},BUD,DVF,dvM,dvSet,dvFo,dvOpts,dvProj,dvSucc,dvAuto,dvView,dvCard,cbMake,cbSync,cbOpen,cbPick,cbCamp,cbProm,cbView,cbPre,ptl,ptlTalk,ptlTalkOdds,ptlAdd,ptlDrop,ptlPitch,ptlRound,ptlPool,ptlTg,ptlStepView,ptlBal,PT_RDS,PT_TG,PT_PIT,jbPerks,jbLev,jbLevOk,jbDecline,jbSheet,jbOn,jbUp,portalCap,portalIn,walkOns,ROSTER_MAX,progressRoster,gameWear,teamGP,offView,hubHome,setSeg,ccJob});
 if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{spec,classRoom,specFill,dbGap,dbPass,dbMul,dbOff,dbTie,promWhy,doPromise,promCash,pushWhy,pushOdds,latePush,pushCash,pushRes:()=>pushLast,campWhy,doCamp,asSkill,asRead,asAlloc,asNeedPts,dbRow,dbWays,dbHint,pushCard,posFull,posCap,posHave,expEarly,stageStep,planCost,boardDrop,myRank,setPlan,maxOffers,offersOut,recruitAct:(a,v)=>recruitAct(a,v),DB_TOL,DB_PROM,DB_VIS,PUSH_H,CAMP_H});
 if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{SC_TRIM,SC_CF,SC_INV,SC_COST,SC_CMP,SC_GOAL,scSm,csCalc,csRoll,scPen,scEnd,scGradeV,scInv,scStudy,scCol,scAutoSet,scAutoYear,scCmpStart,scCmpGive,scDonorWk,scPledge,scCmpRun,scEndow,scWithdraw,scChair,scForecast,scCond,scDonMet,scH,teamPrestige,schoolBudget,polF,mnPage,bstEarnX:(n,t)=>bstEarn(n,t),get progHome(){return progHome},get econSeg(){return typeof econSeg==='function'?econSeg:null}});

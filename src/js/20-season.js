@@ -29,6 +29,7 @@ function genSchedTry(){
     const ring=shuf(units).flat(),ds=[];for(let d=1;d<=Math.floor(k/2);d++)ds.push(d);if(k%2)ds.push(n/2);
     for(const d of ds)for(let i=0;i<n;i++){const j=(i+d)%n;if(d===n/2&&i>=n/2)continue;add(ring[i],ring[j],true,0)}}
   for(const t of S.T)if(rivOk(t)&&t.id<t.riv)add(t.id,t.riv,sameCf(t.id,t.riv),1);
+  if(typeof rxProtect==='function')rxProtect(E,met,key,deg,add); // annual rivals beyond the primary (63-rivals.js)
   // non-conference fill: most games still needed first, partner from another conference, never a repeat
   const need=deg.map(d=>12-d);if(need.some(x=>x<0))return null;
   for(;;){let a=-1;for(let i=0;i<N;i++)if(need[i]>0&&(a<0||need[i]>need[a]||(need[i]===need[a]&&R()<.3)))a=i;if(a<0)break;

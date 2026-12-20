@@ -18,11 +18,12 @@ const rwLog=(a,b)=>(S.rvh&&S.rvh[rvKey(a,b)])||[];
 // Everything the hype card needs about a rivalry, from a's side.
 function rwInfo(a,b){const r=rivalryRec(a,b);if(!r)return null;const me=a===r.a?r.wa:r.wb,them=a===r.a?r.wb:r.wa,s=rvStreak(r),last=r.m[0]||null;
   let since=null;if(s.id!=null){const L=[...rwLog(a,b)].reverse();let y=null;for(const m of L){if(m.w!==s.id)break;y=m.y}if(y==null&&r.m.length)for(const m of r.m){if(m.w!==s.id)break;y=m.y}since=y}
-  const tr=T(a).riv===b?T(a).tr:T(b).riv===a?T(b).tr:null;
+  const tr=typeof rxTr==='function'?rxTr(a,b):T(a).riv===b?T(a).tr:T(b).riv===a?T(b).tr:null;
   return{a,b,tr:tr||'Rivalry trophy',me,them,n:me+them,last,hold:s.id,sn:s.n,since,log:rwLog(a,b),mine:s.id===a}}
 // Trophies a school holds right now: [{tr,op,since,sn}]
-function rwHeld(id){const out=[];const t=T(id);if(t.riv!=null&&S.T[t.riv]){const i=rwInfo(id,t.riv);if(i&&i.hold===id)out.push({tr:i.tr,op:t.riv,since:i.since,sn:i.sn,i})}return out}
-const rwGame=gm=>!!gm&&(gm.rv||(S.T[gm.h]&&T(gm.h).riv===gm.a));
+function rwHeld(id){const out=[];for(const op of rwRivs(id)){const i=rwInfo(id,op);if(i&&i.hold===id)out.push({tr:i.tr,op,since:i.since,sn:i.sn,i})}return out}
+const rwRivs=id=>typeof rxList==='function'?rxList(id).map(x=>x.id):T(id).riv!=null&&S.T[T(id).riv]?[T(id).riv]:[];
+const rwGame=gm=>!!gm&&(gm.rv||(S.T[gm.h]&&(T(gm.h).riv===gm.a||(typeof rxIs==='function'&&rxIs(gm.h,gm.a)))));
 const rwReg=id=>{const t=T(id);return REG[treg(t)]||''};
 function rwLines(u,op){const i=rwInfo(u,op);if(!i)return null;const ab=id=>esc(T(id).ab),L=[];
   L.push(i.me===i.them?`Series tied ${i.me}-${i.them}`:`${i.me>i.them?tn(u):tn(op)} lead the series ${Math.max(i.me,i.them)}-${Math.min(i.me,i.them)}`);
@@ -40,11 +41,13 @@ function rwIntro(g){try{const u=S.u,op=oth(g,u),x=rwLines(u,op);if(!x)return `<d
 // Program page feature card for a held trophy (90c-menus.js progHome)
 function rwProgFeat(){try{const H=rwHeld(S.u);return H.map(h=>({k:'Trophy held',t:esc(h.tr),s:`Won from ${tn(h.op)}${h.sn>1?` · ${h.sn} straight`:''}${h.since?' · since '+h.since:''}. Recruits in the ${esc(rwReg(h.op))} notice.`,vis:`<span class="mn-ico">${ico('legacy',40)}</span>`,a:'mnrow',v:'legacy:trophy',bg:T(S.u).c1}))}catch(e){return []}}
 // Recruiting: holding the trophy lifts your crowd grade for prospects from the rival's region; losing it costs you.
-(gradeMods.atm||(gradeMods.atm=[])).push((id,ctx)=>{if(!S||id!==S.u||!ctx||ctx.rg==null||!S.rv)return 0;const t=T(id);if(t.riv==null||!S.T[t.riv])return 0;
-  if(ctx.rg!==treg(T(t.riv)))return 0;const r=rivalryRec(id,t.riv);if(!r||!r.m.length)return 0;return rvHolder(r)===id?RW_REC:-RW_LOSS});
+// every rival counts (the primary in full, the others at 60%), capped at the primary's size
+(gradeMods.atm||(gradeMods.atm=[])).push((id,ctx)=>{if(!S||id!==S.u||!ctx||ctx.rg==null||!S.rv)return 0;const t=T(id);let v=0;
+  for(const op of rwRivs(id)){if(ctx.rg!==treg(T(op)))continue;const r=rivalryRec(id,op);if(!r||!r.m.length)continue;const w=t.riv===op?1:.6;v+=rvHolder(r)===id?RW_REC*w:-RW_LOSS*w}
+  return Math.round(cl(v,-RW_LOSS,RW_REC))});
 on('roundDone',()=>{rwSync()});
 on('userGameDone',(gm,g,won)=>{try{if(!rwGame(gm))return;const op=oth(gm,S.u),r=rivalryRec(S.u,op);if(!r||!r.m.length)return;
-  const prev=r.m[0]&&r.m[0].y===S.yr?r.m[1]:r.m[0];if(prev&&prev.w!==(won?S.u:op))news(`The ${esc(T(S.u).tr||'rivalry trophy')} changes hands: ${won?tn(S.u):tn(op)} take it ${won?'back ':''}from ${won?tn(op):tn(S.u)}.`)}catch(e){}});
+  const prev=r.m[0]&&r.m[0].y===S.yr?r.m[1]:r.m[0];if(prev&&prev.w!==(won?S.u:op))news(`The ${esc(typeof rxTr==='function'?rxTr(S.u,op):T(S.u).tr||'rivalry trophy')} changes hands: ${won?tn(S.u):tn(op)} take it ${won?'back ':''}from ${won?tn(op):tn(S.u)}.`)}catch(e){}});
 onUpgrade(s=>{s.rwk??={};if(s.rwk.y0==null){let y=s.yr;for(const h of s.hist||[])if(h.y<y)y=h.y;s.rwk.y0=y}s.rvh??={};const was=S;S=s;try{rwSync()}finally{S=was}});
 if(typeof document!=='undefined'&&document.head&&document.createElement){const st=document.createElement('style');st.textContent=`
 .rw-card{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--r1,#444) 30%,var(--pn2,#16201d)),var(--pn2,#16201d));border:1px solid rgba(255,214,90,.35)}
