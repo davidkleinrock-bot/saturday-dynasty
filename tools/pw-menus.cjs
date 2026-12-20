@@ -72,7 +72,7 @@ const ok=(c,m)=>{if(!c)throw new Error('FAIL: '+m);console.log('ok   '+m)};
   let H1=await hrs();await tap('.rpas [data-a=rsc]',400);let H2=await hrs();ok(H2===H1-2,`Scout costs 2h (${H1} -> ${H2})`);
   await tap('.seg.rpt [data-v=con]',250);const freeCall=await p.$('.rgrid.c4 .rb:not([disabled])');await freeCall.tap();await p.waitForTimeout(350);
   ok(await has('.rgrid.c4 .rb.on'),'a weekly call is set');let H3=await hrs();ok(H3<H2,`the call takes hours (${H2} -> ${H3})`);
-  await tap('.rpas [data-a=ro]',400);ok(await has('.rpas [data-a=ro].on'),'Offer made: the button shows Offered');let H4=await hrs();ok(H4===H3-1,'Offer costs 1h');
+  await tap('.rpas [data-a=ro]',400);ok(await has('.rpas [data-a=rpull]'),'Offer made: the tile shows Offered (tap to pull)');let H4=await hrs();ok(H4===H3-1,'Offer costs 1h');
   const vis=await p.$('.rpas [data-a=rvis]');const vdis=await vis.getAttribute('disabled');const why=await p.$$eval('.rpw p',L=>L.map(x=>x.textContent));
   ok(vdis===null,'Visit is open after the offer'+(why.length?' ('+why.join(' / ')+')':''));await vis.tap();await p.waitForTimeout(400);
   ok(await has('.rpas [data-a=rvis].on'),'official visit booked');ok(await hrs()===H4-6,'visit costs 6h');await shot('prospect-week-done');
