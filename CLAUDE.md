@@ -68,6 +68,13 @@ An original college football coaching game in one HTML page, built for phones fi
   `polDem`/`polPick`), the president and board nudging the season review (`adReview` wrap), pushing the AD out (`polOust`) or
   taking the AD's duties (`polTakeAD`, `adNow` names the AD). Views for both files: `93d-power-views.js` (Program > Staff,
   Program > Power & politics, a card on School & AD).
+- `src/js/77-spend.js` + `93f-spend-views.js`: Program > Upgrades & projects, the place to spend the fund. Endless tracks
+  (`SP_TR`, tier cost x1.35, effect x0.8 a tier, total capped at 5x the first tier), including tiers past every max
+  (facility lines past 4, Recruiting staff / Strength past 4, school investments past 3), projects with build seasons and
+  upkeep (unpaid upkeep idles a track for the season, never removes it), season spending (`SP_RC`, resets each season),
+  best buys (`spBest`), the AD-spends-surplus switch and a reserve sweep into the endowment (both off by default). All
+  effects reach the user's school only. `spCap()` (extra seats) and `spAtm()` (stadium atmosphere) are hooks for crowd
+  features. State `S.spd`. `tools/test-spend.mjs` (incl. a rich-vs-poor 5-season run), `tools/pw-spend.cjs`.
 - `src/js/97d-celebrate.js`: field storm, rivalry trophy hoist and title confetti, all CSS. `celCalc` is the only
   place that decides what a win earns; it uses no random numbers. `tools/test-celebrate.mjs`, `tools/pw-celebrate.cjs`.
 
