@@ -66,13 +66,15 @@ function mxGoals(op){const U=mxUnits(op),o=U.o,d=U.d,run=o[2].d,pass=(o[0].d+o[1
   K.push({k:'d3',v:o[3].d>=4?6:5,why:`Stay on schedule: your line ${o[3].a} against their rush ${o[3].b}`});
   return K.map(x=>({...x,t:KG[x.k].n(x.v)}))}
 function mxKeysCheck(g){if(!g.kg||!S)return;const u=S.u,op=oth(g,u);for(const x of g.kg){if(x.met)continue;const v=KG[x.k]?KG[x.k].f(g,u,op):0;if(v>=x.v){x.met=1;x.q=g.ot?'OT':'Q'+g.q;if(!g.quiet)lg(g,`Key to the game met: ${x.t}. ${esc(T(u).ab)} gain an edge.`)}}}
+// the week's keys are fixed once shown (or at kickoff), so the screen and the game agree
+function mxGoalsWk(op){const k=gpKey(op),M=S.mx;if(M&&M.gk&&M.gk.id===k)return M.gk.k;const K=mxGoals(op);if(M)M.gk={id:k,k:K};return K}
 const mxKeysMet=g=>g&&g.kg?g.kg.filter(x=>x.met).length:0;
 
 /* ----- engine hooks: live game set-up, per-snap tracking, edges ----- */
 const mxNewGame0=newGame;
 newGame=function(h,a,quiet){const g=mxNewGame0(h,a,quiet);try{if(S&&S.u!=null&&(h===S.u||a===S.u)){const op=h===S.u?a:h;
   if(typeof rxIs==='function'&&rxIs(h,a))g.rv=1;
-  const gm=S.ph!=='off'&&uGame();if(gm&&gm.h===h&&gm.a===a){g.mxf=mxFx(gm);g.kg=mxGoals(op).map(x=>({k:x.k,v:x.v,t:x.t,met:0}))}}}catch(e){}return g};
+  const gm=S.ph!=='off'&&uGame();if(gm&&gm.h===h&&gm.a===a){g.mxf=mxFx(gm);g.kg=mxGoalsWk(op).map(x=>({k:x.k,v:x.v,t:x.t,met:0}))}}}catch(e){}return g};
 const mxGdPost0=gdPost;
 gdPost=function(g,G,tx,sec,oc){mxGdPost0(g,G,tx,sec,oc);if(!S||!hasU(g))return;try{mxTrack(g,G,oc,tx);if(g.kg)mxKeysCheck(g);
   if(g.q!==G.q&&(g.q===3||g.q===4)&&!g.ot)mxAdapt(g)}catch(e){}};
@@ -81,7 +83,7 @@ GLE.push((g,o)=>{const f=g.mxf;if(!f)return 0;return (o===S.u?1:-1)*((f.tu-f.to)
 GLE.push((g,o)=>{const n=mxKeysMet(g);return n?(o===S.u?1:-1)*KG_EDGE*n:0});                                               // keys to the game met
 on('userGameDone',(gm,g)=>{try{if(!S.mx||!g||!g.kg)return;const m=mxKeysMet(g),xp=m*KG_XP+(m===g.kg.length?KG_XP:0);if(xp)addXP(xp,`Keys to the game (${m} of ${g.kg.length})`);
   S.mx.res={y:S.yr,op:oth(gm,S.u),k:g.kg.map(x=>({t:x.t,met:x.met?1:0,q:x.q||''})),m,xp};S.mx.n++;S.mx.m+=m;if(S.lastRes)S.lastRes.kg=m}catch(e){}});
-onUpgrade(s=>{s.mx??={res:null,n:0,m:0}});
+onUpgrade(s=>{s.mx??={res:null,n:0,m:0};s.mx.gk??=null});
 
 /* ----- every edge, itemized (rating points per snap for the user's side) ----- */
 function mxMock(gm){const u=S.u,m=gdMeta(gm,false),tier=gdTier(gm,m.ko),cn=gdNoise(gm,gm.h,tier,m.ko);
@@ -107,9 +109,9 @@ function muHubRow(){const gm=uGame();if(!gm||S.ph==='off')return null;let p=null
 const mxSg=v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v);
 function muBar(x,us){const d=cl(x.d,-15,15),w=Math.abs(d)/15*50,good=us?d>0:d<0;
   return `<div class="mu-r"><div class="mu-rt"><b>${esc(x.n)}</b><span class="${x.d===0?'':good?'g':'b'}">${x.d===0?'Even':(good?'Edge you ':'Edge them ')+Math.abs(x.d)}</span></div>
-  <div class="mu-rb"><span>${x.a}</span><div class="mu-bt"><i class="${good?'g':'b'}" style="${d>=0?'left:50%':'right:50%'};width:${w.toFixed(0)}%"></i><em></em></div><span>${x.b}</span></div><small>${esc(x.h)}</small></div>`}
+  <div class="mu-rb"><span>${x.a}</span><div class="mu-bt"><i class="${good?'g':'b'}" style="${d>=0?'right:50%':'left:50%'};width:${w.toFixed(0)}%"></i><em></em></div><span>${x.b}</span></div><small>${esc(x.h)}</small></div>`}
 function muView(){const gm=uGame();if(!gm||S.ph==='off')return `<div class="card empty"><p class="mu" style="margin:0">No game this week.</p></div>${typeof crSeasonCard==='function'?crSeasonCard():''}`;
-  const u=S.u,op=oth(gm,u),rc=recs();let W,U,K,A;try{W=mxWP(gm);U=mxUnits(op);K=mxGoals(op);A=mxArch(op)}catch(e){if(typeof console!=='undefined')console.error('matchup',e);return ''}
+  const u=S.u,op=oth(gm,u),rc=recs();let W,U,K,A;try{W=mxWP(gm);U=mxUnits(op);K=mxGoalsWk(op);A=mxArch(op)}catch(e){if(typeof console!=='undefined')console.error('matchup',e);return ''}
   const pc=Math.round(W.p*100),fav=W.spread>0?u:op,te=gpTend(op),where=gdNeutral(gm)?'Neutral site':gm.h===u?'Home':'Road';
   const keyPl=(R,them)=>{const L=[['QB',R.QB],['RB',R.RB[0]],...R.WR.map(x=>['WR',x]),['TE',R.TE],...(R.PR||[]).slice(0,2).map(x=>['Edge',x]),['CB',R.D[0]],['CB',R.D[1]],['S',R.D[2]],['LB',R.D[3]]];
     return L.filter(x=>x[1]).sort((a,b)=>(b[1].r??0)-(a[1].r??0)).slice(0,3).map(([p,x])=>`<div class="mu-kp"><span class="lab">${p}</span><b>${x.r}</b><small>${esc(x.n)}</small></div>`).join('')};
@@ -141,7 +143,7 @@ const MXCSS=`.mu-hd{padding:14px;background:linear-gradient(120deg,color-mix(in 
 .mu-ki{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--ln)}.mu-ki b{display:block;font:800 17px/1.1 var(--d);text-transform:uppercase}.mu-ki small,.mu-f small{display:block;font-size:12px;color:var(--mu);margin-top:2px}
 .mu-kn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--gold,#ffd65a);color:#1a1a1a;font:800 16px/1 var(--d)}
 .mu-kr{display:flex;flex-direction:column;gap:3px;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--pn2);font-size:13px}.mu-kr .g{color:var(--win,#5be38f)}.mu-kr .b{color:var(--loss,#ff6b6b)}.mu-kr small{color:var(--mu)}
-.mu-f{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--ln)}.mu-f:first-child{border-top:0}.mu-f b{font:700 15px/1.1 var(--d);text-transform:uppercase}
+.mu-f{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--ln)}.mu-f>.grow,.mu-ki>.grow,.mu-co>.grow,.rx-h>.grow,.rx-ht>.grow,.cr-row>.grow{flex:1;min-width:0}.mu-f:first-child{border-top:0}.mu-f b{font:700 15px/1.1 var(--d);text-transform:uppercase}
 .mu-fv{flex:none;min-width:52px;text-align:right;font:800 20px/1 var(--d);color:var(--mu)}.mu-fv.g{color:var(--win,#5be38f)}.mu-fv.b{color:var(--loss,#ff6b6b)}.mu-tot{border-top:2px solid var(--ln)}
 .mu-l{margin:12px 0 4px;color:var(--gold,#ffd65a)}.mu-l:first-child{margin-top:0}.mu-r{padding:6px 0}.mu-rt{display:flex;justify-content:space-between;gap:8px;font:700 14px/1.1 var(--d);text-transform:uppercase}
 .mu-rt .g{color:var(--win,#5be38f)}.mu-rt .b{color:var(--loss,#ff6b6b)}.mu-rb{display:grid;grid-template-columns:30px 1fr 30px;align-items:center;gap:8px;margin:5px 0 2px;font:800 15px/1 var(--d)}.mu-rb span:last-child{text-align:right}

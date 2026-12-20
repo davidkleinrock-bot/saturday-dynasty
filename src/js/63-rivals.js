@@ -90,7 +90,7 @@ function rxLabel(a,b){const x=rxPair(a,b);if(!x)return '';const v=rxInt(a,b);ret
 function rxList(id){if(!S||!S.T[id])return [];const L=(rxCache().L[id]||[]).slice(),t=T(id);
   return L.map(o=>{const x=rxPair(id,o);return{id:o,k:x.k,pri:T(id).riv===o&&T(o).riv===id?1:0,dyn:x.dyn?1:0,an:x.an,i:rxInt(id,o),tr:rxTr(id,o),lab:rxLabel(id,o)}})
     .sort((p,q)=>q.pri-p.pri||q.i-p.i)}
-function rxSyncT(){if(!S||!S.T)return;RXC=null;for(const t of S.T){const L=rxList(t.id);t.rivs=L.map(x=>x.id);
+function rxSyncT(){if(!S||!S.T)return;RXC=null;for(const t of S.T){const L=rxList(t.id);t.rivs=L.map(x=>x.id).sort((a,b)=>(b===t.riv)-(a===t.riv)||(rxPair(t.id,b).tier-rxPair(t.id,a).tier)||a-b); // stable order: primary, tier, id
   if(t.riv!=null&&S.rx&&S.rx.tr){const k=rvKey(t.id,t.riv);if(S.rx.tr[k]&&t.tr!==S.rx.tr[k])t.tr=S.rx.tr[k]}}}
 // a series new to this save: the back story ends the season before; an emerged rival starts from the games that made it
 function rxSeries(a,b){const k=rvKey(a,b);if(S.rv[k])return S.rv[k];const x=rxPair(a,b);

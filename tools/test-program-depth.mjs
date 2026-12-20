@@ -127,7 +127,7 @@ const render=T=>{for(const v of T.views())if(!/^(offView|gameView|setupView|prog
   console.log(`     offers in ${withOffer} of ${seasons} offseasons`);ok(moved===0,'you never move unless you take a job');ok(withOffer<seasons,'offers do not come every year')}
 
 // a coach who has outgrown a small school can get one call after an ordinary year
-{let x=0,n=0;for(let seed=83;seed<89;seed++){const {T}=boot(html,seed);T.newDynasty('Jobs',45);for(let y=0;y<3;y++){const S=T.S;S.coach.ten=4;let k=0;while(S.ph!=='off'&&k++<400){S.coach.rep=92;step(T)}n++;
+{let x=0,n=0;for(let seed=83;seed<92;seed++){const {T}=boot(html,seed);T.newDynasty('Jobs',45);for(let y=0;y<3;y++){const S=T.S;S.coach.ten=4;let k=0;while(S.ph!=='off'&&k++<400){S.coach.rep=92;step(T)}n++;
     if(S.jb.xoY===S.yr){x++;ok(!S.off.fired&&S.off.offers.length===1&&S.off.offers[0]===S.jb.xo&&!T.ccJob(S.jb.xo).st&&S.T[S.jb.xo].pr>=S.off.prB+2&&S.off.w>=3,'the outgrown call is one open, bigger job, after a passable year');
       T.ccOffers(S.off);ok(S.off.offers.includes(S.jb.xo),'and it stays on the list while the job is open')}
     if(S.off.fired)break;finishOff(T)}}
