@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 const walk=(root,dir)=>{const d=join(root,dir);if(!existsSync(d))return [];return readdirSync(d).sort().flatMap(f=>{const p=dir+'/'+f;return statSync(join(root,p)).isDirectory()?walk(root,p):[p]}).filter(p=>!/(^|\/)\./.test(p))};
 export function offlineBuild(root,out){
-  const assets=walk(root,'assets'),files=['manifest.webmanifest',...walk(root,'icons'),...assets].filter(f=>existsSync(join(root,f)));
+  const assets=walk(root,'assets').filter(f=>!f.endsWith('.glb')) /* the model is inlined into index.html */,files=['manifest.webmanifest',...walk(root,'icons'),...assets].filter(f=>existsSync(join(root,f)));
   const h=createHash('sha256');h.update(out);for(const f of files){h.update(f);h.update(readFileSync(join(root,f)))}
   const id=h.digest('hex').slice(0,12);
   const page=out.split("'__SD_BUILD__'").join(`'${id}'`);

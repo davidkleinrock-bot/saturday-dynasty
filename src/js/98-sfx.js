@@ -132,3 +132,8 @@ if(typeof document!=='undefined'&&document.addEventListener){
   SFX.dbg=(k,them)=>{const g=S&&S.live;if(g)sfxEvent(g,{k,who:them?oth(g,S.u):S.u})};
   if(typeof window!=='undefined')window.__SFX=SFX;
 }else if(typeof globalThis!=='undefined')globalThis.__SFX={SFX,sfxUnlock,sfxSync,sfxKill,sfxAct,sfxOptRows,sfxKind,sfxFlush};
+/* Hooks the 3D show layer (98-g3-7-show.js) calls. This sound engine already plays every snap from the engine's
+   'play' event and the final whistle / celebration roar on its own, so these only add the replay swish. */
+function sfx3D(){}
+function sfxFinale(){}
+function sfxCue(k){try{if(k!=='whoosh'||!SFX.ac||!SFX.bed||!sfxOn())return;sfxRoar(.08,.6)}catch(e){}}

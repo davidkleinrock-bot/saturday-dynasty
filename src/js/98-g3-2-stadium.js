@@ -134,30 +134,54 @@ function g3Stadium(g){const sc=G3.sc,q=G3.Q,D=G3D,H=g3HT(g),A=T(g.a);G3.kits=g3K
   const tf=new THREE.Mesh(g3Keep(new THREE.BoxGeometry(.5,6.4,12.2)),g3Mat('MeshLambertMaterial',{color:g3Col(H.c1)}));tf.position.set(-D.A+.38,3.1,0);sc.add(tf);
   const ti=new THREE.Mesh(g3Keep(new THREE.BoxGeometry(.6,5.4,10.6)),tn.material);ti.position.set(-D.A+.4,2.7,0);sc.add(ti);
   g3Crowd(g);g3Furniture(g);g3Board(g)}
+// Impostor for the far rows: one camera-facing card per fan. R = shirt mask, G = skin mask, B = baked shading, A = cut-out.
+function g3FanCard(w){const W=64,H=128,d=new Uint8Array(W*H*4),hw=.53*Math.max(w,.6),prof=[[.36,.08],[.47,.6],[.5,.84],[.33,.98],[.12,1.04]],ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},px=2*hw/W;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=((i+.5)/W*2-1)*hw,y=(j+.5)/H*1.5,o=(j*W+i)*4;let r=0;
+    if(y>=.08&&y<=1.04){for(let k=0;k<4;k++)if(y>=prof[k][1]&&y<=prof[k+1][1]){r=g3L(prof[k][0],prof[k+1][0],(y-prof[k][1])/(prof[k+1][1]-prof[k][1]))*w;break}}else if(y<.08)r=.36*w*ss(-.02,.08,y);
+    const body=r>0?1-ss(r-px,r+px*.5,Math.abs(x)):0,hd=Math.hypot(x/.2,(y-1.25)/.224),head=1-ss(1-px/.2,1+px*.5/.2,hd);
+    const sb=r>0?.6+.4*Math.sqrt(Math.max(0,1-(x/r)*(x/r)))*(.82+.18*ss(.1,1,y)):1,sh=.66+.34*Math.sqrt(Math.max(0,1-hd*hd*.9));
+    d[o]=Math.round(255*body*(1-head));d[o+1]=Math.round(255*head);d[o+2]=Math.round(255*(head>.5?sh:sb));d[o+3]=Math.round(255*Math.max(body,head))}
+  const t=new THREE.DataTexture(d,W,H,THREE.RGBAFormat);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;G3.disp.push(t);return{t,hw}}
+const G3_HOP='float g3s=step(instanceMatrix[3].y,1.2);float g3p=instanceMatrix[3].x*1.7+instanceMatrix[3].z*2.3+instanceMatrix[3].y*3.1*(1.-g3s);float g3w=fract(sin(g3p*12.9898)*43758.5453);\n'
+  +'float g3a=mix(step(uAw.x,instanceMatrix[3].x)*step(instanceMatrix[3].z,uAw.y),step(instanceMatrix[3].z,0.),g3s);float g3h=mix(uH.x,uH.y,g3a);\n'
+  +'float g3hop=abs(sin(uT*(5.+g3w*3.)+g3p))*(.5+.25*g3s)*g3h*step(g3w,.2+g3h*(.8+g3s))+sin(uT*1.1+g3p)*.03;\n';
 function g3Crowd(g){const q=G3.Q,D=G3D,r=g3Rnd(g.h*211+g.a*17+3),neu=g3Neu(g),home=g3Palette(g.h).map(g3Col),away=g3Palette(g.a,neu?0:1).map(g3Col),skin=['#f1c9a5','#d9a57c','#b07c56','#7c5236','#4f3424'].map(g3Col);
   // count the seats first so the spacing fits the budget
-  const rows=[];for(const[tier,keep,n]of[[D.lo,null,19],[D.up,p=>!g3Open(p),18]])for(let i=0;i<n;i++){const k=(i+.6)/n,o=g3L(tier[0],tier[1],k),y=g3L(tier[2],tier[3],k),ring=g3Ring(o);let len=0;for(let j=0;j<ring.length-1;j++)if(!keep||keep(ring[j]))len+=ring[j+1].s-ring[j].s;rows.push({ring,y,keep,len,lowr:tier===D.lo})}
+  const rows=[];for(const[tier,keep,n]of[[D.lo,null,19],[D.up,p=>!g3Open(p),18]])for(let i=0;i<n;i++){const k=(i+.6)/n,o=g3L(tier[0],tier[1],k),y=g3L(tier[2],tier[3],k),ring=g3Ring(o);let len=0;for(let j=0;j<ring.length-1;j++)if(!keep||keep(ring[j]))len+=ring[j+1].s-ring[j].s;rows.push({ring,y,keep,len,lowr:tier===D.lo,near:tier===D.lo&&i<3})}
   const total=rows.reduce((a,b)=>a+b.len,0),sp=Math.max(.86,total/q.fans),w=cl(sp*.74,.62,1.5),cnt=Math.ceil(total/sp)+rows.length+260;
   // a fan: shoulders, chest and a head; the bench crowd reuses the same pieces with legs
   const lt=new THREE.LatheGeometry([[.36,.08],[.47,.6],[.5,.84],[.33,.98],[.12,1.04]].map(p=>new THREE.Vector2(p[0]*w,p[1])),7);lt.scale(1,1,.46/w);const body=g3Merge([lt]),head=new THREE.IcosahedronGeometry(.2,0);head.scale(1,1.12,1);head.translate(0,1.25,0);g3Keep(head);
   const mat=g3Mat('MeshLambertMaterial',{color:0xffffff});G3.uCrowd={uT:{value:0},uH:{value:new THREE.Vector2(0,0)},uAw:{value:new THREE.Vector2(D.A-D.rc-6,-(D.B-D.rc)+10)}};
-  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,G3.uCrowd);s.vertexShader='uniform float uT;uniform vec2 uH;uniform vec2 uAw;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=vec3(position);
-#ifdef USE_INSTANCING
-float g3p=instanceMatrix[3].x*1.7+instanceMatrix[3].z*2.3+instanceMatrix[3].y*3.1;float g3w=fract(sin(g3p*12.9898)*43758.5453);
-float g3a=step(uAw.x,instanceMatrix[3].x)*step(instanceMatrix[3].z,uAw.y);float g3h=mix(uH.x,uH.y,g3a);
-transformed.y+=(abs(sin(uT*(5.+g3w*3.)+g3p))*.5*g3h*step(g3w,.2+g3h*.8)+sin(uT*1.1+g3p)*.03)/max(.3,length(instanceMatrix[1].xyz));
-#endif`)};
-  const B=new THREE.InstancedMesh(body,mat,cnt),Hd=new THREE.InstancedMesh(head,mat,cnt),dm=new THREE.Object3D(),zero=new THREE.Matrix4().makeScale(0,0,0);let n=0;
-  const fans=[],put0=(...a)=>fans.push(a),put=(x,y,z,ry,sx,sy,col,sk)=>{if(n>=cnt)return;dm.position.set(x,y,z);dm.rotation.y=ry;dm.scale.set(sx,sy,sx);dm.updateMatrix();B.setMatrixAt(n,dm.matrix);B.setColorAt(n,col);if(sk){Hd.setMatrixAt(n,dm.matrix);Hd.setColorAt(n,sk)}else Hd.setMatrixAt(n,zero);n++};
+  // the hop: stands follow their section's hype; the two benches (y below the wall) follow their own team's and all of them jump
+  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,G3.uCrowd);s.vertexShader='uniform float uT;uniform vec2 uH;uniform vec2 uAw;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(position);\n#ifdef USE_INSTANCING\n'+G3_HOP+'transformed.y+=g3hop/max(.3,length(instanceMatrix[1].xyz));\n#endif')};
+  const fans=[],far=[];
   for(const row of rows){const R2=row.ring;let acc=r()*sp;for(let j=0;j<R2.length-1;j++){const a=R2[j],b=R2[j+1];if(row.keep&&!row.keep(a))continue;const L=b.s-a.s;
     while(acc<L){const k=acc/L,x=g3L(a.x,b.x,k),z=g3L(a.z,b.z,k);acc+=sp*(.84+r()*.32);
       if(row.lowr&&x<-D.A&&Math.abs(z)<7.4&&row.y<9)continue;if(r()<.03)continue;
-      const aw=neu?x+(r()-.5)*14>0:row.lowr&&a.seg===1&&row.y<11,pal=aw?away:home,s=1.02+r()*.2;put0(x,row.y-.1,z,Math.atan2(-a.nx,-a.nz)+(r()-.5)*.5,s,s*(.94+r()*.14),pal[Math.floor(r()*pal.length)],skin[Math.floor(r()*r()*4.99)])}acc-=L}}
+      const aw=neu?x+(r()-.5)*14>0:row.lowr&&a.seg===1&&row.y<11,pal=aw?away:home,s=1.02+r()*.2;(row.near?fans:far).push([x,row.y-.1,z,Math.atan2(-a.nx,-a.nz)+(r()-.5)*.5,s,s*(.94+r()*.14),pal[Math.floor(r()*pal.length)],skin[Math.floor(r()*r()*4.99)]])}acc-=L}}
+  const shuf=l=>{for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=l[i];l[i]=l[j];l[j]=t}};shuf(fans);shuf(far);
+  // near rows and both benches: real little bodies
+  const cn=fans.length+180,B=new THREE.InstancedMesh(body,mat,cn),Hd=new THREE.InstancedMesh(head,mat,cn),dm=new THREE.Object3D(),zero=new THREE.Matrix4().makeScale(0,0,0);let n=0;
+  const put=(x,y,z,ry,sx,sy,col,sk)=>{if(n>=cn)return;dm.position.set(x,y,z);dm.rotation.y=ry;dm.scale.set(sx,sy,sx);dm.updateMatrix();B.setMatrixAt(n,dm.matrix);B.setColorAt(n,col);if(sk){Hd.setMatrixAt(n,dm.matrix);Hd.setColorAt(n,sk)}else Hd.setMatrixAt(n,zero);n++};
   // both sidelines: players in uniform and staff standing along the team areas (legs are a second, headless piece)
   for(const[zz,id,ry]of[[-D.FW-5.4,g.a,0],[D.FW+5.4,g.h,Math.PI]]){const t=T(id),kit=G3.kits[id===g.h?0:1],jc=g3Col(kit.j),pc=g3Col(kit.p),hc=g3Col(kit.h),dk=g3Col('#1d2226'),kh=g3Col('#b9ad8f');
     for(let i=0;i<44;i++){const x=-23.5+i*1.08+r()*.5,z=zz+(r()-.5)*3.4,yw=ry+(r()-.5)*.9,pl=r()<.78,sc=(pl?1.02:.92)/w*.62;put(x,.9,z,yw,sc*1.08,1.0,pl?jc:dk,pl&&r()<.7?hc:skin[Math.floor(r()*4.99)]);put(x,-.08,z,yw,sc*1.12,1.04,pl?pc:kh,null)}}
-  G3.fanKeep=n;for(let i=fans.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=fans[i];fans[i]=fans[j];fans[j]=t}for(const f of fans)put(...f);G3.fanN=n;G3.fanM=[B,Hd];
-  B.count=Hd.count=n;B.instanceMatrix.needsUpdate=true;B.frustumCulled=Hd.frustumCulled=false;G3.sc.add(B);G3.sc.add(Hd);G3.stat.fans=n;G3.disp.push(B,Hd)}
+  G3.fanKeep=n;for(const f of fans)put(...f);B.count=Hd.count=n;B.instanceMatrix.needsUpdate=true;B.frustumCulled=Hd.frustumCulled=false;G3.sc.add(B);G3.sc.add(Hd);B.userData={keep:G3.fanKeep,n};Hd.userData=B.userData;G3.fanM=[B,Hd];G3.disp.push(B,Hd);
+  // every other row: impostor cards that turn to the camera (2 triangles a fan instead of about 76)
+  const m=far.length;if(m){const card=g3FanCard(w),pg=new THREE.PlaneGeometry(card.hw*2,1.5);pg.translate(0,.75,0);g3Keep(pg);
+    const cm=g3Mat('MeshLambertMaterial',{color:0xffffff,alphaTest:.42}),uI={value:card.t};
+    cm.onBeforeCompile=s=>{Object.assign(s.uniforms,G3.uCrowd,{uImp:uI});
+      s.vertexShader='uniform float uT;uniform vec2 uH;uniform vec2 uAw;attribute vec3 aShirt;attribute vec3 aSkin;varying vec3 vSh;varying vec3 vSk;varying vec2 vG3;\n'+s.vertexShader
+        .replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\ntransformedNormal=normalize((viewMatrix*vec4(normalize(normalize(instanceMatrix[2].xyz)*.5+vec3(0.,.86,0.)),0.)).xyz);')
+        .replace('#include <begin_vertex>','mat3 g3m=mat3(instanceMatrix);vec3 g3to=cameraPosition-instanceMatrix[3].xyz;float g3d=max(.001,length(g3to.xz));vec3 g3f=vec3(g3to.x,0.,g3to.z)/g3d;\n'+G3_HOP
+          +'float g3e=clamp(atan(g3to.y/g3d)*.6,0.,.8);vec3 g3o=vec3(g3f.z,0.,-g3f.x)*position.x*length(g3m[0])+(vec3(0.,cos(g3e),0.)+g3f*sin(g3e))*position.y*length(g3m[1])+vec3(0.,g3hop,0.);\n'
+          +'vec3 transformed=vec3(dot(g3m[0],g3o)/dot(g3m[0],g3m[0]),dot(g3m[1],g3o)/dot(g3m[1],g3m[1]),dot(g3m[2],g3o)/dot(g3m[2],g3m[2]));vSh=aShirt;vSk=aSkin;vG3=uv;');
+      s.fragmentShader='uniform sampler2D uImp;varying vec3 vSh;varying vec3 vSk;varying vec2 vG3;\n'+s.fragmentShader.replace('#include <map_fragment>','vec4 g3t=texture2D(uImp,vG3);diffuseColor.rgb=(vSh*g3t.r+vSk*g3t.g)*g3t.b;diffuseColor.a=g3t.a;')};
+    const C=new THREE.InstancedMesh(pg,cm,m),sh=new Float32Array(m*3),sk=new Float32Array(m*3);
+    far.forEach((f,i)=>{dm.position.set(f[0],f[1],f[2]);dm.rotation.y=f[3];dm.scale.set(f[4],f[5],f[4]);dm.updateMatrix();C.setMatrixAt(i,dm.matrix);sh[i*3]=f[6].r;sh[i*3+1]=f[6].g;sh[i*3+2]=f[6].b;sk[i*3]=f[7].r;sk[i*3+1]=f[7].g;sk[i*3+2]=f[7].b});
+    pg.setAttribute('aShirt',new THREE.InstancedBufferAttribute(sh,3));pg.setAttribute('aSkin',new THREE.InstancedBufferAttribute(sk,3));
+    C.frustumCulled=false;C.userData={keep:0,n:m};G3.sc.add(C);G3.fanM.push(C);G3.disp.push(C)}
+  G3.fanN=n+m;G3.stat.fans=n-G3.fanKeep+m}
 function g3Furniture(g){const sc=G3.sc,D=G3D,parts=[],cyl=(r,h,x,y,z,rx,rz)=>{const c=new THREE.CylinderGeometry(r,r,h,8);if(rx)c.rotateX(rx);if(rz)c.rotateZ(rz);c.translate(x,y,z);parts.push(c)};
   // goal posts on both end lines
   for(const s of[-1,1]){const x=s*60;cyl(.2,3.4,x+s*2,1.7,0);cyl(.18,2.2,x+s*1,3.38,0,0,Math.PI/2);cyl(.16,6.3,x,3.38,0,Math.PI/2);cyl(.13,8,x,7.4,-3.1);cyl(.13,8,x,7.4,3.1)}

@@ -155,7 +155,7 @@ function gdGameView(){const g=gdFill(S.live),u=S.u,uo=g.pos===u,pt=T(g.pos);
     ${gdDrives(g)}${htSeen(g)>0&&htRows(g).length?gdDet('atl','Around the league',htStrip(g,0)):''}${gdDet('pbp','Play by play',`<div class="log">${g.log.slice(0,24).map(l=>`<div><em>${l.q} ${l.t}</em><span>${l.tx}</span></div>`).join('')}</div>`)}${gdOpts()}`}
   const intro=UI.intro&&!g.over?gdIntro(g,recs()):'',g3=g3Field(g); // 3D field host, or '' for the flat one (98-g3-1-core.js)
   const fx=(g.wx.now?`<div class="wxo ${g.wx.now===3?'snow':'rain'} ${g.wx.now===2?'hard':''}"></div>`:'')+(g.ko===2?'<div class="ngt"></div>':'');
-  return `<div class="gm"><div class="bug"><div class="sb">${tb(g.a,false)}${scr(g.a)}<div class="clk">${g.over?'FINAL':g.ot?'OT':clock(g.t)}<small>${g.over?(g.ot?'OT':''):g.ot?'Overtime':'Q'+g.q}</small></div>${scr(g.h)}${tb(g.h,true)}</div>${momb}${strip}${xs}</div><div class="fldw ${g3?'g3-on':''} ${F&&F.shake?'shake':''}">${g3||fieldSVG(g)+fx}${wipe}${xpp}${g.over?celField(g):''}</div><div class="gbody">${body}</div>${intro}</div>`}
+  return `<div class="gm"><div class="bug"><div class="sb">${tb(g.a,false)}${scr(g.a)}<div class="clk">${g.over?'FINAL':g.ot?'OT':clock(g.t)}<small>${g.over?(g.ot?'OT':''):g.ot?'Overtime':'Q'+g.q}</small></div>${scr(g.h)}${tb(g.h,true)}</div>${momb}${strip}${xs}</div><div class="fldw ${g3?'g3-on':''} ${F&&F.shake?'shake':''}">${g3||fieldSVG(g)+fx}${wipe}${xpp}${g.over&&!g3?celField(g):''}</div><div class="gbody">${body}</div>${intro}</div>`}
 
 /* ----- weekly results show ----- */
 on('roundDone',()=>{try{if(!S||(S.opt&&S.opt.skipShow)){UI.show=null;return}
