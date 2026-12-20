@@ -35,6 +35,10 @@ const ok=(c,m)=>{if(!c)throw new Error('FAIL: '+m);console.log('ok   '+m)};
   {const sm=await small('.rpas .rpa');ok(!sm.length,'four action tiles still 44px+ '+JSON.stringify(sm))}await shot('03-kicker');
   const h0=(await sv()).hrs;await tap('[data-a=rcamp]',450);{const s=await sv(),k=s.pool.find(x=>x.i===K.i);ok(k.cp===1&&k.sc>=2&&s.hrs===h0-2,'camp: 2h, full report, once')}
   ok(await has('[data-a=rcamp].on'),'the tile shows Camped');await shot('04-kicker-camped');
+  // ---- offer, then pull it back (two taps) ----
+  await tap('[data-a=ro]',450);ok(await has('[data-a=rpull]'),'an offered prospect shows a pull-offer tile');await tap('[data-a=rpull]',400);
+  ok(/Pull offer\?/.test(await txt('.rpas')),'first tap asks to confirm');await shot('04b-pull-confirm');await tap('[data-a=rpull]',450);
+  {const s=await sv(),k=s.pool.find(x=>x.i===K.i);ok(!k.of&&await has('[data-a=ro]'),'second tap pulls the offer')}
   // ---- the near-miss dealbreaker ----
   await tap('.mn-sh .mn-bk',450).catch(()=>{});if(!(await has('[data-a=rt][data-v=board]')))await tap('nav.secbar .sb-t[data-v=recruit]',450);
   if(await has('[data-a=rt][data-v=board]'))await tap('[data-a=rt][data-v=board]',450);await open(D.i);
