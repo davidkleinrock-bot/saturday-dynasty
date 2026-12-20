@@ -21,8 +21,8 @@ const pc=(a,b)=>b?(100*a/b).toFixed(1)+'%':'-';
 
 /* 1. rivalry */
 {const {T,G}=B0(11);T.newDynasty('Rival',14);playSeasons(T,4);const S=T.S,ks=Object.keys(S.rvh);
-  {const nr=S.T.filter(t=>t.riv!=null&&t.id<t.riv).length;ok(ks.length===nr,nr+' rivalries tracked ('+ks.length+')')}
-  ok(ks.every(k=>S.rvh[k].filter(m=>m.y>=2027).length>=4),'every rivalry has a meeting each of 4 seasons');
+  {const nr=S.T.reduce((n,t)=>n+(t.rivs||[]).length,0)/2;ok(ks.length>=nr&&S.T.every(t=>(t.rivs||[]).every(o=>S.rvh[Math.min(t.id,o)+'_'+Math.max(t.id,o)])),nr+' rivalries tracked ('+ks.length+', every rival pair of 63-rivals.js)')}
+  {const an=T.rxDbg().filter(x=>x.an&&!x.dyn).map(x=>x.k);ok(an.length>=57&&an.every(k=>S.rvh[k].filter(m=>m.y>=2027).length>=4),'every annual rivalry ('+an.length+') has a meeting each of 4 seasons')}
   let ch=0;for(const k of ks){const L=S.rvh[k];for(let i=1;i<L.length;i++)if(L[i].w!==L[i-1].w)ch++}ok(ch>=10,'trophies changed hands '+ch+' times in 4 seasons');
   const u=S.u,rv=S.T[u].riv,i=G.rwInfo(u,rv);ok(i&&i.n>=i.log.length&&i.log.length>=4&&i.tr===S.T[u].tr,'series: all-time '+i.me+'-'+i.them+', '+i.log.length+' real meetings, trophy '+i.tr);
   const g=T.newGame(u,rv,true);g.rv=1;const e1=G.gameEdge(g,u,rv,'ri'),g2=T.newGame(u,(rv+2)%72,true);g2.rv=0;const e0=G.gameEdge(g2,u,(rv+2)%72,'ri');

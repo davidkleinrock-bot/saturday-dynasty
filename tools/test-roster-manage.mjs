@@ -43,6 +43,7 @@ const POS=['QB','RB','WR','TE','OL','DL','LB','CB','S','K','P'];
   const fr=S.ros.find(p=>!p.rsd&&(p.gp||0)<=4&&!T.starters(p.p).includes(p)&&p.y<=2);T.act('rsx',String(fr.i));ok(fr.rsx===1,'redshirt protection on');T.act('rsx',String(fr.i));ok(!fr.rsx,'and off');
   const mv=S.ros.find(p=>p.p==='WR'&&!T.starters('WR').includes(p)),o0=mv.o;ok(/data-a="rmpos"/.test(T.playerSheet(mv.i)),'position buttons on the player page');
   T.act('rmpos',mv.i+':CB');ok(mv.p==='CB'&&mv.o===Math.max(38,o0-3),'position change WR -> CB');ok(/already/.test(T.posMoveWhy(mv,'S')),'one position change a year');
+  while(!T.uGame())T.completeRound(); // a bye week has nothing to sit out
   const qb=T.starters('QB')[0];T.act('rmsus',String(qb.i));ok(T.susOn(qb)&&!T.starters('QB').includes(qb),'suspended starter sits');let box=null;T.on('userGameDone',(gm,g)=>{box=g});T.act('sim');
   ok(box&&!(qb.i in box.ps),'suspended QB has no stats');ok(!T.susOn(qb)&&T.starters('QB').includes(qb),'suspension lasts one week')}
 
