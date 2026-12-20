@@ -5232,13 +5232,13 @@ for(const [g,f] of [['fac',()=>Math.min(4,.5*(spTier('f_wr')+spTier('f_tr')+spTi
   (gradeMods[g]||(gradeMods[g]=[])).push(id=>spOn()&&id===S.u?f():0);
 const spNeu=g=>typeof gdNeutral==='function'&&gdNeutral(g);
 const spSd=o=>o===S.u?1:-1;
-GLE.push((g,o)=>{if(!spOn())return 0;let x=spEffK('g_ops');const home=g.h===S.u&&!spNeu(g);
+const spGLE=(g,o)=>{if(!spOn())return 0;let x=spEffK('g_ops');const home=g.h===S.u&&!spNeu(g);
   if(home){x+=spEffK('f_st')+spEffK('d_ss')*.05;if(g.ko===2)x+=spEffK('d_lt')*.1}
   else if(g.a===S.u&&!spNeu(g))x+=spEffK('g_trv');
   if(g.q>=3&&Math.abs((g.s[g.h]|0)-(g.s[g.a]|0))<=8)x+=spEffK('g_anl');
   if(g.wx&&g.wx.now)x+=spEffK('p_bub');
   if(isPost())x+=spSum(.15,spRcN('bowl'));
-  return x?spSd(o)*x:0});
+  return x?spSd(o)*x:0};GLE.push(spGLE);
 // gate receipts: the video board sells more (the gate itself follows attendance, which the seats already raise)
 on('userGameDone',gm=>{if(!spOn()||gm.h!==S.u||spNeu(gm))return;const v=spEffK('d_vb');if(v<=0)return;const a=bstAttend(S.u,gm),n=Math.round(a.n/1000*SC_GATE*v*.02*10)/10;
   const P=S.spd;P.gf=(P.gf||0)+n;const w=Math.floor(P.gf);if(w>0){P.gf-=w;fundAdd(w,'Gate receipts','gate')}});
@@ -5319,7 +5319,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='9b1b147e1301',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='02510e80c59c',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -10703,6 +10703,7 @@ if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{s
 if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{SC_TRIM,SC_CF,SC_INV,SC_COST,SC_CMP,SC_GOAL,scSm,csCalc,csRoll,scPen,scEnd,scGradeV,scInv,scStudy,scCol,scAutoSet,scAutoYear,scCmpStart,scCmpGive,scDonorWk,scPledge,scCmpRun,scEndow,scWithdraw,scChair,scForecast,scCond,scDonMet,scH,teamPrestige,schoolBudget,polF,mnPage,bstEarnX:(n,t)=>bstEarn(n,t),get progHome(){return progHome},get econSeg(){return typeof econSeg==='function'?econSeg:null}});
 if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{pullOffer});
 if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{SP_TR,SP_RC,SP_AREA,SP_K,SP_D,SP_G,spTier,spEff,spEffK,spCost,spNext,spCan,spBuy,spRc,spRcN,spRcCost,spRcCan,spBest,spUpk,spSuite,spCap,spAtm,spNew,spAutoYear,spSweep,spIdle,spendSeg,spFacBtn,spAct:(a,v)=>spAct(a,v),get boostSeg(){return boostSeg},get econSeg(){return econSeg},get facInj(){return facInj},get facPx(){return facPx},get facRec(){return facRec},get bstAttend(){return bstAttend},get riskOf(){return riskOf},get dvM(){return dvM},gradeNum,GLE,mnHome,mnPage,facLv,FAC_MAX,polF});
+if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{spGLE});
 }
 </script>
 </body>

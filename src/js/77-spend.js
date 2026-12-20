@@ -167,13 +167,13 @@ for(const [g,f] of [['fac',()=>Math.min(4,.5*(spTier('f_wr')+spTier('f_tr')+spTi
   (gradeMods[g]||(gradeMods[g]=[])).push(id=>spOn()&&id===S.u?f():0);
 const spNeu=g=>typeof gdNeutral==='function'&&gdNeutral(g);
 const spSd=o=>o===S.u?1:-1;
-GLE.push((g,o)=>{if(!spOn())return 0;let x=spEffK('g_ops');const home=g.h===S.u&&!spNeu(g);
+const spGLE=(g,o)=>{if(!spOn())return 0;let x=spEffK('g_ops');const home=g.h===S.u&&!spNeu(g);
   if(home){x+=spEffK('f_st')+spEffK('d_ss')*.05;if(g.ko===2)x+=spEffK('d_lt')*.1}
   else if(g.a===S.u&&!spNeu(g))x+=spEffK('g_trv');
   if(g.q>=3&&Math.abs((g.s[g.h]|0)-(g.s[g.a]|0))<=8)x+=spEffK('g_anl');
   if(g.wx&&g.wx.now)x+=spEffK('p_bub');
   if(isPost())x+=spSum(.15,spRcN('bowl'));
-  return x?spSd(o)*x:0});
+  return x?spSd(o)*x:0};GLE.push(spGLE);
 // gate receipts: the video board sells more (the gate itself follows attendance, which the seats already raise)
 on('userGameDone',gm=>{if(!spOn()||gm.h!==S.u||spNeu(gm))return;const v=spEffK('d_vb');if(v<=0)return;const a=bstAttend(S.u,gm),n=Math.round(a.n/1000*SC_GATE*v*.02*10)/10;
   const P=S.spd;P.gf=(P.gf||0)+n;const w=Math.floor(P.gf);if(w>0){P.gf-=w;fundAdd(w,'Gate receipts','gate')}});

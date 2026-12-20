@@ -51,7 +51,7 @@ const quick=process.argv.includes('--quick');
   // CPU grades: re-measure on the same school after two seasons is noise; compare live with and without purchases
   const keep=JSON.parse(JSON.stringify(S2.spd.t));const c1=gN();S2.spd.t={};const c2=gN();S2.spd.t=keep;ok(c1===c2,'CPU school grades are the same with or without every purchase');
   const g={h:cpu,a:S2.T.find(t=>t.id!==S2.u&&t.id!==cpu).id,q:4,s:{},ko:2,wx:{now:2}};g.s[g.h]=0;g.s[g.a]=0;
-  const ug={h:S2.u,a:cpu,q:4,s:{[S2.u]:7,[cpu]:3},ko:2,wx:{now:0}};const spF=T.GLE[T.GLE.length-1];
+  const ug={h:S2.u,a:cpu,q:4,s:{[S2.u]:7,[cpu]:3},ko:2,wx:{now:0}};const spF=T.spGLE;
   ok(spF(ug,S2.u)>0&&spF(ug,cpu)<0,`game-day edge on the user's home game: +${spF(ug,S2.u).toFixed(3)} rating for, the same against`);
   const tb=boot(html,4).T;tb.newDynasty('Fx',30);ok(tb.gameEdge(g,g.h,g.a,'ps')===T.gameEdge(g,g.h,g.a,'ps'),'a game between two CPU schools gets no edge');}
 
