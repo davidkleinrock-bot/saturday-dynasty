@@ -82,6 +82,7 @@ function hubHome(rc){const u=S.u,gm=uGame(),L=S.lastRes,left=S.ph==='reg'?S.sch.
     {v:'home:sched',ic:'season',n:'Schedule',s:`${recStr(u,rc)}${S.ph==='reg'?` · ${left} game${left===1?'':'s'} left`:' · season results'}`,tag:typeof sbOpen==='function'&&sbOpen()&&S.ph==='reg'?'Edit':'',tt:'y'},
     {a:'tab',v:'league',ic:'globe',n:'The League',s:esc(news)}];
   if(typeof cbHubRow==='function'){const r=mnSafe(()=>cbHubRow(),null);if(r)rows.splice(1,0,r)}
+  if(typeof muHubRow==='function'){const r=mnSafe(()=>muHubRow(),null);if(r)rows.splice(1,0,r)} // Matchup (97h-matchup.js)
   return mnFeat('home',hubFeat(rc))+mnRows(rows)}
 
 /* ----- Team ----- */

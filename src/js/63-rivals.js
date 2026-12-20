@@ -113,7 +113,8 @@ function rxEmerge(){const X=S.rx,u=S.u;if(!X)return;const act=Object.values(X.dy
   let best=null;for(const k in X.heat){const op=+k;if(!S.T[op]||rxIs(u,op))continue;if(X.heat[op]>=RX_DYN&&(best==null||X.heat[op]>X.heat[best]))best=op}if(best==null)return;
   if((rxCache().L[u]||[]).length>=5)return;
   const k=rvKey(u,best),tr=rxDynTr(u,best);X.dyn[k]={a:Math.min(u,best),b:Math.max(u,best),y:S.yr,tr,why:X.hw[best]||'years of close calls'};X.dv=(X.dv||0)+1;X.tr[k]??=tr;X.i[k]=42;delete X.heat[best];
-  RXC=null;rxSeries(u,best);rxSyncT();const tx=`A new rivalry: ${tn(u)} and ${tn(best)} now play for the ${esc(X.tr[k])}, born of ${esc(X.dyn[k].why)}.`;news(tx);X.log.unshift({y:S.yr,tx});if(X.log.length>12)X.log.length=12}
+  RXC=null;rxSeries(u,best);for(const g of allGames())if(g.hs!=null&&((g.h===u&&g.a===best)||(g.h===best&&g.a===u)))g.rvr=1; // already in the series it starts with
+  rxSyncT();if(typeof rwSync==='function')rwSync();const tx=`A new rivalry: ${tn(u)} and ${tn(best)} now play for the ${esc(X.tr[k])}, born of ${esc(X.dyn[k].why)}.`;news(tx);X.log.unshift({y:S.yr,tx});if(X.log.length>12)X.log.length=12}
 const RX_W1=['Crossroads','Heartbreak','Overtime','Border','Night Train','Lantern Hill','Iron Gate','Old Mill','High Water','Long Haul'],RX_W2=['Cup','Bell','Lantern','Plate','Spur','Anvil','Saber','Crown'];
 const rxDynTr=(a,b)=>{const h=rtH(Math.min(a,b)*131+Math.max(a,b),977);return RX_W1[Math.floor(h*RX_W1.length)]+' '+RX_W2[Math.floor(rtH(a+b,h*1e4|0)*RX_W2.length)]};
 on('userGameDone',(gm,g,won)=>{try{const X=S.rx;if(!X)return;const u=S.u,op=oth(gm,u);
