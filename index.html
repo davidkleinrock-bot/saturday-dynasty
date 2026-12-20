@@ -2798,6 +2798,15 @@ function spendErr(p,h){return S.hrs<h?'Not enough hours left this week.':''}
 function boardAdd(p){if(p.b)return '';if(p.lo&&pushWhy(p))return 'He has cut his list without you.';if(p.sn)return 'He is locked in.';if(p.tp&&portalIn()>=portalCap())return portalCap()?'You have reached the transfer portal cap.':'The transfer portal is off in this league.';if(boardN()>=BOARD_MAX)return `Your board is full (${BOARD_MAX}). Remove someone first.`;p.b=1;p.mv=0;return ''}
 function boardDrop(p){cancelVisit(p);S.hrs+=planCost(p);dropPlan(p);p.b=0;p.fav=0}
 function doScout(p){if(!canWork(p))return 'Add him to your board first.';if(p.sc>=3)return 'Already fully scouted.';const e=spendErr(p,RCOST.scout);if(e)return e;S.hrs-=RCOST.scout;p.hw=(p.hw||0)+RCOST.scout;p.sc++;return ''}
+// Pull a scholarship offer. Before a hard commit you can take it back: an uncommitted prospect cools on you, a verbal
+// to you reopens his recruitment and will not come back, and word gets around your board a little. Signed or hard
+// committed players are locked in.
+function pullOffer(p){if(!p||!p.of)return 'No offer to pull.';if(p.sn||p.sd)return 'He is locked in. That offer cannot be pulled now.';
+  const u=S.u;if(p.cm===u){p.cm=null;p.cw=null;p.sg=Math.min(p.sg,2);p.ui*=.25;p.lo=1;p.b=0;p.fav=0;dropPlan(p);
+    for(const q of S.pool)if(q.b&&q!==p&&q.cm!==u)q.ui*=.97;
+    rsum('x',p,`You pulled ${pnm(p)}'s offer. His recruitment is open again; recruits on your board noticed.`);news(`${p.p} ${esc(p.f+' '+p.l)} is back on the market after ${tn(u)} pulled his offer.`)}
+  else p.ui*=.6;
+  p.of=0;return ''}
 function doOffer(p){if(!canWork(p))return 'Add him to your board first.';if(p.of)return 'Already offered.';if(offersOut()>=maxOffers())return 'No scholarship offers left to hand out.';const e=spendErr(p,RCOST.offer);if(e)return e;S.hrs-=RCOST.offer;p.hw=(p.hw||0)+RCOST.offer;p.of=1;p.ui+=6*rMult(p);return ''}
 function setPlan(p,next){if(!canWork(p))return 'He is not on your board.';const was={ac:p.ac,sl:p.sl,sw:p.sw},old=planCost(p);Object.assign(p,next);const d=planCost(p)-old;
   if(d>0&&(S.hrs<d||planCost(p)>RCAP)){Object.assign(p,was);return S.hrs<d?'Not enough hours left this week.':`His weekly plan is capped at ${RCAP}h.`}S.hrs-=d;return ''}
@@ -4942,7 +4951,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='72b7363cd9cb',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='8ebc1dd14246',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -6042,7 +6051,7 @@ function prospectSheet(p){if(!p)return '';const u=S.u,W=S.rw,a=ranks(p).slice(0,
   if(work){const vc=visitCtx(),ve=visitErr(p),vOn=p.vw===W.w,syn=vOn?visitSyn(p,visitors()):0,pc=planCost(p);
     const scE=p.sc>=3?'Fully scouted.':S.hrs<RCOST.scout?'Not enough hours left this week.':'',ofE=p.of?'':offersOut()>=maxOffers()?`No offers left (${offersOut()} of ${maxOffers()} out).`:S.hrs<RCOST.offer?'Not enough hours left this week.':'',viE=vOn?'':p.v?'He already took his official visit.':ve;
     const big=(a,ic,n,c,dis,on,lab)=>`<button class="rpa ${on?'on':''}" data-a="${a}" data-v="${p.i}" ${dis?'disabled':''} aria-label="${esc(lab||n)}">${ico(ic,22)}<b>${n}</b><span>${c}</span></button>`;
-    const cE=spec(p)?campWhy(p):'',acts=`<div class="rpas ${spec(p)?'c4':''}">${big('rsc','eye',p.sc>=3?'Scouted':'Scout',p.sc>=3?'Full report':RCOST.scout+'h · report '+(p.sc+1)+'/3',!!scE)}${big('ro','pen',p.of?'Offered':'Offer',p.of?'✓ Out':RCOST.offer+'h',!!(p.of||ofE),p.of)}${big('rvis','home2',vOn?'Booked':'Visit',vOn?'Tap to cancel':p.v?'Done':RCOST.visit+'h',!vOn&&!!viE,vOn,vOn?'Cancel visit':'Book visit')}${spec(p)?big('rcamp','bolt',p.cp?'Camped':'Camp',p.cp?'✓ Done':CAMP_H+'h',!!cE,p.cp,'Specialist camp'):''}</div>`;
+    const cE=spec(p)?campWhy(p):'',acts=`<div class="rpas ${spec(p)?'c4':''}">${big('rsc','eye',p.sc>=3?'Scouted':'Scout',p.sc>=3?'Full report':RCOST.scout+'h · report '+(p.sc+1)+'/3',!!scE)}${p.of&&!p.sn&&!p.sd?big('rpull','pen',UI.rpull===p.i?'Pull offer?':'Offered',UI.rpull===p.i?(p.cm===S.u?'Tap again: he decommits':'Tap again to pull'):'✓ Out · tap to pull',false,UI.rpull!==p.i):big('ro','pen',p.of?'Offered':'Offer',p.of?'✓ Out':RCOST.offer+'h',!!(p.of||ofE),p.of)}${big('rvis','home2',vOn?'Booked':'Visit',vOn?'Tap to cancel':p.v?'Done':RCOST.visit+'h',!vOn&&!!viE,vOn,vOn?'Cancel visit':'Book visit')}${spec(p)?big('rcamp','bolt',p.cp?'Camped':'Camp',p.cp?'✓ Done':CAMP_H+'h',!!cE,p.cp,'Specialist camp'):''}</div>`;
     const why=[cE&&!p.cp&&spec(p)?['Camp',cE]:null,scE&&p.sc<3?['Scout',scE]:null,ofE?['Offer',ofE]:null,viE?['Visit',viE]:null].filter(Boolean),vh=vOn?(syn>0?'Good mix with the other visitors (+'+Math.round(syn*100)+'%). ':syn<0?'Too many at his position this week ('+Math.round(syn*100)+'%). ':'')+(vc.gm?(vc.m>1?'Big game: a win counts for more, a loss hurts.':'Win and he will be wowed.'):'A steady boost from a quiet campus visit.'):'';
     const whyL=why.length||vh?`<div class="rpw">${why.map(([n,e])=>`<p><b>${n}</b> ${esc(e)}</p>`).join('')}${vh?`<p><b>Visit</b> ${vh}</p>`:''}</div>`:'';
     const full=posFull(p)?`<div class="mu sm hint L">You already have ${posHave(p.p)} at ${p.p} counting commits. He will not commit to you until a spot opens.</div>`:'';
@@ -6110,6 +6119,7 @@ function recruitAct(a,v){
     case'rfav':if(p){if(!p.b){const e=boardAdd(p);if(e)return run(e)}p.fav=p.fav?0:1}return ok();
     case'rsc':if(!p)return true;{const e=doScout(p);return run(e,p.sc>=3?(p.gb>0?'Full report: he is a gem!':p.gb<0?'Full report: bust risk.':'Full report: he is as advertised.'):'Scouting report is in.')}
     case'ro':return p?run(doOffer(p),'Scholarship offered'):true;
+    case'rpull':if(!p)return true;if(UI.rpull!==p.i){UI.rpull=p.i;rrender();return true}UI.rpull=null;return run(pullOffer(p),'Offer pulled');
     case'rct':return p?run(setContact(p,k)):true;
     case'rsl':return p?run((UI.rsm||'soft')==='sway'?setSway(p,k):setSell(p,UI.rsm||'soft',k)):true;
     case'rvis':if(!p)return true;if(p.vw===S.rw.w){cancelVisit(p);return ok('Visit cancelled')}return run(doVisit(p),'Visit booked');
@@ -9729,6 +9739,7 @@ if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{G
 if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{STC,ST_SP,tbP,tbU,tbUof,tbPay,tbCap,tbAllow,payAll,tbHire,tbFire,tbExt,tbProm,tbCoFire,tbCoExt,tbPool,tbFx,tbDef,tbBonus,tbEdge,tbDev,tbTie,tbCareer,tbFill,tbBuy,tbSheet,tbPoolSheet,tbAct:(a,v)=>tbAct(a,v),get staffSeg(){return staffSeg},powerSeg,POL_P,POL_REQ,POL_DEM,polPow,polAsk,polOdds,polDem,polPick,polFavor,polOust,polTakeAD,polGiveAD,polBstMul,polSpots,polPortal,polStudy,polOustOk,polTakeOk,adName,get facInj(){return facInj},get adReview(){return adReview},stfCap,stfPayroll,portalCap,hotSeat,fundAdd,fundIn,fundOut,fundCarry,fundLog,facRate,facSync,facSum,facRoom,facGift,FUND_IN,FUND_OUT,get budgetYear(){return budgetYear},BUD,DVF,dvM,dvSet,dvFo,dvOpts,dvProj,dvSucc,dvAuto,dvView,dvCard,cbMake,cbSync,cbOpen,cbPick,cbCamp,cbProm,cbView,cbPre,ptl,ptlTalk,ptlTalkOdds,ptlAdd,ptlDrop,ptlPitch,ptlRound,ptlPool,ptlTg,ptlStepView,ptlBal,PT_RDS,PT_TG,PT_PIT,jbPerks,jbLev,jbLevOk,jbDecline,jbSheet,jbOn,jbUp,portalCap,portalIn,walkOns,ROSTER_MAX,progressRoster,gameWear,teamGP,offView,hubHome,setSeg,ccJob});
 if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{spec,classRoom,specFill,dbGap,dbPass,dbMul,dbOff,dbTie,promWhy,doPromise,promCash,pushWhy,pushOdds,latePush,pushCash,pushRes:()=>pushLast,campWhy,doCamp,asSkill,asRead,asAlloc,asNeedPts,dbRow,dbWays,dbHint,pushCard,posFull,posCap,posHave,expEarly,stageStep,planCost,boardDrop,myRank,setPlan,maxOffers,offersOut,recruitAct:(a,v)=>recruitAct(a,v),DB_TOL,DB_PROM,DB_VIS,PUSH_H,CAMP_H});
 if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{SC_TRIM,SC_CF,SC_INV,SC_COST,SC_CMP,SC_GOAL,scSm,csCalc,csRoll,scPen,scEnd,scGradeV,scInv,scStudy,scCol,scAutoSet,scAutoYear,scCmpStart,scCmpGive,scDonorWk,scPledge,scCmpRun,scEndow,scWithdraw,scChair,scForecast,scCond,scDonMet,scH,teamPrestige,schoolBudget,polF,mnPage,bstEarnX:(n,t)=>bstEarn(n,t),get progHome(){return progHome},get econSeg(){return typeof econSeg==='function'?econSeg:null}});
+if(typeof document==='undefined'&&globalThis.__T)Object.assign(globalThis.__T,{pullOffer});
 }
 </script>
 </body>

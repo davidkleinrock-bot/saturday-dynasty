@@ -119,6 +119,15 @@ function spendErr(p,h){return S.hrs<h?'Not enough hours left this week.':''}
 function boardAdd(p){if(p.b)return '';if(p.lo&&pushWhy(p))return 'He has cut his list without you.';if(p.sn)return 'He is locked in.';if(p.tp&&portalIn()>=portalCap())return portalCap()?'You have reached the transfer portal cap.':'The transfer portal is off in this league.';if(boardN()>=BOARD_MAX)return `Your board is full (${BOARD_MAX}). Remove someone first.`;p.b=1;p.mv=0;return ''}
 function boardDrop(p){cancelVisit(p);S.hrs+=planCost(p);dropPlan(p);p.b=0;p.fav=0}
 function doScout(p){if(!canWork(p))return 'Add him to your board first.';if(p.sc>=3)return 'Already fully scouted.';const e=spendErr(p,RCOST.scout);if(e)return e;S.hrs-=RCOST.scout;p.hw=(p.hw||0)+RCOST.scout;p.sc++;return ''}
+// Pull a scholarship offer. Before a hard commit you can take it back: an uncommitted prospect cools on you, a verbal
+// to you reopens his recruitment and will not come back, and word gets around your board a little. Signed or hard
+// committed players are locked in.
+function pullOffer(p){if(!p||!p.of)return 'No offer to pull.';if(p.sn||p.sd)return 'He is locked in. That offer cannot be pulled now.';
+  const u=S.u;if(p.cm===u){p.cm=null;p.cw=null;p.sg=Math.min(p.sg,2);p.ui*=.25;p.lo=1;p.b=0;p.fav=0;dropPlan(p);
+    for(const q of S.pool)if(q.b&&q!==p&&q.cm!==u)q.ui*=.97;
+    rsum('x',p,`You pulled ${pnm(p)}'s offer. His recruitment is open again; recruits on your board noticed.`);news(`${p.p} ${esc(p.f+' '+p.l)} is back on the market after ${tn(u)} pulled his offer.`)}
+  else p.ui*=.6;
+  p.of=0;return ''}
 function doOffer(p){if(!canWork(p))return 'Add him to your board first.';if(p.of)return 'Already offered.';if(offersOut()>=maxOffers())return 'No scholarship offers left to hand out.';const e=spendErr(p,RCOST.offer);if(e)return e;S.hrs-=RCOST.offer;p.hw=(p.hw||0)+RCOST.offer;p.of=1;p.ui+=6*rMult(p);return ''}
 function setPlan(p,next){if(!canWork(p))return 'He is not on your board.';const was={ac:p.ac,sl:p.sl,sw:p.sw},old=planCost(p);Object.assign(p,next);const d=planCost(p)-old;
   if(d>0&&(S.hrs<d||planCost(p)>RCAP)){Object.assign(p,was);return S.hrs<d?'Not enough hours left this week.':`His weekly plan is capped at ${RCAP}h.`}S.hrs-=d;return ''}
