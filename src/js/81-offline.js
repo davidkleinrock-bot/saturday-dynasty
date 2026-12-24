@@ -31,6 +31,19 @@ function offHint(){try{if(!offIsIOSSafari()||offStandalone()||localStorage.getIt
   d.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg><p><b>Play offline:</b> tap Share, then Add to Home Screen</p><button type="button" aria-label="Dismiss">×</button>';
   d.querySelector('button').addEventListener('click',()=>{try{localStorage.setItem(OFF_HINT,String(Date.now()))}catch(e){}d.remove()});document.body.appendChild(d)}catch(e){}}
 function offSWVersion(w){return new Promise(res=>{try{const ch=new MessageChannel();ch.port1.onmessage=e=>res((e.data||{}).version||'');w.postMessage({type:'version'},[ch.port2]);setTimeout(()=>res(''),3000)}catch(e){res('')}})}
+// Program > Settings "Check for update": asks the server for the worker's version (sw.js is never served from the
+// cache), and if it is newer, installs it and reloads once the new worker takes over. A slow connection on a normal open
+// falls back to the stored copy after a few seconds; this waits as long as it needs.
+async function offCheckUpdate(){const say=m=>{try{toast(m)}catch(e){}};
+  if(!offCanSW()){say('This copy updates with the page itself.');return}
+  if(navigator.onLine===false){say('You are offline. Connect to check for an update.');return}
+  say('Checking for an update…');let v='';
+  try{const t=await (await fetch('sw.js?u='+Date.now(),{cache:'no-store'})).text();v=(t.match(/VERSION='sd-([^']+)'/)||[])[1]||''}catch(e){say('Could not reach the server. Try again on a better connection.');return}
+  if(!v||v===SD_BUILD){say('You have the latest version.');return}
+  say('Downloading the update… the game reloads when it is ready.');
+  try{navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}
+  setTimeout(()=>{try{location.reload()}catch(e){}},45000)}
+const offVer=()=>/^[0-9a-f]{6,}$/.test(SD_BUILD)?SD_BUILD.slice(0,7):'dev';
 function offInit(){if(!offCanSW())return;
   try{const sw=navigator.serviceWorker;let had=!!sw.controller,shown=false;
     sw.addEventListener('controllerchange',async()=>{if(!had){had=true;return} // first install: nothing to announce

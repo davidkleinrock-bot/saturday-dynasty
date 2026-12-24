@@ -5325,7 +5325,7 @@ async function cloudInit(){try{const C=window.claude;if(!C||!C.use)return;const 
    opaque-origin iframe with a strict CSP): there every check below bails out silently and nothing changes.
    SD_BUILD is stamped by tools/build-offline.mjs with the same id the worker uses as its cache version.
    The hint card remembers its dismissal in localStorage 'sd-a2hs-hint' (never the save key). Inert in Node. */
-const SD_BUILD='a035c56770cf',OFF_HINT='sd-a2hs-hint';
+const SD_BUILD='3f1275ebe656',OFF_HINT='sd-a2hs-hint';
 function offCanSW(){try{if(typeof window==='undefined'||typeof navigator==='undefined'||typeof document==='undefined')return false;
   if(!('serviceWorker' in navigator)||window.claude)return false;            // claude.ai artifact runtime
   if(window.top!==window||window.origin==='null'||location.origin==='null')return false; // iframe / sandboxed opaque origin
@@ -5352,6 +5352,19 @@ function offHint(){try{if(!offIsIOSSafari()||offStandalone()||localStorage.getIt
   d.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg><p><b>Play offline:</b> tap Share, then Add to Home Screen</p><button type="button" aria-label="Dismiss">×</button>';
   d.querySelector('button').addEventListener('click',()=>{try{localStorage.setItem(OFF_HINT,String(Date.now()))}catch(e){}d.remove()});document.body.appendChild(d)}catch(e){}}
 function offSWVersion(w){return new Promise(res=>{try{const ch=new MessageChannel();ch.port1.onmessage=e=>res((e.data||{}).version||'');w.postMessage({type:'version'},[ch.port2]);setTimeout(()=>res(''),3000)}catch(e){res('')}})}
+// Program > Settings "Check for update": asks the server for the worker's version (sw.js is never served from the
+// cache), and if it is newer, installs it and reloads once the new worker takes over. A slow connection on a normal open
+// falls back to the stored copy after a few seconds; this waits as long as it needs.
+async function offCheckUpdate(){const say=m=>{try{toast(m)}catch(e){}};
+  if(!offCanSW()){say('This copy updates with the page itself.');return}
+  if(navigator.onLine===false){say('You are offline. Connect to check for an update.');return}
+  say('Checking for an update…');let v='';
+  try{const t=await (await fetch('sw.js?u='+Date.now(),{cache:'no-store'})).text();v=(t.match(/VERSION='sd-([^']+)'/)||[])[1]||''}catch(e){say('Could not reach the server. Try again on a better connection.');return}
+  if(!v||v===SD_BUILD){say('You have the latest version.');return}
+  say('Downloading the update… the game reloads when it is ready.');
+  try{navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}
+  setTimeout(()=>{try{location.reload()}catch(e){}},45000)}
+const offVer=()=>/^[0-9a-f]{6,}$/.test(SD_BUILD)?SD_BUILD.slice(0,7):'dev';
 function offInit(){if(!offCanSW())return;
   try{const sw=navigator.serviceWorker;let had=!!sw.controller,shown=false;
     sw.addEventListener('controllerchange',async()=>{if(!had){had=true;return} // first install: nothing to announce
@@ -5414,7 +5427,8 @@ function xfPrep(){if(!S||XF.at===S.at||XF.busy)return;const at=S.at;XF.busy=1;en
 function xferCard(){if(!S)return '';xfStyle();if(typeof setTimeout!=='undefined'&&typeof document!=='undefined')setTimeout(xfPrep,0);const sh=typeof navigator!=='undefined'&&typeof navigator.share==='function';
   return `<h2>Move your dynasty</h2><div class="card xf"><p class="mu sm">Take ${esc(T(S.u).n)} to another phone or browser, or keep a spare copy. The code or file holds your whole dynasty.</p>
   <div class="xf-b">${sh?'<button class="btn" data-xf="share">Share save</button>':''}<button class="btn" data-xf="copy">Copy code</button><button class="btn ${sh?'full':''}" data-xf="dl">Download file</button><button class="btn full" data-xf="open">Import a save</button></div>
-  <textarea id="xf-out" readonly spellcheck="false" aria-label="Save code" style="display:none;margin-top:10px"></textarea></div>`}
+  <textarea id="xf-out" readonly spellcheck="false" aria-label="Save code" style="display:none;margin-top:10px"></textarea></div>
+  ${typeof offCanSW==='function'&&offCanSW()?`<h2>App version</h2><div class="card xf"><p class="mu sm">Version ${esc(offVer())}. Updates arrive on their own when you open the game with a good connection; tap below to check now. Your dynasty stays.</p><div class="xf-b"><button class="btn full" data-xf="upd">Check for update</button></div></div>`:''}`}
 // title screen entry (one hook line in setupBody, 92-program-views.js)
 function xferStart(){xfStyle();return `<div class="xf-start"><p class="mu sm">Moving from another phone? Bring your dynasty with you.</p><button class="btn" data-xf="open">Import a save</button></div>`}
 async function xfCode(){if(S&&XF.at===S.at&&XF.code)return XF.code;const c=await encodeSave(S);XF.code=c;XF.at=S.at;return c}
@@ -5441,7 +5455,7 @@ async function xfImport(text){let o;try{o=await decodeSave(text)}catch(e){xfMsg(
   <div class="who"><span>Current</span>${xfSum(S)}</div><div class="who"><span>Importing</span>${xfSum(s)}</div><div class="row"><button class="btn" data-xf="close">Cancel</button><button class="btn pri" data-xf="yes">Add and open</button></div>`)}
 async function xfApply(s){xfClose();if(!(await slAdopt(s)))return; // the open dynasty is kept as a slot (83-slots.js)
   UI.menu=0;UI.tab='home';UI.open=null;UI.sid=null;UI.edit=null;UI.reset=0;UI.prevX=null;UI.anim=1;if(S.live)UI.intro=0;XF.at=-1;save();render();toast('Dynasty imported: '+T(S.u).n)}
-function xfAct(k){if(k==='open')return xfOpen();if(k==='close')return xfClose();
+function xfAct(k){if(k==='upd')return offCheckUpdate();if(k==='open')return xfOpen();if(k==='close')return xfClose();
   if(k==='imp'){const t=document.getElementById('xf-code');return xfImport(t?t.value:'')}
   if(k==='yes'){if(XF.pend){if(typeof bkRisky==='function')bkRisky('Before an import');xfApply(XF.pend)}return}
   return xfExport(k)}

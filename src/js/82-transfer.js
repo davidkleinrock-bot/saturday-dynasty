@@ -46,7 +46,8 @@ function xfPrep(){if(!S||XF.at===S.at||XF.busy)return;const at=S.at;XF.busy=1;en
 function xferCard(){if(!S)return '';xfStyle();if(typeof setTimeout!=='undefined'&&typeof document!=='undefined')setTimeout(xfPrep,0);const sh=typeof navigator!=='undefined'&&typeof navigator.share==='function';
   return `<h2>Move your dynasty</h2><div class="card xf"><p class="mu sm">Take ${esc(T(S.u).n)} to another phone or browser, or keep a spare copy. The code or file holds your whole dynasty.</p>
   <div class="xf-b">${sh?'<button class="btn" data-xf="share">Share save</button>':''}<button class="btn" data-xf="copy">Copy code</button><button class="btn ${sh?'full':''}" data-xf="dl">Download file</button><button class="btn full" data-xf="open">Import a save</button></div>
-  <textarea id="xf-out" readonly spellcheck="false" aria-label="Save code" style="display:none;margin-top:10px"></textarea></div>`}
+  <textarea id="xf-out" readonly spellcheck="false" aria-label="Save code" style="display:none;margin-top:10px"></textarea></div>
+  ${typeof offCanSW==='function'&&offCanSW()?`<h2>App version</h2><div class="card xf"><p class="mu sm">Version ${esc(offVer())}. Updates arrive on their own when you open the game with a good connection; tap below to check now. Your dynasty stays.</p><div class="xf-b"><button class="btn full" data-xf="upd">Check for update</button></div></div>`:''}`}
 // title screen entry (one hook line in setupBody, 92-program-views.js)
 function xferStart(){xfStyle();return `<div class="xf-start"><p class="mu sm">Moving from another phone? Bring your dynasty with you.</p><button class="btn" data-xf="open">Import a save</button></div>`}
 async function xfCode(){if(S&&XF.at===S.at&&XF.code)return XF.code;const c=await encodeSave(S);XF.code=c;XF.at=S.at;return c}
@@ -73,7 +74,7 @@ async function xfImport(text){let o;try{o=await decodeSave(text)}catch(e){xfMsg(
   <div class="who"><span>Current</span>${xfSum(S)}</div><div class="who"><span>Importing</span>${xfSum(s)}</div><div class="row"><button class="btn" data-xf="close">Cancel</button><button class="btn pri" data-xf="yes">Add and open</button></div>`)}
 async function xfApply(s){xfClose();if(!(await slAdopt(s)))return; // the open dynasty is kept as a slot (83-slots.js)
   UI.menu=0;UI.tab='home';UI.open=null;UI.sid=null;UI.edit=null;UI.reset=0;UI.prevX=null;UI.anim=1;if(S.live)UI.intro=0;XF.at=-1;save();render();toast('Dynasty imported: '+T(S.u).n)}
-function xfAct(k){if(k==='open')return xfOpen();if(k==='close')return xfClose();
+function xfAct(k){if(k==='upd')return offCheckUpdate();if(k==='open')return xfOpen();if(k==='close')return xfClose();
   if(k==='imp'){const t=document.getElementById('xf-code');return xfImport(t?t.value:'')}
   if(k==='yes'){if(XF.pend){if(typeof bkRisky==='function')bkRisky('Before an import');xfApply(XF.pend)}return}
   return xfExport(k)}
