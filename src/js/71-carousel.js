@@ -36,6 +36,7 @@ function ccHire(j,fin){const C=S.cc2,bd=C.bd,t=T(j.id),x=R();let h=null,how='';
   C.log.unshift({y:bd.y,t:j.id,o:j.o,n:h.n});if(C.log.length>60)C.log.length=60;
   news(`Carousel: ${tn(j.id)} hire ${esc(h.n)}${how} to replace ${esc(j.o)}.`)}
 // The user's offers. Only open jobs can be offered; a fired coach always keeps one school on the line.
+const JB_ELITE=85,jbLo=prB=>prB>=JB_ELITE?prB-12:prB+2; // the lowest prestige that counts as a step up (or across, at the top)
 function ccOffers(o){const C=S.cc2,bd=C.bd,u=S.u;if(!bd||!o)return;const uj=ccJob(u);
   if(o.fired&&!uj)ccVacate(u,'u');else if(!o.fired&&uj&&!uj.st)bd.j.splice(bd.j.indexOf(uj),1);
   let open=bd.j.filter(j=>!j.st&&j.id!==u).map(j=>j.id),of=bd.of.filter(id=>open.includes(id));
@@ -46,7 +47,12 @@ function ccOffers(o){const C=S.cc2,bd=C.bd,u=S.u;if(!bd||!o)return;const uj=ccJo
   else{bd.hold=null;
     if(bd.fo!==0){const I=C.int,lis=I&&I.y===bd.y?I.s.filter(s=>s.st==='l'&&open.includes(s.id)).map(s=>s.id):[];
       const good=o.w-ccExp(o.prB)>=1||o.cc||(S.seed||[]).includes(u)||o.champ===u;
-      of=[...new Set(lis.concat(good?shuf(open.filter(id=>T(id).pr>=o.prB+2&&T(id).pr<=S.coach.rep+40)):[]))].slice(0,3)}
+      // a coach at the top of the sport has nowhere higher to go: other top programs (within a few points) call instead,
+      // and when none of them has an opening, one of them sometimes makes one to chase him (seeded, not Math.random)
+      const lo=jbLo(o.prB);let up=good?open.filter(id=>T(id).pr>=lo&&T(id).pr<=S.coach.rep+40):[];
+      if(good&&!up.length&&o.prB>=JB_ELITE&&(S.coach.ten||0)>=2&&rtH(S.yr*13+u,431+o.w*7)<.7){const t=S.T.filter(t=>t.id!==u&&t.pr>=lo&&!ccJob(t.id)).sort((a,b)=>b.pr-a.pr)[Math.floor(rtH(S.yr*17+u,57)*3)];
+        if(t){ccVacate(t.id,'f');open.push(t.id);up=[t.id];news(`${tn(t.id)} make a coaching change, and the first call goes to ${esc(S.coach.n)}.`)}}
+      of=[...new Set(lis.concat(shuf(up)))].slice(0,3)}
     bd.fo=0}
   if(typeof jbFilter==='function')of=jbFilter(bd,o,of,open); // Job offers setting, declined offers, the 'outgrown' call (73-jobs.js)
   bd.of=of;o.offers=of.slice()}

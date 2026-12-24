@@ -34,7 +34,7 @@ function jbFilter(bd,o,of,open){const J=S.jb;if(!J||o.fired)return of;if(!jbOn()
   if(J.xoY===S.yr&&J.xo!=null&&open.includes(J.xo)&&!dec.includes(J.xo)&&!of.includes(J.xo)&&of.length<3)of.push(J.xo);return of}
 on('endSeason',o=>{const J=S.jb,c=S.coach,bd=S.cc2&&S.cc2.bd;if(!J||!bd||!o||o.fired||!jbOn()||(o.offers||[]).length)return;
   if(c.rep<o.prB+JB_GAP||(c.ten||0)<3||o.w-ccExp(o.prB)<-2||rtH(S.yr*7+S.u,991+c.w*13+c.l*5+(c.xp|0))>=.3)return; // a hash, not Math.random: seeded seasons keep their sequence
-  const L=bd.j.filter(j=>!j.st&&j.id!==S.u&&T(j.id).pr>=o.prB+2&&T(j.id).pr<=c.rep+40).map(j=>j.id);if(!L.length)return;
+  const L=bd.j.filter(j=>!j.st&&j.id!==S.u&&T(j.id).pr>=jbLo(o.prB)&&T(j.id).pr<=c.rep+40).map(j=>j.id);if(!L.length)return;
   J.xo=L[Math.floor(rtH(S.yr*11+S.u,77+c.w)*L.length)];J.xoY=S.yr;bd.of=[J.xo];o.offers=[J.xo];news(`Rumor mill: ${tn(J.xo)} think ${esc(c.n)} has outgrown ${tn(S.u)}.`)});
 on('jobChange',(old,id)=>{S.dc={};S.camp=null;S.cutL=[];if(S.prac){S.prac.g={};S.prac.rep=null;S.prac.done=-1}if(S.ptl){S.ptl.done=1;S.ptl.fin=1}
   S.up={...jbUp(id)};if(S.jb){S.jb.dec=[];S.jb.xo=null}if(typeof UI!=='undefined'){UI.open=null;UI.jb=null;UI.rpid=null;UI.dpos=null}
