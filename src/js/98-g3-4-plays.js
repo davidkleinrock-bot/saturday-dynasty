@@ -180,7 +180,7 @@ function g3PlayStart(g,pd){const P=G3.P,dir=pd.dir,x0=pd.x0,spec=pd.k==='punt'||
     else{snapTo(P2,.5);st(P2,tS+.5,'stand');st(P2,tK-.3,'kick');mv(P2,tK,-12.6,0);
       for(const i of[4,5,6,7,8,9,10]){const p=O[i],[a,l]=AL(p);st(p,tS,'block');mv(p,tS+.7,-1.6,l);st(p,tK+.25,'run');p.wp.push([tC+.5,cl(x1-dir*(4+p.seed*10),-59,59),cl(Z(l)*1.8+(p.seed-.5)*6,-24,24)])}
       {const p=O[1];st(p,tS,'block');st(p,tK+.3,'run');p.wp.push([tK+.3,p.wp[0][1],p.wp[0][2]],[tC+.6,cl(x1-dir*9,-59,59),0])}
-      for(const i of[5,6,7,8,9,10]){const p=D[i],[a,l]=AL(p);st(p,tS,'rush');mv(p,tS+.6,-.4,l);st(p,tS+.6,'block');mv(p,tK,-2.8,l*.8);st(p,tK+.3,'run');p.wp.push([tC,cl(last(p)[1]+(xc-last(p)[1])*.45,-59,59),last(p)[2]])}
+      for(const i of[5,6,7,8,9,10]){const p=D[i],[a,l]=AL(p),go=tK+.25+p.seed*.3;st(p,tS,'rush');mv(p,tS+.6,-.4,l);st(p,tS+.6,'block');mv(p,tK,-2.8+(p.seed-.5)*1.2,l*.8);hold(p,go);st(p,go,'run');/* they peel back one by one and spread into a return wall */p.wp.push([tC,cl(last(p)[1]+(xc-last(p)[1])*(.38+p.seed*.18),-59,59),cl(last(p)[2]*1.7+(p.seed-.5)*5,-24,24)])}
       for(const i of[1,4]){const p=D[i];st(p,tK,'run');hold(p,tK);p.wp.push([tC,cl(xc-dir*9,-59,59),last(p)[2]]);st(p,tC,'block')}
       for(const i of[2,3]){const c=D[i];st(c,tS,'bp');st(c,tS+.8,'run');hold(c,tS);c.wp.push([tC,cl(xc-dir*4,-59,59),last(c)[2]*.6])}}
     for(const i of[2,3]){const p=O[i];st(p,ko?.5:tS,'run');hold(p,ko?.5:tS);p.wp.push([tC+(ret?ret/8+.05:.3),x1-dir*.6,last(p)[2]*.12+(i===2?-.8:.8)]);if(ret)st(p,tC+ret/8-.12,'tackle')}

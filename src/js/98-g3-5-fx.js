@@ -9,10 +9,11 @@ function g3CamStep(dt){const cam=G3.cam,cm=G3.cm||(G3.cm={mode:'bc',o:{},t0:0}),
   // zoom: tighter on a runner in the open, wider while a long throw is in the air
   const zT=!live?14.8:to?(o.wide?16.4:15):car&&past>2.5&&Math.hypot(car.vx||0,car.vz||0)>4?12.4:car&&past>2.5?13.2:14.2;G3.camZ=G3.camZ==null||G3.camCut?zT:G3.camZ+(zT-G3.camZ)*(1-Math.exp(-dt*1.6));
   if(cm.mode==='free'){const r=G3.fr;d.p.set(r.px,r.py,r.pz);d.l.set(r.lx,r.ly,r.lz);d.f=r.fov;rate=60}
-  else if(cm.mode==='wide'){d.p.set(f.x*.86,30,72);d.l.set(f.x,2+Math.min(7,(b.y||0)*.3),f.z*.4);d.f=20;rate=3}
+  else if(cm.mode==='wide'){const hc=b.k==='held'&&b.p&&b.p.sp>2;d.p.set(f.x*.88,hc?22:26,hc?56:64);d.l.set(f.x,2+Math.min(6,(b.y||0)*.25),f.z*.6);d.f=hc?15.5:18.5;rate=3}
   else if(cm.mode==='ez'&&o.p){const p=o.p,s=F.dir*(o.rev?-1:1);d.p.set(cl(p.x-s*15,-70,70),5.4,p.z*.72);d.l.set(p.x+s*10,1.6,p.z);d.f=36;rate=6}
   else if(cm.mode==='hero'&&o.p){const p=o.p,s=F.dir*(o.rev?-1:1),k=g3S(t/2.2);d.p.set(p.x+s*g3L(10.5,6.2,k),g3L(1.5,1.25,k),p.z+g3L(5.5,3.2,k));d.l.set(p.x,2.25,p.z);d.f=g3L(34,27,k);rate=7}
-  else if(cm.mode==='fg'){d.p.set(F.x0-F.dir*27,5.6,F.bz*.3);const k=b.k==='fly'&&b.tumble?1:0;d.l.set(F.dir*60,4.6+k*Math.min(7,b.y*.4),k*b.z*.5);d.f=31;rate=3}
+  else if(cm.mode==='fg'){d.p.set(F.x0-F.dir*27,4.8,F.bz*.3);const k=b.k==='fly'&&b.tumble?1:0,u=k?cl((b.x-F.x0)*F.dir/Math.max(10,60-F.x0*F.dir),0,1):0;
+    /* behind the holder, then the shot tightens on the ball as it carries to the posts */d.l.set(g3L(F.dir*60,b.x,k*.35),g3L(3.6,b.y,k*.55),k*b.z*.6);d.f=g3L(30,15,g3S(u));rate=k?5:3}
   else if(cm.mode==='final'){const a=Math.sin(G3.t*.1)*.75;d.p.set(Math.sin(a)*30,17.5,55);d.l.set(Math.sin(a)*5,2.2,0);d.f=15.5;rate=2}
   else if((G3.cr=g3ShowCam(cm,d,b,F,t))){rate=G3.cr}
   else{const idle=live?0:1;d.p.set(f.x*.93+idle*Math.sin(G3.t*.11)*2.6,16.5,54+f.z*.22);d.l.set(f.x,1.7+(b.k==='fly'?Math.min(2.2,(b.y||0)*.2):0),f.z*.85-1);d.f=G3.camZ+idle*Math.sin(G3.t*.07)*.4}
@@ -34,6 +35,10 @@ function g3Fx(g){const sc=G3.sc,q=G3.Q,n=q.rain,r=g3Rnd(77),H=g3HT(g);G3.hy=[.1,
   // smoke puffs
   const sm=[],st=g3Dot('smoke',[[0,'rgba(255,255,255,.55)'],[.35,'rgba(255,255,255,.3)'],[1,'rgba(255,255,255,0)']],128),tint=g3Col('#ffffff').lerp(g3Col(H.c1),.22).multiplyScalar(G3.night?.62:1);
   for(let i=0;i<14;i++){const s=new THREE.Sprite(g3Mat('SpriteMaterial',{map:st,transparent:true,depthWrite:false,opacity:0,color:tint}));s.visible=false;sc.add(s);sm.push({s,life:0,v:[0,0,0]})}
+  // ball trail: a short fading streak behind a ball in the air, so throws and kicks read on a small screen
+  const TN=16,tg=g3Keep(new THREE.BufferGeometry());tg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(TN*3),3).setUsage(THREE.DynamicDrawUsage));tg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(TN*3),3).setUsage(THREE.DynamicDrawUsage));
+  const trail=new THREE.Points(tg,g3Mat('PointsMaterial',{size:.5,sizeAttenuation:true,map:g3Dot('pt',[[0,'rgba(255,255,255,1)'],[.4,'rgba(255,255,255,.5)'],[1,'rgba(255,255,255,0)']],32),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));trail.frustumCulled=false;trail.visible=false;sc.add(trail);
+  G3.trail={m:trail,n:TN,h:[],on:0};
   G3.W={n,base,rain,snow,py,pm:m,pv:new Float32Array(m*3),pl:new Float32Array(m),pr:new Float32Array(m).fill(.8),pg:new Float32Array(m).fill(17),pi:0,emit:null,sm,smk:0,smT:0,pc:[g3Col('#ffd37a'),g3Col('#ffffff'),g3Col(lum(H.c1)>.08?H.c1:H.c2)]}}
 function g3Weather(now){if(now===G3.wx||!G3.W)return;G3.wx=now;const e=G3.env,W=G3.W,L=G3.L,LI=G3.LI,ov=now>0;G3.ovr=ov;g3SkyPaint(ov?1:0);
   L.sun.intensity=e.si*LI*(ov&&!G3.night?(now===2?.3:.42):1);L.hemi.intensity=e.hi*LI*(ov&&!G3.night?1.28:1);G3.sunSp.visible=!ov;
@@ -45,7 +50,12 @@ function g3Weather(now){if(now===G3.wx||!G3.W)return;G3.wx=now;const e=G3.env,W=
 function g3Pyro(side,at){const W=G3.W;if(!W)return;const x=side*63.5;W.emit={t:at?1.1:1.5,pts:at||[[x,0,-22],[x,0,-8],[x,0,8],[x,0,22],[side*52,0,-30],[side*52,0,30]]}}
 // trophy games end under falling confetti in the winner's colours
 function g3Confetti(id){g3Paper(id)} // paper confetti lives in 98-g3-7-show.js
-function g3FxStep(dt){const W=G3.W;if(!W)return;const t=G3.t,u=G3.uCrowd,hy=G3.hy,hT=G3.hyT,f=G3.camF||{x:0,z:0};
+function g3TrailStep(){const T=G3.trail,b=G3.bs,ball=G3.ball;if(!T||!ball)return 0;const fly=b&&b.k==='fly'&&G3.anim&&b.T>.3;
+  if(fly){T.h.unshift([ball.position.x,ball.position.y,ball.position.z]);if(T.h.length>T.n)T.h.length=T.n}else if(T.h.length)T.h.pop();
+  const on=T.h.length>1;T.m.visible=on;if(!on)return 0;const P=T.m.geometry.attributes.position.array,C=T.m.geometry.attributes.color.array,k=G3.night?.75:.55;
+  for(let i=0;i<T.n;i++){const q=T.h[Math.min(i,T.h.length-1)],a=i<T.h.length?(1-i/T.n)*k:0;P[i*3]=q[0];P[i*3+1]=q[1];P[i*3+2]=q[2];C[i*3]=C[i*3+1]=a;C[i*3+2]=a*.92}
+  T.m.geometry.attributes.position.needsUpdate=true;T.m.geometry.attributes.color.needsUpdate=true;return 1}
+function g3FxStep(dt){const W=G3.W;if(!W)return;g3TrailStep();const t=G3.t,u=G3.uCrowd,hy=G3.hy,hT=G3.hyT,f=G3.camF||{x:0,z:0};
   for(let i=0;i<2;i++){hy[i]+=(hT[i]-hy[i])*Math.min(1,dt*3.2);hT[i]=Math.max(.14,hT[i]-dt*.16)}u.uT.value=t;u.uH.value.set(hy[0],hy[1]);
   let liveN=hy[0]>.3||hy[1]>.3?1:0;
   if(W.rain.visible){const P=W.rain.geometry.attributes.position.array,B=W.base,n=W.rain.geometry.drawRange.count/2,hard=G3.wx===2,sp=hard?58:46,len=hard?1.5:1.1;
