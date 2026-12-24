@@ -165,7 +165,8 @@ function g3PlayStart(g,pd){const P=G3.P,dir=pd.dir,x0=pd.x0,spec=pd.k==='punt'||
           for(const q of O){hold(q,tC+.3);st(q,tC+.3,'run');q.wp.push([tC+T2,cl(last(q)[1]+(gx-last(q)[1])*.5,-59,59),last(q)[2]]);st(q,tC+T2+.2,'dej')}A.cam.push([tC+.5,'ez',{p:db,rev:1}],[tC+T2-.4,'hero',{p:db,rev:1}]);if(G3.tier===2&&!pd.home)A.fx.push([tC+T2,'pyro']);A.T=tC+T2+1.8}
         else{st(db,tC+.12,'carry');const ex=cl(pd.xn,-58.5,58.5);db.wp.push([tC+.55,pd.air>pd.ytg?X(ac)-dir*.5:ex,Z(lc)+1]);st(db,tC+.55,pd.air>pd.ytg?'kneel':'down',{fdir:1});hold(tg,tC);tg.wp.push([tC+.5,last(db)[1]+dir*.8,last(db)[2]]);st(tg,tC+.3,'tackle');
           for(const q of D)if(q!==db)st(q,tC+.9,q.seed>.6?'flex':'cele');TM.hit.push(tC+.55);A.T=tC+1.6}}
-      else if(pd.inc){const def=rnd()<.45,bx=X(ac+(def?-.6:2.6)),bzz=Z(lc+(def?0:(rnd()-.5)*4));st(tg,tC-.3,'catch');st(tg,tC+.45,'dej');tg.look={x:qx,z:Z(0)};
+      else if(pd.inc){const def=rnd()<.45,bx=X(ac+(def?-.6:2.6)),bzz=Z(lc+(def?0:(rnd()-.5)*4)),lay=!def&&rnd()<.5;st(tg,tC-.3,'catch');tg.look={x:qx,z:Z(0)};
+        /* an overthrow: half the time he lays out for it and comes up empty on the turf */if(lay){const w=last(tg);tg.wp.push([tC+.25,w[1]+(bx-w[1])*.6,w[2]+(bzz-w[2])*.6]);st(tg,tC-.12,'tackle')}else st(tg,tC+.45,'dej');
         if(def){const db=ti<3?D[2+ti]:cov[0];st(db,tC-.28,'catch');db.wp.push([tC,X(ac)+dir*.2,Z(lc)])}
         A.ball.push({t:tR,k:'fly',to:{x:bx,y:def?2:(1.1+rnd()*1.6),z:bzz},T:flight,h:cl(flight*flight*2.7,.4,7)},{t:tC,k:'fly',to:{x:bx+dir*(def?-1.5:3.4),y:.2,z:bzz+(rnd()-.5)*3},T:.5,h:def?1.1:.3,tumble:1});A.T=tC+.7}
       else{const yE=pd.td?Math.max(ac+1.5,pd.ytg+4.5):pd.y;st(tg,tC-.3,'catch');tg.look={x:qx,z:Z(0)};st(tg,tC+.12,'carry');A.ball.push({t:tR,k:'fly',to:{p:tg},T:flight,h:cl(flight*flight*2.7,.3,7)},{t:tC,k:'held',p:tg});
