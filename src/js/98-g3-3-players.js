@@ -23,7 +23,7 @@ const G3POSE={
   point:[-.16,.12,.2,-.05,.12,.1,3.0,.25,.1,.2,.3,1.2,0,0,-.55,0],
   hoist:[-.1,.1,.25,.05,.22,.12,3.05,.22,.08,3.05,.22,.08,0,0,-.3,0]};
 // states the simple players do not have a pose of their own for
-const G3PA={bump:'cele',glide:'cele',kneelp:'kneel'};
+const G3PA={bump:'cele',glide:'cele',kneelp:'kneel',stiff:'carry'};
 function g3Kits(g){const kit=(id,home)=>{const t=T(id),c1=t.c1,c2=lum(t.c2)>.06&&t.c2.toLowerCase()!==c1.toLowerCase()?t.c2:'#f2f2ee',l1=lum(c1);
     if(home)return{j:c1,n:Math.abs(lum(c2)-l1)>.18?c2:txtOn(c1),p:lum(c2)>.2?c2:'#e9ebe6',h:c1,s:c2,m:l1>.3?'#2a2f33':'#e7e9e5',k:l1>.5?'#22262a':c1};
     return{j:'#f3f3ef',n:l1<.6?c1:'#1c2024',p:l1<.55?c1:'#d9dbd6',h:c1,s:c2,m:l1>.3?'#2a2f33':'#e7e9e5',k:'#f3f3ef'}};
@@ -68,7 +68,7 @@ function g3Players(g){if(G3.as===2){try{g3SkinPlayers(g);return}catch(e){try{con
   for(const r of P.rigs){r.tx=r.x;r.tz=r.z}
   g3BallNew()}
 const g3Rig=i=>G3.P.rigs[i];
-function g3SetState(p,s,o){if(p.state===s&&!o)return;p.state=s;p.st0=G3.t;if(o&&o.fdir!=null)p.fdir=o.fdir;if(o&&o.look)p.look=o.look;if(o&&o.bv!=null)p.bv=o.bv}
+function g3SetState(p,s,o){if(p.state===s&&!o)return;p.state=s;if(s!=='tackle'&&s!=='down')p.wrap=null;p.st0=G3.t;if(o&&o.fdir!=null)p.fdir=o.fdir;if(o&&o.look)p.look=o.look;if(o&&o.bv!=null)p.bv=o.bv}
 // target pose for the rig's current state
 function g3PoseOf(p,Q){const s=G3PA[p.state]||p.state,t=G3.t-p.st0,sp=p.sp,ph=p.ph;let base=G3POSE[s];
   const run=(amp,back)=>{const A=cl(.22+sp*.085,0,.95)*amp,sn=Math.sin(ph),k=x=>.14+A*1.85*Math.pow(Math.max(0,Math.cos(x+.35)),1.4);
@@ -90,6 +90,18 @@ function g3PoseOf(p,Q){const s=G3PA[p.state]||p.state,t=G3.t-p.st0,sp=p.sp,ph=p.
     Q[6]=.9;Q[7]=.3;Q[8]=1}
   else if(s==='kick'){const k=g3K(t,0,.5),a=g3S(k);for(let i=0;i<16;i++)Q[i]=G3POSE.stand[i];Q[3]=k<.35?g3L(0,-.95,k/.35):g3L(-.95,1.55,g3S((k-.35)/.65));Q[4]=k<.35?g3L(.1,1.3,k/.35):g3L(1.3,.02,(k-.35)/.65);Q[1]=-.1;Q[2]=.2;Q[0]=g3L(.1,-.18,a);Q[7]=.9;Q[10]=.7;Q[6]=.5*a;Q[9]=-.4*a;Q[12]=k>.5?.08:0}
   else{for(let i=0;i<16;i++)Q[i]=G3POSE.stand[i]}}
+// Movement with momentum: each body chases its scripted spot with a speed and acceleration limit, so starts build up,
+// stops plant, cuts round off and nobody zips across the field when a script point jumps. The target's own velocity is
+// fed forward (from frame-to-frame differences), so a body on a straight path does not trail it. p.ax/p.az keep the
+// smoothed acceleration for the lean (98-g3-3b-skin.js).
+const G3MV={G:7.5,acc:30,vmax:11.5,vcatch:16,bulk:.14};
+function g3Move(p,dt){if(p.snap||dt<=0||p.vx==null){if(p.snap||p.vx==null){p.x=p.tx;p.z=p.tz;p.vx=p.vz=0;p.ax=p.az=0}p.ptx=p.tx;p.ptz=p.tz;return}
+  let tvx=(p.tx-p.ptx)/dt,tvz=(p.tz-p.ptz)/dt;p.ptx=p.tx;p.ptz=p.tz;const tv=Math.hypot(tvx,tvz),M=G3MV,vm=M.vmax*(1-(p.bulk-1)*M.bulk*2);if(tv>vm){tvx*=vm/tv;tvz*=vm/tv}
+  const ex=p.tx-p.x,ez=p.tz-p.z,e=Math.hypot(ex,ez);let vx=tvx+ex*M.G,vz=tvz+ez*M.G;const cap=e>2.5?M.vcatch:vm,v=Math.hypot(vx,vz);if(v>cap){vx*=cap/v;vz*=cap/v}
+  // close to a still target: settle exactly (no orbiting around a spot)
+  if(e<.04&&tv<.05){p.ax*=.8;p.az*=.8;p.vx=p.vz=0;p.x=p.tx;p.z=p.tz;return}
+  let dvx=vx-p.vx,dvz=vz-p.vz;const dv=Math.hypot(dvx,dvz),am=M.acc*dt*(1-(p.bulk-1)*.8)*(p.state==='down'||p.state==='tackle'?2.6:1);/* contact stops a body hard */if(dv>am){dvx*=am/dv;dvz*=am/dv}
+  p.vx+=dvx;p.vz+=dvz;p.x+=p.vx*dt;p.z+=p.vz*dt;const ka=Math.min(1,dt*10);p.ax+=(dvx/dt-p.ax)*ka;p.az+=(dvz/dt-p.az)*ka}
 // integrate movement, pose every rig and write the instance matrices
 function g3PlayersStep(dt){const P=G3.P;if(!P)return;const PS=G3P.PS,M=P.m,mR=g3PlayersStep.a||(g3PlayersStep.a=[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4()]),
   vA=g3PlayersStep.v||(g3PlayersStep.v=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()]);
@@ -103,14 +115,14 @@ function g3PlayersStep(dt){const P=G3.P;if(!P)return;const PS=G3P.PS,M=P.m,mR=g3
   {const R2=P.rigs,n=R2.length,kd=Math.exp(-dt*2.5),ks=Math.min(1,dt*12),hold=G3.bs&&G3.bs.k==='held'?G3.bs.p:null;
     for(const p of R2){if(p.ox==null||p.snap){p.ox=p.oz=p.oy=0}p.ox*=kd;p.oz*=kd;p.lay=(p.state==='down'||p.state==='tackle')&&G3.t-p.st0>.22?1:0;p.oyT=0}
     if(dt>0)for(let i=0;i<n;i++){const a=R2[i];for(let j=i+1;j<n;j++){const b=R2[j],dx=a.x+a.ox-b.x-b.ox,dz=a.z+a.oz-b.z-b.oz;if(dx>1.4||dx<-1.4||dz>1.4||dz<-1.4)continue;
-      const lay=a.lay||b.lay,need=(lay?1.02:.8)*(a.bulk+b.bulk)*.5,d=Math.hypot(dx,dz);if(d>=need)continue;
+      const lay=a.lay||b.lay,need=(lay?1.02:.8)*(a.bulk+b.bulk)*.5*(a.wrap===b||b.wrap===a?.3:1),d=Math.hypot(dx,dz);if(d>=need)continue;
       if(a.lay&&b.lay){const top=a.st0>b.st0?a:b;top.oyT=Math.min(.56,top.oyT+.28)}
       const ux=d>.01?dx/d:Math.cos(a.seed*6.3),uz=d>.01?dz/d:Math.sin(a.seed*6.3),wa=a===hold?.12:a.lay?.3:.6,wb=b===hold?.12:b.lay?.3:.6,ps=(need-d)*ks/(wa+wb);
       a.ox+=ux*ps*wa;a.oz+=uz*ps*wa;b.ox-=ux*ps*wb;b.oz-=uz*ps*wb}}
     for(const p of R2)p.oy+=(p.oyT-p.oy)*Math.min(1,dt*9)}
   for(const p of P.rigs){
     // movement
-    const ox=p.x,oz=p.z;if(p.snap){p.x=p.tx;p.z=p.tz}else{p.x+=(p.tx-p.x)*kf;p.z+=(p.tz-p.z)*kf}
+    const ox=p.x,oz=p.z;g3Move(p,dt)
     const dx=p.x-ox,dz=p.z-oz,d=Math.hypot(dx,dz),v=dt>0&&!p.snap?d/dt:0;p.dd=p.snap?0:d;p.sp+=(v-p.sp)*(p.snap?1:Math.min(1,dt*12));
     const back=p.state==='bp'||p.state==='drop';p.ph+=d*2.05*(back?-1:1);
     let ty=p.yaw;if(p.look&&(back||p.sp<1.2||p.state==='block'||p.state==='catch'||p.state==='throw'||p.state==='kick'))ty=Math.atan2(p.look.x-p.x,p.look.z-p.z);else if(p.sp>1.2&&d>0)ty=Math.atan2(dx,dz)+(back?Math.PI:0);else if(p.face!=null&&p.sp<1.2)ty=p.face;

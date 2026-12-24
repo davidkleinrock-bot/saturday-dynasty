@@ -2,7 +2,12 @@
 function g3Cam(mode,o){o=o||{};G3.cm={mode,o,t0:G3.t};if(o.cut||!G3.cc)G3.camCut=1}
 function g3CamStep(dt){const cam=G3.cam,cm=G3.cm||(G3.cm={mode:'bc',o:{},t0:0}),o=cm.o,t=G3.t-cm.t0,b=G3.bs,F=G3.F||{x0:0,bz:0,dir:1},V=THREE.Vector3;
   const cc=G3.cc||(G3.cc={p:new V(0,24,60),l:new V(0,1,0),f:20}),d=G3.cd||(G3.cd={p:new V(),l:new V(),f:20}),f=G3.camF||(G3.camF={x:F.x0,z:F.bz});
-  const live=!!G3.anim,to=live&&cm.mode==='bc'&&o.to&&b.k==='fly'?o.to:null,fx=to?b.x*.35+to.x*.65:live?b.x:F.x0+F.dir*2.5,fz=to?to.z:live?b.z:F.bz,kf=G3.camCut?1:1-Math.exp(-dt*(live?5:3));f.x+=(cl(fx,-56,56)-f.x)*kf;f.z+=(fz-f.z)*kf;let rate=4.5;
+  const live=!!G3.anim,to=live&&cm.mode==='bc'&&o.to&&b.k==='fly'?o.to:null,car=live&&b.k==='held'&&b.p?b.p:null,A=G3.anim,rr=live&&!A.rep?Math.max(1,A.rate||1):1;/* follow in play time: plays run faster than real time */
+  // lead room: look ahead of a moving ball carrier (and a little downfield of the snap, so the line stays in the picture)
+  const ld=G3.camLd||(G3.camLd={x:0}),past=car?(car.x-F.x0)*F.dir:0,ldT=car?cl((car.vx||0)*.42,-6,6)+(A&&A.t<A.tm.snap+.9?F.dir*2.2:0):to?0:live?F.dir*1.5:0;ld.x+=(ldT-ld.x)*(G3.camCut?1:1-Math.exp(-dt*2.6*rr));
+  const fx=to?b.x*.35+to.x*.65:live?b.x+ld.x:F.x0+F.dir*2.5,fz=to?to.z*.8+b.z*.2:live?b.z:F.bz,kf=G3.camCut?1:1-Math.exp(-dt*(live?4.2*rr:3));f.x+=(cl(fx,-56,56)-f.x)*kf;f.z+=(fz-f.z)*kf;let rate=4.5;
+  // zoom: tighter on a runner in the open, wider while a long throw is in the air
+  const zT=!live?14.8:to?(o.wide?16.4:15):car&&past>2.5&&Math.hypot(car.vx||0,car.vz||0)>4?12.4:car&&past>2.5?13.2:14.2;G3.camZ=G3.camZ==null||G3.camCut?zT:G3.camZ+(zT-G3.camZ)*(1-Math.exp(-dt*1.6));
   if(cm.mode==='free'){const r=G3.fr;d.p.set(r.px,r.py,r.pz);d.l.set(r.lx,r.ly,r.lz);d.f=r.fov;rate=60}
   else if(cm.mode==='wide'){d.p.set(f.x*.86,30,72);d.l.set(f.x,2+Math.min(7,(b.y||0)*.3),f.z*.4);d.f=20;rate=3}
   else if(cm.mode==='ez'&&o.p){const p=o.p,s=F.dir*(o.rev?-1:1);d.p.set(cl(p.x-s*15,-70,70),5.4,p.z*.72);d.l.set(p.x+s*10,1.6,p.z);d.f=36;rate=6}
@@ -10,8 +15,8 @@ function g3CamStep(dt){const cam=G3.cam,cm=G3.cm||(G3.cm={mode:'bc',o:{},t0:0}),
   else if(cm.mode==='fg'){d.p.set(F.x0-F.dir*27,5.6,F.bz*.3);const k=b.k==='fly'&&b.tumble?1:0;d.l.set(F.dir*60,4.6+k*Math.min(7,b.y*.4),k*b.z*.5);d.f=31;rate=3}
   else if(cm.mode==='final'){const a=Math.sin(G3.t*.1)*.75;d.p.set(Math.sin(a)*30,17.5,55);d.l.set(Math.sin(a)*5,2.2,0);d.f=15.5;rate=2}
   else if((G3.cr=g3ShowCam(cm,d,b,F,t))){rate=G3.cr}
-  else{const idle=live?0:1;d.p.set(f.x*.93+idle*Math.sin(G3.t*.11)*2.6,16.5,54);d.l.set(f.x,1.7,f.z*.5-1);d.f=(o.wide?17.2:14.8)+idle*Math.sin(G3.t*.07)*.4}
-  const k=G3.camCut?1:1-Math.exp(-dt*rate);G3.camCut=0;cc.p.lerp(d.p,k);cc.l.lerp(d.l,k);cc.f+=(d.f-cc.f)*k;G3.camMove=cc.p.distanceTo(d.p)+cc.l.distanceTo(d.l)>.06?1:0;
+  else{const idle=live?0:1;d.p.set(f.x*.93+idle*Math.sin(G3.t*.11)*2.6,16.5,54+f.z*.22);d.l.set(f.x,1.7+(b.k==='fly'?Math.min(2.2,(b.y||0)*.2):0),f.z*.85-1);d.f=G3.camZ+idle*Math.sin(G3.t*.07)*.4}
+  const k=G3.camCut?1:1-Math.exp(-dt*rate*(cm.mode==='free'?1:rr));G3.camCut=0;cc.p.lerp(d.p,k);cc.l.lerp(d.l,k);cc.f+=(d.f-cc.f)*k;G3.camMove=cc.p.distanceTo(d.p)+cc.l.distanceTo(d.l)>.06?1:0;
   cam.position.copy(cc.p);cam.lookAt(cc.l);const asp=cam.aspect||1.6,fv=asp<1.5?2*Math.atan(Math.tan(cc.f*Math.PI/360)*cl(1.5/asp,1,2.3))*180/Math.PI:cc.f;if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}
   // the shadow box rides with the action
   const L=G3.L;if(L&&G3.Q.sh){const sx=Math.round((cm.mode==='free'?cl(cc.l.x,-50,50):f.x)/2)*2,sz=cm.mode==='free'?cl(cc.l.z,-20,20):0;L.sun.target.position.set(sx,0,sz);L.sun.position.set(sx+L.dir.x*200,L.dir.y*200,sz+L.dir.z*200)}}

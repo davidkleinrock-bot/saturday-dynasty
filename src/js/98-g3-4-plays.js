@@ -23,7 +23,7 @@ function g3Place(g){const u=S.u,P=G3.P,H=G3.home;G3.anim=null;
   if(g.over){g3Finale(g);return}g3FinaleOff();
   const o=g.pos,dir=o===u?1:-1,x0=g3BallX(g);if(G3.lastPos!==o||G3.lastKey!==G3.key){G3.bz=0;G3.lastPos=o;G3.lastKey=G3.key}const bz=G3.bz||0;
   const uc=g3UC(g.ytg,g.down,g.dist),F=g3Formation({ytg:g.ytg,uc}),O=g3Team(o),D=g3Team(oth(g,o));
-  const put=(rs,list,sgn,bk)=>rs.forEach((p,i)=>{const[a,l,s]=list[i];p.tx=cl(x0+dir*a,-59.4,59.4);p.tz=cl(bz+dir*l,-25.4,25.4);p.face=sgn*dir*Math.PI/2;p.look=null;p.wp=p.sv=null;p.snap=1;p.bulk=bk[i];p.sp=0;g3SetState(p,s);p.st0=-9});
+  const put=(rs,list,sgn,bk)=>rs.forEach((p,i)=>{const[a,l,s]=list[i];p.tx=cl(x0+dir*a,-59.4,59.4);p.tz=cl(bz+dir*l,-25.4,25.4);p.face=sgn*dir*Math.PI/2;p.look=null;p.wp=p.sv=null;p.wrap=null;p.snap=1;p.bulk=bk[i];p.sp=0;g3SetState(p,s);p.st0=-9});
   put(O,F.off,1,G3BULK.o);put(D,F.def,-1,G3BULK.d);
   G3.bs={k:'rest',x:x0+dir*.15,y:.2,z:bz,spin:0,yaw:0};
   G3.los.visible=true;G3.los.position.x=x0;const fd=g.dist<g.ytg;G3.ltg.visible=fd;G3.ltg.position.x=x0+dir*g.dist;
@@ -59,18 +59,21 @@ function g3PlayStart(g,pd){const P=G3.P,dir=pd.dir,x0=pd.x0,spec=pd.k==='punt'||
   if(pd.rep)G3.bz=pd.bz0;else if(spec)G3.bz=0;const bz=G3.bz||0;if(!pd.rep)g3RpOff();
   const A={t:0,T:3,lock:!pd.free,pd,ball:[],cam:[],hy:[],fx:[],bi:0,ci:0,hi:0,fi:0,zEnd:null,rep:pd.rep?1:0,bzKeep,tm:{snap:.32,hit:[]},keys:[]},rnd=g3Rnd(pd.seed),ri=(a,b)=>Math.floor(a+rnd()*(b-a+1)),X=a=>cl(x0+dir*a,-59.3,59.3),Z=l=>cl(bz+dir*l,-25.7,25.7),tS=.32;
   const O=g3Team(pd.o),D=g3Team(pd.d),all=P.rigs,mv=(p,t,a,l)=>p.wp.push([t,X(a),Z(l)]),st=(p,t,s,o)=>p.sv.push([t,s,o]),last=p=>p.wp[p.wp.length-1];
-  const hold=(p,t)=>{const w=last(p);if(w[0]<t)p.wp.push([t,w[1],w[2]])},AL=p=>{const w=last(p);return[(w[1]-x0)*dir,(w[2]-bz)*dir]},fwd={x:x0+dir*200,z:bz},bwd={x:x0-dir*200,z:bz};
+  const hold=(p,t)=>{const w=last(p);if(w[0]<t)p.wp.push([t,w[1],w[2]])},cut=(p,t)=>{const w=p.wp;w.sort((m,n)=>m[0]-n[0]);let i=0;while(i<w.length-1&&w[i+1][0]<=t)i++;const a=w[i],b=w[i+1];if(!b){hold(p,t);return}
+    const k=cl((t-a[0])/Math.max(1e-4,b[0]-a[0]),0,1);w.length=i+1;w.push([t,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k])},AL=p=>{const w=last(p);return[(w[1]-x0)*dir,(w[2]-bz)*dir]},fwd={x:x0+dir*200,z:bz},bwd={x:x0-dir*200,z:bz};
   const F=g3Formation({ytg:pd.ytg,oc:pd.oc,dc:pd.dc,uc:pd.uc,kind:pd.k==='punt'||pd.k==='ko'?'punt':pd.k==='fg'?'fg':'',ret:pd.k==='punt'||pd.k==='ko'?Math.abs(pd.x1-x0)+(pd.tb?0:3):0});
   // everyone to their spot for this call (special teams and a new formation cut straight there)
-  const set=(rs,list,sgn,bk)=>rs.forEach((p,i)=>{const[a,l,s]=list[i],tx=X(a),tz=Z(l);if(p.snap){p.x=p.tx;p.z=p.tz}p.wp=[[0,spec?tx:p.x,spec?tz:p.z]];p.sv=[];p.wi=0;p.si=0;p.look=sgn>0?fwd:bwd;p.face=sgn*dir*Math.PI/2;p.bulk=bk[i];p.fdir=1;p.bv=null;
+  const set=(rs,list,sgn,bk)=>rs.forEach((p,i)=>{const[a,l,s]=list[i],tx=X(a),tz=Z(l);if(p.snap){p.x=p.tx;p.z=p.tz}p.wp=[[0,spec?tx:p.x,spec?tz:p.z]];p.sv=[];p.wi=0;p.si=0;p.look=sgn>0?fwd:bwd;p.face=sgn*dir*Math.PI/2;p.bulk=bk[i];p.fdir=1;p.bv=null;p.wrap=null;
     if(spec){p.tx=tx;p.tz=tz;p.snap=1;g3SetState(p,s)}else if(Math.hypot(tx-p.x,tz-p.z)>.3){p.wp.push([tS-.08,tx,tz]);if(p.state!==s)st(p,tS-.2,s)}else if(p.state!==s)g3SetState(p,s)});
   set(O,F.off,1,G3BULK.o);set(D,F.def,-1,G3BULK.d);
   const QB=O[0],RB=O[1],C=O[8],OL=O.slice(6),DL=D.slice(6,10),k=pd.k,uc=!!pd.uc&&k!=='punt'&&k!=='fg'&&k!=='ko',qa0=uc?-1.3:-4.6,TM=A.tm;let tT=2.4,carrier=null,fin=null;
   const snapTo=(p,T)=>{A.ball.push({t:0,k:'rest',x:X(.15),y:.2,z:Z(0)},{t:tS,k:'fly',to:{p},T,h:T>.3?.9:.25},{t:tS+T,k:'held',p})};
   // pursuit: defenders converge on [a,l] at tT; the closest one who can get there makes the tackle (unless it is a score)
-  const pursue=(list,t0,a,l,tT2,score)=>{const tx=X(a),tz=Z(l),c=list.map(p=>{hold(p,t0);const w=last(p);return{p,d:Math.hypot(w[1]-tx,w[2]-tz)}}).sort((m,n)=>m.d-n.d);let tk=null;
+  const pursue=(list,t0,a,l,tT2,score)=>{const tx=X(a),tz=Z(l),c=list.map(p=>{cut(p,t0);const w=last(p);return{p,d:Math.hypot(w[1]-tx,w[2]-tz)}}).sort((m,n)=>m.d-n.d);let tk=null,gang=0;
     c.forEach((m,r)=>{const p=m.p,dtm=Math.max(.12,tT2-t0),ok=m.d/dtm<=10.5,w=last(p);st(p,t0,'run');
-      if(!score&&!tk&&(ok||r===c.length-1||r>=2)){tk=p;p.wp.push([tT2,tx-dir*.5,tz]);st(p,tT2-.2,'tackle');return}
+      if(!score&&!tk&&(ok||r===c.length-1||r>=2)){tk=p;const ang=Math.atan2(w[2]-tz,w[1]-tx);p.wp.push([tT2-.18,tx+Math.cos(ang)*1.6,tz+Math.sin(ang)*1.6],[tT2,tx+Math.cos(ang)*.55,tz+Math.sin(ang)*.55]);st(p,tT2-.24,'tackle');return}
+      // the next man in finishes it: a second body on the pile
+      if(!score&&tk&&!gang&&m.d/(dtm+.15)<=10.5){gang=1;const ang=Math.atan2(w[2]-tz,w[1]-tx)+(rnd()-.5)*.6;p.wp.push([tT2+.1,tx+Math.cos(ang)*.9,tz+Math.sin(ang)*.9]);st(p,tT2-.08,'tackle');return}
       const off=score?2.4+r*1.5:1.2+r*.9,ang=p.seed*6.28,gx=tx-(score?dir*off:Math.cos(ang)*off),gz=tz+(score?(p.seed-.5)*r*2:Math.sin(ang)*off),dd=Math.hypot(gx-w[1],gz-w[2]),ta=tT2+(score?.2:.12+r*.16),f=Math.min(1,8.6*(ta-t0)/Math.max(.1,dd));
       p.wp.push([ta,w[1]+(gx-w[1])*f,w[2]+(gz-w[2])*f]);st(p,ta+.25,score?'dej':'stand')});return tk};
   const route=(p,pts,v,tStart,cap)=>{let t=tStart,w=last(p),L=0;const xs=pts.map(([a,l])=>[X(a),Z(l)]);let px=w[1],pz=w[2];for(const q of xs){L+=Math.hypot(q[0]-px,q[1]-pz);px=q[0];pz=q[1]}
@@ -84,6 +87,16 @@ function g3PlayStart(g,pd){const P=G3.P,dir=pd.dir,x0=pd.x0,spec=pd.k==='punt'||
       if(sty==='bump'&&!i){const sg=last(m)[2]>pz?1:-1;m.wp.push([ta,px,pz+sg*1.15]);st(p,ta-.1,'bump',{look:{x:px,z:pz+sg*30}});st(m,ta-.1,'bump',{look:{x:px,z:pz-sg*30}});st(p,ta+.85,'cele',{look:lk});st(m,ta+.85,'flex',{look:lk});return}
       m.wp.push([ta,px-dir*(1.7+i*.55),pz+(i-1.5)*1.8]);st(m,ta,['cele','flex','cele','point'][(i+Math.floor(rnd()*4))%4],{look:lk})});
     for(const q of D)if(q.state!=='down')st(q,t+.3,'dej');A.cam.push([Math.max(0,t-.45),'hero',{p}]);A.hy.push([t-.2,pd.home?1:.05,pd.home?.05:1]);if(G3.tier===2&&pd.home)A.fx.push([t,'pyro']);A.T=t+2.5};
+  // open-field moves on a long gain: a jump cut (the ball carrier jinks sideways and back, the lean comes from the
+  // movement) or a stiff-arm that puts a pursuer on the ground. Only the path changes; start, end and tackler stay.
+  const posAt=(p,t)=>{const w=p.wp;let i=0;while(i<w.length-1&&w[i+1][0]<=t)i++;const a=w[i],b=w[i+1]||a,k=b===a?0:cl((t-a[0])/(b[0]-a[0]),0,1);return[a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]};
+  const move=(c,t0,t1,pool)=>{if(t1-t0<.9)return;c.wp.sort((m,n)=>m[0]-n[0]);const tm=t0+(t1-t0)*(.35+rnd()*.25),[mx,mz]=posAt(c,tm),[nx,nz]=posAt(c,tm+.1),hx=nx-mx,hz=nz-mz,hl=Math.hypot(hx,hz)||1,ux=hx/hl,uz=hz/hl,sg=rnd()<.5?-1:1;
+    const fr=pool.filter(p=>!p.sv.some(e=>e[1]==='tackle'||e[1]==='down'));if(rnd()<.5||!fr.length){/* jump cut */const[ax,az]=posAt(c,tm-.22),[bx,bz]=posAt(c,tm+.28);c.wp=c.wp.filter(w=>w[0]<tm-.22||w[0]>tm+.28);
+      c.wp.push([tm-.22,ax,az],[tm,mx-uz*sg*1.5,mz+ux*sg*1.5],[tm+.28,bx,bz]);c.wp.sort((m,n)=>m[0]-n[0]);return}
+    // stiff-arm: the nearest free pursuer meets him on the off-hand side and is shoved down
+    const d=fr.map(p=>{const q=posAt(p,tm-.5);return{p,d:Math.hypot(q[0]-mx,q[1]-mz)}}).sort((m,n)=>m.d-n.d)[0].p,ox=mx+ux*.35-uz*.85,oz=mz+uz*.35+ux*.85;
+    cut(d,tm-.55);st(d,tm-.55,'run');d.wp.push([tm-.02,ox,oz],[tm+.3,ox+ux*.6-uz*.7,oz+uz*.6+ux*.7]);st(d,tm,'down',{fdir:-1});d.wp.push([t1+2,ox+ux*.6-uz*.7,oz+uz*.6+ux*.7]);
+    st(c,tm-.3,'stiff');st(c,tm+.28,'carry');A.keys.push(tm)};
   // the line: each blocker has his own technique (punch, anchor, reach ...) so five men never share one pose; rushers bull, rip or swim
   const lineUp=(run,sd)=>{const bvO=run?['push','reach','push','punch','push']:['reach','punch','anchor','push','reach'],o0=Math.floor(rnd()*5);
     OL.forEach((p,i)=>{const[a,l]=AL(p);let bv=i===0||i===4?(run?(rnd()<.5?'reach':'push'):rnd()<.6?'reach':'punch'):bvO[(i+o0)%5];if(i===2&&!run)bv=rnd()<.6?'anchor':'punch';if(bv==='reach')bv=(run&&sd?sd>0:l>0)?'reachR':'reachL';
@@ -117,11 +130,11 @@ function g3PlayStart(g,pd){const P=G3.P,dir=pd.dir,x0=pd.x0,spec=pd.k==='punt'||
     if(out){/* the back-side guard pulls: down the line behind the centre, then up into the alley */const pg=sd>0?OL[1]:OL[3],w0=pg.wp[0],l0=(w0[2]-bz)*dir;pg.wp.length=1;pg.sv=pg.sv.filter(e=>e[0]<tS);st(pg,tS,'run');pg.wp.push([tS,w0[1],w0[2]],[tS+.5,X(-1.9),Z(l0+sd*3.4)],[tS+1.05,X(Math.min(1.2,Math.max(-.5,yE))),Z(sd*9.5)]);st(pg,tS+1.05,'block',{bv:'punch'});pg.wp.push([Math.max(tT,tS+1.3),X(Math.min(2.6,Math.max(0,yE))),Z(sd*11)])}for(const p of DL){const[a,l]=AL(p);mv(p,Math.max(tT,tS+1),out?1.9:3,l+(out?sd*2.6:0))}
     {const p=O[5],[a,l]=AL(p);st(p,tS,'block');mv(p,tS+.6,1.2,l+(out?sd*1.5:0));mv(p,Math.max(tT,tS+1),3,l+(out?sd*3:0))}
     for(const i of[2,3,4]){const p=O[i],[a,l]=AL(p),c=D[i];st(p,tS,'run');mv(p,tS+1,4.2,l);st(p,tS+1,'block');hold(c,tS+.3);st(c,tS+.3,'bp');c.wp.push([tS+1,X(5.4),last(c)[2]])}
-    const pool=[D[0],D[1],D[5],D[10],D[2],D[3],D[4]].concat(yE<5?DL:[]),tk=pursue(pool,tS+.4,fin[0],fin[1],tT,pd.td);
+    const pool=[D[0],D[1],D[5],D[10],D[2],D[3],D[4]].concat(yE<5?DL:[]),tk=pursue(pool,tS+.4,fin[0],fin[1],tT,pd.td);if(yE>=10||pd.td)move(RB,tH+.6,tT,pool);
     TM.hit.push(tT);if(pd.td)score(RB,tT);else{A.keys.push(tT);st(RB,tT,'down',{fdir:1});A.T=tT+(pd.y<=2?.5:.65);
       if(pd.fum){const bx=X(yE+1.6),bzz=Z(fin[1]+(rnd()<.5?-2:2)),rec=pool.find(p=>p!==tk)||tk;A.ball.push({t:tT,k:'fly',to:{x:bx,y:.2,z:bzz},T:.5,h:1.6,tumble:1});rec.wp.push([tT+.75,bx-dir*.4,bzz]);st(rec,tT+.5,'tackle');A.ball.push({t:tT+.8,k:'held',p:rec});
         for(const q of D)if(q!==rec&&q!==tk)st(q,tT+1.1,q.seed>.6?'flex':q.seed<.25?'point':'cele');A.hy.push([tT+.4,pd.home?.1:1,pd.home?1:.1]);TM.to=tT+.8;A.keys.push(tT+.3);A.T=tT+1.9}}
-    if(yE>=16&&!pd.td)A.cam.push([Math.min(tT-.9,tH+1),'ez',{p:RB}])}
+    }
   else if(k==='pass'||k==='int'||k==='sack'){const oc=pd.oc,qa=oc==='ps'?(uc?-4.4:-6.4):(uc?-6.6:-8.2),tR=tS+(oc==='ps'?.7:oc==='pd'?1.15:1.2),wts=oc==='pd'?[40,30,18,8,4]:oc==='pa'?[34,28,18,20,0]:[28,22,15,18,17],recs=[O[2],O[3],O[4],O[5],RB];
     let x=rnd()*100,ti=0;for(let i=0;i<5;i++){x-=wts[i];if(x<=0){ti=i;break}}const tg=recs[ti];
     snapTo(QB,uc?.09:.26);st(QB,tS+.2,'drop');mv(QB,tS,qa0,0);QB.look=fwd;lineUp(0,0);
@@ -157,9 +170,9 @@ function g3PlayStart(g,pd){const P=G3.P,dir=pd.dir,x0=pd.x0,spec=pd.k==='punt'||
         A.ball.push({t:tR,k:'fly',to:{x:bx,y:def?2:(1.1+rnd()*1.6),z:bzz},T:flight,h:cl(flight*flight*2.7,.4,7)},{t:tC,k:'fly',to:{x:bx+dir*(def?-1.5:3.4),y:.2,z:bzz+(rnd()-.5)*3},T:.5,h:def?1.1:.3,tumble:1});A.T=tC+.7}
       else{const yE=pd.td?Math.max(ac+1.5,pd.ytg+4.5):pd.y;st(tg,tC-.3,'catch');tg.look={x:qx,z:Z(0)};st(tg,tC+.12,'carry');A.ball.push({t:tR,k:'fly',to:{p:tg},T:flight,h:cl(flight*flight*2.7,.3,7)},{t:tC,k:'held',p:tg});
         const lf=cl(lc+(rnd()-.5)*Math.min(9,Math.max(0,yE-ac)*.7),-24-bz*dir,24-bz*dir);tT=yE-ac>.4?route(tg,[[yE,lf]],8.3,tC,2.7):tC+.22;carrier=tg;fin=[yE,yE-ac>.4?lf:lc];
-        const pool=cov.concat(pd.y<4?[D[6],D[9]]:[]);pursue(pool,tC-.05,fin[0],fin[1],tT,pd.td);
+        const pool=cov.concat(pd.y<4?[D[6],D[9]]:[]);pursue(pool,Math.min(tC-.05,tR+.25),fin[0],fin[1],tT,pd.td);if(yE-ac>=8)move(tg,tC+.3,tT,pool);/* the secondary breaks on the throw, so someone is there to make the tackle */
         if(pd.td)score(tg,Math.max(tT,tC+.25));else{TM.hit.push(tT);if(tT-tC>.8)A.keys.push(tT);st(tg,tT,'down',{fdir:1});A.T=tT+.65}
-        if(pd.y>=20&&!pd.td&&tT-tC>.9)A.cam.push([tC+.15,'ez',{p:tg}])}}}
+        }}}
   else if(k==='punt'||(k==='ko'&&!pd.on)){const P2=O[0],R=D[0],ko=k==='ko',tK=TM.kick=ko?.9:tS+.5+.62,x1=pd.x1,ret=pd.tb?0:Math.min(ko?10:3.5,Math.abs(60*dir-x1)-.5),xc=cl(x1+dir*ret,-59.3,59.3),dist=Math.abs(xc-x0),T=cl(dist/(ko?27:21),1.5,2.5),tC=tK+T;
     if(ko){for(const p of O){p.wp=[[0,X(-1-(p.j===0?5:0)),cl((p.j-5)*4.6,-24,24)]];p.tx=p.wp[0][1];p.tz=p.wp[0][2];p.snap=1;g3SetState(p,'stand');st(p,p.j?.5:.1,'run');if(p.j)p.wp.push([tC+ret/8+.2,cl(x1-dir*(2+p.seed*9),-59,59),cl(p.wp[0][2]*.55+(p.seed-.5)*8,-24,24)])}
       D.forEach((p,i)=>{if(!i)return;const a=i<6?12:26,z=cl(((i<6?i-3:i-8)*8.5),-23,23);p.wp=[[0,X(a),z]];p.tx=X(a);p.tz=z;p.snap=1;g3SetState(p,'stand');st(p,tK+.2,'run');p.wp.push([tK+.2,X(a),z],[tC,cl(xc-dir*(8+(i%4)*3),-59,59),z*.5]);st(p,tC,'block')});
@@ -191,7 +204,10 @@ function g3PlayStart(g,pd){const P=G3.P,dir=pd.dir,x0=pd.x0,spec=pd.k==='punt'||
 function g3PlayStep(dt){const A=G3.anim;if(!A)return;A.t+=dt;const t=A.t;g3ShowStep(A,t);
   for(const p of G3.P.rigs){const w=p.wp;if(!w)continue;while(p.wi<w.length-2&&w[p.wi+1][0]<=t)p.wi++;const a=w[p.wi],b=w[Math.min(p.wi+1,w.length-1)];
     if(t>=b[0]||a===b){p.tx=b[1];p.tz=b[2]}else if(t<=a[0]){p.tx=a[1];p.tz=a[2]}else{const k=(t-a[0])/(b[0]-a[0]);p.tx=a[1]+(b[1]-a[1])*k;p.tz=a[2]+(b[2]-a[2])*k}
-    while(p.si<p.sv.length&&p.sv[p.si][0]<=t){const e=p.sv[p.si++];g3SetState(p,e[1],e[2])}}
+    while(p.si<p.sv.length&&p.sv[p.si][0]<=t){const e=p.sv[p.si++];g3SetState(p,e[1],e[2])}
+    // a tackler closing in wraps the man with the ball where he actually is, so the hit always connects
+    const bc=G3.bs&&G3.bs.k==='held'?G3.bs.p:null;if(bc&&bc!==p&&p.state==='tackle'&&bc.team!==p.team&&G3.t-p.st0<.45){const ddx=bc.x-p.tx,ddz=bc.z-p.tz,dd=Math.hypot(ddx,ddz);
+      if(dd<3.2&&dd>.01){const k=g3S(g3K(G3.t-p.st0,0,.3)),gap=.5*(p.bulk+bc.bulk)*.5;p.tx+=(ddx-ddx/dd*gap)*k;p.tz+=(ddz-ddz/dd*gap)*k;p.wrap=bc}}}
   // ball
   while(A.bi<A.ball.length&&A.ball[A.bi].t<=t){const e=A.ball[A.bi++],b=G3.bs,o={k:e.k,p:e.p,x:b.x,y:b.y,z:b.z,spin:b.spin||0,yaw:b.yaw||0};
     if(e.k==='rest'){o.x=e.x;o.y=e.y;o.z=e.z}else if(e.k==='fly'){if(e.from){o.x=e.from.x;o.y=e.from.y;o.z=e.from.z}o.t0=e.t;o.T=e.T;o.h=e.h;o.to=e.to;o.fx=o.x;o.fy=o.y;o.fz=o.z;o.tumble=e.tumble}G3.bs=o}
