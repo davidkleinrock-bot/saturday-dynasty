@@ -132,5 +132,5 @@ function g3ShowTick(dt){const f=G3.fin;g3BallSize();if(!f)return;if(f.t<f.T)f.t=
   if(f.t<f.T){const hi=f.w===G3.home?0:1;G3.hyT[hi]=1;if(f.storm)G3.hyT[0]=1}
     const tr=G3.tro,p=f.hp;if(tr&&p){tr.position.set(p.hand.x,p.hand.y-.02,p.hand.z);tr.rotation.set(0,p.yaw+Math.sin(f.t*1.3)*.25,Math.sin(f.t*2.1)*.05)}}
 // the ball is drawn big for the broadcast angle; close shots bring it back to size
-function g3BallSize(){if(G3.ball&&G3.cam){const d=G3.cam.position.distanceTo(G3.ball.position);G3.ball.scale.setScalar((G3.as===2?1.08:1.5)*cl(d/30,.62,1))}}
+function g3BallSize(){if(G3.ball&&G3.cam){const d=G3.cam.position.distanceTo(G3.ball.position);G3.ball.scale.setScalar((G3.as===2?1.08:1.5)*cl(d/30,.62,G3.bs&&G3.bs.k==='fly'?1.7:1))/* a ball in the air far from the camera stays readable on a phone */}}
 const g3ShowLive=()=>G3.fin&&G3.fin.t<G3.fin.T?1:0;

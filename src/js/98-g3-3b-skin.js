@@ -96,8 +96,8 @@ function g3SkinMoves(L){const P=G3POSE,cp=(Q,a)=>{for(let i=0;i<16;i++)Q[i]=a[i]
   const Q0=new Float32Array(P.stand),tuck=g3PoseBones(L,Q0,{aR:[[-.16,-.93,-.2],[.72,.18,.67]]}),two=g3PoseBones(L,Q0,{aL:[[.25,-.9,.2],[-.75,.45,.5]],aR:[[-.3,-.9,.12],[.6,.62,.5]]}),up=g3PoseBones(L,Q0,{aL:[[.32,.5,.8],[.02,.8,.6]],aR:[[-.32,.5,.8],[-.02,.8,.6]]});
   const arms=(B,s)=>{const o={};for(const k of s)for(const n of['arm','fore'])o[n+k]=B[n+k];return o};
   const sky=g3PoseBones(L,Q0,{aL:[[.3,.93,.18],[.16,.97,.15]]}),wide=g3PoseBones(L,Q0,{aL:[[.97,.12,-.05],[.98,.15,.05]],aR:[[-.97,.12,-.05],[-.98,.15,.05]]});g3Variant(L,'kneelp','kneel',arms(sky,'L'));g3Variant(L,'glideJog','jog',arms(wide,'LR'));
-  g3Variant(L,'carryJog','jog',arms(tuck,'R'));g3Variant(L,'carrySprint','sprint',arms(tuck,'R'));g3Variant(L,'dropJog','jog',arms(two,'LR'));g3Variant(L,'catchJog','jog',arms(up,'LR'));g3Variant(L,'catchSprint','sprint',arms(up,'LR'));
-  for(const k of['throw','kick','dive','fall','bump'])L.one[k]=1;for(const k of['glideJog','jog','sprint','carryJog','carrySprint','dropJog','catchJog','catchSprint'])L.loco[k]=1;
+  g3Variant(L,'carryJog','jog',arms(tuck,'R'));g3Variant(L,'carrySprint','sprint',arms(tuck,'R'));{const sa=g3PoseBones(L,Q0,{aR:[[-.16,-.93,-.2],[.72,.18,.67]],aL:[[.22,.12,.97],[.16,.2,.97]]}),ar=arms(sa,'LR');g3Variant(L,'stiffJog','jog',ar);g3Variant(L,'stiffSprint','sprint',ar)}g3Variant(L,'dropJog','jog',arms(two,'LR'));g3Variant(L,'catchJog','jog',arms(up,'LR'));g3Variant(L,'catchSprint','sprint',arms(up,'LR'));
+  for(const k of['throw','kick','dive','fall','bump'])L.one[k]=1;for(const k of['glideJog','jog','sprint','carryJog','carrySprint','stiffJog','stiffSprint','dropJog','catchJog','catchSprint'])L.loco[k]=1;
   // how far the dive ends above the ground (hips height at its last key)
   const dv=L.clips.dive.tracks.find(t=>t.name==='hips.position');L.diveH=dv?Math.max(0,new THREE.Vector3().fromArray(dv.values,dv.values.length-3).applyQuaternion(L.wq[0]).y-.17):.6}
 /* ----- kit: one texture per player. Top half = the body as a front | back paper doll, bottom half = the jersey shell front | back ----- */
@@ -145,9 +145,14 @@ function g3SkinPlayers(g){const L=g3SkinLib(),sc=G3.sc,q=G3.Q,lowq=G3.q==='low',
   for(const r of P.rigs){r.tx=r.x;r.tz=r.z;r.snap=1}g3BallNew()}
 /* ----- per-frame: pick clips for each player's state, blend, place, hang the helmet and ball on the skeleton ----- */
 // state -> [clip when still, family when moving]   families: r run · c carry · d drop back · k hands up
-const G3SK={stand:['idle','r'],set2:['set2','r'],set3:['set3','r'],qb:['qb','r'],run:['ready','r'],rush:['ready','r'],bp:['ready','r'],carry:['ready','c'],drop:['qbHold','d'],catch:['catch','k'],block:['push',''],cele:['cheer','r'],dej:['dej','r'],hold:['kneel',''],kneel:['kneel',''],throw:['throw',''],kick:['kick',''],tackle:['dive',''],down:['dive',''],qbu:['qbu','r'],flex:['flex','r'],point:['point','r'],bump:['bump',''],glide:['cheer','g'],kneelp:['kneelp',''],hoist:['hoist','r']};
+const G3SK={stand:['idle','r'],set2:['set2','r'],set3:['set3','r'],qb:['qb','r'],run:['ready','r'],rush:['ready','r'],bp:['ready','r'],carry:['ready','c'],stiff:['ready','s'],drop:['qbHold','d'],catch:['catch','k'],block:['push',''],cele:['cheer','r'],dej:['dej','r'],hold:['kneel',''],kneel:['kneel',''],throw:['throw',''],kick:['kick',''],tackle:['dive',''],down:['dive',''],qbu:['qbu','r'],flex:['flex','r'],point:['point','r'],bump:['bump',''],glide:['cheer','g'],kneelp:['kneelp',''],hoist:['hoist','r']};
 const G3BV={punch:'blkPunch',anchor:'blkAnchor',reachL:'blkReachL',reachR:'blkReachR',rip:'blkRip'};
-const G3FAM={r:['jog','sprint'],c:['carryJog','carrySprint'],d:['dropJog','dropJog'],k:['catchJog','catchSprint'],g:['glideJog','glideJog']};
+const G3FAM={r:['jog','sprint'],c:['carryJog','carrySprint'],s:['stiffJog','stiffSprint'],d:['dropJog','dropJog'],k:['catchJog','catchSprint'],g:['glideJog','glideJog']};
+// body lean from the feet: into the acceleration (forward when driving off, back when planting to stop) and into a turn
+const G3LN={f:.011,s:.014,fmax:.2,bmax:.16,smax:.26};
+function g3Lean(p,dt){const s=p.state,on=!(s==='down'||s==='tackle'||s==='kneel'||s==='hold'||s==='kneelp'||s==='block'||s==='throw'||s==='kick'||s==='bump')&&p.ax!=null&&!p.snap,sy=Math.sin(p.yaw),cy=Math.cos(p.yaw);
+  let f=0,l=0;if(on){const aF=p.ax*sy+p.az*cy,aL=p.ax*cy-p.az*sy,v=Math.hypot(p.vx||0,p.vz||0),back=s==='bp'||s==='drop';f=cl(aF*G3LN.f*(back?-.6:1),-G3LN.bmax,G3LN.fmax);l=cl(-aL*G3LN.s*cl(v/4,0,1),-G3LN.smax,G3LN.smax)}
+  const k=p.snap?1:dt<=0?0:Math.min(1,dt*9);p.lnF=(p.lnF||0)+(f-(p.lnF||0))*k;p.lnS=(p.lnS||0)+(l-(p.lnS||0))*k}
 function g3SkinStep(dt){const P=G3.P,L=G3.lib,M=P.m,SC=G3S.SC,kb=dt>0?1-Math.exp(-dt*11):1,T=g3SkinStep.t||(g3SkinStep.t={m:new THREE.Matrix4(),v:new THREE.Vector3(),v2:new THREE.Vector3(),s:new THREE.Vector3()}),hd=T.m,out=T.v;
   for(const p of P.rigs){const sk=p.sk,o=sk.o,W=sk.W,s=p.state,sp=p.sp,t=G3.t-p.st0,def=G3SK[s]||G3SK.stand,fresh=sk.st0!==p.st0||sk.st!==s;sk.st0=p.st0;sk.st=s;
     for(const k in W)W[k].t=0;
@@ -163,11 +168,11 @@ function g3SkinStep(dt){const P=G3.P,L=G3.lib,M=P.m,SC=G3S.SC,kb=dt>0?1-Math.exp
     sk.mx.update(dt);
     // a dive ends in the air in the clip: bring the body down to the turf
     const dive=W.dive&&W.dive.on?W.dive.w:0,sinkT=dive*g3S(g3K(t,.08,.34))*L.diveH;sk.sink+=(sinkT-sk.sink)*(p.snap?1:Math.min(1,dt*14+(dt<=0?1:0)));
-    const bk=1+(p.bulk-1)*.62;o.position.set(p.x+p.ox,p.oy-sk.sink*SC,p.z+p.oz);o.rotation.y=p.yaw;o.scale.set(SC*bk,SC*(1+(p.bulk-1)*.12),SC*(1+(p.bulk-1)*.8));o.updateMatrixWorld(true);
+    const bk=1+(p.bulk-1)*.62;o.position.set(p.x+p.ox,p.oy-sk.sink*SC,p.z+p.oz);g3Lean(p,dt);o.rotation.set(p.lnF,p.yaw,p.lnS,'YXZ');o.scale.set(SC*bk,SC*(1+(p.bulk-1)*.12),SC*(1+(p.bulk-1)*.8));o.updateMatrixWorld(true);
     const B=sk.b;hd.multiplyMatrices(B.head.matrixWorld,P.helC);M.hel.setMatrixAt(p.i,hd);M.str.setMatrixAt(p.i,hd);M.mask.setMatrixAt(p.i,hd);p.head.setFromMatrixPosition(hd);
     p.chest.copy(P.chestL).applyMatrix4(B.spine3.matrixWorld);const hR=T.v2.copy(P.palmR).applyMatrix4(B.handR.matrixWorld);
     // where the ball sits for this state (two hands, tucked, or in the throwing hand)
     if(s==='catch'||s==='qb'||s==='qbu'||s==='drop'||s==='hold'||s==='hoist'){p.hand.copy(P.palmL).applyMatrix4(B.handL.matrixWorld).add(hR).multiplyScalar(.5);p.grip.copy(p.hand);p.gy=1.57;p.gz=0}
-    else{p.hand.copy(hR);if(s==='carry'||s==='down'||s==='tackle'||s==='kneel'){p.grip.copy(P.bellyL).applyMatrix4(B.spine2.matrixWorld).lerp(hR,.45);p.gy=.5;p.gz=.2}else{p.grip.copy(hR);p.gy=1.2;p.gz=.5}}
+    else{p.hand.copy(hR);if(s==='carry'||s==='stiff'||s==='down'||s==='tackle'||s==='kneel'){p.grip.copy(P.bellyL).applyMatrix4(B.spine2.matrixWorld).lerp(hR,.45);p.gy=.5;p.gz=.2}else{p.grip.copy(hR);p.gy=1.2;p.gz=.5}}
     const fall=Math.min(1,dive+(W.fall&&W.fall.on?W.fall.w*g3K(t,.2,.7):0)),bs=(1.5+fall*1.3)*p.bulk;T.s.set(bs,1,bs*(1+fall*.9));
     out.setFromMatrixPosition(B.hips.matrixWorld);hd.makeRotationY(p.yaw).scale(T.s).setPosition(g3L(p.x+p.ox,out.x,fall),.04+p.i*.0004,g3L(p.z+p.oz,out.z,fall));P.blob.setMatrixAt(p.i,hd);p.snap=0}}
